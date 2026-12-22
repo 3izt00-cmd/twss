@@ -379,14 +379,6 @@ internal fun settingsSearchEntries(
         pageLabel = appearancePage,
         section = stringResource(Res.string.settings_appearance_section_theme),
     )
-    addRow(
-        page = SettingsPage.Appearance,
-        key = "amoled",
-        title = stringResource(Res.string.settings_appearance_amoled_black),
-        description = stringResource(Res.string.settings_appearance_amoled_description),
-        pageLabel = appearancePage,
-        section = stringResource(Res.string.settings_appearance_section_display),
-    )
     if (liquidGlassNativeTabBarSupported) {
         addRow(
             page = SettingsPage.Layout,

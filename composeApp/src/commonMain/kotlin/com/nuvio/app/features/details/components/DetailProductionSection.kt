@@ -111,7 +111,7 @@ private fun ProductionChip(
 ) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(4.dp))
             .background(color = ProductionChipBackground)
             .then(
                 if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier

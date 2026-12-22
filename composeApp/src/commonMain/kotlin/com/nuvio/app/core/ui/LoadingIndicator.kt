@@ -1,5 +1,13 @@
 package com.nuvio.app.core.ui
 
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.PathOperation
+import kotlin.math.PI
+import kotlin.math.sin
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -47,25 +55,39 @@ fun NuvioLoadingIndicator(
             modifier = Modifier
                 .fillMaxSize()
                 .drawWithCache {
-                    val scale = this.size.minDimension * 0.75f / 350f
-                    val center = Offset(this.size.width / 2f, this.size.height / 2f)
-                    val radius = 150f * scale
-                    val topLeft = center - Offset(radius, radius)
-                    val arcSize = Size(radius * 2f, radius * 2f)
-                    val stroke = Stroke(width = 50f * scale, cap = StrokeCap.Round)
+                    // drawn in an 86 x 80 box; dots and play button are holes in the bubble
+                    val scale = this.size.minDimension / 86f
+                    val top = (this.size.height - 80f * scale) / 2f
+                    val left = (this.size.width - 86f * scale) / 2f
+                    fun x(value: Float) = left + value * scale
+                    fun y(value: Float) = top + value * scale
+                    val body = Path().apply { addRoundRect(RoundRect(x(2f), y(4f), x(84f), y(60f), CornerRadius(10f * scale))) }
+                    val tail = Path().apply {
+                        moveTo(x(20f), y(56f))
+                        lineTo(x(18f), y(76f))
+                        lineTo(x(38f), y(56f))
+                        close()
+                    }
+                    val bubble = Path.combine(PathOperation.Union, body, tail)
+                    val shape = Path()
                     onDrawBehind {
                         val currentFrame = frame.value.coerceIn(0f, 60f)
-                        val start = lerp(0f, 99f, LoadingEasing.transform(((currentFrame - 10f) / 50f).coerceIn(0f, 1f)))
-                        val end = lerp(1f, 100f, LoadingEasing.transform((currentFrame / 50f).coerceIn(0f, 1f)))
-                        drawArc(
-                            brush = brush,
-                            startAngle = -90f + currentFrame / 60f * 363f + start * 3.6f,
-                            sweepAngle = (end - start) * 3.6f,
-                            useCenter = false,
-                            topLeft = topLeft,
-                            size = arcSize,
-                            style = stroke,
-                        )
+                        shape.reset()
+                        shape.addPath(bubble)
+                        if (currentFrame < 42f) {
+                            repeat(3) { index ->
+                                val bounce = sin(currentFrame / 21f * 2f * PI.toFloat() - index * 0.9f).coerceAtLeast(0f)
+                                shape.addOval(Rect(Offset(x(25f + index * 18f), y(33f - 7f * bounce)), 6f * scale))
+                            }
+                        } else {
+                            val grow = LoadingEasing.transform(((currentFrame - 42f) / 5f).coerceIn(0f, 1f))
+                            shape.moveTo(x(45f - 11f * grow), y(32f - 16f * grow))
+                            shape.lineTo(x(45f - 11f * grow), y(32f + 16f * grow))
+                            shape.lineTo(x(45f + 16f * grow), y(32f))
+                            shape.close()
+                        }
+                        shape.fillType = PathFillType.EvenOdd
+                        drawPath(shape, brush)
                     }
                 },
         )

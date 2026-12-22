@@ -1492,7 +1492,7 @@ private fun DebridDeviceAuthDialog(
                             clipboardManager.setText(AnnotatedString(activeSession.userCode))
                             statusMessage = codeCopiedMessage
                         },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(4.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
                 ) {
                     Column(

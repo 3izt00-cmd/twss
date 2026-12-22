@@ -53,7 +53,7 @@ internal fun CalendarEpisodeRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(4.dp))
             .clickable(onClick = onClick)
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -65,7 +65,7 @@ internal fun CalendarEpisodeRow(
             modifier = Modifier
                 .width(thumbnailWidth)
                 .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(4.dp))
                 .background(colors.surfaceCard),
         )
         Column(
@@ -156,7 +156,7 @@ internal fun EpisodeStatus(
         color = content,
         maxLines = 1,
         modifier = modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(background)
             .padding(horizontal = if (background == Color.Transparent) 0.dp else 6.dp, vertical = 2.dp),
     )

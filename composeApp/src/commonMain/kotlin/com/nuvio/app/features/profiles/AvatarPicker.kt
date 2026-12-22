@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.CircleShape
+import com.nuvio.app.core.ui.SignCorner
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -66,7 +66,7 @@ private fun AvatarChoiceItem(
 ) {
     Box(
         modifier = modifier
-            .clip(CircleShape)
+            .clip(SignCorner)
             .background(
                 avatar.bgColor?.let(::parseHexColor)
                     ?: MaterialTheme.colorScheme.surfaceVariant,
@@ -74,7 +74,7 @@ private fun AvatarChoiceItem(
             .border(
                 width = if (isSelected) 3.dp else 1.dp,
                 color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                shape = CircleShape,
+                shape = SignCorner,
             )
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -82,7 +82,7 @@ private fun AvatarChoiceItem(
         AsyncImage(
             model = avatarImageUrl(avatar),
             contentDescription = avatar.displayName,
-            modifier = Modifier.fillMaxSize().clip(CircleShape),
+            modifier = Modifier.fillMaxSize().clip(SignCorner),
             contentScale = ContentScale.Crop,
         )
     }

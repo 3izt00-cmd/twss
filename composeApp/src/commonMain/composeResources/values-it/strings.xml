@@ -463,7 +463,7 @@
   <string name="settings_notifications_test_requires_saved_show">Salva prima una serie nella tua libreria per testare le notifiche.</string>
   <string name="settings_notifications_test_title">Notifica di test</string>
   <string name="community_section_title">Comunità</string>
-  <string name="community_section_description">Scopri le persone che sviluppano e supportano Nuvio su Mobile, TV e Web.</string>
+  <string name="community_section_description">Scopri le persone che sviluppano e supportano That’s What She Said su Mobile, TV e Web.</string>
   <string name="community_supporters_not_configured">L'API dei sostenitori non è configurata. Aggiungi DONATIONS_BASE_URL a local.properties.</string>
   <string name="community_tab_contributors">Collaboratori</string>
   <string name="community_tab_supporters">Sostenitori</string>
@@ -1446,11 +1446,11 @@
   <string name="trakt_watch_progress_title">Progressi di visione</string>
   <string name="trakt_watch_progress_subtitle">Scegli quale sorgente di progresso gestisce il riprendi visione e inizia a guardare</string>
   <string name="trakt_watch_progress_dialog_title">Progressi di visione</string>
-  <string name="trakt_watch_progress_dialog_subtitle">Scegli se il riprendi visione e inizia a guardare devono utilizzare Trakt o Nuvio Sync, mentre lo scrobbling di Trakt rimane attivo.</string>
+  <string name="trakt_watch_progress_dialog_subtitle">Scegli se il riprendi visione e inizia a guardare devono utilizzare Trakt o That’s What She Said, mentre lo scrobbling di Trakt rimane attivo.</string>
   <string name="trakt_watch_progress_source_trakt">Trakt</string>
-  <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
+  <string name="trakt_watch_progress_source_nuvio">That’s What She Said</string>
   <string name="trakt_watch_progress_trakt_selected">Sorgente dei progressi di visione impostata su Trakt</string>
-  <string name="trakt_watch_progress_nuvio_selected">Sorgente dei progressi di visione impostata su Nuvio Sync</string>
+  <string name="trakt_watch_progress_nuvio_selected">Sorgente dei progressi di visione impostata su That’s What She Said</string>
   <string name="trakt_continue_watching_window">Finestra Inizia a guardare</string>
   <string name="trakt_continue_watching_subtitle">Cronologia Trakt considerata per inizia a guardare</string>
   <string name="trakt_cw_window_title">Finestra Inizia a guardare</string>
@@ -2130,12 +2130,12 @@
     <string name="settings_content_discovery_section_search">Cerca</string>
     <string name="settings_content_discovery_recent_searches">Ricerche recenti</string>
     <string name="settings_stream_background_title">Sfondo</string>
-    <string name="community_membership_title">Iscrizione Supporter di Nuvio</string>
-    <string name="community_membership_description">Sostenere Nuvio aiuta a coprire l'infrastruttura e lo sviluppo continuo, mantenendo l'esperienza principale gratuita per tutti.</string>
+    <string name="community_membership_title">Iscrizione Supporter di That’s What She Said</string>
+    <string name="community_membership_description">Sostenere That’s What She Said aiuta a coprire l'infrastruttura e lo sviluppo continuo, mantenendo l'esperienza principale gratuita per tutti.</string>
     <string name="community_membership_thank_you">Grazie.</string>
     <string name="community_membership_supporter_since">Supporter dal %1$s.</string>
     <string name="community_membership_connected_title">Patreon è connesso</string>
-    <string name="community_membership_connected_description">Nessun livello Nuvio attivo trovato su questo account Patreon. Visualizza le opzioni disponibili o aggiorna dopo aver modificato la tua iscrizione Patreon.</string>
+    <string name="community_membership_connected_description">Nessun livello That’s What She Said attivo trovato su questo account Patreon. Visualizza le opzioni disponibili o aggiorna dopo aver modificato la tua iscrizione Patreon.</string>
     <string name="community_membership_manage">Gestisci iscrizione</string>
     <string name="community_membership_refreshing">Aggiornamento in corso</string>
     <string name="community_membership_unable_load">Impossibile caricare lo stato dell'iscrizione. Riprova.</string>
@@ -2311,7 +2311,7 @@
     <string name="compose_auth_link_waiting">In attesa dell'approvazione…</string>
     <string name="server_connect_url_placeholder">https://backend.example.com</string>
     <string name="compose_catalog_subtitle_simkl_library">Lista da guardare Simkl</string>
-    <string name="compose_settings_root_privacy_policy_description">Scopri come Nuvio gestisce i tuoi dati.</string>
+    <string name="compose_settings_root_privacy_policy_description">Scopri come That’s What She Said gestisce i tuoi dati.</string>
     <string name="compose_settings_root_tracking_description">Collega i servizi di tracciamento e scegli quale usare per la Libreria e Continua a guardare.</string>
     <string name="settings_licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="settings_licenses_attributions_haze_body">Usato per gli effetti di sfocatura dello sfondo. Creato da Chris Banes.</string>
@@ -2320,7 +2320,7 @@
     <string name="settings_licenses_attributions_simkl_body">That’s What She Said si collega a Simkl per l'autenticazione dell'account, le watchlist, la cronologia di visione, i progressi di riproduzione e lo scrobbling. Simkl fornisce dati di tracciamento per film, serie TV e anime. That’s What She Said non è affiliato a Simkl né approvato da Simkl.</string>
     <string name="compose_tracking_list_picker_loading">Caricamento delle liste…</string>
     <string name="compose_tracking_list_picker_subtitle">Scegli dove salvare questo titolo</string>
-    <string name="action_support_nuvio">Sostieni Nuvio</string>
+    <string name="action_support_nuvio">Sostieni That’s What She Said</string>
     <string name="settings_appearance_app_icon">Icona app</string>
     <string name="settings_appearance_app_icon_android_confirmation_message">Passando a %1$s, That’s What She Said si chiuderà. Tocca OK per continuare.</string>
     <string name="settings_appearance_app_icon_change_failed">Impossibile cambiare l'icona. Riprova.</string>
@@ -2395,7 +2395,7 @@
     <string name="settings_tracking_nuvio_library_description">Mantieni i titoli salvati nella tua libreria That’s What She Said.</string>
     <string name="settings_tracking_trakt_library_description">Usa la watchlist e le liste personali di Trakt.</string>
     <string name="settings_tracking_simkl_library_description">Usa la lista da guardare e le liste di stato di Simkl.</string>
-    <string name="settings_tracking_nuvio_progress_description">Riprendi dai progressi salvati con Nuvio Sync.</string>
+    <string name="settings_tracking_nuvio_progress_description">Riprendi dai progressi salvati con That’s What She Said.</string>
     <string name="settings_tracking_trakt_progress_description">Riprendi dai progressi di riproduzione di Trakt.</string>
     <string name="settings_tracking_simkl_progress_description">Riprendi dai progressi di riproduzione di Simkl.</string>
     <string name="settings_tracking_tmdb_recommendations_description">Usa i suggerimenti di TMDB nelle pagine dei dettagli.</string>

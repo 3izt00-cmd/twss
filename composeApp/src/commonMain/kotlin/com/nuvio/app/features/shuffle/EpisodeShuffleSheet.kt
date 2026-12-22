@@ -147,7 +147,7 @@ internal fun EpisodeShuffleSheet(
                 val watched = readyPicker?.isWatched(preview) == true
                 val hidden = blurUnwatchedEpisodes && !watched
                 Box(
-                    modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(16.dp))
+                    modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -165,7 +165,7 @@ internal fun EpisodeShuffleSheet(
                         stringResource(if (watched) Res.string.episodes_cd_watched else Res.string.shuffle_unwatched),
                         style = MaterialTheme.typography.labelMedium, color = Color.White,
                         modifier = Modifier.align(Alignment.BottomStart).padding(12.dp)
-                            .background(Color.Black.copy(alpha = 0.8f), RoundedCornerShape(6.dp))
+                            .background(com.nuvio.app.core.ui.SoftShade.copy(alpha = 0.8f), RoundedCornerShape(10.dp))
                             .padding(horizontal = 10.dp, vertical = 5.dp),
                     )
                 }

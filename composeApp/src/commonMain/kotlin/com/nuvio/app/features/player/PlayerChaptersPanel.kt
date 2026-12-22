@@ -115,7 +115,7 @@ private fun ChapterRow(
 ) {
     val tokens = MaterialTheme.nuvio
     val accent = MaterialTheme.colorScheme.primary
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(4.dp)
     Column(
         modifier = Modifier
             .fillMaxWidth()

@@ -543,7 +543,7 @@
     <string name="compose_settings_root_general_section">ЗАГАЛЬНІ</string>
     <string name="compose_settings_root_integrations_description">Керування доступними інтеграціями</string>
     <string name="compose_settings_root_notifications_description">Налаштування сповіщень про нові серії та надсилання тестового сповіщення.</string>
-    <string name="compose_settings_root_privacy_policy_description">Дізнайтеся, як Nuvio обробляє ваші дані</string>
+    <string name="compose_settings_root_privacy_policy_description">Дізнайтеся, як That’s What She Said обробляє ваші дані</string>
     <string name="compose_settings_root_streams_description">Відображення результатів потоків і правила URL-значків.</string>
     <string name="compose_settings_root_switch_profile_description">Перейти на інший профіль.</string>
     <string name="compose_settings_root_switch_profile_title">Змінити профіль</string>
@@ -612,7 +612,7 @@
     <string name="compose_tracking_list_picker_loading">Завантаження списків…</string>
     <string name="compose_tracking_list_picker_subtitle">Виберіть, куди зберегти цей тайтл</string>
     <string name="action_donate">Підтримати</string>
-    <string name="action_support_nuvio">Підтримати Nuvio</string>
+    <string name="action_support_nuvio">Підтримати That’s What She Said</string>
     <string name="cw_action_go_to_details">Перейти до опису</string>
     <string name="cw_action_remove">Вилучити</string>
     <string name="cw_action_start_from_beginning">Почати спочатку</string>
@@ -1019,9 +1019,9 @@
     <string name="settings_notifications_test_requires_saved_show">Спершу збережіть серіал у медіатеці, щоб перевірити сповіщення.</string>
     <string name="settings_notifications_test_title">Тестове сповіщення</string>
     <string name="community_section_title">Спільнота</string>
-    <string name="community_section_description">Дізнайтеся, хто створює та підтримує Nuvio на мобільних пристроях, ТБ та у вебверсії.</string>
-    <string name="community_membership_title">Підписка спонсора Nuvio</string>
-    <string name="community_membership_description">Підтримка Nuvio допомагає оплачувати інфраструктуру та подальшу розробку, залишаючи основні функції безкоштовними для всіх.</string>
+    <string name="community_section_description">Дізнайтеся, хто створює та підтримує That’s What She Said на мобільних пристроях, ТБ та у вебверсії.</string>
+    <string name="community_membership_title">Підписка спонсора That’s What She Said</string>
+    <string name="community_membership_description">Підтримка That’s What She Said допомагає оплачувати інфраструктуру та подальшу розробку, залишаючи основні функції безкоштовними для всіх.</string>
     <string name="community_view_supporter_membership">Переглянути рівні підтримки</string>
     <string name="community_membership_you_are">Ваш статус:</string>
     <string name="community_membership_thank_you">Дякуємо!</string>
@@ -1356,7 +1356,7 @@
     <string name="settings_tracking_nuvio_library_description">Зберігати додані тайтли у вашій медіатеці That’s What She Said.</string>
     <string name="settings_tracking_trakt_library_description">Використовувати ваш список перегляду та особисті списки Trakt.</string>
     <string name="settings_tracking_simkl_library_description">Використовувати списки запланованого та статусів Simkl.</string>
-    <string name="settings_tracking_nuvio_progress_description">Продовжувати перегляд із прогресом, збереженим у Nuvio Sync.</string>
+    <string name="settings_tracking_nuvio_progress_description">Продовжувати перегляд із прогресом, збереженим у That’s What She Said.</string>
     <string name="settings_tracking_trakt_progress_description">Продовжувати перегляд із прогресом із Trakt.</string>
     <string name="settings_tracking_trakt_progress_required">Доступно, коли Trakt вибрано джерелом прогресу перегляду</string>
     <string name="settings_tracking_simkl_progress_description">Продовжувати перегляд із прогресом із Simkl.</string>
@@ -1419,11 +1419,11 @@
     <string name="trakt_watch_progress_title">Прогрес перегляду</string>
     <string name="trakt_watch_progress_subtitle">Виберіть джерело прогресу для відновлення та розділу «Продовжити перегляд»</string>
     <string name="trakt_watch_progress_dialog_title">Прогрес перегляду</string>
-    <string name="trakt_watch_progress_dialog_subtitle">Виберіть, чи використовувати для відновлення та «Продовжити перегляд» дані Trakt або Nuvio Sync, поки скроблінг у Trakt залишається активним.</string>
+    <string name="trakt_watch_progress_dialog_subtitle">Виберіть, чи використовувати для відновлення та «Продовжити перегляд» дані Trakt або That’s What She Said, поки скроблінг у Trakt залишається активним.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
+    <string name="trakt_watch_progress_source_nuvio">That’s What She Said</string>
     <string name="trakt_watch_progress_trakt_selected">Джерелом прогресу перегляду встановлено Trakt</string>
-    <string name="trakt_watch_progress_nuvio_selected">Джерелом прогресу перегляду встановлено Nuvio Sync</string>
+    <string name="trakt_watch_progress_nuvio_selected">Джерелом прогресу перегляду встановлено That’s What She Said</string>
     <string name="trakt_more_like_this_source_title">Джерело блоку «Схоже»</string>
     <string name="trakt_more_like_this_source_subtitle">Виберіть, звідки брати рекомендації на сторінках опису</string>
     <string name="trakt_more_like_this_source_dialog_title">Джерело блоку «Схоже»</string>

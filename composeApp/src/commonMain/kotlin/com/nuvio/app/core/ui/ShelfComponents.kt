@@ -210,7 +210,7 @@ fun NuvioPosterCard(
                                 colorStops = arrayOf(
                                     0.0f to Color.Transparent,
                                     0.58f to Color.Transparent,
-                                    1.0f to Color.Black.copy(alpha = 0.75f)
+                                    1.0f to SoftShade.copy(alpha = 0.75f)
                                 )
                             )
                             onDrawBehind { drawRect(gradient) }
@@ -289,9 +289,9 @@ private fun NuvioShelfSectionHeader(
         ) {
             Text(
                 text = title,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).padding(vertical = 7.dp),
                 style = MaterialTheme.typography.titleLarge,
-                color = tokens.colors.textPrimary,
+                color = tokens.colors.accent,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -327,7 +327,7 @@ private fun NuvioViewAllPill(
             .size(actionSize)
             .background(
                 color = tokens.colors.surface,
-                shape = RoundedCornerShape(NuvioTokens.Radius.xl),
+                shape = RoundedCornerShape(NuvioTokens.Radius.xs),
             )
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         contentAlignment = Alignment.Center,

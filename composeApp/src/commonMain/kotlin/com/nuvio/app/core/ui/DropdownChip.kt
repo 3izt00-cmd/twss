@@ -1,5 +1,6 @@
 package com.nuvio.app.core.ui
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -58,6 +59,11 @@ fun NuvioDropdownChip(
         modifier = modifier
             .clip(tokens.shapes.compactCard)
             .background(tokens.colors.surface)
+            .border(
+                tokens.borders.thin,
+                if (enabled) tokens.colors.borderStrong else tokens.colors.borderDefault,
+                tokens.shapes.compactCard,
+            )
             .then(
                 if (enabled) {
                     Modifier.clickable { isSheetVisible = true }

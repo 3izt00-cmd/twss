@@ -5,9 +5,9 @@ import UIKit
 import ComposeApp
 
 private let nuvioBackgroundColor = UIColor(
-    red: 0,
-    green: 0,
-    blue: 0,
+    red: 35 / 255,
+    green: 42 / 255,
+    blue: 53 / 255,
     alpha: 1.0
 )
 
@@ -546,7 +546,7 @@ final class NativeTabIconStore: ObservableObject {
     private func reload() {
         let defaults = UserDefaults.standard
         accentColor = UIColor(hexString: defaults.string(forKey: Self.accentKey))
-            ?? UIColor(red: 1, green: 1, blue: 1, alpha: 1)
+            ?? UIColor(red: 232 / 255, green: 220 / 255, blue: 196 / 255, alpha: 1)
 
         let nextURL = defaults.string(forKey: Self.profileURLKey)
         guard nextURL != profileAvatarURL else {
@@ -1405,15 +1405,9 @@ struct NativeNavContentView: View {
     @StateObject private var appCoordinator = AppNavigationCoordinator()
     @StateObject private var iconStore = NativeTabIconStore()
 
-    private var usesNativeTabBar: Bool {
-        guard UIDevice.current.userInterfaceIdiom == .phone else {
-            return false
-        }
-        if #available(iOS 26.0, *) {
-            return true
-        }
-        return false
-    }
+    // The app draws its own menu, with the speech bubble from the logo, so the
+    // system tab bar stays hidden on every iOS version.
+    private var usesNativeTabBar: Bool { false }
 
     private var usesTabletFloatingTabBar: Bool {
         UIDevice.current.userInterfaceIdiom == .pad

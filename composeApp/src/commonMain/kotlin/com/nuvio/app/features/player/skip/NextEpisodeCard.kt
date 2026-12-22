@@ -23,7 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import com.nuvio.app.core.ui.SignCorner
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -111,7 +111,7 @@ fun NextEpisodeCard(
             fadeOut(animationSpec = tween(160)),
         modifier = modifier,
     ) {
-        val shape = RoundedCornerShape(16.dp)
+        val shape = RoundedCornerShape(10.dp)
         Row(
             modifier = Modifier
                 .widthIn(max = if (stillWatchingCountdownSec != null) 360.dp else 292.dp)
@@ -239,8 +239,8 @@ fun NextEpisodeCard(
             Row(
                 modifier = Modifier
                     .padding(start = 4.dp)
-                    .clip(CircleShape)
-                    .border(1.dp, Color.White.copy(alpha = 0.2f), CircleShape)
+                    .clip(SignCorner)
+                    .border(1.dp, Color.White.copy(alpha = 0.2f), SignCorner)
                     .padding(horizontal = 8.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -267,8 +267,8 @@ fun NextEpisodeCard(
                 Row(
                     modifier = Modifier
                         .padding(start = 6.dp)
-                        .clip(CircleShape)
-                        .border(1.dp, Color.White.copy(alpha = 0.2f), CircleShape)
+                        .clip(SignCorner)
+                        .border(1.dp, Color.White.copy(alpha = 0.2f), SignCorner)
                         .clickable(onClick = onDismiss)
                         .padding(horizontal = 8.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,

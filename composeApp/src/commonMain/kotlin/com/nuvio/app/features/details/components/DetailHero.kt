@@ -1,5 +1,11 @@
 package com.nuvio.app.features.details.components
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -44,7 +50,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.graphicsLayer
@@ -227,20 +233,18 @@ fun DetailHero(
                 }
 
                 if (!cinematicBackground) {
+                    // The picture melts into the one page colour behind the words.
                     Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .height(if (isTablet) 360.dp else 320.dp)
-                            .align(Alignment.BottomCenter)
+                            .fillMaxSize()
                             .background(
                                 Brush.verticalGradient(
                                     colorStops = arrayOf(
-                                        0.00f to Color.Transparent,
-                                        0.16f to bottomGradientColor.copy(alpha = 0.04f),
-                                        0.32f to bottomGradientColor.copy(alpha = 0.14f),
-                                        0.50f to bottomGradientColor.copy(alpha = 0.34f),
-                                        0.68f to bottomGradientColor.copy(alpha = 0.62f),
-                                        0.84f to bottomGradientColor.copy(alpha = 0.84f),
+                                        0.00f to bottomGradientColor.copy(alpha = 0.20f),
+                                        0.30f to bottomGradientColor.copy(alpha = 0.10f),
+                                        0.55f to bottomGradientColor.copy(alpha = 0.45f),
+                                        0.78f to bottomGradientColor.copy(alpha = 0.90f),
+                                        0.92f to bottomGradientColor,
                                         1.00f to bottomGradientColor,
                                     ),
                                 ),
@@ -248,43 +252,58 @@ fun DetailHero(
                     )
                 }
 
-                Column(
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(LocalVerticalBarPadding.current)
                         .padding(horizontal = if (isTablet) 32.dp else 18.dp)
-                        .padding(bottom = 8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                        .padding(bottom = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(if (isTablet) 28.dp else 16.dp),
+                    verticalAlignment = Alignment.Bottom,
                 ) {
-                    if (logoUrl != null && !logoLoadError) {
+                    meta.poster?.takeIf { it.isNotBlank() }?.let { poster ->
                         AsyncImage(
-                            model = logoUrl,
-                            contentDescription = stringResource(Res.string.detail_logo_content_description, meta.name),
+                            model = poster,
+                            contentDescription = null,
                             modifier = Modifier
-                                .fillMaxWidth(if (isTablet) 0.56f else 0.6f)
-                                .widthIn(max = contentMaxWidth)
-                                .height(if (isTablet) 72.dp else 80.dp),
-                            alignment = Alignment.Center,
-                            contentScale = ContentScale.Fit,
-                            onError = { logoLoadError = true },
-                        )
-                    } else {
-                        Text(
-                            text = meta.name,
-                            modifier = Modifier.fillMaxWidth(),
-                            style = if (isTablet) MaterialTheme.typography.displaySmall else MaterialTheme.typography.displayLarge,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            textAlign = TextAlign.Center,
+                                .width(if (isTablet) 140.dp else 112.dp)
+                                .aspectRatio(2f / 3f)
+                                .clip(RoundedCornerShape(12.dp)),
+                            contentScale = ContentScale.Crop,
                         )
                     }
-
-                    if (meta.genres.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = meta.genres.take(3).joinToString(" \u2022 "),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                        )
+                    Column(modifier = Modifier.weight(1f)) {
+                        if (logoUrl != null && !logoLoadError) {
+                            AsyncImage(
+                                model = logoUrl,
+                                contentDescription = stringResource(Res.string.detail_logo_content_description, meta.name),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .widthIn(max = 360.dp)
+                                    .height(if (isTablet) 96.dp else 84.dp),
+                                alignment = Alignment.CenterStart,
+                                contentScale = ContentScale.Fit,
+                                onError = { logoLoadError = true },
+                            )
+                        } else {
+                            Text(
+                                text = meta.name,
+                                style = MaterialTheme.typography.displaySmall,
+                                color = MaterialTheme.colorScheme.onBackground,
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        if (meta.genres.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = meta.genres.take(3).joinToString(" \u2022 "),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
             }

@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import com.nuvio.app.core.ui.SignCorner
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -372,7 +372,7 @@ internal fun SeatsHero(
             size = size,
             modifier = Modifier
                 .zIndex(1f)
-                .border(3.dp, ringColor, CircleShape),
+                .border(3.dp, ringColor, SignCorner),
         )
     }
 }

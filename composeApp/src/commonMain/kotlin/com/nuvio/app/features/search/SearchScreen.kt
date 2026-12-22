@@ -506,7 +506,7 @@ internal fun SearchRecentRow(
             .padding(vertical = 2.dp)
             .background(
                 color = MaterialTheme.colorScheme.background,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(10.dp),
             )
             .padding(start = 2.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),

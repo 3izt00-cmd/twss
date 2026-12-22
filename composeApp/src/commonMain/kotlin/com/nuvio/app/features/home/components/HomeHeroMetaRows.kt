@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import com.nuvio.app.core.ui.SignCorner
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -167,7 +167,7 @@ private fun HeroMetaDot() {
     Box(
         modifier = Modifier
             .size(4.dp)
-            .clip(CircleShape)
+            .clip(SignCorner)
             .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)),
     )
 }

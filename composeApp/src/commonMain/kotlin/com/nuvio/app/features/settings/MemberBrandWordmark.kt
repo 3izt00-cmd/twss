@@ -15,7 +15,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.nuvio.app.core.ui.OfficeFigures
 import androidx.compose.runtime.Composable
 import com.nuvio.app.core.ui.LocalScreenActive
 import androidx.compose.runtime.getValue
@@ -85,12 +91,19 @@ internal fun MemberBrandWordmark(
     }.collectAsStateWithLifecycle()
 
     Row(
-        modifier = modifier.height(height),
+        modifier = modifier.height(height * 1.45f),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AppBrandWordmark(
-            modifier = Modifier.height(height),
-            contentDescription = contentDescription,
+        OfficeFigures(
+            Modifier
+                .size(width = height * 1.6f, height = height * 1.45f)
+                .semantics { contentDescription?.let { this.contentDescription = it } },
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            text = "That\u2019s What She Said",
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.primary,
         )
         val tier = access.tier
         AnimatedVisibility(

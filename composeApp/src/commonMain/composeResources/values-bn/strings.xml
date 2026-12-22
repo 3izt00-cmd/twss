@@ -6,7 +6,7 @@
     <string name="theme_arctic_blue">আর্কটিক ব্লু</string>
     <string name="theme_graphite">গ্রাফাইট</string>
     <string name="profile_choose_background">প্রোফাইল ব্যাকগ্রাউন্ড বাছুন</string>
-    <string name="profile_background_member_note">কাস্টম ব্যাকগ্রাউন্ড URL Nuvio ওয়েব প্যানেল থেকে কনফিগার করা যাবে।</string>
+    <string name="profile_background_member_note">কাস্টম ব্যাকগ্রাউন্ড URL That’s What She Said ওয়েব প্যানেল থেকে কনফিগার করা যাবে।</string>
     <string name="profile_background_normal">স্বাভাবিক</string>
     <string name="profile_background_custom">কাস্টম</string>
     <string name="about_licenses_attributions_subtitle">ডেটা সোর্স, কৃতজ্ঞতা স্বীকার এবং প্ল্যাটফর্ম লাইসেন্স</string>
@@ -536,7 +536,7 @@
     <string name="compose_settings_root_general_section">সাধারণ</string>
     <string name="compose_settings_root_integrations_description">উপলব্ধ ইন্টিগ্রেশন ম্যানেজ করুন</string>
     <string name="compose_settings_root_notifications_description">পর্ব রিলিজের অ্যালার্ট ম্যানেজ করুন এবং একটি টেস্ট বিজ্ঞপ্তি পাঠান।</string>
-    <string name="compose_settings_root_privacy_policy_description">Nuvio কীভাবে আপনার ডেটা পরিচালনা করে তা জানুন</string>
+    <string name="compose_settings_root_privacy_policy_description">That’s What She Said কীভাবে আপনার ডেটা পরিচালনা করে তা জানুন</string>
     <string name="compose_settings_root_streams_description">স্ট্রিম ফলাফল ডিসপ্লে এবং ব্যাজ URL নিয়ম।</string>
     <string name="compose_settings_root_switch_profile_description">অন্য প্রোফাইলে পরিবর্তন করুন।</string>
     <string name="compose_settings_root_switch_profile_title">প্রোফাইল পরিবর্তন করুন</string>
@@ -605,7 +605,7 @@
     <string name="compose_tracking_list_picker_loading">তালিকা লোড হচ্ছে…</string>
     <string name="compose_tracking_list_picker_subtitle">এই শিরোনামটি কোথায় সেভ করবেন তা বাছুন</string>
     <string name="action_donate">দান করুন</string>
-    <string name="action_support_nuvio">Nuvio-কে সাপোর্ট করুন</string>
+    <string name="action_support_nuvio">That’s What She Said-কে সাপোর্ট করুন</string>
     <string name="cw_action_go_to_details">বিস্তারিত দেখুন</string>
     <string name="cw_action_remove">সরান</string>
     <string name="cw_action_start_from_beginning">শুরু থেকে শুরু করুন</string>
@@ -991,15 +991,15 @@
     <string name="settings_notifications_test_requires_saved_show">বিজ্ঞপ্তি পরীক্ষা করার জন্য প্রথমে আপনার লাইব্রেরিতে একটি শো সেভ করুন।</string>
     <string name="settings_notifications_test_title">পরীক্ষামূলক বিজ্ঞপ্তি</string>
     <string name="community_section_title">কমিউনিটি</string>
-    <string name="community_section_description">মোবাইল, টিভি এবং ওয়েব জুড়ে Nuvio তৈরি এবং সমর্থনকারী লোকেদের দেখুন।</string>
-    <string name="community_membership_title">Nuvio সমর্থক মেম্বারশিপ</string>
-    <string name="community_membership_description">Nuvio-কে সাপোর্ট করলে পরিকাঠামো এবং চলমান উন্নয়নের খরচ মেটাতে সাহায্য হয় এবং মূল অভিজ্ঞতা সবার জন্য বিনামূল্যে রাখা যায়।</string>
+    <string name="community_section_description">মোবাইল, টিভি এবং ওয়েব জুড়ে That’s What She Said তৈরি এবং সমর্থনকারী লোকেদের দেখুন।</string>
+    <string name="community_membership_title">That’s What She Said সমর্থক মেম্বারশিপ</string>
+    <string name="community_membership_description">That’s What She Said-কে সাপোর্ট করলে পরিকাঠামো এবং চলমান উন্নয়নের খরচ মেটাতে সাহায্য হয় এবং মূল অভিজ্ঞতা সবার জন্য বিনামূল্যে রাখা যায়।</string>
     <string name="community_view_supporter_membership">সমর্থক মেম্বারশিপ দেখুন</string>
     <string name="community_membership_you_are">আপনি একজন</string>
     <string name="community_membership_thank_you">ধন্যবাদ।</string>
     <string name="community_membership_supporter_since">%1$s থেকে সমর্থক।</string>
     <string name="community_membership_connected_title">Patreon সংযুক্ত আছে</string>
-    <string name="community_membership_connected_description">এই Patreon অ্যাকাউন্টে কোনো সক্রিয় Nuvio স্তর পাওয়া যায়নি। উপলব্ধ বিকল্পগুলো দেখুন বা আপনার Patreon মেম্বারশিপ পরিবর্তন করার পরে রিফ্রেশ করুন।</string>
+    <string name="community_membership_connected_description">এই Patreon অ্যাকাউন্টে কোনো সক্রিয় That’s What She Said স্তর পাওয়া যায়নি। উপলব্ধ বিকল্পগুলো দেখুন বা আপনার Patreon মেম্বারশিপ পরিবর্তন করার পরে রিফ্রেশ করুন।</string>
     <string name="community_membership_manage">মেম্বারশিপ ম্যানেজ করুন</string>
     <string name="community_membership_refresh">রিফ্রেশ</string>
     <string name="community_membership_refreshing">রিফ্রেশ হচ্ছে</string>
@@ -1273,7 +1273,7 @@
     <string name="settings_tracking_nuvio_library_description">আপনার That’s What She Said লাইব্রেরিতে সংরক্ষিত শিরোনাম রাখুন।</string>
     <string name="settings_tracking_trakt_library_description">আপনার Trakt ওয়াচলিস্ট এবং ব্যক্তিগত তালিকা ব্যবহার করুন।</string>
     <string name="settings_tracking_simkl_library_description">আপনার Simkl প্ল্যান-টু-ওয়াচ এবং স্ট্যাটাস তালিকা ব্যবহার করুন।</string>
-    <string name="settings_tracking_nuvio_progress_description">Nuvio Sync দ্বারা সংরক্ষিত অগ্রগতির সাথে আবার শুরু করুন।</string>
+    <string name="settings_tracking_nuvio_progress_description">That’s What She Said দ্বারা সংরক্ষিত অগ্রগতির সাথে আবার শুরু করুন।</string>
     <string name="settings_tracking_trakt_progress_description">Trakt থেকে প্লেব্যাকের অগ্রগতি সহ আবার শুরু করুন।</string>
     <string name="settings_tracking_trakt_progress_required">Trakt যখন ওয়াচ প্রগ্রেস সোর্স হয় তখন পাওয়া যায়</string>
     <string name="settings_tracking_simkl_progress_description">Simkl থেকে প্লেব্যাক অগ্রগতি সহ আবার শুরু করুন।</string>
@@ -1335,7 +1335,7 @@
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
     <string name="trakt_watch_progress_source_nuvio">That’s What She Said সিঙ্ক</string>
     <string name="trakt_watch_progress_trakt_selected">ওয়াচ প্রগ্রেস সোর্স Trakt-এ সেট করা হয়েছে</string>
-    <string name="trakt_watch_progress_nuvio_selected">ওয়াচ প্রগ্রেস সোর্স Nuvio Sync-এ সেট করা হয়েছে</string>
+    <string name="trakt_watch_progress_nuvio_selected">ওয়াচ প্রগ্রেস সোর্স That’s What She Said-এ সেট করা হয়েছে</string>
     <string name="trakt_more_like_this_source_title">'এরকম আরও'-এর সোর্স</string>
     <string name="trakt_more_like_this_source_subtitle">বিস্তারিত পৃষ্ঠাগুলোতে রেকমেন্ডেশন কোথা থেকে আসে তা বাছুন</string>
     <string name="trakt_more_like_this_source_dialog_title">'এরকম আরও'-এর সোর্স</string>

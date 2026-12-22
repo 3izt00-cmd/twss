@@ -123,7 +123,7 @@ fun SubtitleStylePanel(
 
         Text(
             text = stringResource(Res.string.subtitle_reset_appearance),
-            modifier = Modifier.clip(RoundedCornerShape(12.dp))
+            modifier = Modifier.clip(RoundedCornerShape(4.dp))
                 .clickable { onStyleChanged(style.resetAppearance()) }
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             color = Color.White,
@@ -178,7 +178,7 @@ internal fun SubtitleStyleStepper(
         Box(
             modifier = Modifier
                 .widthIn(min = valueWidth)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(4.dp))
                 .background(Color.White.copy(alpha = 0.06f))
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             contentAlignment = Alignment.Center,
@@ -232,7 +232,7 @@ private fun SubtitleStepperButton(
     Box(
         modifier = Modifier
             .size(40.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(4.dp))
             .background(Color.White.copy(alpha = 0.08f))
             .clickable(
                 interactionSource = interactionSource,
@@ -345,7 +345,7 @@ internal fun SubtitleTextAction(
     Box(
         modifier = Modifier
             .alpha(if (enabled) 1f else tokens.opacity.disabled)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(4.dp))
             .background(Color.White.copy(alpha = 0.08f))
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),

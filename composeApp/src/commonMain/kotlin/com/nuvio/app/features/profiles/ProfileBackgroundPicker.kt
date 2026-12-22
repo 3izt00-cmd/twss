@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import com.nuvio.app.core.ui.SignCorner
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
@@ -125,7 +125,7 @@ private fun ProfileBackgroundItem(
     content: @Composable () -> Unit,
 ) {
     val palette = MaterialTheme.themePalette
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(4.dp)
     Column(
         modifier = Modifier
             .width(144.dp)
@@ -152,7 +152,7 @@ private fun ProfileBackgroundItem(
                         .align(Alignment.BottomEnd)
                         .width(24.dp)
                         .height(24.dp)
-                        .clip(CircleShape)
+                        .clip(SignCorner)
                         .background(palette.accentBrush()),
                     contentAlignment = Alignment.Center,
                 ) {

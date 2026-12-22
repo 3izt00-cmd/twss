@@ -1,5 +1,10 @@
 package com.nuvio.app.features.profiles
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
+import com.nuvio.app.core.ui.OfficeFigures
+import com.nuvio.app.core.ui.signFrame
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -12,7 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import com.nuvio.app.core.ui.SignCorner
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Person
@@ -20,7 +25,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
+import com.nuvio.app.core.ui.OfficeSwitch as Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -114,7 +119,12 @@ fun ProfileEditScreen(
         parseHexColor(visibleAvatarItem?.bgColor ?: fallbackColorHex)
     }
 
-    NuvioScreen(modifier = modifier) {
+    NuvioScreen(
+        modifier = modifier
+            .fillMaxSize()
+            .wrapContentWidth(Alignment.CenterHorizontally)
+            .widthIn(max = 860.dp),
+    ) {
         stickyHeader {
             NuvioScreenHeader(
                 title = if (isNew) {
@@ -205,25 +215,14 @@ fun ProfileEditScreen(
             }
         }
 
-        item {
+        if (avatars.isNotEmpty()) item {
             NuvioSurfaceCard {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text(
-                        text = stringResource(Res.string.profile_choose_avatar),
+                        text = selectedAvatarItem?.displayName ?: stringResource(Res.string.profile_choose_avatar),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
-                    Text(
-                        text = selectedAvatarItem?.displayName
-                            ?: if (avatars.isEmpty()) {
-                                stringResource(Res.string.profile_loading_avatars)
-                            } else {
-                                stringResource(Res.string.profile_select_avatar)
-                            },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-
                     AvatarPicker(
                         avatars = avatars,
                         selectedAvatarId = selectedAvatarId.takeIf { customAvatarUrl == null },
@@ -338,7 +337,7 @@ fun ProfileEditScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.12f),
                         contentColor = MaterialTheme.colorScheme.error,
@@ -419,40 +418,19 @@ private fun ProfileIdentityCard(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                val photo = customAvatarUrl ?: selectedAvatar?.let(::avatarImageUrl)
                 Box(
                     modifier = Modifier
-                        .size(88.dp)
-                        .clip(CircleShape)
-                        .background(
-                            if (selectedAvatar != null || customAvatarUrl != null) {
-                                accentColor
-                            } else {
-                                accentColor.copy(alpha = 0.18f)
-                            },
-                        )
-                        .border(
-                            width = 2.dp,
-                            color = if (selectedAvatar == null && customAvatarUrl == null) {
-                                accentColor.copy(alpha = 0.35f)
-                            } else {
-                                Color.Transparent
-                            },
-                            shape = CircleShape,
-                        ),
+                        .size(132.dp)
+                        .signFrame(radius = 6.dp)
+                        .padding(9.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (customAvatarUrl != null) {
+                    if (photo != null) {
                         AsyncImage(
-                            model = customAvatarUrl,
+                            model = photo,
                             contentDescription = name,
-                            modifier = Modifier.size(88.dp).clip(CircleShape),
-                            contentScale = ContentScale.Crop,
-                        )
-                    } else if (selectedAvatar != null) {
-                        AsyncImage(
-                            model = avatarImageUrl(selectedAvatar),
-                            contentDescription = selectedAvatar.displayName,
-                            modifier = Modifier.size(88.dp).clip(CircleShape),
+                            modifier = Modifier.fillMaxSize().background(accentColor),
                             contentScale = ContentScale.Crop,
                         )
                     } else if (name.isNotBlank()) {
@@ -463,12 +441,7 @@ private fun ProfileIdentityCard(
                             fontWeight = FontWeight.Bold,
                         )
                     } else {
-                        Icon(
-                            imageVector = Icons.Rounded.Person,
-                            contentDescription = null,
-                            tint = accentColor,
-                            modifier = Modifier.size(40.dp),
-                        )
+                        OfficeFigures(Modifier.fillMaxSize().padding(10.dp))
                     }
                 }
 
@@ -502,7 +475,7 @@ private fun ProfileIdentityCard(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Text(
+                    if (hasAvatarChoices || customAvatarUrl != null) Text(
                         text = when {
                             customAvatarUrl != null -> stringResource(Res.string.profile_custom_avatar_selected)
                             selectedAvatar != null -> stringResource(

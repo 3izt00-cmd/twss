@@ -64,7 +64,7 @@ internal fun StreamInfoOverlay(
                             model = addonLogo,
                             contentDescription = addonName,
                             contentScale = ContentScale.Fit,
-                            modifier = Modifier.size(32.dp).clip(RoundedCornerShape(6.dp)),
+                            modifier = Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)),
                         )
                         Spacer(Modifier.width(12.dp))
                     }

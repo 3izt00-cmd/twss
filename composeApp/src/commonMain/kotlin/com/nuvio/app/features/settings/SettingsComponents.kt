@@ -1,5 +1,6 @@
 package com.nuvio.app.features.settings
 
+import com.nuvio.app.core.ui.signFrame
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -31,7 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
+import com.nuvio.app.core.ui.OfficeSwitch as Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -85,15 +86,12 @@ private fun SettingsCard(
 ) {
     val tokens = MaterialTheme.nuvio
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = tokens.colors.surface,
+        modifier = modifier.fillMaxWidth().signFrame(radius = 8.dp),
+        color = Color.Transparent,
+        contentColor = tokens.colors.textPrimary,
         shape = tokens.shapes.card,
-        border = BorderStroke(
-            tokens.borders.hairline,
-            tokens.colors.borderSubtle,
-        ),
     ) {
-        Column(content = content)
+        Column(modifier = Modifier.padding(6.dp), content = content)
     }
 }
 
@@ -121,8 +119,6 @@ internal fun Modifier.settingsCardSegment(
     val gap = LocalNuvioListItemSpacing.current ?: tokens.spacing.listGap
     val radius = NuvioTokens.Radius.card
     val surfaceColor = tokens.colors.surface
-    val borderColor = tokens.colors.borderSubtle
-    val borderWidth = tokens.borders.hairline
     val roundTop = isFirst || isLifted
     val roundBottom = isLast || isLifted
     val shape = RoundedCornerShape(
@@ -149,20 +145,12 @@ internal fun Modifier.settingsCardSegment(
             val cornerRadius = radius.toPx()
             val top = if (roundTop) 0f else -2 * cornerRadius
             val bottom = if (roundBottom) size.height else size.height + 2 * cornerRadius
-            val stroke = borderWidth.toPx()
             clipRect {
                 drawRoundRect(
                     color = surfaceColor,
                     topLeft = Offset(0f, top),
                     size = Size(size.width, bottom - top),
                     cornerRadius = CornerRadius(cornerRadius),
-                )
-                drawRoundRect(
-                    color = borderColor,
-                    topLeft = Offset(stroke / 2, top + stroke / 2),
-                    size = Size(size.width - stroke, bottom - top - stroke),
-                    cornerRadius = CornerRadius(cornerRadius),
-                    style = Stroke(stroke),
                 )
             }
         }
@@ -230,9 +218,9 @@ internal fun SettingsSidebarItem(
 ) {
     val tokens = MaterialTheme.nuvio
     val primary = tokens.colors.accent
-    val background = if (selected) primary.copy(alpha = tokens.opacity.hover) else Color.Transparent
-    val iconChip = if (selected) primary.copy(alpha = tokens.opacity.selected) else Color.Transparent
-    val contentColor = if (selected) tokens.colors.textPrimary else tokens.colors.textMuted
+    val background = if (selected) primary else Color.Transparent
+    val iconChip = Color.Transparent
+    val contentColor = if (selected) tokens.colors.onAccent else tokens.colors.textMuted
 
     Row(
         modifier = Modifier
@@ -256,7 +244,7 @@ internal fun SettingsSidebarItem(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = if (selected) primary else contentColor,
+                    tint = contentColor,
                 )
             }
         }
@@ -333,7 +321,7 @@ internal fun SettingsNavigationRow(
             if (icon != null || iconPainter != null) {
                 Surface(
                     modifier = Modifier.size(iconSize),
-                    color = tokens.colors.accent.copy(alpha = tokens.opacity.pressed),
+                    color = tokens.colors.accent,
                     shape = tokens.shapes.compactCard,
                 ) {
                     Row(
@@ -352,7 +340,7 @@ internal fun SettingsNavigationRow(
                             Icon(
                                 imageVector = icon,
                                 contentDescription = null,
-                                tint = tokens.colors.accent,
+                                tint = tokens.colors.onAccent,
                             )
                         }
                     }

@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import com.nuvio.app.core.ui.SignCorner
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Backspace
@@ -194,10 +194,10 @@ private fun PinDot(filled: Boolean, hasError: Boolean) {
                 scaleY = dotScale.value
             }
             .size(16.dp)
-            .clip(CircleShape)
+            .clip(SignCorner)
             .then(
                 if (filled) Modifier.background(color)
-                else Modifier.border(2.dp, color, CircleShape)
+                else Modifier.border(2.dp, color, SignCorner)
             ),
     )
 }
@@ -229,7 +229,7 @@ private fun PinKeypad(
                             Box(
                                 modifier = Modifier
                                     .size(64.dp)
-                                    .clip(CircleShape)
+                                    .clip(SignCorner)
                                     .background(MaterialTheme.colorScheme.surfaceVariant)
                                     .clickable(onClick = onBackspace),
                                 contentAlignment = Alignment.Center,
@@ -246,7 +246,7 @@ private fun PinKeypad(
                             Box(
                                 modifier = Modifier
                                     .size(64.dp)
-                                    .clip(CircleShape)
+                                    .clip(SignCorner)
                                     .background(MaterialTheme.colorScheme.surfaceVariant)
                                     .clickable { onDigit(key) },
                                 contentAlignment = Alignment.Center,

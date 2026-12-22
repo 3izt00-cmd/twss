@@ -33,7 +33,7 @@ fun ProfileBackgroundBackdrop(
     }.collectAsStateWithLifecycle()
     val backgroundCatalog by ProfileBackgroundRepository.catalog.collectAsStateWithLifecycle()
     val profileColor = remember(profile?.avatarColorHex) {
-        profile?.avatarColorHex?.let(::parseHexColor) ?: Color(0xFF1E88E5)
+        profile?.avatarColorHex?.let(::parseHexColor) ?: Color.White
     }
     val backgroundSelection = remember(
         profile?.profileBackgroundId,
@@ -85,7 +85,7 @@ fun ProfileBackgroundBackdrop(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.28f)),
+                        .background(com.nuvio.app.core.ui.SoftShade.copy(alpha = 0.28f)),
                 )
             }
         }

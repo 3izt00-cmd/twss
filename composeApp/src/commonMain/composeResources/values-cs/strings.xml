@@ -786,7 +786,7 @@
     <string name="settings_notifications_test_requires_saved_show">Abyste mohli otestovat oznámení, uložte si nejprve nějaký pořad do knihovny.</string>
     <string name="settings_notifications_test_title">Zkušební oznámení</string>
     <string name="community_section_title">Komunita</string>
-    <string name="community_section_description">Podívejte se na lidi, kteří tvoří a podporují Nuvio na Mobilech, TV a Webu.</string>
+    <string name="community_section_description">Podívejte se na lidi, kteří tvoří a podporují That’s What She Said na Mobilech, TV a Webu.</string>
     <string name="community_donation_progress_title">Tento měsíc za servery a údržbu</string>
     <string name="community_donation_progress_complete">Pokryto. Dodatečná podpora nyní půjde na vývoj.</string>
     <string name="community_donation_progress_remaining">Po dosažení 100% půjde další podpora na vývoj.</string>
@@ -2002,7 +2002,7 @@
     <string name="compose_player_languages">Jazyky</string>
     <string name="compose_settings_page_privacy_policy">Zásady ochrany osobních údajů</string>
     <string name="compose_settings_page_tracking">Sledování</string>
-    <string name="compose_settings_root_privacy_policy_description">Zjistěte, jak Nuvio nakládá s vašimi daty</string>
+    <string name="compose_settings_root_privacy_policy_description">Zjistěte, jak That’s What She Said nakládá s vašimi daty</string>
     <string name="compose_settings_root_tracking_description">Připojte služby pro sledování a vyberte, která bude zdrojem pro Knihovnu a Pokračovat ve sledování.</string>
     <string name="settings_advanced_section_diagnostics">DIAGNOSTIKA</string>
     <string name="settings_advanced_sentry_reports">Hlášení pádů Sentry</string>
@@ -2024,7 +2024,7 @@
     <string name="settings_licenses_attributions_simkl_body">That’s What She Said se připojuje k Simkl kvůli ověření účtu, seznamům ke zhlédnutí, historii sledování, průběhu přehrávání a scrobblingu. Data o sledování filmů, seriálů a anime poskytuje Simkl. That’s What She Said není se Simkl spojeno ani jím podporováno.</string>
     <string name="compose_tracking_list_picker_loading">Načítání seznamů…</string>
     <string name="compose_tracking_list_picker_subtitle">Vyberte, kam tento titul uložit</string>
-    <string name="action_support_nuvio">Podpořit Nuvio</string>
+    <string name="action_support_nuvio">Podpořit That’s What She Said</string>
     <string name="downloads_open_directory">Otevřít složku se staženými soubory</string>
     <string name="downloads_open_directory_failed">Složku se staženými soubory se nepodařilo otevřít</string>
     <string name="settings_appearance_app_icon">Ikona aplikace</string>
@@ -2091,7 +2091,7 @@
     <string name="settings_meta_background_mode_cinematic_description">Zobrazit za stránkou jemně rozmazané pozadí.</string>
     <string name="settings_meta_background_mode_dominant">Dominantní barva</string>
     <string name="settings_meta_background_mode_dominant_description">Přizpůsobit pozadí stránky hlavní barvě obrázku na pozadí.</string>
-    <string name="community_membership_title">Členství podporovatele Nuvio</string>
+    <string name="community_membership_title">Členství podporovatele That’s What She Said</string>
     <string name="community_membership_description">Podpora Nuvia pomáhá pokrýt infrastrukturu a průběžný vývoj a zároveň zachovat základní funkce zdarma pro všechny.</string>
     <string name="community_view_supporter_membership">Zobrazit členství podporovatele</string>
     <string name="community_membership_you_are">Jste</string>
@@ -2126,7 +2126,7 @@
     <string name="settings_tracking_nuvio_library_description">Ukládat tituly do knihovny That’s What She Said.</string>
     <string name="settings_tracking_trakt_library_description">Použít seznam ke zhlédnutí a osobní seznamy ze služby Trakt.</string>
     <string name="settings_tracking_simkl_library_description">Použít seznam Plánuji zhlédnout a stavové seznamy ze Simkl.</string>
-    <string name="settings_tracking_nuvio_progress_description">Pokračovat podle průběhu uloženého službou Nuvio Sync.</string>
+    <string name="settings_tracking_nuvio_progress_description">Pokračovat podle průběhu uloženého službou That’s What She Said.</string>
     <string name="settings_tracking_trakt_progress_description">Pokračovat podle průběhu přehrávání ze služby Trakt.</string>
     <string name="settings_tracking_trakt_progress_required">Dostupné, když je Trakt zdrojem průběhu sledování.</string>
     <string name="settings_tracking_simkl_progress_description">Pokračovat podle průběhu přehrávání ze Simkl.</string>

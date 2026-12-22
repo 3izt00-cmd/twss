@@ -26,10 +26,10 @@ fun Chip(
         modifier = modifier,
         enabled = enabled,
         shape = RoundedCornerShape(NuvioTokens.Radius.md),
-        color = if (selected) tokens.colors.overlaySelected else Color.Transparent,
+        color = if (selected) tokens.colors.accent else Color.Transparent,
         contentColor = when {
             !enabled -> tokens.colors.textDisabled
-            selected -> tokens.colors.textPrimary
+            selected -> tokens.colors.onAccent
             else -> tokens.colors.textMuted
         },
         border = BorderStroke(

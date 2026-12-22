@@ -22,7 +22,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import com.nuvio.app.core.ui.SignCorner
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -170,7 +170,7 @@ private fun CodeSlot(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(lineHeight)
-                .clip(CircleShape)
+                .clip(SignCorner)
                 .background(lineColor),
         )
     }

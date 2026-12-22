@@ -103,6 +103,9 @@ fun rememberNuvioNavBarScrollState(): NuvioNavBarScrollState {
     return androidx.compose.runtime.remember { NuvioNavBarScrollState() }
 }
 
+private val NavBubbleTail = 5.dp
+private val NavBubbleShape = SpeechBubbleShape(BubbleTail.BottomCenter, tail = NavBubbleTail, radius = 12.dp)
+
 /**
  * Floating pill-shaped navigation bar with scroll-responsive labels.
  *
@@ -143,7 +146,7 @@ fun NuvioNavigationBar(
         val pillModifier = Modifier
             .padding(horizontal = horizontalPadding)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(NuvioTokens.Radius.full))
+            .clip(RoundedCornerShape(18.dp))
             .then(
                 if (hazeState != null) {
                     Modifier.hazeEffect(state = hazeState) {
@@ -153,7 +156,7 @@ fun NuvioNavigationBar(
                     Modifier
                 },
             )
-            .background(Color(0xFF1C1C1E).copy(alpha = if (hazeState != null) 0.55f else 0.82f))
+            .background(MaterialTheme.nuvio.colors.background.copy(alpha = if (hazeState != null) 0.88f else 0.97f))
 
         Box(modifier = pillModifier) {
             Row(
@@ -232,7 +235,7 @@ private class NuvioNavigationBarScopeImpl(
         )
         // Selected item gets a pill-shaped highlight using accent at low opacity
         val selectedBgColor by animateColorAsState(
-            targetValue = if (selected) tokens.colors.accent.copy(alpha = NuvioTokens.Opacity.selected)
+            targetValue = if (selected) tokens.colors.surfaceCard
             else Color.Transparent,
             label = "nav_bg_color",
         )
@@ -241,7 +244,7 @@ private class NuvioNavigationBarScopeImpl(
             Column(
                 modifier = modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(NuvioTokens.Radius.full))
+                    .clip(NavBubbleShape)
                     .background(selectedBgColor)
                     .selectable(
                         selected = selected,
@@ -249,7 +252,7 @@ private class NuvioNavigationBarScopeImpl(
                         role = Role.Tab,
                         onClick = onClick,
                     )
-                    .padding(vertical = itemVerticalPadding),
+                    .padding(top = itemVerticalPadding, bottom = itemVerticalPadding + NavBubbleTail),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Icon(
@@ -281,7 +284,7 @@ private class NuvioNavigationBarScopeImpl(
             label = "nav_icon_color",
         )
         val selectedBgColor by animateColorAsState(
-            targetValue = if (selected) tokens.colors.accent.copy(alpha = NuvioTokens.Opacity.selected)
+            targetValue = if (selected) tokens.colors.surfaceCard
             else Color.Transparent,
             label = "nav_bg_color",
         )
@@ -290,7 +293,7 @@ private class NuvioNavigationBarScopeImpl(
             Column(
                 modifier = modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(NuvioTokens.Radius.full))
+                    .clip(NavBubbleShape)
                     .background(selectedBgColor)
                     .selectable(
                         selected = selected,
@@ -298,7 +301,7 @@ private class NuvioNavigationBarScopeImpl(
                         role = Role.Tab,
                         onClick = onClick,
                     )
-                    .padding(vertical = itemVerticalPadding),
+                    .padding(top = itemVerticalPadding, bottom = itemVerticalPadding + NavBubbleTail),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Icon(
@@ -324,7 +327,7 @@ private class NuvioNavigationBarScopeImpl(
     ) {
         val tokens = MaterialTheme.nuvio
         val selectedBgColor by animateColorAsState(
-            targetValue = if (selected) tokens.colors.accent.copy(alpha = NuvioTokens.Opacity.selected)
+            targetValue = if (selected) tokens.colors.surfaceCard
             else Color.Transparent,
             label = "nav_bg_color",
         )
@@ -337,7 +340,7 @@ private class NuvioNavigationBarScopeImpl(
             Column(
                 modifier = modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(NuvioTokens.Radius.full))
+                    .clip(NavBubbleShape)
                     .background(selectedBgColor)
                     .selectable(
                         selected = selected,
@@ -345,7 +348,7 @@ private class NuvioNavigationBarScopeImpl(
                         role = Role.Tab,
                         onClick = onClick,
                     )
-                    .padding(vertical = itemVerticalPadding),
+                    .padding(top = itemVerticalPadding, bottom = itemVerticalPadding + NavBubbleTail),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 if (compactSize) {
@@ -379,7 +382,7 @@ private fun NavItemLabel(
             style = MaterialTheme.typography.labelSmall.copy(
                 fontSize = NuvioTokens.Type.labelXs,
                 lineHeight = NuvioTokens.LineHeight.labelXs,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             ),
             color = iconColor,
             maxLines = 1,

@@ -15,6 +15,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+/** Soft shade laid over pictures and behind dialogs. */
+internal val SoftShade = Color(0xFF1B212B)
+
 object NuvioTokens {
     object Space {
         val none = 0.dp
@@ -49,23 +52,23 @@ object NuvioTokens {
 
     object Radius {
         val none = Space.none
-        val xs = Space.s4
-        val sm = Space.s6
-        val md = Space.s8
-        val lg = Space.s12
+        val xs = Space.s8
+        val sm = Space.s10
+        val md = Space.s12
+        val lg = Space.s16
         val xl = Space.s16
         val xxl = Space.s24
         val full = 999.dp
 
-        val card = xxl
-        val compactCard = xl
-        val sheet = xxl
-        val dialog = Space.s28
-        val button = xl
-        val chip = full
-        val poster = xl
-        val avatar = full
-        val playerPanel = xxl
+        val card = md
+        val compactCard = sm
+        val sheet = lg
+        val dialog = lg
+        val button = sm
+        val chip = xs
+        val poster = xs
+        val avatar = xs
+        val playerPanel = lg
     }
 
     object Border {
@@ -370,22 +373,22 @@ internal fun defaultNuvioThemeTokens(
     amoled: Boolean,
     colorScheme: ColorScheme?,
 ): NuvioThemeTokens {
-    val background = if (amoled) Color.Black else palette.background
-    val textPrimary = Color(0xFFF5F7F8)
-    val textSecondary = Color(0xFFB8BEC5)
-    val textMuted = Color(0xFF969CA3)
+    val background = palette.background
+    val textPrimary = Color(0xFFEEF0F3)
+    val textSecondary = Color(0xFFC0C7D1)
+    val textMuted = Color(0xFFA3ACB9)
     val surface = palette.backgroundElevated
     val surfaceCard = palette.backgroundCard
     val accent = palette.secondary
     val accentStrong = palette.secondaryVariant
-    val borderSubtle = Color.White.copy(alpha = 0.24f)
-    val borderDefault = Color.White.copy(alpha = 0.42f)
-    val overlayScrim = Color.Black.copy(alpha = NuvioTokens.Opacity.overlayMedium)
+    val borderSubtle = Color.White.copy(alpha = 0.05f)
+    val borderDefault = Color.White.copy(alpha = 0.08f)
+    val overlayScrim = SoftShade.copy(alpha = NuvioTokens.Opacity.overlayMedium)
 
     return NuvioThemeTokens(
         colors = NuvioColorTokens(
             background = background,
-            backgroundAmoled = Color.Black,
+            backgroundAmoled = background,
             surface = surface,
             surfaceElevated = surface,
             surfaceCard = surfaceCard,
@@ -405,9 +408,9 @@ internal fun defaultNuvioThemeTokens(
             focusBackground = palette.focusBackground,
             borderSubtle = borderSubtle,
             borderDefault = borderDefault,
-            borderStrong = Color.White.copy(alpha = 0.75f),
-            borderFocus = palette.focusRing,
-            borderSelected = accent.copy(alpha = NuvioTokens.Opacity.strong),
+            borderStrong = Color.White.copy(alpha = 0.06f),
+            borderFocus = palette.focusRing.copy(alpha = 0.35f),
+            borderSelected = accent.copy(alpha = 0.35f),
             success = Color(0xFF66BB6A),
             warning = Color(0xFFFFC857),
             danger = colorScheme?.error ?: Color(0xFFE36A8A),

@@ -778,7 +778,7 @@
     <string name="settings_notifications_test_requires_saved_show">Najprv uložte seriál do knižnice, aby ste mohli testovať oznámenia.</string>
     <string name="settings_notifications_test_title">Testovacie oznámenie</string>
     <string name="community_section_title">Komunita</string>
-    <string name="community_section_description">Pozrite sa na ľudí, ktorí budujú a podporujú Nuvio na Mobile, TV a Webe.</string>
+    <string name="community_section_description">Pozrite sa na ľudí, ktorí budujú a podporujú That’s What She Said na Mobile, TV a Webe.</string>
     <string name="community_donation_progress_title">Server a údržba tohto mesiaca</string>
     <string name="community_donation_progress_complete">Pokryté. Ďalšia podpora ide na vývoj.</string>
     <string name="community_donation_progress_remaining">Po 100 % ide ďalšia podpora na vývoj.</string>
@@ -1017,11 +1017,11 @@
     <string name="trakt_watch_progress_title">Postup sledovania</string>
     <string name="trakt_watch_progress_subtitle">Vyberte, ktorý zdroj postupu sledovania riadi pokračovanie a obnovenie</string>
     <string name="trakt_watch_progress_dialog_title">Postup sledovania</string>
-    <string name="trakt_watch_progress_dialog_subtitle">Vyberte, či má obnovenie a pokračovanie v sledovaní používať Trakt alebo Nuvio Sync, kým Trakt scrobbling zostane aktívny.</string>
+    <string name="trakt_watch_progress_dialog_subtitle">Vyberte, či má obnovenie a pokračovanie v sledovaní používať Trakt alebo That’s What She Said, kým Trakt scrobbling zostane aktívny.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
+    <string name="trakt_watch_progress_source_nuvio">That’s What She Said</string>
     <string name="trakt_watch_progress_trakt_selected">Zdroj postupu sledovania nastavený na Trakt</string>
-    <string name="trakt_watch_progress_nuvio_selected">Zdroj postupu sledovania nastavený na Nuvio Sync</string>
+    <string name="trakt_watch_progress_nuvio_selected">Zdroj postupu sledovania nastavený na That’s What She Said</string>
     <string name="trakt_more_like_this_source_title">Zdroj Podobné tituly</string>
     <string name="trakt_more_like_this_source_subtitle">Vyberte, odkiaľ pochádzajú odporúčania na stránkach detailov</string>
     <string name="trakt_more_like_this_source_dialog_title">Zdroj Podobné tituly</string>
@@ -1928,7 +1928,7 @@
     <string name="streams_loading_skip_segments">Načítavajú sa segmenty preskočenia…</string>
     <string name="compose_player_languages">Jazyky</string>
     <string name="compose_settings_page_privacy_policy">Zásady ochrany osobných údajov</string>
-    <string name="compose_settings_root_privacy_policy_description">Zistite, ako Nuvio spracováva vaše údaje</string>
+    <string name="compose_settings_root_privacy_policy_description">Zistite, ako That’s What She Said spracováva vaše údaje</string>
     <string name="settings_advanced_section_diagnostics">DIAGNOSTIKA</string>
     <string name="settings_advanced_sentry_reports">Hlásenia o pádoch (Sentry)</string>
     <string name="settings_advanced_sentry_reports_subtitle">Odosielať hlásenia o pádoch a zamrznutiach (ANR) s bezpečným kontextom. Predvolene zapnuté.</string>
@@ -2076,7 +2076,7 @@
     <string name="settings_tracking_nuvio_library_description">Ponechať uložené tituly vo vašej knižnici That’s What She Said.</string>
     <string name="settings_tracking_trakt_library_description">Používať váš zoznam sledovania a osobné zoznamy Trakt.</string>
     <string name="settings_tracking_simkl_library_description">Používať váš zoznam Chystám sa pozerať a stavové zoznamy Simkl.</string>
-    <string name="settings_tracking_nuvio_progress_description">Pokračovať s priebehom uloženým pomocou Nuvio Sync.</string>
+    <string name="settings_tracking_nuvio_progress_description">Pokračovať s priebehom uloženým pomocou That’s What She Said.</string>
     <string name="settings_tracking_trakt_progress_description">Pokračovať s priebehom prehrávania zo služby Trakt.</string>
     <string name="settings_tracking_simkl_progress_description">Pokračovať s priebehom prehrávania zo služby Simkl.</string>
     <string name="settings_tracking_tmdb_recommendations_description">Používať odporúčania TMDB na stránkach detailov.</string>
@@ -2258,7 +2258,7 @@
     <string name="settings_licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="settings_licenses_attributions_haze_body">Používa sa na efekty rozostrenia pozadia. Vytvoril Chris Banes.</string>
     <string name="settings_licenses_attributions_haze_license">Licencované pod Apache License, Verzia 2.0.</string>
-    <string name="action_support_nuvio">Podporiť Nuvio</string>
+    <string name="action_support_nuvio">Podporiť That’s What She Said</string>
     <string name="settings_appearance_app_icon">Ikona aplikácie</string>
     <string name="settings_appearance_app_icon_arctic_blue">Arktická modrá</string>
     <string name="settings_appearance_app_icon_android_confirmation_message">Zmena na %1$s zatvorí aplikáciu That’s What She Said. Ťuknutím na OK pokračujte.</string>
@@ -2299,8 +2299,8 @@
     <string name="settings_stream_background_description">Vyberte pozadie pre obrazovku streamov.</string>
     <string name="settings_meta_poster_transition">Prechod plagátu</string>
     <string name="settings_meta_poster_transition_description">Pri otváraní detailov zväčšiť a rozostriť plagát.</string>
-    <string name="community_membership_title">Členstvo podporovateľa Nuvio</string>
-    <string name="community_membership_description">Podpora aplikácie Nuvio pomáha pokrývať náklady na infraštruktúru a nepretržitý vývoj, pričom základné funkcie ostávajú pre všetkých zadarmo.</string>
+    <string name="community_membership_title">Členstvo podporovateľa That’s What She Said</string>
+    <string name="community_membership_description">Podpora aplikácie That’s What She Said pomáha pokrývať náklady na infraštruktúru a nepretržitý vývoj, pričom základné funkcie ostávajú pre všetkých zadarmo.</string>
     <string name="community_view_supporter_membership">Zobraziť členstvo podporovateľa</string>
     <string name="community_membership_you_are">Ste</string>
     <string name="community_membership_thank_you">Ďakujeme.</string>

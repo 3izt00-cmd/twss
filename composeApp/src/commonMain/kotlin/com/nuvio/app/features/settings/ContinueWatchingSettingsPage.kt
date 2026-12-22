@@ -309,7 +309,7 @@ private fun ContinueWatchingStyleOption(
         } else {
             MaterialTheme.colorScheme.surface
         },
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(4.dp),
     ) {
         Column(
             modifier = Modifier

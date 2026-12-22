@@ -1,5 +1,8 @@
 package com.nuvio.app.features.downloads
 
+import com.nuvio.app.core.ui.OfficeFigures
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -389,21 +392,7 @@ private fun DownloadsEmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8),
     ) {
-        Box(
-            modifier = Modifier
-                .padding(bottom = NuvioTokens.Space.s8)
-                .size(NuvioTokens.Space.s64)
-                .clip(tokens.shapes.avatar)
-                .background(tokens.colors.surfaceCard),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Download,
-                contentDescription = null,
-                tint = tokens.colors.textMuted,
-                modifier = Modifier.size(NuvioTokens.Icon.xl),
-            )
-        }
+        OfficeFigures(Modifier.fillMaxWidth().height(230.dp))
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,

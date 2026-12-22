@@ -50,6 +50,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -729,7 +730,7 @@ private fun CloudLibrarySearchField(
         onValueChange = onQueryChange,
         modifier = modifier.fillMaxWidth(),
         singleLine = true,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(4.dp),
         placeholder = { Text(stringResource(Res.string.cloud_library_search_label)) },
         leadingIcon = {
             Icon(
@@ -894,11 +895,11 @@ private fun LibraryChip(
     val colorScheme = MaterialTheme.colorScheme
     Surface(
         modifier = Modifier
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(10.dp))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
-        color = if (selected) colorScheme.primaryContainer else colorScheme.surfaceContainerLow,
-        border = if (selected) BorderStroke(1.dp, colorScheme.primary.copy(alpha = 0.45f)) else null,
+        shape = RoundedCornerShape(10.dp),
+        color = if (selected) colorScheme.surfaceVariant else Color.Transparent,
+        border = null,
     ) {
         Text(
             text = label,
@@ -908,7 +909,7 @@ private fun LibraryChip(
             style = MaterialTheme.typography.labelMedium,
             color = when {
                 error -> colorScheme.error
-                selected -> colorScheme.onPrimaryContainer
+                selected -> colorScheme.primary
                 else -> colorScheme.onSurfaceVariant
             },
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
@@ -1195,8 +1196,8 @@ private fun CloudLibrarySkeletonToolbar(
             modifier = Modifier.weight(1f),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            SkeletonBlock(width = 112.dp, height = 36.dp, cornerRadius = 12.dp)
-            SkeletonBlock(width = 92.dp, height = 36.dp, cornerRadius = 12.dp)
+            SkeletonBlock(width = 112.dp, height = 36.dp, cornerRadius = 4.dp)
+            SkeletonBlock(width = 92.dp, height = 36.dp, cornerRadius = 4.dp)
         }
     }
 }
@@ -1243,7 +1244,7 @@ private fun CloudLibrarySkeletonRow(
                         cornerRadius = 6.dp,
                     )
                 }
-                SkeletonBlock(width = 48.dp, height = 48.dp, cornerRadius = 24.dp)
+                SkeletonBlock(width = 48.dp, height = 48.dp, cornerRadius = 8.dp)
             }
         }
     }

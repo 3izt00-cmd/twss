@@ -393,7 +393,7 @@ private fun ImportDialog(
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { onConfirm() }),
             maxLines = 10,
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(4.dp),
             textStyle = MaterialTheme.typography.bodyLarge.copy(
                 color = MaterialTheme.colorScheme.onSurface,
             ),

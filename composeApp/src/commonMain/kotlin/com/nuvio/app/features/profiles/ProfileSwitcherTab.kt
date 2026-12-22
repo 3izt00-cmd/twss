@@ -1,5 +1,6 @@
 package com.nuvio.app.features.profiles
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -772,7 +773,7 @@ fun ActiveProfileMiniAvatar(
     val borderColor = if (selected) {
         tokens.colors.borderSelected
     } else {
-        avatarColor.copy(alpha = 0.5f)
+        Color.Transparent
     }
 
     Box(

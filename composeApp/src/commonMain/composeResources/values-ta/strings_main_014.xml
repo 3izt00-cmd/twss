@@ -32,7 +32,7 @@
     <string name="settings_tracking_nuvio_library_description">சேமித்த தலைப்புகளை உங்கள் That’s What She Said நூலகத்தில் வைத்திருக்கவும்.</string>
     <string name="settings_tracking_trakt_library_description">உங்கள் Trakt பார்க்கும் பட்டியல் மற்றும் தனிப்பட்ட பட்டியல்களைப் பயன்படுத்தவும்.</string>
     <string name="settings_tracking_simkl_library_description">உங்கள் Simkl பின்னர் பார்க்கும் திட்டம் மற்றும் நிலைப் பட்டியல்களைப் பயன்படுத்தவும்.</string>
-    <string name="settings_tracking_nuvio_progress_description">Nuvio Sync சேமித்த முன்னேற்றத்திலிருந்து தொடரவும்.</string>
+    <string name="settings_tracking_nuvio_progress_description">That’s What She Said சேமித்த முன்னேற்றத்திலிருந்து தொடரவும்.</string>
     <string name="settings_tracking_trakt_progress_description">Trakt-இன் பிளேபேக் முன்னேற்றத்திலிருந்து தொடரவும்.</string>
     <string name="settings_tracking_trakt_progress_required">பார்வை முன்னேற்ற ஆதாரமாக Trakt தேர்ந்தெடுக்கப்பட்டால் கிடைக்கும்</string>
     <string name="settings_tracking_simkl_progress_description">Simkl-இன் பிளேபேக் முன்னேற்றத்திலிருந்து தொடரவும்.</string>
@@ -95,9 +95,9 @@
     <string name="trakt_watch_progress_title">பார்வை முன்னேற்றம்</string>
     <string name="trakt_watch_progress_subtitle">தொடர்வதற்கும் தொடர்ந்து பார்ப்பதற்கும் எந்த முன்னேற்ற ஆதாரம் பயன்படுத்தப்பட வேண்டும் என்பதைத் தேர்ந்தெடுக்கவும்</string>
     <string name="trakt_watch_progress_dialog_title">பார்வை முன்னேற்றம்</string>
-    <string name="trakt_watch_progress_dialog_subtitle">Trakt scrobbling செயலில் இருக்கும்போது, தொடர்வதற்கும் தொடர்ந்து பார்ப்பதற்கும் Trakt அல்லது Nuvio Sync பயன்படுத்த வேண்டுமா என்பதைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="trakt_watch_progress_dialog_subtitle">Trakt scrobbling செயலில் இருக்கும்போது, தொடர்வதற்கும் தொடர்ந்து பார்ப்பதற்கும் Trakt அல்லது That’s What She Said பயன்படுத்த வேண்டுமா என்பதைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
+    <string name="trakt_watch_progress_source_nuvio">That’s What She Said</string>
     <string name="trakt_watch_progress_trakt_selected">பார்வை முன்னேற்ற ஆதாரம் Trakt-ஆக அமைக்கப்பட்டது</string>
-    <string name="trakt_watch_progress_nuvio_selected">பார்வை முன்னேற்ற ஆதாரம் Nuvio Sync-ஆக அமைக்கப்பட்டது</string>
+    <string name="trakt_watch_progress_nuvio_selected">பார்வை முன்னேற்ற ஆதாரம் That’s What She Said-ஆக அமைக்கப்பட்டது</string>
 </resources>

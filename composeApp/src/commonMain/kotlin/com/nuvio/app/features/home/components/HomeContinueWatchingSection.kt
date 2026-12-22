@@ -410,7 +410,7 @@ fun ContinueWatchingStylePreview(
 
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(4.dp))
             .background(backgroundColor)
             .padding(horizontal = 12.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -430,7 +430,7 @@ private fun CardStylePreview() {
         modifier = Modifier
             .width(100.dp)
             .height(56.dp)
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)),
     ) {
         Box(
@@ -483,7 +483,7 @@ private fun CardStylePreview() {
                 .padding(horizontal = 5.dp, vertical = 3.dp)
                 .fillMaxWidth(),
             height = 3.dp,
-            trackColor = Color.Black.copy(alpha = 0.30f),
+            trackColor = com.nuvio.app.core.ui.SoftShade.copy(alpha = 0.30f),
         )
     }
 }
@@ -494,7 +494,7 @@ private fun WideCardPreview() {
         modifier = Modifier
             .width(100.dp)
             .height(60.dp)
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f)),
     ) {
         Box(
@@ -840,7 +840,7 @@ private fun ContinueWatchingCard(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(999.dp))
                     .height(cardMetrics.progressHeight)
-                    .background(Color.Black.copy(alpha = 0.30f)),
+                    .background(com.nuvio.app.core.ui.SoftShade.copy(alpha = 0.30f)),
             ) {
                 Box(
                     modifier = Modifier
@@ -909,7 +909,7 @@ private fun ContinueWatchingWideCard(
             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.92f))
             .border(
                 width = 1.5.dp,
-                color = Color.White.copy(alpha = 0.15f),
+                color = Color.Transparent,
                 shape = RoundedCornerShape(cornerRadius),
             )
             .combinedClickable(

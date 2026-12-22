@@ -27,7 +27,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 
-private val MenuShape = RoundedCornerShape(NuvioTokens.Space.s20)
+private val MenuShape = RoundedCornerShape(NuvioTokens.Radius.sm)
 
 private val MenuMinWidth = 180.dp
 
@@ -46,10 +46,10 @@ fun Menu(
         modifier = modifier.widthIn(min = MenuMinWidth),
         offset = offset,
         shape = MenuShape,
-        containerColor = tokens.colors.surfacePopover,
+        containerColor = tokens.colors.surfaceCard,
         tonalElevation = tokens.elevation.flat,
         shadowElevation = tokens.elevation.overlay,
-        border = BorderStroke(tokens.borders.thin, SurfaceEdge),
+        border = BorderStroke(NuvioTokens.Border.thin, tokens.colors.borderSubtle),
         content = content,
     )
 }

@@ -39,7 +39,7 @@ internal fun SubtitleAppearanceSettings(
         Column(
             Modifier.fillMaxWidth().background(
                 Brush.linearGradient(listOf(Color(0xFF182A35), Color(0xFF53646B), Color(0xFF1C2934))),
-                RoundedCornerShape(16.dp),
+                RoundedCornerShape(10.dp),
             ).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {

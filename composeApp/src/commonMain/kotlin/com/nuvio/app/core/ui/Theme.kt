@@ -1,5 +1,7 @@
 package com.nuvio.app.core.ui
 
+import nuvio.composeapp.generated.resources.zilla_slab_bold
+import nuvio.composeapp.generated.resources.zilla_slab_semibold
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
@@ -48,16 +50,34 @@ private fun buildColorScheme(palette: ThemeColorPalette, amoled: Boolean = false
     onPrimaryContainer = contentColorFor(palette.focusBackground),
     secondary = palette.secondaryVariant,
     onSecondary = palette.onSecondaryVariant,
-    background = if (amoled) Color.Black else palette.background,
-    onBackground = Color(0xFFF5F7F8),
+    background = palette.background,
+    onBackground = Color(0xFFEEF0F3),
     surface = palette.backgroundElevated,
-    onSurface = Color(0xFFF5F7F8),
+    onSurface = Color(0xFFEEF0F3),
     surfaceVariant = palette.backgroundCard,
-    onSurfaceVariant = Color(0xFF969CA3),
-    outline = Color.White.copy(alpha = 0.42f),
+    onSurfaceVariant = Color(0xFFA3ACB9),
+    outline = Color.White.copy(alpha = 0.08f),
+    outlineVariant = Color.White.copy(alpha = 0.05f),
+    surfaceTint = Color.Transparent,
+    surfaceBright = palette.backgroundCard,
+    surfaceDim = palette.background,
+    surfaceContainerLowest = palette.background,
+    surfaceContainerLow = palette.backgroundElevated,
+    surfaceContainer = palette.backgroundElevated,
+    surfaceContainerHigh = palette.backgroundCard,
+    surfaceContainerHighest = palette.backgroundCard,
+    secondaryContainer = palette.backgroundCard,
+    onSecondaryContainer = Color(0xFFEEF0F3),
     error = Color(0xFFE36A8A),
     onError = Color(0xFFFCE5EC),
 )
+
+private val SignFont: FontFamily
+    @Composable
+    get() = FontFamily(
+        Font(Res.font.zilla_slab_bold, FontWeight.Bold, FontStyle.Normal),
+        Font(Res.font.zilla_slab_semibold, FontWeight.SemiBold, FontStyle.Normal),
+    )
 
 private val JetBrainsSans: FontFamily
     @Composable
@@ -71,27 +91,39 @@ private val NuvioTypography: Typography
     @Composable
     get() = Typography(
         displayLarge = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = SignFont,
             fontSize = NuvioTokens.Type.pageDisplay,
             lineHeight = NuvioTokens.LineHeight.pageDisplay,
             fontWeight = FontWeight.Bold,
             letterSpacing = NuvioTokens.LetterSpacing.pageDisplay,
         ),
         headlineLarge = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = SignFont,
             fontSize = NuvioTokens.Type.headline,
             lineHeight = NuvioTokens.LineHeight.headline,
             fontWeight = FontWeight.SemiBold,
             letterSpacing = NuvioTokens.LetterSpacing.headline,
         ),
         titleLarge = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = SignFont,
             fontSize = NuvioTokens.Type.titleSm,
             lineHeight = NuvioTokens.LineHeight.materialTitleLarge,
             fontWeight = FontWeight.SemiBold,
         ),
+        displaySmall = TextStyle(
+            fontFamily = SignFont,
+            fontSize = NuvioTokens.Type.displaySm,
+            lineHeight = NuvioTokens.LineHeight.displaySm,
+            fontWeight = FontWeight.Bold,
+        ),
+        titleSmall = TextStyle(
+            fontFamily = SignFont,
+            fontSize = NuvioTokens.Type.bodyApp,
+            lineHeight = NuvioTokens.LineHeight.bodyMd,
+            fontWeight = FontWeight.Bold,
+        ),
         titleMedium = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = SignFont,
             fontSize = NuvioTokens.Type.bodyLg,
             lineHeight = NuvioTokens.LineHeight.bodyMd,
             fontWeight = FontWeight.SemiBold,
@@ -157,31 +189,31 @@ private val NuvioTypeTokens: NuvioTypeScale
             fontWeight = FontWeight.Normal,
         ),
         titleSm = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = SignFont,
             fontSize = NuvioTokens.Type.titleSm,
             lineHeight = NuvioTokens.LineHeight.titleSm,
             fontWeight = FontWeight.SemiBold,
         ),
         titleMd = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = SignFont,
             fontSize = NuvioTokens.Type.titleMd,
             lineHeight = NuvioTokens.LineHeight.titleMd,
             fontWeight = FontWeight.SemiBold,
         ),
         titleLg = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = SignFont,
             fontSize = NuvioTokens.Type.titleLg,
             lineHeight = NuvioTokens.LineHeight.titleLg,
             fontWeight = FontWeight.SemiBold,
         ),
         displaySm = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = SignFont,
             fontSize = NuvioTokens.Type.displaySm,
             lineHeight = NuvioTokens.LineHeight.displaySm,
             fontWeight = FontWeight.Bold,
         ),
         displayMd = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = SignFont,
             fontSize = NuvioTokens.Type.displayMd,
             lineHeight = NuvioTokens.LineHeight.displayMd,
             fontWeight = FontWeight.Bold,

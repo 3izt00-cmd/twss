@@ -11,9 +11,9 @@ data class ThemeColorPalette(
     val onSecondaryVariant: Color = Color.White,
     val focusRing: Color,
     val focusBackground: Color,
-    val background: Color = Color(0xFF0D0D0D),
-    val backgroundElevated: Color = Color(0xFF1A1A1A),
-    val backgroundCard: Color = Color(0xFF242424),
+    val background: Color = Color(0xFF232A35),
+    val backgroundElevated: Color = Color(0xFF2B3340),
+    val backgroundCard: Color = Color(0xFF323B49),
 )
 
 object ThemeColors {
@@ -33,9 +33,9 @@ object ThemeColors {
         onSecondaryVariant = Color.White,
         focusRing = Color(0xFFFFD45C),
         focusBackground = Color(0xFF3D2D1A),
-        background = Color(0xFF0F0E0B),
-        backgroundElevated = Color(0xFF1D1A14),
-        backgroundCard = Color(0xFF262116),
+        background = Color(0xFF232A35),
+        backgroundElevated = Color(0xFF2B3340),
+        backgroundCard = Color(0xFF323B49),
     )
 
     val Jade = ThemeColorPalette(
@@ -47,9 +47,9 @@ object ThemeColors {
         onSecondaryVariant = Color(0xFF111111),
         focusRing = Color(0xFF7BF08D),
         focusBackground = Color(0xFF153A2C),
-        background = Color(0xFF0B0F0D),
-        backgroundElevated = Color(0xFF141D18),
-        backgroundCard = Color(0xFF16251D),
+        background = Color(0xFF232A35),
+        backgroundElevated = Color(0xFF2B3340),
+        backgroundCard = Color(0xFF323B49),
     )
 
     val RoseGold = ThemeColorPalette(
@@ -61,9 +61,9 @@ object ThemeColors {
         onSecondaryVariant = Color.White,
         focusRing = Color(0xFFFFB37A),
         focusBackground = Color(0xFF442037),
-        background = Color(0xFF100C0F),
-        backgroundElevated = Color(0xFF1F161D),
-        backgroundCard = Color(0xFF281A24),
+        background = Color(0xFF232A35),
+        backgroundElevated = Color(0xFF2B3340),
+        backgroundCard = Color(0xFF323B49),
     )
 
     val ArcticBlue = ThemeColorPalette(
@@ -75,9 +75,9 @@ object ThemeColors {
         onSecondaryVariant = Color.White,
         focusRing = Color(0xFF4DE3FF),
         focusBackground = Color(0xFF172844),
-        background = Color(0xFF0B0E14),
-        backgroundElevated = Color(0xFF141A24),
-        backgroundCard = Color(0xFF161E2A),
+        background = Color(0xFF232A35),
+        backgroundElevated = Color(0xFF2B3340),
+        backgroundCard = Color(0xFF323B49),
     )
 
     val Graphite = ThemeColorPalette(
@@ -89,9 +89,9 @@ object ThemeColors {
         onSecondaryVariant = Color(0xFFFFFFFF),
         focusRing = Color(0xFFF3F5F7),
         focusBackground = Color(0xFF30343A),
-        background = Color(0xFF0C0D0F),
-        backgroundElevated = Color(0xFF17191D),
-        backgroundCard = Color(0xFF20242A),
+        background = Color(0xFF232A35),
+        backgroundElevated = Color(0xFF2B3340),
+        backgroundCard = Color(0xFF323B49),
     )
 
     val Crimson = ThemeColorPalette(
@@ -100,9 +100,9 @@ object ThemeColors {
         nativeAccentHex = "#E53935",
         focusRing = Color(0xFFFF5252),
         focusBackground = Color(0xFF3D1A1A),
-        background = Color(0xFF0D0D0D),
-        backgroundElevated = Color(0xFF1A1A1A),
-        backgroundCard = Color(0xFF241A1A),
+        background = Color(0xFF232A35),
+        backgroundElevated = Color(0xFF2B3340),
+        backgroundCard = Color(0xFF323B49),
     )
 
     val Ocean = ThemeColorPalette(
@@ -111,9 +111,9 @@ object ThemeColors {
         nativeAccentHex = "#1E88E5",
         focusRing = Color(0xFF42A5F5),
         focusBackground = Color(0xFF1A2D3D),
-        background = Color(0xFF0D0D0F),
-        backgroundElevated = Color(0xFF1A1A1E),
-        backgroundCard = Color(0xFF1A1F24),
+        background = Color(0xFF232A35),
+        backgroundElevated = Color(0xFF2B3340),
+        backgroundCard = Color(0xFF323B49),
     )
 
     val Violet = ThemeColorPalette(
@@ -122,9 +122,9 @@ object ThemeColors {
         nativeAccentHex = "#8E24AA",
         focusRing = Color(0xFFAB47BC),
         focusBackground = Color(0xFF2D1A3D),
-        background = Color(0xFF0D0D0F),
-        backgroundElevated = Color(0xFF1A1A1E),
-        backgroundCard = Color(0xFF1F1A24),
+        background = Color(0xFF232A35),
+        backgroundElevated = Color(0xFF2B3340),
+        backgroundCard = Color(0xFF323B49),
     )
 
     val Emerald = ThemeColorPalette(
@@ -133,9 +133,9 @@ object ThemeColors {
         nativeAccentHex = "#43A047",
         focusRing = Color(0xFF66BB6A),
         focusBackground = Color(0xFF1A3D1E),
-        background = Color(0xFF0D0D0D),
-        backgroundElevated = Color(0xFF1A1A1A),
-        backgroundCard = Color(0xFF1A241A),
+        background = Color(0xFF232A35),
+        backgroundElevated = Color(0xFF2B3340),
+        backgroundCard = Color(0xFF323B49),
     )
 
     val Amber = ThemeColorPalette(
@@ -144,9 +144,9 @@ object ThemeColors {
         nativeAccentHex = "#FB8C00",
         focusRing = Color(0xFFFFA726),
         focusBackground = Color(0xFF3D2D1A),
-        background = Color(0xFF0F0D0D),
-        backgroundElevated = Color(0xFF1E1A1A),
-        backgroundCard = Color(0xFF24201A),
+        background = Color(0xFF232A35),
+        backgroundElevated = Color(0xFF2B3340),
+        backgroundCard = Color(0xFF323B49),
     )
 
     val Rose = ThemeColorPalette(
@@ -155,23 +155,23 @@ object ThemeColors {
         nativeAccentHex = "#D81B60",
         focusRing = Color(0xFFEC407A),
         focusBackground = Color(0xFF3D1A2D),
-        background = Color(0xFF0D0D0D),
-        backgroundElevated = Color(0xFF1A1A1A),
-        backgroundCard = Color(0xFF241A1F),
+        background = Color(0xFF232A35),
+        backgroundElevated = Color(0xFF2B3340),
+        backgroundCard = Color(0xFF323B49),
     )
 
     // Default look: the office sign from the logo
     val White = ThemeColorPalette(
-        secondary = Color(0xFFFFFFFF),
-        secondaryVariant = Color(0xFFD9D9D9),
-        nativeAccentHex = "#FFFFFF",
-        onSecondary = Color(0xFF000000),
-        onSecondaryVariant = Color(0xFF000000),
-        focusRing = Color(0xFFFFFFFF),
-        focusBackground = Color(0xFF2E2E2E),
-        background = Color(0xFF000000),
-        backgroundElevated = Color(0xFF101010),
-        backgroundCard = Color(0xFF1A1A1A),
+        secondary = Color(0xFFE8DCC4),
+        secondaryVariant = Color(0xFFD3C5A9),
+        nativeAccentHex = "#E8DCC4",
+        onSecondary = Color(0xFF232A35),
+        onSecondaryVariant = Color(0xFF232A35),
+        focusRing = Color(0xFFE8DCC4),
+        focusBackground = Color(0xFF3A4454),
+        background = Color(0xFF232A35),
+        backgroundElevated = Color(0xFF2B3340),
+        backgroundCard = Color(0xFF323B49),
     )
 
     fun getColorPalette(

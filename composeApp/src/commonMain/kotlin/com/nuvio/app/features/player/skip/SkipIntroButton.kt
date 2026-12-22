@@ -161,7 +161,7 @@ fun SkipIntroButton(
             transitionSpec = { tween(if (targetState == EnterExitState.Visible) 300 else 200) },
             label = "skip_intro_alpha",
         ) { state -> if (state == EnterExitState.Visible) 1f else 0f }
-        val shape = RoundedCornerShape(16.dp)
+        val shape = RoundedCornerShape(10.dp)
         Column(
             modifier = Modifier
                 .width(IntrinsicSize.Max)

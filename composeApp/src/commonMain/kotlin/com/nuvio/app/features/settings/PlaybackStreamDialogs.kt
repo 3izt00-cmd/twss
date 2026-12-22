@@ -280,7 +280,7 @@ internal fun StreamAutoPlayRegexDialog(
                         regex = pattern
                         regexError = null
                     },
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(10.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                 ) {
                     Text(
@@ -295,7 +295,7 @@ internal fun StreamAutoPlayRegexDialog(
 
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(4.dp),
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
             border = BorderStroke(
                 1.dp,

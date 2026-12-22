@@ -269,7 +269,7 @@ fun NuvioPosterZoomActionOverlay(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
-                    Color.Black.copy(alpha = 0.45f * scrim.value.coerceIn(0f, 1f)),
+                    com.nuvio.app.core.ui.SoftShade.copy(alpha = 0.45f * scrim.value.coerceIn(0f, 1f)),
                 ),
         )
 

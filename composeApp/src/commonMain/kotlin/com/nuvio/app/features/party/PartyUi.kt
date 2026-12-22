@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import com.nuvio.app.core.ui.SignCorner
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.Icon
@@ -116,7 +116,7 @@ internal fun PartyAvatar(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(CircleShape)
+                .clip(SignCorner)
                 .background(color?.let(::parseHexColor) ?: tokens.colors.surfaceCard),
             contentAlignment = Alignment.Center,
         ) {
@@ -170,25 +170,25 @@ private fun PresenceDot(
                         scaleY = 1f + pulse
                         alpha = 1f - pulse
                     }
-                    .clip(CircleShape)
+                    .clip(SignCorner)
                     .background(tokens.colors.accent),
             )
         }
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(CircleShape)
+                .clip(SignCorner)
                 .background(ringColor),
         )
         Box(
             modifier = Modifier
                 .fillMaxSize(0.62f)
-                .clip(CircleShape)
+                .clip(SignCorner)
                 .then(
                     when (state) {
                         PartyPresenceState.Watching, PartyPresenceState.Busy -> Modifier.background(tokens.colors.accent)
                         PartyPresenceState.Away -> Modifier.background(tokens.colors.textMuted)
-                        PartyPresenceState.Offline -> Modifier.border(1.5.dp, tokens.colors.textMuted, CircleShape)
+                        PartyPresenceState.Offline -> Modifier.border(1.5.dp, tokens.colors.textMuted, SignCorner)
                     },
                 ),
         )
@@ -220,7 +220,7 @@ internal fun AvatarStack(
                 Box(
                     modifier = Modifier
                         .size(size)
-                        .clip(CircleShape)
+                        .clip(SignCorner)
                         .background(MaterialTheme.nuvio.colors.surfaceCard),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -260,7 +260,7 @@ private fun StackSlot(
                 scaleX = scale.value
                 scaleY = scale.value
             }
-            .border(2.dp, ringColor, CircleShape),
+            .border(2.dp, ringColor, SignCorner),
     ) {
         content()
     }

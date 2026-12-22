@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import com.nuvio.app.core.ui.SignCorner
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -280,7 +280,7 @@ private fun AppIconChoice(
                             .align(Alignment.TopEnd)
                             .padding(5.dp)
                             .size(24.dp),
-                        shape = CircleShape,
+                        shape = SignCorner,
                         color = tokens.colors.accent,
                     ) {
                         Box(contentAlignment = Alignment.Center) {

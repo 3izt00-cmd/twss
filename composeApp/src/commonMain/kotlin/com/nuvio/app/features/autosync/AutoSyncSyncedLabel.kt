@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import com.nuvio.app.core.ui.SignCorner
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
@@ -224,7 +224,7 @@ internal fun AutoSyncStatusIndicator(subtitleUrl: String?, modifier: Modifier = 
         Box(
             modifier = Modifier
                 .size(16.dp)
-                .background(color.copy(alpha = 0.18f), CircleShape),
+                .background(color.copy(alpha = 0.18f), SignCorner),
             contentAlignment = Alignment.Center,
         ) {
             if (state == AutoSyncState.IN_PROGRESS) {

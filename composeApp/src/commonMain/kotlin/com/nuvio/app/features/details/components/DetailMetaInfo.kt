@@ -329,7 +329,7 @@ internal fun DetailHeroMetaBadge(
     }
 }
 
-internal val MetaBadgeShape = RoundedCornerShape(6.dp)
+internal val MetaBadgeShape = RoundedCornerShape(10.dp)
 internal val MetaBadgePadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
 
 @Composable

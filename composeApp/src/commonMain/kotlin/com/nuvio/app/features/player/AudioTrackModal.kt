@@ -385,7 +385,7 @@ private fun AudioChip(
 
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(4.dp))
             .background(if (checked) tokens.colors.accent else Color.White.copy(alpha = 0.08f))
             .then(interaction)
             .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -478,7 +478,7 @@ private fun AudioTrackRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(4.dp))
             .background(if (isSelected) tokens.colors.accent else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),

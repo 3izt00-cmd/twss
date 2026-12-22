@@ -4,7 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import com.nuvio.app.features.party.OwnSeek
 import com.nuvio.app.features.party.PartyMember
 import com.nuvio.app.features.party.AvatarStack
-import androidx.compose.foundation.shape.CircleShape
+import com.nuvio.app.core.ui.SignCorner
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.slideInVertically
@@ -621,7 +621,7 @@ private fun PartyStatusPill(
     ) {
         Row(
             modifier = Modifier
-                .clip(CircleShape)
+                .clip(SignCorner)
                 .clickable(onClick = onClick)
                 .animateContentSize()
                 .padding(6.dp),

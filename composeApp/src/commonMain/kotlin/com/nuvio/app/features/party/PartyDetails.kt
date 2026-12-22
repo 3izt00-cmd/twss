@@ -28,7 +28,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import com.nuvio.app.core.ui.SignCorner
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
@@ -342,7 +342,7 @@ private fun OpenSeatRow(onInvite: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(4.dp))
             .clickable(onClick = onInvite)
             .padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -369,7 +369,7 @@ private fun SeatDots(filled: Int, total: Int) {
             Box(
                 modifier = Modifier
                     .size(width = 14.dp, height = 4.dp)
-                    .clip(CircleShape)
+                    .clip(SignCorner)
                     .background(color),
             )
         }
@@ -389,7 +389,7 @@ private fun PulsingDot() {
         modifier = Modifier
             .size(8.dp)
             .alpha(alpha)
-            .clip(CircleShape)
+            .clip(SignCorner)
             .background(tokens.colors.accent),
     )
 }

@@ -15,7 +15,7 @@ import com.nuvio.app.navigation.LocalLibraryToolbarItem
 import platform.UIKit.UIColor
 import platform.UIKit.UIViewController
 
-private val nuvioBackgroundColor = UIColor(red = 0.051, green = 0.051, blue = 0.051, alpha = 1.0)
+private val nuvioBackgroundColor = UIColor(red = 35.0 / 255, green = 42.0 / 255, blue = 53.0 / 255, alpha = 1.0)
 
 @Suppress("unused")
 fun MainViewController(): UIViewController = nuvioComposeViewController {

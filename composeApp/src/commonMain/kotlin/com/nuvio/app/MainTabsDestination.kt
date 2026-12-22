@@ -1,5 +1,6 @@
 package com.nuvio.app
 
+import nuvio.composeapp.generated.resources.sidebar_home
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
@@ -83,7 +84,7 @@ internal fun MainTabsDestination(
             FloatingNavigationItem(
                 selected = selectedTab == AppScreenTab.Home,
                 onClick = { onTabSelected(AppScreenTab.Home) },
-                icon = Icons.Filled.Home,
+                drawable = Res.drawable.sidebar_home,
                 label = stringResource(Res.string.compose_nav_home),
             ),
             FloatingNavigationItem(
@@ -127,7 +128,7 @@ internal fun MainTabsDestination(
                         NavItem(
                             selected = selectedTab == AppScreenTab.Home,
                             onClick = { onTabSelected(AppScreenTab.Home) },
-                            icon = Icons.Filled.Home,
+                            icon = Res.drawable.sidebar_home,
                             contentDescription = stringResource(Res.string.compose_nav_home),
                         )
                         NavItem(

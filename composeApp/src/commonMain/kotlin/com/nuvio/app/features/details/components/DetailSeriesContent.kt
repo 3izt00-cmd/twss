@@ -405,7 +405,7 @@ private fun SeriesSeasonSelector(
                     fontSize = sizing.seasonHeaderSize,
                     fontWeight = FontWeight.SemiBold,
                 ),
-                color = MaterialTheme.colorScheme.onBackground,
+                color = MaterialTheme.colorScheme.primary,
             )
             if (hasSeasonPosters) {
                 SeasonViewModeToggle(
@@ -473,7 +473,7 @@ private fun SeasonViewModeToggle(
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
             .border(
                 width = 1.dp,
-                color = Color.White.copy(alpha = 0.2f),
+                color = Color.Transparent,
                 shape = RoundedCornerShape(8.dp),
             )
             .clickable(onClick = onClick)
@@ -659,7 +659,7 @@ private fun SeasonPosterButton(
                     color = if (isSelected) {
                         MaterialTheme.colorScheme.primary
                     } else {
-                        Color.White.copy(alpha = 0.1f)
+                        Color.Transparent
                     },
                     shape = RoundedCornerShape(sizing.seasonPosterRadius),
                 ),
@@ -864,10 +864,10 @@ private fun EpisodeHorizontalCard(
                     Brush.verticalGradient(
                         0f to Color.Transparent,
                         0.42f to Color.Transparent,
-                        0.56f to Color.Black.copy(alpha = 0.20f),
-                        0.70f to Color.Black.copy(alpha = 0.45f),
-                        0.84f to Color.Black.copy(alpha = 0.68f),
-                        1f to Color.Black.copy(alpha = 0.92f),
+                        0.56f to com.nuvio.app.core.ui.SoftShade.copy(alpha = 0.20f),
+                        0.70f to com.nuvio.app.core.ui.SoftShade.copy(alpha = 0.45f),
+                        0.84f to com.nuvio.app.core.ui.SoftShade.copy(alpha = 0.68f),
+                        1f to com.nuvio.app.core.ui.SoftShade.copy(alpha = 0.92f),
                     ),
                 ),
         )
@@ -1137,7 +1137,7 @@ private fun EpisodeCodeBadge(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(radius))
-            .background(Color.Black.copy(alpha = backgroundAlpha))
+            .background(com.nuvio.app.core.ui.SoftShade.copy(alpha = backgroundAlpha))
             .padding(horizontal = horizontalPadding, vertical = verticalPadding),
     ) {
         Text(
@@ -1229,7 +1229,7 @@ private fun EpisodeListCard(
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
             .border(
                 width = 1.dp,
-                color = Color.White.copy(alpha = 0.1f),
+                color = Color.Transparent,
                 shape = cardShape,
             )
             .combinedClickable(

@@ -32,7 +32,7 @@
     <string name="action_save">Lagre</string>
     <string name="action_saved">Lagret</string>
     <string name="action_saving">Lagrer…</string>
-    <string name="action_support_nuvio">Støtt Nuvio</string>
+    <string name="action_support_nuvio">Støtt That’s What She Said</string>
     <string name="action_switch">Bytt</string>
     <string name="action_update">Oppdater</string>
     <string name="action_validate">Valider</string>
@@ -457,9 +457,9 @@
     <string name="community_loading_contributors">Laster bidragsytere…</string>
     <string name="community_loading_donation_progress">Laster finansieringsfremdrift...</string>
     <string name="community_loading_supporters">Laster støttespillere…</string>
-    <string name="community_membership_connected_description">Ingen aktiv Nuvio-nivå ble funnet på denne Patreon-kontoen. Se tilgjengelige alternativer, eller oppdater etter at du har endret Patreon-medlemskapet.</string>
+    <string name="community_membership_connected_description">Ingen aktiv That’s What She Said-nivå ble funnet på denne Patreon-kontoen. Se tilgjengelige alternativer, eller oppdater etter at du har endret Patreon-medlemskapet.</string>
     <string name="community_membership_connected_title">Patreon er tilkoblet</string>
-    <string name="community_membership_description">Å støtte Nuvio bidrar til infrastruktur og videreutvikling, samtidig som kjerneopplevelsen forblir gratis for alle.</string>
+    <string name="community_membership_description">Å støtte That’s What She Said bidrar til infrastruktur og videreutvikling, samtidig som kjerneopplevelsen forblir gratis for alle.</string>
     <string name="community_membership_manage">Administrer medlemskap</string>
     <string name="community_membership_refresh">Oppdater</string>
     <string name="community_membership_refreshing">Oppdaterer</string>
@@ -467,7 +467,7 @@
     <string name="community_membership_thank_you">Takk.</string>
     <string name="community_membership_tier_supporter">Supporter</string>
     <string name="community_membership_tier_supporter_plus">Supporter Plus</string>
-    <string name="community_membership_title">Nuvio Supporter-medlemskap</string>
+    <string name="community_membership_title">That’s What She Said Supporter-medlemskap</string>
     <string name="community_membership_unable_load">Kunne ikke laste medlemskapsstatus. Prøv på nytt.</string>
     <string name="community_membership_you_are">Du er en</string>
     <string name="community_month_apr">Apr</string>
@@ -484,7 +484,7 @@
     <string name="community_month_sep">Sep</string>
     <string name="community_no_message_attached">Ingen melding vedlagt.</string>
     <string name="community_open_github">Åpne GitHub</string>
-    <string name="community_section_description">Se menneskene som bygger og støtter Nuvio på mobil, TV og web.</string>
+    <string name="community_section_description">Se menneskene som bygger og støtter That’s What She Said på mobil, TV og web.</string>
     <string name="community_section_title">Fellesskap</string>
     <string name="community_supporters_not_configured">Supporters API er ikke konfigurert. Legg til DONATIONS_BASE_URL i local.properties.</string>
     <string name="community_tab_contributors">Bidragsytere</string>
@@ -656,7 +656,7 @@
     <string name="compose_settings_root_general_section">GENERELT</string>
     <string name="compose_settings_root_integrations_description">Administrer tilgjengelige integrasjoner</string>
     <string name="compose_settings_root_notifications_description">Administrer episodevarsler og send testvarsel.</string>
-    <string name="compose_settings_root_privacy_policy_description">Se hvordan Nuvio håndterer dataene dine</string>
+    <string name="compose_settings_root_privacy_policy_description">Se hvordan That’s What She Said håndterer dataene dine</string>
     <string name="compose_settings_root_streams_description">Visning av strømresultater og regler for badge-URL-er.</string>
     <string name="compose_settings_root_switch_profile_description">Bytt til en annen profil.</string>
     <string name="compose_settings_root_switch_profile_title">Bytt profil</string>
@@ -1200,7 +1200,7 @@ Du bruker denne funksjonen helt på eget ansvar. P2P kan deaktiveres når som he
     <string name="profile_avatar_selected">Avatar: %1$s</string>
     <string name="profile_avatar_url_invalid">Skriv inn en gyldig http:// eller https:// bilde-URL.</string>
     <string name="profile_background_custom">Tilpasset</string>
-    <string name="profile_background_member_note">Tilpassede bakgrunns-URLer kan konfigureres fra Nuvio-nettpanelet.</string>
+    <string name="profile_background_member_note">Tilpassede bakgrunns-URLer kan konfigureres fra That’s What She Said-nettpanelet.</string>
     <string name="profile_background_normal">Normal</string>
     <string name="profile_choose_avatar">Velg en avatar</string>
     <string name="profile_choose_avatar_below">Velg en avatar nedenfor.</string>
@@ -2046,7 +2046,7 @@ Du bruker denne funksjonen helt på eget ansvar. P2P kan deaktiveres når som he
     <string name="settings_tracking_disconnect_title">Koble fra %1$s?</string>
     <string name="settings_tracking_features">KILDEPREFERANSER</string>
     <string name="settings_tracking_nuvio_library_description">Behold lagrede titler i That’s What She Said-biblioteket ditt.</string>
-    <string name="settings_tracking_nuvio_progress_description">Gjenoppta med fremdrift lagret av Nuvio Sync.</string>
+    <string name="settings_tracking_nuvio_progress_description">Gjenoppta med fremdrift lagret av That’s What She Said.</string>
     <string name="settings_tracking_progress_refresh_failed">Kilden ble endret, men den nyeste seer-fremdriften kunne ikke oppdateres.</string>
     <string name="settings_tracking_services">Kontoer</string>
     <string name="settings_tracking_simkl_library_description">Bruk Simkl plan-to-watch- og statuslistene dine.</string>
@@ -2240,10 +2240,10 @@ Du bruker denne funksjonen helt på eget ansvar. P2P kan deaktiveres når som he
     <string name="trakt_public_list_request_failed">Trakt-forespørsel mislyktes</string>
     <string name="trakt_sign_in_complete_failed">Kunne ikke fullføre Trakt-innlogging</string>
     <string name="trakt_user_fallback">Trakt-bruker</string>
-    <string name="trakt_watch_progress_dialog_subtitle">Velg om resume og Fortsett å se skal bruke Trakt eller Nuvio Sync mens Trakt scrobbling er aktiv.</string>
+    <string name="trakt_watch_progress_dialog_subtitle">Velg om resume og Fortsett å se skal bruke Trakt eller That’s What She Said mens Trakt scrobbling er aktiv.</string>
     <string name="trakt_watch_progress_dialog_title">Seer-fremdrift</string>
-    <string name="trakt_watch_progress_nuvio_selected">Seer-fremdrift satt til Nuvio Sync</string>
-    <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
+    <string name="trakt_watch_progress_nuvio_selected">Seer-fremdrift satt til That’s What She Said</string>
+    <string name="trakt_watch_progress_source_nuvio">That’s What She Said</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
     <string name="trakt_watch_progress_subtitle">Velg hvilken fremdriftskilde som driver resume og Fortsett å se</string>
     <string name="trakt_watch_progress_title">Seer-fremdrift</string>

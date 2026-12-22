@@ -82,7 +82,7 @@ internal fun ProfilePopupContent(
     onPinVerified: (NuvioProfile) -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(10.dp)
     val panelAlignment = if (opensBelow) Alignment.TopCenter else Alignment.BottomCenter
     val dismissPopup by rememberUpdatedState(onDismissRequest)
     var panelBounds by remember { mutableStateOf(Rect.Zero) }
@@ -112,9 +112,9 @@ internal fun ProfilePopupContent(
                         if (hazeState != null) {
                             Modifier.hazeEffect(hazeState) {
                                 blurRadius = 24.dp
-                                backgroundColor = Color(0xFF1C1C1E)
-                                tints = listOf(HazeTint(Color(0xFF1C1C1E).copy(alpha = 0.55f)))
-                                fallbackTint = HazeTint(Color(0xFF1C1C1E).copy(alpha = 0.94f))
+                                backgroundColor = Color(0xFF2B3340)
+                                tints = listOf(HazeTint(Color(0xFF2B3340).copy(alpha = 0.55f)))
+                                fallbackTint = HazeTint(Color(0xFF2B3340).copy(alpha = 0.94f))
                                 noiseFactor = 0f
                             }
                         } else {

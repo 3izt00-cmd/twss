@@ -40,7 +40,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
+import com.nuvio.app.core.ui.SignCorner
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -270,7 +270,7 @@ internal fun MessageRow(
                 text = stringResource(Res.string.party_chat_not_sent),
                 modifier = Modifier
                     .padding(top = 4.dp)
-                    .clip(RoundedCornerShape(6.dp))
+                    .clip(RoundedCornerShape(10.dp))
                     .clickable { PartyChat.retry(message.key) }
                     .padding(horizontal = 4.dp, vertical = 2.dp),
                 style = MaterialTheme.typography.labelSmall,
@@ -324,7 +324,7 @@ private fun NewMessagesButton(
     ) {
         Row(
             modifier = Modifier
-                .clip(CircleShape)
+                .clip(SignCorner)
                 .background(tokens.colors.accent)
                 .clickable(onClick = onClick)
                 .padding(start = 12.dp, end = 14.dp, top = 7.dp, bottom = 7.dp),
@@ -427,7 +427,7 @@ private fun SendButton(
     Box(
         modifier = Modifier
             .size(CONTROL_SIZE)
-            .clip(CircleShape)
+            .clip(SignCorner)
             .background(background)
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -492,7 +492,7 @@ internal fun PartyTabs(
         modifier = modifier
             .fillMaxWidth()
             .height(40.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(4.dp))
             .background(tokens.colors.surfaceCard)
             .padding(3.dp),
     ) {
@@ -576,7 +576,7 @@ internal fun UnreadBadge(
             modifier = Modifier
                 .heightIn(min = 18.dp)
                 .widthIn(min = 18.dp)
-                .clip(CircleShape)
+                .clip(SignCorner)
                 .background(tokens.colors.accent)
                 .padding(horizontal = if (icon) 7.dp else 5.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),

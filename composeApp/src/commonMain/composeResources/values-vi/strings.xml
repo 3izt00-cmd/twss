@@ -548,7 +548,7 @@
     <string name="compose_settings_root_general_section">CHUNG</string>
     <string name="compose_settings_root_integrations_description">Quản lý tích hợp có sẵn</string>
     <string name="compose_settings_root_notifications_description">Quản lý nhắc nhở tập phim mới phát hành và gửi thông báo kiểm tra</string>
-    <string name="compose_settings_root_privacy_policy_description">Tìm hiểu cách Nuvio xử lý dữ liệu của bạn</string>
+    <string name="compose_settings_root_privacy_policy_description">Tìm hiểu cách That’s What She Said xử lý dữ liệu của bạn</string>
     <string name="compose_settings_root_streams_description">Hiển thị kết quả luồng và các quy tắc URL của nhãn</string>
     <string name="compose_settings_root_switch_profile_description">Chuyển sang hồ sơ khác</string>
     <string name="compose_settings_root_switch_profile_title">Chuyển hồ sơ</string>
@@ -617,7 +617,7 @@
     <string name="compose_tracking_list_picker_loading">Đang tải danh sách…</string>
     <string name="compose_tracking_list_picker_subtitle">Chọn nơi để lưu nội dung này.</string>
     <string name="action_donate">Ủng hộ</string>
-    <string name="action_support_nuvio">Tài trợ Nuvio</string>
+    <string name="action_support_nuvio">Tài trợ That’s What She Said</string>
     <string name="cw_action_go_to_details">Xem chi tiết</string>
     <string name="cw_action_remove">Xóa</string>
     <string name="cw_action_start_from_beginning">Xem từ đầu</string>
@@ -1056,15 +1056,15 @@
     <string name="settings_notifications_permission_disabled">Thông báo cho That’s What She Said hiện đang bị tắt. Vui lòng bật thông báo để nhận các cảnh báo và gửi thông báo kiểm tra</string>
     <string name="settings_notifications_section_alerts">THÔNG BÁO</string>
     <string name="community_section_title">Cộng đồng</string>
-    <string name="community_section_description">Gặp gỡ đội ngũ phát triển và tài trợ Nuvio trên Mobile, TV và Web</string>
-    <string name="community_membership_title">Gói thành viên Người tài trợ Nuvio</string>
-    <string name="community_membership_description">Việc tài trợ Nuvio giúp chi trả cho cơ sở hạ tầng và hoạt động phát triển liên tục, đồng thời duy trì trải nghiệm cốt lõi miễn phí cho mọi người.</string>
+    <string name="community_section_description">Gặp gỡ đội ngũ phát triển và tài trợ That’s What She Said trên Mobile, TV và Web</string>
+    <string name="community_membership_title">Gói thành viên Người tài trợ That’s What She Said</string>
+    <string name="community_membership_description">Việc tài trợ That’s What She Said giúp chi trả cho cơ sở hạ tầng và hoạt động phát triển liên tục, đồng thời duy trì trải nghiệm cốt lõi miễn phí cho mọi người.</string>
     <string name="community_view_supporter_membership">Xem Gói thành viên Người tài trợ</string>
     <string name="community_membership_you_are">Bạn là một</string>
     <string name="community_membership_thank_you">Cảm ơn.</string>
     <string name="community_membership_supporter_since">Người tài trợ từ %1$s.</string>
     <string name="community_membership_connected_title">Patreon đã được kết nối</string>
-    <string name="community_membership_connected_description">Không tìm thấy gói Nuvio đang hoạt động nào trên tài khoản Patreon này. Vui lòng xem các tùy chọn hiện có hoặc làm mới sau khi thay đổi gói thành viên Patreon.</string>
+    <string name="community_membership_connected_description">Không tìm thấy gói That’s What She Said đang hoạt động nào trên tài khoản Patreon này. Vui lòng xem các tùy chọn hiện có hoặc làm mới sau khi thay đổi gói thành viên Patreon.</string>
     <string name="community_membership_manage">Quản lý gói thành viên</string>
     <string name="community_membership_refresh">Làm mới</string>
     <string name="community_membership_refreshing">Đang làm mới</string>
