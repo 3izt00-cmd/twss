@@ -1,5 +1,6 @@
 package com.nuvio.app
 
+import com.nuvio.app.core.ui.LocalIsTelevision
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -57,6 +58,7 @@ internal fun LaunchAnimation(onFinished: () -> Unit) {
         currentOnFinished()
     }
 
+    val isTelevision = LocalIsTelevision.current
     val name = stringResource(Res.string.app_brand_name)
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Column(
@@ -71,7 +73,7 @@ internal fun LaunchAnimation(onFinished: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             PhraseLines.forEachIndexed { row, words ->
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(if (isTelevision) 24.dp else 12.dp)) {
                     words.forEachIndexed { column, word ->
                         val startsAt = (row * words.size + column) * WORD_EVERY_MS
                         Text(
@@ -81,7 +83,10 @@ internal fun LaunchAnimation(onFinished: () -> Unit) {
                                 alpha = shown
                                 translationY = (1f - shown) * 18.dp.toPx()
                             },
-                            style = MaterialTheme.typography.displayLarge.copy(fontSize = 46.sp, lineHeight = 54.sp),
+                            style = MaterialTheme.typography.displayLarge.copy(
+                                fontSize = if (isTelevision) 92.sp else 46.sp,
+                                lineHeight = if (isTelevision) 106.sp else 54.sp,
+                            ),
                             color = MaterialTheme.colorScheme.primary,
                             maxLines = 1,
                         )

@@ -231,7 +231,7 @@ private val NuvioRippleConfiguration = RippleConfiguration(
 private val TelevisionRippleConfiguration = RippleConfiguration(
     rippleAlpha = RippleAlpha(
         draggedAlpha = 0.16f,
-        focusedAlpha = 0.34f,
+        focusedAlpha = 0.22f,
         hoveredAlpha = 0.08f,
         pressedAlpha = 0.4f,
     ),
@@ -270,7 +270,7 @@ fun NuvioTheme(
             typography = NuvioTypography,
         ) {
             if (isTelevision) {
-                val focusFrame = remember(palette.secondary) { TelevisionFocusIndication(palette.secondary) }
+                val focusFrame = remember(palette.background) { TelevisionFocusIndication(palette.background) }
                 CompositionLocalProvider(LocalIndication provides focusFrame) {
                     SkeletonAnimationProvider(content = content)
                 }

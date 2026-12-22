@@ -1,5 +1,6 @@
 package com.nuvio.app.features.library
 
+import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.RateReview
 import com.nuvio.app.features.reviews.MyReviewsSheet
 import androidx.compose.animation.Crossfade
@@ -94,6 +95,8 @@ import com.nuvio.app.features.home.components.HomeSkeletonRow
 import com.nuvio.app.features.home.components.posterGridColumnCountForWidth
 import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.tracking.TrackingRefreshIntent
+import com.nuvio.app.features.social.SocialRepository
+import com.nuvio.app.features.social.SocialSheet
 import com.nuvio.app.features.watched.WatchedRepository
 import com.nuvio.app.features.watching.application.WatchingState
 import com.nuvio.app.core.poster.CustomPosterScreen
@@ -132,6 +135,23 @@ fun LibraryScreen(
     val libraryPosterScreens by CustomPosterUrlRepository.enabledScreens.collectAsStateWithLifecycle()
     val effectivePosterPattern = remember(libraryPosterPattern, libraryPosterScreens) {
         if (CustomPosterScreen.LIBRARY in libraryPosterScreens) libraryPosterPattern else ""
+    }
+    var showFriends by remember { mutableStateOf(false) }
+    if (showFriends) {
+        SocialSheet(
+            onOpen = { title ->
+                onPreviewClick?.invoke(
+                    MetaPreview(
+                        id = title.id,
+                        type = title.type,
+                        name = title.name,
+                        poster = title.poster,
+                        releaseInfo = title.releaseInfo,
+                    ),
+                )
+            },
+            onDismiss = { showFriends = false },
+        )
     }
     var showMyReviews by remember { mutableStateOf(false) }
     if (showMyReviews) {
@@ -402,6 +422,15 @@ fun LibraryScreen(
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
                                         }
+                                    }
+                                }
+                                if (SocialRepository.isAvailable) {
+                                    IconButton(onClick = { showFriends = true }) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Group,
+                                            contentDescription = stringResource(Res.string.social_title),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
                                     }
                                 }
                                 IconButton(onClick = { showMyReviews = true }) {

@@ -11,6 +11,8 @@ data class LetterboxdEntry(
     val rating: Int = 0,
     val liked: Boolean = false,
     val date: String = "",
+    val poster: String? = null,
+    val text: String = "",
 )
 
 private val feedItem = Regex("<item>([\\s\\S]*?)</item>")
@@ -25,6 +27,7 @@ private fun String.tag(name: String): String? =
 internal fun parseLetterboxdFeed(xml: String): List<LetterboxdEntry> =
     feedItem.findAll(xml).mapNotNull { match ->
         val item = match.groupValues[1]
+        val words = item.tag("description").orEmpty()
         LetterboxdEntry(
             title = item.tag("letterboxd:filmTitle") ?: return@mapNotNull null,
             year = item.tag("letterboxd:filmYear"),
@@ -32,8 +35,16 @@ internal fun parseLetterboxdFeed(xml: String): List<LetterboxdEntry> =
             rating = item.tag("letterboxd:memberRating")?.toDoubleOrNull()?.let { (it * 2).toInt() }?.coerceIn(0, 10) ?: 0,
             liked = item.tag("letterboxd:memberLike").equals("Yes", ignoreCase = true),
             date = item.tag("letterboxd:watchedDate").orEmpty(),
+            poster = Regex("<img[^>]+src=\"(https://[^\"]+)\"").find(words)?.groupValues?.get(1),
+            text = reviewWords(words),
         )
     }.toList()
+
+/** The review without its markup. A film that was only logged says "Watched on …" instead. */
+private fun reviewWords(html: String): String =
+    html.replace(Regex("<br\\s*/?>|</p>\\s*<p>"), "\n").replace(Regex("<[^>]+>"), "").trim()
+        .takeUnless { it.matches(Regex("Watched on [^\n]*")) }
+        .orEmpty()
 
 private fun String.plain(): String = lowercase().filter(Char::isLetterOrDigit)
 

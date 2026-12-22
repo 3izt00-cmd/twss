@@ -17,6 +17,7 @@ internal actual object PlatformLocalAccountDataCleaner {
         "stream_arrangement",
         "letterboxd_account",
         "share_codes",
+        "social_account",
         "backdrop_color",
         "member_access_payload",
     )

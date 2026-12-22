@@ -64,6 +64,13 @@ object MyReviewsRepository {
         store(_reviews.value.filterNot { it.isFor(id, type) })
     }
 
+    /** Brings in reviews written on another device; what is here already stays as it is. */
+    fun addMissing(reviews: List<MyReview>) {
+        ensureLoaded()
+        val new = reviews.filterNot { review -> _reviews.value.any { it.isFor(review.id, review.type) } }
+        if (new.isNotEmpty()) store((_reviews.value + new).sortedByDescending { it.date })
+    }
+
     private fun store(reviews: List<MyReview>) {
         _reviews.value = reviews
         MyReviewsStorage.savePayload(json.encodeToString(reviews))

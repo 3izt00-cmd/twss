@@ -3,7 +3,7 @@ package com.nuvio.app.features.profiles
 import com.nuvio.app.core.ui.LocalIsTelevision
 import androidx.compose.foundation.LocalIndication
 import com.nuvio.app.core.ui.signFrame
-import com.nuvio.app.core.ui.OfficeSignMark
+import com.nuvio.app.core.ui.SmileSign
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -145,7 +145,7 @@ fun ProfileSelectionScreen(
             Spacer(modifier = Modifier.height(if (isTabletLayout) 0.dp else 60.dp))
 
             if (isTabletLayout && this@BoxWithConstraints.maxHeight >= 640.dp) {
-                OfficeSignMark(size = 132.dp, modifier = Modifier.graphicsLayer { alpha = titleAlpha.value })
+                SmileSign(size = 132.dp, modifier = Modifier.graphicsLayer { alpha = titleAlpha.value })
                 Spacer(modifier = Modifier.height(24.dp))
             }
 
