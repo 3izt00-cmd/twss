@@ -46,6 +46,17 @@ jobs:
       - name: Make scripts executable
         run: chmod +x gradlew scripts/*.sh
 
+      # Says whether the ratings key arrived and works; the key itself is never printed.
+      - name: Check the ratings key
+        continue-on-error: true
+        run: |
+          if [ -z "$MDBLIST_API_KEY" ]; then
+            echo "::warning::ratings key: missing"
+          else
+            code="$(curl -s -o /dev/null -w '%{http_code}' "https://api.mdblist.com/user?apikey=$MDBLIST_API_KEY")"
+            echo "::notice::ratings key: present, MDBList answered $code"
+          fi
+
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
