@@ -1,5 +1,6 @@
 package com.nuvio.app.features.home
 
+import com.nuvio.app.features.details.OpenRatingsService
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,13 +46,13 @@ internal object HomeHeroMetaRepository {
     private val _metas = MutableStateFlow<Map<String, HomeHeroMeta>>(emptyMap())
     val metas: StateFlow<Map<String, HomeHeroMeta>> = _metas.asStateFlow()
 
-    suspend fun load(items: List<MetaPreview>, ratingSettings: MdbListSettings?) {
+    suspend fun load(items: List<MetaPreview>, ratingSettings: MdbListSettings?, useOpenRatings: Boolean = false) {
         val keys = items.mapTo(mutableSetOf(), MetaPreview::stableKey)
         _metas.update { metas -> metas.filterKeys(keys::contains) }
         val permits = Semaphore(DETAILS_FETCH_CONCURRENCY)
         withContext(dispatcher) {
             items.forEach { item ->
-                launch { loadItem(item, ratingSettings, permits) }
+                launch { loadItem(item, ratingSettings, useOpenRatings, permits) }
             }
         }
     }
@@ -59,15 +60,20 @@ internal object HomeHeroMetaRepository {
     private suspend fun loadItem(
         item: MetaPreview,
         ratingSettings: MdbListSettings?,
+        useOpenRatings: Boolean,
         permits: Semaphore,
     ) {
         val key = item.stableKey()
         coroutineScope {
             val details = async { permits.withPermit { fetchDetails(item) } }
             launch {
-                val ratings = ratingSettings
-                    ?.let { settings -> fetchRatings(item, settings) { details.await() } }
-                    .orEmpty()
+                val ratings = when {
+                    ratingSettings != null -> fetchRatings(item, ratingSettings) { details.await() }
+                    useOpenRatings -> details.await()?.let { meta ->
+                        permits.withPermit { OpenRatingsService.ratingsFor(meta) }
+                    }.orEmpty()
+                    else -> emptyList()
+                }
                 update(key) { meta -> meta.copy(ratings = ratings) }
             }
             val resolved = details.await() ?: return@coroutineScope
@@ -140,7 +146,11 @@ internal fun HomeHeroMetaLoadEffect(items: List<MetaPreview>) {
 
     LaunchedEffect(items, mdbListSettings, tmdbSettings) {
         delay(LOAD_DEBOUNCE_MS)
-        HomeHeroMetaRepository.load(items, mdbListSettings.takeIf { showMdbListRatings })
+        HomeHeroMetaRepository.load(
+            items = items,
+            ratingSettings = mdbListSettings.takeIf { showMdbListRatings },
+            useOpenRatings = !mdbListSettings.isActive,
+        )
     }
 }
 
@@ -163,7 +173,8 @@ internal fun rememberHomeHeroState(items: List<MetaPreview>): HomeHeroState {
     return HomeHeroState(
         items = heroItems,
         showImdbRating = metaScreenSettings.showOverallRatings,
-        showMdbListRatings = showMdbListRatings,
+        showMdbListRatings = showMdbListRatings ||
+            (!mdbListSettings.isActive && metaScreenSettings.showOverallRatings),
         ratingOrder = mdbListSettings.ratingOrder,
     )
 }

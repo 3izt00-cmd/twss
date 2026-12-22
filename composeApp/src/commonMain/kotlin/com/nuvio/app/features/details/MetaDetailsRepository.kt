@@ -425,8 +425,9 @@ object MetaDetailsRepository {
                 settings = settings,
             )
         } ?: meta
+        val ratedMeta = if (settings.isActive) mdbListEnrichedMeta else OpenRatingsService.enrich(mdbListEnrichedMeta)
         val enrichedMeta = applyMoreLikeThisSource(
-            meta = mdbListEnrichedMeta,
+            meta = ratedMeta,
             fallbackItemId = fallbackItemId,
             fallbackItemType = fallbackItemType,
         )
@@ -526,6 +527,7 @@ object MetaDetailsRepository {
         settings: com.nuvio.app.features.mdblist.MdbListSettings,
     ): Boolean {
         if (shouldFetchMdbListOnMetaScreen(meta, fallbackItemId, settings)) return true
+        if (!settings.isActive && OpenRatingsService.supports(meta)) return true
         return shouldApplyMoreLikeThisSource(meta)
     }
 
