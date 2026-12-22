@@ -2,6 +2,7 @@ package com.nuvio.app.features.stremio
 
 import com.nuvio.app.features.addons.AddAddonResult
 import com.nuvio.app.features.addons.AddonRepository
+import com.nuvio.app.features.addons.AddonsLock
 import com.nuvio.app.features.library.LibraryRepository
 import com.nuvio.app.features.watchprogress.WatchProgressRepository
 import kotlinx.coroutines.CancellationException
@@ -26,7 +27,7 @@ private data class StremioSession(val authKey: String, val email: String? = null
 internal enum class StremioProblem { SignIn, Expired, Import, SessionGone }
 
 /** What came over in the last import. [skippedAddons] did not answer or need a yes of their own. */
-internal data class StremioImport(val addons: Int, val skippedAddons: Int, val titles: Int)
+internal data class StremioImport(val addons: Int, val skippedAddons: Int, val titles: Int, val addonsLocked: Boolean = false)
 
 internal data class StremioAccountState(
     val isSignedIn: Boolean = false,
@@ -153,6 +154,9 @@ internal object StremioAccountRepository {
         val titles = LibraryRepository.importLocal(items.mapNotNull { it.toLibraryItemOrNull() })
         WatchProgressRepository.applyExternalProgress(items.mapNotNull { it.toWatchProgressOrNull() })
 
+        if (AddonsLock.isLocked) {
+            return StremioImport(addons = 0, skippedAddons = 0, titles = titles, addonsLocked = addonUrls.isNotEmpty())
+        }
         AddonRepository.initialize()
         val installed = AddonRepository.uiState.value.addons.mapTo(mutableSetOf()) { it.manifestUrl }
         var added = 0

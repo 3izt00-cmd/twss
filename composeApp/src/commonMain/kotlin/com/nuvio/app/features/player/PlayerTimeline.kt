@@ -5,7 +5,10 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,12 +35,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.nuvio.app.core.ui.accentBrush
 import com.nuvio.app.core.ui.themePalette
 import com.nuvio.app.core.ui.nuvioTypeScale
@@ -62,10 +67,10 @@ internal fun PlayerTimelineDetails(
     Column(Modifier.padding(horizontal = PlayerTimelineContentInset)) {
         Text(
             text = title,
-            style = typeScale.titleLg.copy(
+            style = MaterialTheme.typography.displaySmall.copy(
                 fontSize = metrics.titleSize,
-                lineHeight = metrics.titleSize * 1.16f,
-                fontWeight = FontWeight.SemiBold,
+                lineHeight = metrics.titleSize * 1.25f,
+                fontWeight = FontWeight.Bold,
             ),
             color = Color.White,
             maxLines = 1,
@@ -77,7 +82,7 @@ internal fun PlayerTimelineDetails(
             Text(
                 text = if (displayEpisodeTitle.isNullOrBlank()) episodeCode else "$episodeCode • $displayEpisodeTitle",
                 style = typeScale.bodyMd.copy(fontSize = metrics.episodeInfoSize),
-                color = Color.White.copy(alpha = 0.9f),
+                color = Color.White.copy(alpha = 0.72f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -92,6 +97,62 @@ internal fun PlayerTimelineDetails(
                 color = Color.White.copy(alpha = 0.68f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** Time gone, the line, and the whole length, which turns into the time left when tapped. */
+@Composable
+internal fun PlayerTimelineRow(
+    snapshot: PlayerPlaybackSnapshot,
+    displayedPositionMs: Long,
+    showRemainingTime: Boolean,
+    onRuntimeClick: () -> Unit,
+    onScrubChange: (Long) -> Unit,
+    onScrubFinished: (Long) -> Unit,
+    metrics: PlayerLayoutMetrics,
+    chapters: List<PlayerChapter>,
+) {
+    val timeStyle = MaterialTheme.nuvioTypeScale.bodyMd.copy(
+        fontSize = (metrics.timeSize.value + 1).sp,
+        fontWeight = FontWeight.Medium,
+        fontFeatureSettings = "tnum",
+    )
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(text = formatPlaybackTime(displayedPositionMs), style = timeStyle, color = Color.White, maxLines = 1)
+            PlayerTimeline(
+                snapshot = snapshot,
+                displayedPositionMs = displayedPositionMs,
+                onScrubChange = onScrubChange,
+                onScrubFinished = onScrubFinished,
+                modifier = Modifier.weight(1f),
+                chapters = chapters,
+            )
+            Text(
+                text = if (showRemainingTime) {
+                    formatPlaybackRuntime(displayedPositionMs, snapshot.durationMs, showRemainingTime = true)
+                } else {
+                    formatPlaybackTime(snapshot.durationMs)
+                },
+                modifier = Modifier
+                    .clickable(
+                        role = Role.Button,
+                        onClickLabel = stringResource(
+                            if (showRemainingTime) Res.string.compose_player_show_elapsed_time
+                            else Res.string.compose_player_show_remaining_time,
+                        ),
+                        onClick = onRuntimeClick,
+                    )
+                    .padding(vertical = 10.dp),
+                style = timeStyle,
+                color = Color.White.copy(alpha = 0.72f),
+                maxLines = 1,
             )
         }
     }
@@ -121,9 +182,15 @@ internal fun PlayerTimeline(
     val isDragged by interactionSource.collectIsDraggedAsState()
     val isInteracting = enabled && durationMs > 0L && (isPressed || isDragged)
     val trackThickness by animateDpAsState(
-        targetValue = if (isInteracting) 10.dp else 6.dp,
+        targetValue = if (isInteracting) 8.dp else 4.dp,
         animationSpec = tween(durationMillis = if (isInteracting) 140 else 180),
         label = "playerTimelineThickness",
+    )
+
+    val thumbHeight by animateDpAsState(
+        targetValue = if (isInteracting) 24.dp else 16.dp,
+        animationSpec = tween(durationMillis = 140),
+        label = "playerTimelineThumb",
     )
 
     val sliderState = remember(rangeEnd) { SliderState(trackRange = 0f..rangeEnd) }
@@ -154,13 +221,13 @@ internal fun PlayerTimeline(
                             val trackOrigin = Offset(0f, 35.dp.toPx() - trackHeight / 2)
                             val radius = CornerRadius(trackHeight / 2)
                             drawRoundRect(
-                                color = Color.White.copy(alpha = 0.3f),
+                                color = Color.White.copy(alpha = 0.24f),
                                 topLeft = trackOrigin,
                                 size = Size(size.width, trackHeight),
                                 cornerRadius = radius,
                             )
                             drawRoundRect(
-                                color = accent.copy(alpha = 0.35f),
+                                color = Color.White.copy(alpha = 0.3f),
                                 topLeft = trackOrigin,
                                 size = Size(size.width * bufferedFraction, trackHeight),
                                 cornerRadius = radius,
@@ -171,6 +238,19 @@ internal fun PlayerTimeline(
                                 size = Size(size.width * (state.value / rangeEnd).coerceIn(0f, 1f), trackHeight),
                                 cornerRadius = radius,
                             )
+                            if (enabled && durationMs > 0L) {
+                                val thumb = Size(5.dp.toPx(), thumbHeight.toPx())
+                                val x = size.width * (state.value / rangeEnd).coerceIn(0f, 1f) - thumb.width / 2
+                                drawRoundRect(
+                                    color = accent,
+                                    topLeft = Offset(
+                                        x.coerceIn(0f, (size.width - thumb.width).coerceAtLeast(0f)),
+                                        35.dp.toPx() - thumb.height / 2,
+                                    ),
+                                    size = thumb,
+                                    cornerRadius = CornerRadius(thumb.width / 2),
+                                )
+                            }
                             if (durationMs > 0L) {
                                 val markWidth = 2.dp.toPx()
                                 chapters.forEach { chapter ->

@@ -131,6 +131,7 @@ open class MainActivity : AppCompatActivity() {
         CustomPosterUrlStorage.initialize(applicationContext)
         com.nuvio.app.features.reviews.MyReviewsStorage.initialize(applicationContext)
         com.nuvio.app.features.stremio.StremioAccountStorage.initialize(applicationContext)
+        com.nuvio.app.features.addons.AddonsLockStorage.initialize(applicationContext)
         CardDepthStyleStorage.initialize(applicationContext)
         DebridSettingsStorage.initialize(applicationContext)
         TmdbSettingsStorage.initialize(applicationContext)

@@ -19,6 +19,7 @@ internal actual object PlatformLocalAccountDataCleaner {
         "nuvio_custom_poster_url",
         "nuvio_my_reviews",
         "nuvio_stremio_account",
+        "nuvio_addons_lock",
         "nuvio_debrid_settings",
         "nuvio_mdblist_settings",
         "nuvio_mdblist_auth",

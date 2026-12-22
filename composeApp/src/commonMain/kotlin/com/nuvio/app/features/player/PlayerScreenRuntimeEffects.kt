@@ -1,5 +1,6 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.isIos
 import com.nuvio.app.core.i18n.localizedSeasonEpisodeCode
 import com.nuvio.app.core.network.NetworkCondition
 import com.nuvio.app.core.network.NetworkStatusRepository
@@ -261,7 +262,14 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
         subtitleAutoSyncState = SubtitleAutoSyncUiState()
     }
 
-    val activeStyle = activeSubtitleStyle
+    // While the controls are up, the words sit above them instead of underneath.
+    val chosenStyle = activeSubtitleStyle
+    val raisedOffset = if (isIos) 50 else 200
+    val activeStyle = if (controlsVisible && !playerSettingsUiState.useLegacyPlayerLayout) {
+        chosenStyle.copy(bottomOffset = maxOf(chosenStyle.bottomOffset, raisedOffset))
+    } else {
+        chosenStyle
+    }
     LaunchedEffect(playerController, activeStyle) {
         playerController?.applySubtitleStyle(activeStyle)
     }

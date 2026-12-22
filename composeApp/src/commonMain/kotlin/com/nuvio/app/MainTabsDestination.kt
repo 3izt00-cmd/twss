@@ -31,6 +31,8 @@ import com.nuvio.app.core.ui.NuvioNavBarScrollState
 import com.nuvio.app.core.ui.NuvioClassicNavigationBar
 import com.nuvio.app.core.ui.FloatingNavigationBar
 import com.nuvio.app.core.ui.FloatingNavigationItem
+import com.nuvio.app.core.ui.NavigationWord
+import com.nuvio.app.core.ui.WordsNavigationBar
 import com.nuvio.app.core.ui.PlatformBackHandler
 import com.nuvio.app.core.ui.rememberNuvioNavBarScrollState
 import com.nuvio.app.features.profiles.NuvioProfile
@@ -81,6 +83,9 @@ internal fun MainTabsDestination(
         val navBarScrollState = rememberNuvioNavBarScrollState()
         val navBarStyleSetting by remember { ThemeSettingsRepository.navBarStyle }.collectAsStateWithLifecycle()
         val navBarGlowEnabled by ThemeSettingsRepository.navBarGlowEnabled.collectAsStateWithLifecycle()
+        val usesWords = !isTabletLayout &&
+            navBarStyleSetting != NavBarStyle.COMPACT && navBarStyleSetting != NavBarStyle.CLASSIC
+        val profileLabel = stringResource(Res.string.compose_nav_profile)
         val floatingNavigationItems = listOf(
             FloatingNavigationItem(
                 selected = selectedTab == AppScreenTab.Home,
@@ -103,13 +108,18 @@ internal fun MainTabsDestination(
             FloatingNavigationItem(
                 selected = selectedTab == AppScreenTab.Settings,
                 onClick = { onTabSelected(AppScreenTab.Settings) },
-                label = stringResource(Res.string.compose_nav_profile),
+                label = profileLabel,
                 content = { onClick ->
                     ProfileSwitcherTab(
                         selected = selectedTab == AppScreenTab.Settings,
                         onClick = onClick,
                         onProfileSelected = onProfileSelected,
                         onAddProfileRequested = onAddProfileRequested,
+                        triggerContent = if (usesWords) {
+                            { selected -> NavigationWord(profileLabel, selected) }
+                        } else {
+                            null
+                        },
                         popupBelowAnchor = isTabletLayout,
                     )
                 },
@@ -196,12 +206,19 @@ internal fun MainTabsDestination(
                         NavBarStyle.COMPACT -> navBarScrollState.collapse()
                         else -> {}
                     }
-                    FloatingNavigationBar(
-                        modifier = Modifier.align(Alignment.BottomCenter),
-                        scrollState = navBarScrollState,
-                        items = floatingNavigationItems,
-                        glowEnabled = navBarGlowEnabled,
-                    )
+                    if (usesWords) {
+                        WordsNavigationBar(
+                            items = floatingNavigationItems,
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                        )
+                    } else {
+                        FloatingNavigationBar(
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                            scrollState = navBarScrollState,
+                            items = floatingNavigationItems,
+                            glowEnabled = navBarGlowEnabled,
+                        )
+                    }
                 }
             }
         }
