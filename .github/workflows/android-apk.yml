@@ -157,4 +157,5 @@ jobs:
           arch: x86
           profile: tv_1080p
           disable-animations: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -prop persist.sys.locale=ar-SA
           script: ./.github/tv-check.sh
