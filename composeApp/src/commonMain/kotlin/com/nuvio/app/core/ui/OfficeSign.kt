@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.min
 
 // The parts of the "That's What She Said" door sign that the interface is built from:
-// the double frame, the speech bubble and the two figures.
+// the quiet panels, the speech bubble and the smiling play mark.
 
 internal enum class BubbleTail { End, Bottom, BottomCenter }
 
@@ -94,49 +94,19 @@ internal fun Modifier.signFrame(radius: Dp = 14.dp): Modifier {
     }
 }
 
-/** The double line around the door sign; only the logo itself wears it. */
+/** The logo: the smiling play mark from the app icon. */
 @Composable
-private fun Modifier.logoFrame(radius: Dp): Modifier {
+internal fun SmileMark(modifier: Modifier = Modifier) {
     val line = MaterialTheme.nuvio.colors.accent
     val ground = MaterialTheme.nuvio.colors.background
-    return drawBehind {
-        val outer = 2.dp.toPx()
-        val inner = 1.dp.toPx()
-        val inset = 5.dp.toPx()
-        val corner = radius.toPx()
-        drawRoundRect(color = ground, cornerRadius = CornerRadius(corner))
-        drawRoundRect(
-            color = line,
-            topLeft = Offset(outer / 2, outer / 2),
-            size = Size(size.width - outer, size.height - outer),
-            cornerRadius = CornerRadius(corner),
-            style = Stroke(outer),
-        )
-        if (size.width > inset * 2 && size.height > inset * 2) {
-            drawRoundRect(
-                color = line.copy(alpha = line.alpha * 0.45f),
-                topLeft = Offset(inset, inset),
-                size = Size(size.width - inset * 2, size.height - inset * 2),
-                cornerRadius = CornerRadius((corner - outer).coerceAtLeast(0f)),
-                style = Stroke(inner),
-            )
-        }
-    }
+    Spacer(modifier.drawBehind { drawSmileMark(line, ground) })
 }
 
-/** The man with the briefcase and the woman at her desk. */
+/** The logo on a plate, as the icon looks. */
 @Composable
-internal fun OfficeFigures(modifier: Modifier = Modifier) {
-    val line = MaterialTheme.nuvio.colors.accent
-    val ground = MaterialTheme.nuvio.colors.background
-    Spacer(modifier.drawBehind { drawOfficeFigures(line, ground) })
-}
-
-/** The whole logo: the two figures inside the sign. */
-@Composable
-internal fun OfficeSignMark(size: Dp, modifier: Modifier = Modifier) {
-    Box(modifier.size(size).logoFrame(radius = size / 9)) {
-        OfficeFigures(Modifier.fillMaxSize().padding(size / 6))
+internal fun SmileSign(size: Dp, modifier: Modifier = Modifier) {
+    Box(modifier.size(size).signFrame(radius = size / 4)) {
+        SmileMark(Modifier.fillMaxSize().padding(size / 4))
     }
 }
 
@@ -219,58 +189,32 @@ internal fun OfficePlayIcon(color: Color, size: Dp = 16.dp) {
     )
 }
 
-// Same coordinates as sign.js, which draws the app icon.
-private fun DrawScope.drawOfficeFigures(line: Color, ground: Color) {
-    val width = 412f
-    val height = 380f
-    val factor = min(size.width / width, size.height / height)
-    fun DrawScope.plate(x: Float, y: Float, w: Float, h: Float, radius: Float, color: Color = line) =
-        drawRoundRect(color, Offset(x, y), Size(w, h), CornerRadius(radius))
-    fun shape(vararg points: Float, closed: Boolean) = Path().apply {
-        moveTo(points[0], points[1])
-        for (index in 2 until points.size step 2) lineTo(points[index], points[index + 1])
-        if (closed) close()
-    }
-    fun DrawScope.limb(stroke: Float, vararg points: Float, color: Color = line) =
-        drawPath(shape(*points, closed = false), color, style = Stroke(stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
-    fun DrawScope.solid(join: Float, vararg points: Float, color: Color = line) {
-        val path = shape(*points, closed = true)
-        drawPath(path, color)
-        drawPath(path, color, style = Stroke(join, join = StrokeJoin.Round))
-    }
+// The app icon's mark, in the icon's own coordinates.
+private const val MARK_LEFT = 318f
+private const val MARK_TOP = 270f
+private const val MARK_WIDTH = 420f
+private const val MARK_HEIGHT = 484f
 
+/** A play mark that smiles; [ground] shows through the smile. */
+private fun DrawScope.drawSmileMark(line: Color, ground: Color) {
+    val factor = min(size.width / MARK_WIDTH, size.height / MARK_HEIGHT)
+    val triangle = Path().apply {
+        moveTo(360f, 312.5f)
+        lineTo(696f, 512f)
+        lineTo(360f, 711.5f)
+        close()
+    }
+    val smile = Path().apply {
+        moveTo(392f, 534f)
+        quadraticTo(466f, 622f, 556f, 534f)
+    }
     withTransform({
-        translate((size.width - width * factor) / 2, (size.height - height * factor) / 2)
+        translate((size.width - MARK_WIDTH * factor) / 2, (size.height - MARK_HEIGHT * factor) / 2)
         scale(factor, factor, Offset.Zero)
-        translate(-50f, -70f)
+        translate(-MARK_LEFT, -MARK_TOP)
     }) {
-        // man
-        drawCircle(line, 30f, Offset(156f, 132f))
-        plate(96f, 172f, 120f, 64f, 30f)
-        plate(96f, 196f, 26f, 112f, 13f)
-        plate(190f, 196f, 26f, 112f, 13f)
-        plate(128f, 180f, 56f, 136f, 8f)
-        plate(128f, 290f, 25f, 152f, 12.5f)
-        plate(159f, 290f, 25f, 152f, 12.5f)
-        plate(54f, 312f, 90f, 74f, 14f, ground)
-        limb(7f, 86f, 318f, 86f, 305f, 112f, 305f, 112f, 318f)
-        plate(60f, 318f, 78f, 62f, 8f)
-        // desk, chair and woman
-        limb(10f, 430f, 268f, 430f, 440f)
-        limb(10f, 368f, 384f, 430f, 384f)
-        limb(10f, 368f, 384f, 368f, 440f)
-        limb(10f, 234f, 330f, 340f, 330f)
-        limb(10f, 266f, 330f, 266f, 440f)
-        limb(16f, 396f, 192f, 408f, 192f, 417f, 197f, 423f, 206f, 425f, 217f, 424f, 230f)
-        drawCircle(line, 28f, Offset(380f, 200f))
-        limb(42f, 392f, 262f, 394f, 350f)
-        limb(34f, 394f, 354f, 326f, 356f)
-        limb(25f, 324f, 358f, 308f, 430f)
-        limb(32f, 386f, 264f, 352f, 311f, 302f, 312f, color = ground)
-        limb(20f, 386f, 264f, 352f, 311f, 302f, 312f)
-        // what she said
-        plate(226f, 84f, 112f, 80f, 22f)
-        solid(6f, 300f, 156f, 330f, 146f, 346f, 182f)
-        solid(8f, 270f, 105f, 270f, 143f, 301f, 124f, color = ground)
+        drawPath(triangle, line)
+        drawPath(triangle, line, style = Stroke(84f, join = StrokeJoin.Round))
+        drawPath(smile, ground, style = Stroke(34f, cap = StrokeCap.Round))
     }
 }

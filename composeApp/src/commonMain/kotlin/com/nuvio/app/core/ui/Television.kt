@@ -1,5 +1,13 @@
 package com.nuvio.app.core.ui
 
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.IndicationNodeFactory
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.FocusInteraction
@@ -40,19 +48,19 @@ internal val LocalIsTelevision = staticCompositionLocalOf { false }
 /** A television is watched from across the room, but its screen counts as a small one. */
 internal const val TELEVISION_SCALE = 0.82f
 
-/** Draws a frame in the accent colour around whatever the remote is on. */
-internal class TelevisionFocusIndication(private val color: Color) : IndicationNodeFactory {
+/** Frames whatever the remote is on. [ground] is the page colour. */
+internal class TelevisionFocusIndication(private val ground: Color) : IndicationNodeFactory {
     override fun create(interactionSource: InteractionSource): DelegatableNode =
-        TelevisionFocusNode(interactionSource, color)
+        TelevisionFocusNode(interactionSource, ground)
 
-    override fun equals(other: Any?): Boolean = other is TelevisionFocusIndication && other.color == color
+    override fun equals(other: Any?): Boolean = other is TelevisionFocusIndication && other.ground == ground
 
-    override fun hashCode(): Int = color.hashCode()
+    override fun hashCode(): Int = ground.hashCode()
 }
 
 private class TelevisionFocusNode(
     private val interactionSource: InteractionSource,
-    private val color: Color,
+    private val ground: Color,
 ) : Modifier.Node(), DrawModifierNode {
     private var isFocused = false
     private var isPressed = false
@@ -74,16 +82,52 @@ private class TelevisionFocusNode(
     override fun ContentDrawScope.draw() {
         drawContent()
         if (!isFocused && !isPressed) return
-        val line = 3.dp.toPx()
-        val corner = CornerRadius(minOf(12.dp.toPx(), size.minDimension / 2))
-        drawRoundRect(color.copy(alpha = if (isPressed) 0.3f else 0.12f), cornerRadius = corner)
-        drawRoundRect(
-            color = color,
-            topLeft = Offset(line / 2, line / 2),
-            size = Size((size.width - line).coerceAtLeast(0f), (size.height - line).coerceAtLeast(0f)),
-            cornerRadius = corner,
-            style = Stroke(line),
-        )
+        drawFocusFrame(ground, isPressed)
+    }
+}
+
+/** White with a line of the page colour inside it, so it shows on dark, light and coloured alike. */
+private fun DrawScope.drawFocusFrame(ground: Color, isPressed: Boolean) {
+    val line = 3.dp.toPx()
+    val radius = minOf(12.dp.toPx(), size.minDimension / 2)
+    fun frame(inset: Float, color: Color) = drawRoundRect(
+        color = color,
+        topLeft = Offset(inset, inset),
+        size = Size((size.width - inset * 2).coerceAtLeast(0f), (size.height - inset * 2).coerceAtLeast(0f)),
+        cornerRadius = CornerRadius((radius - inset).coerceAtLeast(0f)),
+        style = Stroke(line),
+    )
+    drawRoundRect(Color.White.copy(alpha = if (isPressed) 0.28f else 0.1f), cornerRadius = CornerRadius(radius))
+    frame(line / 2, Color.White)
+    frame(line * 1.5f, ground)
+}
+
+/** The same frame for buttons that bring their own look and take no indication. */
+@Composable
+internal fun Modifier.televisionFrame(): Modifier {
+    if (!LocalIsTelevision.current) return this
+    val ground = MaterialTheme.colorScheme.background
+    var isFocused by remember { mutableStateOf(false) }
+    return onFocusChanged { isFocused = it.hasFocus }
+        .drawWithContent {
+            drawContent()
+            if (isFocused) drawFocusFrame(ground, isPressed = false)
+        }
+}
+
+/** Text boxes keep the arrows for themselves; on a television up and down have to lead out again. */
+@Composable
+internal fun Modifier.remoteLeavesUpAndDown(): Modifier {
+    if (!LocalIsTelevision.current) return this
+    val focusManager = LocalFocusManager.current
+    return onPreviewKeyEvent { event ->
+        val direction = when (event.key) {
+            Key.DirectionUp -> FocusDirection.Up
+            Key.DirectionDown -> FocusDirection.Down
+            else -> return@onPreviewKeyEvent false
+        }
+        if (event.type == KeyEventType.KeyDown) focusManager.moveFocus(direction)
+        true
     }
 }
 

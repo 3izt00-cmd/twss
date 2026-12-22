@@ -21,7 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.nuvio.app.core.ui.OfficeFigures
+import com.nuvio.app.core.ui.SmileMark
 import androidx.compose.runtime.Composable
 import com.nuvio.app.core.ui.LocalScreenActive
 import androidx.compose.runtime.getValue
@@ -94,7 +94,7 @@ internal fun MemberBrandWordmark(
         modifier = modifier.height(height * 1.45f),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OfficeFigures(
+        SmileMark(
             Modifier
                 .size(width = height * 1.6f, height = height * 1.45f)
                 .semantics { contentDescription?.let { this.contentDescription = it } },

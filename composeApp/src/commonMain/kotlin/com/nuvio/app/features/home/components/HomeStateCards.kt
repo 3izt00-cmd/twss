@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.NuvioPrimaryButton
-import com.nuvio.app.core.ui.OfficeFigures
+import com.nuvio.app.core.ui.SmileMark
 import com.nuvio.app.core.ui.signFrame
 
 @Composable
@@ -35,7 +35,7 @@ fun HomeEmptyStateCard(
                 .padding(28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            OfficeFigures(Modifier.fillMaxWidth().height(230.dp))
+            SmileMark(Modifier.fillMaxWidth().height(120.dp))
             Spacer(modifier = Modifier.height(20.dp))
             Text(
                 text = title,

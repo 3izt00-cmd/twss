@@ -3,7 +3,7 @@ package com.nuvio.app.features.profiles
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
-import com.nuvio.app.core.ui.OfficeFigures
+import com.nuvio.app.core.ui.SmileMark
 import com.nuvio.app.core.ui.signFrame
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -441,7 +441,7 @@ private fun ProfileIdentityCard(
                             fontWeight = FontWeight.Bold,
                         )
                     } else {
-                        OfficeFigures(Modifier.fillMaxSize().padding(10.dp))
+                        SmileMark(Modifier.fillMaxSize().padding(10.dp))
                     }
                 }
 

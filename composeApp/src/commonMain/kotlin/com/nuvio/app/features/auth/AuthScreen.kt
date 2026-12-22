@@ -43,7 +43,7 @@ import com.nuvio.app.core.auth.AuthRepository
 import com.nuvio.app.core.auth.DeviceLinkAuthRepository
 import com.nuvio.app.core.ui.BubbleTail
 import com.nuvio.app.core.ui.NuvioLoadingIndicator
-import com.nuvio.app.core.ui.OfficeFigures
+import com.nuvio.app.core.ui.SmileMark
 import com.nuvio.app.core.ui.OfficePlayIcon
 import com.nuvio.app.core.ui.SpeechBubbleShape
 import com.nuvio.app.features.share.ShareCodeEntry
@@ -74,7 +74,7 @@ fun AuthScreen(
             .background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.Center,
     ) {
-        val figures = minOf(maxHeight * 0.42f, maxWidth * 0.6f, 420.dp)
+        val markSize = minOf(maxHeight * 0.24f, maxWidth * 0.36f, 180.dp)
         val nameSize = if (maxWidth >= 700.dp) 54.sp else 34.sp
         Column(
             modifier = Modifier
@@ -82,7 +82,7 @@ fun AuthScreen(
                 .padding(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            OfficeFigures(Modifier.size(figures))
+            SmileMark(Modifier.size(markSize))
             Spacer(modifier = Modifier.height(28.dp))
             Text(
                 text = "That\u2019s What She Said",

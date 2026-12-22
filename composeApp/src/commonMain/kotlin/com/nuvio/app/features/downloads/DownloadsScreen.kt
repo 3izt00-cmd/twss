@@ -1,6 +1,6 @@
 package com.nuvio.app.features.downloads
 
-import com.nuvio.app.core.ui.OfficeFigures
+import com.nuvio.app.core.ui.SmileMark
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.background
@@ -392,7 +392,7 @@ private fun DownloadsEmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8),
     ) {
-        OfficeFigures(Modifier.fillMaxWidth().height(230.dp))
+        SmileMark(Modifier.fillMaxWidth().height(120.dp))
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,

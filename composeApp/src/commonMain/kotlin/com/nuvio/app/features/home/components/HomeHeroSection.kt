@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.draw.clipToBounds
 import com.nuvio.app.core.ui.BubbleTail
 import com.nuvio.app.core.ui.OfficePlayIcon
-import com.nuvio.app.core.ui.OfficeSignMark
+import com.nuvio.app.core.ui.SmileSign
 import com.nuvio.app.core.ui.SpeechBubbleShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -287,7 +287,7 @@ fun HomeHeroSection(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            OfficeSignMark(size = 40.dp)
+                            SmileSign(size = 40.dp)
                             Text(
                                 text = "That\u2019s What She Said",
                                 style = MaterialTheme.typography.titleMedium,
