@@ -44,6 +44,20 @@ jobs:
           echo "::notice::stremio read: $(curl -s -w ' %{http_code}' "https://link.stremio.com/api/v2/read?type=Read&code=$code" | head -c 200)"
           echo "::notice::stremio api: $(curl -s -w ' %{http_code}' -H 'Content-Type: application/json' -d '{"authKey":"none","collection":"libraryItem","ids":[],"all":true}' https://api.strem.io/api/datastoreGet | head -c 200)"
 
+      # Puts the owner's sharing server in place and tells the app where it is.
+      - name: Set up the sharing server
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::share server: no Cloudflare key yet"
+          else
+            url="$(./share-server/deploy.sh)"
+            echo "SHARE_SERVER_URL=$url" >> "$GITHUB_ENV"
+            echo "::notice::share server: ready"
+          fi
+
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
