@@ -84,16 +84,25 @@ object TmdbMetadataService {
 
     /** Every poster TMDB has in Arabic, English or without words; empty without a TMDB key. */
     suspend fun fetchPosterUrls(id: String, type: String, imdbId: String?): List<String> =
+        fetchImages(id, type, imdbId)?.posters.orEmpty().mapNotNull { buildImageUrl(it.filePath, "w500") }
+
+    /** Every background TMDB has, those without words first; empty without a TMDB key. */
+    suspend fun fetchBackgroundUrls(id: String, type: String, imdbId: String?): List<String> =
+        fetchImages(id, type, imdbId)?.backdrops.orEmpty()
+            .sortedBy { it.iso6391 != null }
+            .mapNotNull { buildImageUrl(it.filePath, "w1280") }
+
+    private suspend fun fetchImages(id: String, type: String, imdbId: String?): TmdbImagesResponse? =
         withContext(Dispatchers.Default) {
-            if (TmdbSettingsRepository.effectiveApiKey().isBlank()) return@withContext emptyList()
+            if (TmdbSettingsRepository.effectiveApiKey().isBlank()) return@withContext null
             val mediaType = TmdbService.normalizeMediaType(type)
-            if (mediaType != "movie" && mediaType != "tv") return@withContext emptyList()
+            if (mediaType != "movie" && mediaType != "tv") return@withContext null
             val tmdbId = TmdbService.ensureTmdbId(id, mediaType, fallbackImdbId = imdbId)
-                ?: return@withContext emptyList()
+                ?: return@withContext null
             fetch<TmdbImagesResponse>(
                 endpoint = "$mediaType/$tmdbId/images",
                 query = mapOf("include_image_language" to "ar,en,null"),
-            )?.posters.orEmpty().mapNotNull { buildImageUrl(it.filePath, "w500") }
+            )
         }
 
     suspend fun fetchPersonDetail(

@@ -31,6 +31,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -425,12 +427,19 @@ object MetaDetailsRepository {
                 settings = settings,
             )
         } ?: meta
-        val ratedMeta = if (settings.isActive) mdbListEnrichedMeta else OpenRatingsService.enrich(mdbListEnrichedMeta)
-        val enrichedMeta = applyMoreLikeThisSource(
-            meta = ratedMeta,
-            fallbackItemId = fallbackItemId,
-            fallbackItemType = fallbackItemType,
-        )
+        val enrichedMeta = coroutineScope {
+            val rated = async {
+                if (settings.isActive && mdbListEnrichedMeta.externalRatings.isNotEmpty()) mdbListEnrichedMeta
+                else OpenRatingsService.enrich(mdbListEnrichedMeta)
+            }
+            val related = applyMoreLikeThisSource(
+                meta = mdbListEnrichedMeta,
+                fallbackItemId = fallbackItemId,
+                fallbackItemType = fallbackItemType,
+            )
+            val ratings = rated.await()
+            related.copy(externalRatings = ratings.externalRatings, imdbRating = ratings.imdbRating)
+        }
 
         cachedMetaByRequestKey[requestKey] = cachedMetaByRequestKey[requestKey]
             ?.copy(

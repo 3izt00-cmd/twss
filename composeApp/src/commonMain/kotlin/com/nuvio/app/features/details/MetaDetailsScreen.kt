@@ -1144,7 +1144,7 @@ fun MetaDetailsScreen(
                     val isTablet = useTabletLayout || maxWidth >= 720.dp
                     val contentHorizontalPadding = if (isTablet) 32.dp else 18.dp
                     val contentMaxWidth = detailTabletContentMaxWidth(maxWidth, isTablet)
-                    val backdropUrl = meta.background ?: meta.poster
+                    val backdropUrl = meta.shownBackground()
                     val backgroundMode = metaScreenSettingsUiState.backgroundMode
                     val cinematicBackground = backgroundMode == MetaScreenBackgroundMode.Cinematic &&
                         !backdropUrl.isNullOrBlank()

@@ -4,4 +4,9 @@
     <string name="poster_picker_link">Paste an image link (https://…)</string>
     <string name="poster_picker_original">Use the original poster</string>
     <string name="poster_picker_tmdb_hint">Add your free TMDB key in Settings to see many more posters.</string>
+    <string name="poster_picker_background_title">Choose a background</string>
+    <string name="poster_picker_background_original">Use the original background</string>
+    <string name="poster_picker_tab_poster">Poster</string>
+    <string name="poster_picker_tab_background">Background</string>
+    <string name="poster_picker_together">Use the poster as the background too</string>
 </resources>

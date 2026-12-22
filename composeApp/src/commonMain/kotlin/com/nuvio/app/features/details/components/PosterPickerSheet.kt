@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -18,6 +19,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -46,12 +48,18 @@ import com.nuvio.app.core.ui.dismissNuvioBottomSheet
 import com.nuvio.app.core.ui.nuvioSafeBottomPadding
 import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.features.details.PosterOptionsService
+import com.nuvio.app.features.details.posterAsBackground
 import com.nuvio.app.features.details.posterChoiceKey
 import com.nuvio.app.features.tmdb.TmdbSettingsRepository
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_save
+import nuvio.composeapp.generated.resources.poster_picker_background_original
+import nuvio.composeapp.generated.resources.poster_picker_background_title
 import nuvio.composeapp.generated.resources.poster_picker_link
+import nuvio.composeapp.generated.resources.poster_picker_tab_background
+import nuvio.composeapp.generated.resources.poster_picker_tab_poster
+import nuvio.composeapp.generated.resources.poster_picker_together
 import nuvio.composeapp.generated.resources.poster_picker_original
 import nuvio.composeapp.generated.resources.poster_picker_title
 import nuvio.composeapp.generated.resources.poster_picker_tmdb_hint
@@ -67,24 +75,58 @@ internal fun PosterPickerSheet(
     val scope = rememberCoroutineScope()
     val key = remember(meta.id, meta.imdbId) { meta.posterChoiceKey() }
     val choices by PosterChoiceRepository.choices.collectAsStateWithLifecycle()
+    val backgroundKey = remember(key) { PosterChoiceRepository.backgroundKey(key) }
     val ownPosters = remember(meta) { PosterOptionsService.ownPosters(meta) }
-    var options by remember(key) { mutableStateOf(ownPosters) }
-    var loading by remember(key) { mutableStateOf(true) }
+    val ownBackgrounds = remember(meta) { PosterOptionsService.ownBackgrounds(meta) }
+    var forBackground by remember(key) { mutableStateOf(false) }
+    var posters by remember(key) { mutableStateOf(ownPosters) }
+    var backgrounds by remember(key) { mutableStateOf(ownBackgrounds) }
+    var postersLoading by remember(key) { mutableStateOf(true) }
+    var backgroundsLoading by remember(key) { mutableStateOf(true) }
     var link by remember(key) { mutableStateOf("") }
-    val chosen = choices[key]?.url
+    val chosenPoster = choices[key]?.url
+    val chosenBackground = choices[backgroundKey]?.url
+    val chosen = if (forBackground) chosenBackground else chosenPoster
+    val options = if (forBackground) backgrounds else posters
+    val loading = if (forBackground) backgroundsLoading else postersLoading
+    // One picture for both, until a background is picked on its own.
+    var together by remember(key) {
+        mutableStateOf(
+            if (chosenPoster == null) chosenBackground == null
+            else chosenBackground == posterAsBackground(chosenPoster),
+        )
+    }
     val shown = remember(options, chosen) { (listOfNotNull(chosen) + options).distinct() }
     val hasTmdbKey = remember { TmdbSettingsRepository.effectiveApiKey().isNotBlank() }
 
     LaunchedEffect(key) {
-        options = PosterOptionsService.load(meta)
-        loading = false
+        launch {
+            posters = PosterOptionsService.load(meta)
+            postersLoading = false
+        }
+        launch {
+            backgrounds = PosterOptionsService.loadBackgrounds(meta)
+            backgroundsLoading = false
+        }
     }
 
     val close: () -> Unit = {
         scope.launch { dismissNuvioBottomSheet(sheetState = sheetState, onDismiss = onDismiss) }
     }
+    val useAsBackground: (String) -> Unit = { url ->
+        PosterChoiceRepository.choose(
+            key = backgroundKey,
+            url = posterAsBackground(url),
+            originals = ownBackgrounds,
+        )
+    }
     val choose: (String) -> Unit = { url ->
-        PosterChoiceRepository.choose(key = key, url = url, originals = ownPosters)
+        if (forBackground) {
+            PosterChoiceRepository.choose(key = backgroundKey, url = url, originals = ownBackgrounds)
+        } else {
+            PosterChoiceRepository.choose(key = key, url = url, originals = ownPosters)
+            if (together) useAsBackground(url)
+        }
         close()
     }
 
@@ -97,12 +139,45 @@ internal fun PosterPickerSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = stringResource(Res.string.poster_picker_title),
+                text = stringResource(
+                    if (forBackground) Res.string.poster_picker_background_title else Res.string.poster_picker_title,
+                ),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary,
             )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PickerTab(stringResource(Res.string.poster_picker_tab_poster), selected = !forBackground) {
+                    forBackground = false
+                }
+                PickerTab(stringResource(Res.string.poster_picker_tab_background), selected = forBackground) {
+                    forBackground = true
+                }
+            }
+            if (!forBackground) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(Res.string.poster_picker_together),
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Switch(
+                        checked = together,
+                        onCheckedChange = { value ->
+                            together = value
+                            if (chosenPoster != null) {
+                                if (value) useAsBackground(chosenPoster) else PosterChoiceRepository.reset(backgroundKey)
+                            }
+                        },
+                    )
+                }
+            }
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 100.dp),
+                columns = GridCells.Adaptive(minSize = if (forBackground) 150.dp else 100.dp),
                 modifier = Modifier.fillMaxWidth().heightIn(max = 440.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -110,7 +185,8 @@ internal fun PosterPickerSheet(
                 items(items = shown, key = { it }) { url ->
                     PosterOption(
                         url = url,
-                        selected = url == (chosen ?: meta.poster),
+                        wide = forBackground,
+                        selected = url == (chosen ?: if (forBackground) meta.background else meta.poster),
                         onClick = { choose(url) },
                     )
                 }
@@ -146,11 +222,21 @@ internal fun PosterPickerSheet(
             if (chosen != null) {
                 TextButton(
                     onClick = {
-                        PosterChoiceRepository.reset(key)
+                        if (forBackground) {
+                            PosterChoiceRepository.reset(backgroundKey)
+                        } else {
+                            PosterChoiceRepository.reset(key)
+                            if (together) PosterChoiceRepository.reset(backgroundKey)
+                        }
                         close()
                     },
                 ) {
-                    Text(stringResource(Res.string.poster_picker_original))
+                    Text(
+                        stringResource(
+                            if (forBackground) Res.string.poster_picker_background_original
+                            else Res.string.poster_picker_original,
+                        ),
+                    )
                 }
             }
         }
@@ -158,7 +244,21 @@ internal fun PosterPickerSheet(
 }
 
 @Composable
-private fun PosterOption(url: String, selected: Boolean, onClick: () -> Unit) {
+private fun PickerTab(label: String, selected: Boolean, onClick: () -> Unit) {
+    Text(
+        text = label,
+        modifier = Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 10.dp),
+        style = MaterialTheme.typography.labelLarge,
+        color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun PosterOption(url: String, wide: Boolean, selected: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(10.dp)
     val context = LocalPlatformContext.current
     val request = remember(url, context) {
@@ -172,7 +272,7 @@ private fun PosterOption(url: String, selected: Boolean, onClick: () -> Unit) {
         contentDescription = null,
         modifier = Modifier
             .fillMaxWidth()
-            .aspectRatio(2f / 3f)
+            .aspectRatio(if (wide) 16f / 9f else 2f / 3f)
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .then(if (selected) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, shape) else Modifier)

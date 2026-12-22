@@ -141,7 +141,7 @@ object MdbListSettingsRepository {
     private fun loadFromDisk() {
         hasLoaded = true
         apiKey = MdbListSettingsStorage.loadApiKey().orEmpty().trim()
-        enabled = MdbListSettingsStorage.loadEnabled() ?: false
+        enabled = MdbListSettingsStorage.loadEnabled() ?: MdbListConfig.API_KEY.isNotBlank()
         useImdb = MdbListSettingsStorage.loadUseImdb() ?: true
         useTmdb = MdbListSettingsStorage.loadUseTmdb() ?: true
         useTomatoes = MdbListSettingsStorage.loadUseTomatoes() ?: true

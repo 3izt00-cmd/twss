@@ -14,14 +14,17 @@ data class PosterChoice(
     val originals: List<String> = emptyList(),
 )
 
-/** Keyed by IMDb id, or by the item's own id when it has none. */
+/** Keyed by IMDb id, or by the item's own id when it has none; backgrounds use [backgroundKey]. */
 object PosterChoiceRepository {
     private val json = Json { ignoreUnknownKeys = true }
-    private val catalogPosterId = Regex("metahub\\.space/poster/[^/]+/(tt\\d+)/")
+    private val catalogImageId = Regex("metahub\\.space/(poster|background)/[^/]+/(tt\\d+)/")
     private val _choices = MutableStateFlow<Map<String, PosterChoice>>(emptyMap())
     val choices: StateFlow<Map<String, PosterChoice>> = _choices.asStateFlow()
 
     private var hasLoaded = false
+    private var urlByOriginal: Map<String, String> = emptyMap()
+
+    fun backgroundKey(key: String): String = "$key#background"
 
     fun ensureLoaded() {
         if (!hasLoaded) loadFromDisk()
@@ -31,7 +34,7 @@ object PosterChoiceRepository {
 
     fun clearLocalState() {
         hasLoaded = false
-        _choices.value = emptyMap()
+        show(emptyMap())
     }
 
     fun choose(key: String, url: String, originals: List<String>) {
@@ -47,25 +50,35 @@ object PosterChoiceRepository {
         if (key in _choices.value) save(_choices.value - key)
     }
 
-    /** The picked address for a poster that is about to load, or null to load it as it is. */
-    fun replacementFor(posterUrl: String): String? {
+    /** The picked address for a picture that is about to load, or null to load it as it is. */
+    fun replacementFor(imageUrl: String): String? {
         ensureLoaded()
         val current = _choices.value
         if (current.isEmpty()) return null
-        val choice = catalogPosterId.find(posterUrl)?.groupValues?.get(1)?.let(current::get)
-            ?: current.values.firstOrNull { posterUrl in it.originals }
-        return choice?.url?.takeIf { it != posterUrl }
+        val chosen = catalogImageId.find(imageUrl)?.destructured?.let { (kind, id) ->
+            current[if (kind == "background") backgroundKey(id) else id]?.url
+        } ?: urlByOriginal[imageUrl]
+        return chosen?.takeIf { it != imageUrl }
+    }
+
+    private fun show(choices: Map<String, PosterChoice>) {
+        urlByOriginal = buildMap {
+            choices.values.forEach { choice -> choice.originals.forEach { put(it, choice.url) } }
+        }
+        _choices.value = choices
     }
 
     private fun save(choices: Map<String, PosterChoice>) {
-        _choices.value = choices
+        show(choices)
         CustomPosterUrlStorage.saveChoices(choices.takeIf { it.isNotEmpty() }?.let { json.encodeToString(it) })
     }
 
     private fun loadFromDisk() {
-        _choices.value = CustomPosterUrlStorage.loadChoices()
-            ?.let { payload -> runCatching { json.decodeFromString<Map<String, PosterChoice>>(payload) }.getOrNull() }
-            .orEmpty()
+        show(
+            CustomPosterUrlStorage.loadChoices()
+                ?.let { payload -> runCatching { json.decodeFromString<Map<String, PosterChoice>>(payload) }.getOrNull() }
+                .orEmpty(),
+        )
         hasLoaded = true
     }
 }
