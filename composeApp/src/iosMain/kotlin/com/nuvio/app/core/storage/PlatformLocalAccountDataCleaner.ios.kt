@@ -16,6 +16,7 @@ internal actual object PlatformLocalAccountDataCleaner {
         "addons_lock_code",
         "stream_arrangement",
         "letterboxd_account",
+        "share_codes",
         "member_access_payload",
     )
     private val profilePinCachePrefixes = listOf("profile_pin_cache_")

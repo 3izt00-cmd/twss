@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_title">Codes for friends</string>
+    <string name="share_description">They come in with the code and only watch. Your addons and accounts never reach their device.</string>
+    <string name="share_name">Who is it for? (optional)</string>
+    <string name="share_make">Make a code</string>
+    <string name="share_busy">One moment…</string>
+    <string name="share_copy">Copy</string>
+    <string name="share_copied">Code copied</string>
+    <string name="share_stop">Stop</string>
+    <string name="share_enter">Come in with a code</string>
+    <string name="share_open">Open</string>
+    <string name="share_stopped">Your code was stopped by its owner.</string>
+    <string name="share_guest">The addons belong to whoever gave you the code.</string>
+    <string name="share_error_no_addons">Add your addons first.</string>
+    <string name="share_error_failed">That did not work. Try again.</string>
+    <string name="share_error_wrong">This code is wrong or was stopped.</string>
+    <string name="share_error_connection">Could not connect. Try again.</string>
+    <string name="share_password">Password (8 or more)</string>
+    <string name="share_continue">Continue</string>
+    <string name="share_password_help">Choose a password for your codes. Use the same one if you change phones or reinstall the app.</string>
+    <string name="share_error_password">Wrong password.</string>
+</resources>
