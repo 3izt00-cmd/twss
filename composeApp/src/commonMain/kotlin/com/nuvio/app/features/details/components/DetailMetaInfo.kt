@@ -1,5 +1,6 @@
 package com.nuvio.app.features.details.components
 
+import com.nuvio.app.features.reviews.MyReviewCard
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
@@ -187,6 +188,8 @@ fun DetailMetaInfo(
                 style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.sp),
             )
         }
+
+        MyReviewCard(meta = meta)
     }
 }
 
