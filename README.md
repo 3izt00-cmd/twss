@@ -4,7 +4,7 @@ A personal, restyled build of [Nuvio Mobile](https://github.com/NuvioMedia/Nuvio
 
 ## Build the iPhone app
 
-Open **Actions > Build IPA > Run workflow**. When it finishes, download **TWSS-ipa** from the run page. The IPA is unsigned: install it with AltStore, SideStore or Sideloadly.
+Open **Actions > Build IPA > Run workflow**. When it finishes, download **TWSS-ipa-fast** (or **TWSS-ipa-safe** if the fast one failed) from the run page. The IPA is unsigned: install it with AltStore, SideStore or Sideloadly.
 
 ## License
 

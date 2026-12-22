@@ -21,7 +21,11 @@ concurrency:
 
 jobs:
   build:
-    name: Build unsigned full ${{ inputs.configuration }} IPA
+    name: Build ${{ matrix.mode }} ${{ inputs.configuration }} IPA
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [fast, safe]
     runs-on: xcode-27
     timeout-minutes: 90
     env:
@@ -29,8 +33,7 @@ jobs:
       GRADLE_OPTS: -Dfile.encoding=UTF-8
       IOS_CONFIGURATION: ${{ inputs.configuration }}
       KOTLIN_DAEMON_JVMARGS: -Xmx2048M
-      NUVIO_GRADLE_JVMARGS: -Xmx4608M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=768M
-      NUVIO_KOTLIN_NATIVE_JVMARGS: -Xmx4608M
+      TWSS_LINK_MODE: ${{ matrix.mode }}
       RELEASE_PROPERTIES_BASE64: ${{ secrets.NUVIO_LOCAL_PROPERTIES_BASE64 }}
 
     steps:
@@ -67,6 +70,15 @@ jobs:
         run: |
           printf '%s' "${RELEASE_PROPERTIES_BASE64}" | base64 --decode > local.properties
           sed -i '' -E '/^[[:space:]]*(sdk\.dir|NUVIO_RELEASE_STORE_FILE)[[:space:]]*=/d' local.properties
+
+      - name: Fit Gradle to the runner's memory
+        run: |
+          mkdir -p ~/.gradle
+          {
+            echo "org.gradle.jvmargs=-Xmx2048M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=768M"
+            echo "kotlin.daemon.jvmargs=-Xmx2048M"
+            echo "kotlin.native.jvmArgs=-Xmx5632M"
+          } >> ~/.gradle/gradle.properties
 
       - name: Prepare iOS dependencies
         run: ./scripts/prepare-ios-dependencies.sh
@@ -109,7 +121,7 @@ jobs:
       - name: Upload test IPA
         uses: actions/upload-artifact@v7
         with:
-          name: TWSS-ipa
+          name: TWSS-ipa-${{ matrix.mode }}
           path: build/ios-ipa/*.ipa
           if-no-files-found: error
           retention-days: 7
