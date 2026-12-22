@@ -34,6 +34,16 @@ jobs:
             echo "::notice::ratings key: present, MDBList answered $code"
           fi
 
+      - name: Check the film details key
+        continue-on-error: true
+        run: |
+          if [ -z "$TMDB_API_KEY" ]; then
+            echo "::warning::film details key: missing"
+          else
+            code="$(curl -s -o /dev/null -w '%{http_code}' "https://api.themoviedb.org/3/person/6193?api_key=$TMDB_API_KEY")"
+            echo "::notice::film details key: present, TMDB answered $code"
+          fi
+
       # Confirms Stremio's sign-in service still answers the way the app expects.
       - name: Check the Stremio sign-in
         continue-on-error: true
