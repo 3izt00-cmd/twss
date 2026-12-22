@@ -79,6 +79,12 @@ internal fun MyReviewCard(meta: MetaDetails, modifier: Modifier = Modifier) {
     val review = remember(reviews, meta.id, meta.type) { reviews.firstOrNull { it.isFor(meta.id, meta.type) } }
     var editing by remember(meta.id) { mutableStateOf(false) }
 
+    // Films are rated on Letterboxd; it has no place for most series, so those keep a review here.
+    if (meta.isOnLetterboxd) {
+        LetterboxdCard(meta = meta, modifier = modifier)
+        return
+    }
+
     NuvioSurfaceCard(
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
@@ -216,7 +222,7 @@ private fun ReviewRow(review: MyReview, onClick: () -> Unit) {
 }
 
 @Composable
-private fun ReviewMarks(review: MyReview, modifier: Modifier = Modifier) {
+internal fun ReviewMarks(review: MyReview, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(8.dp),

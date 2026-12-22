@@ -14,6 +14,8 @@ internal actual object PlatformLocalAccountDataCleaner {
         "anonymous_user_id",
         "stremio_account_session",
         "addons_lock_code",
+        "stream_arrangement",
+        "letterboxd_account",
         "member_access_payload",
     )
     private val profilePinCachePrefixes = listOf("profile_pin_cache_")

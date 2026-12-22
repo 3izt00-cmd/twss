@@ -132,6 +132,8 @@ open class MainActivity : AppCompatActivity() {
         com.nuvio.app.features.reviews.MyReviewsStorage.initialize(applicationContext)
         com.nuvio.app.features.stremio.StremioAccountStorage.initialize(applicationContext)
         com.nuvio.app.features.addons.AddonsLockStorage.initialize(applicationContext)
+        com.nuvio.app.features.streams.StreamArrangementStorage.initialize(applicationContext)
+        com.nuvio.app.features.reviews.LetterboxdStorage.initialize(applicationContext)
         CardDepthStyleStorage.initialize(applicationContext)
         DebridSettingsStorage.initialize(applicationContext)
         TmdbSettingsStorage.initialize(applicationContext)

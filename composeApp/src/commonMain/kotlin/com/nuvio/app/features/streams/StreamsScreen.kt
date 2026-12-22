@@ -702,6 +702,7 @@ internal fun StreamList(
     val hasGroups = filteredGroups.isNotEmpty()
     val hasAnyStreams = filteredGroups.any { it.streams.isNotEmpty() }
     val anyLoading = filteredGroups.any { it.isLoading }
+    val arranged by rememberArrangedStreams(filteredGroups, debridEnabled)
     val torrentNotSupportedText = stringResource(Res.string.streams_torrent_not_supported)
     val fetchingText = stringResource(Res.string.streams_fetching)
     val findingStreamsText = stringResource(Res.string.streams_finding_streams)
@@ -769,11 +770,37 @@ internal fun StreamList(
             }
 
             else -> {
-                filteredGroups.forEachIndexed { groupIndex, group ->
+                if (hasAnyStreams) {
+                    item(key = "arrangement") {
+                        StreamArrangementBar(
+                            arranged = arranged,
+                            onPlayBest = { best -> onStreamSelected(best, resumePositionMs, resumeProgressFraction) },
+                        )
+                    }
+                }
+                val inOneList = arranged.streams
+                if (hasAnyStreams && arranged.groups.all { it.streams.isEmpty() } && arranged.hiddenCount > 0) {
+                    item(key = "arrangement_none") {
+                        Text(
+                            text = stringResource(Res.string.arrange_none),
+                            modifier = Modifier.fillMaxWidth().padding(24.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+                val shownGroups = if (inOneList == null) {
+                    arranged.groups
+                } else {
+                    listOf(AddonStreamGroup(addonName = "", addonId = "arranged", streams = inOneList))
+                }
+                shownGroups.forEachIndexed { groupIndex, group ->
                     streamSection(
                         sectionKey = streamSectionRenderKey(groupIndex = groupIndex, group = group),
                         group = group,
-                        showHeader = uiState.selectedFilter == null,
+                        showHeader = uiState.selectedFilter == null && inOneList == null,
+                        inOneList = inOneList != null,
                         debridEnabled = debridEnabled,
                         appendInstantServiceToDefaultName = appendInstantServiceToDefaultName,
                         showFileSizeBadges = streamBadgeSettings.showFileSizeBadges,
@@ -805,6 +832,7 @@ private fun LazyListScope.streamSection(
     sectionKey: String,
     group: AddonStreamGroup,
     showHeader: Boolean,
+    inOneList: Boolean,
     debridEnabled: Boolean,
     appendInstantServiceToDefaultName: Boolean,
     showFileSizeBadges: Boolean,
@@ -830,7 +858,7 @@ private fun LazyListScope.streamSection(
     }
 
     val streamsBySource = group.streams.groupBy { stream ->
-        stream.sourceName?.takeIf { it.isNotBlank() } ?: stream.addonName
+        if (inOneList) "" else stream.sourceName?.takeIf { it.isNotBlank() } ?: stream.addonName
     }
     val sortedSources = streamsBySource.keys.sortedBy { it.lowercase() }
     val showSourceHeaders = sortedSources.size > 1
