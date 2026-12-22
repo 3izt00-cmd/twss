@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stremio_title">حساب ستريميو</string>
+    <string name="stremio_description">ينقل لك إضافاتك ومكتبتك والي ما كملته. تسجل في صفحة ستريميو نفسها، والتطبيق ما يشوف كلمة السر.</string>
+    <string name="stremio_sign_in">سجّل دخول بستريميو</string>
+    <string name="stremio_starting">نجهز الكود…</string>
+    <string name="stremio_code">الكود: %1$s</string>
+    <string name="stremio_open_page">افتح صفحة ستريميو</string>
+    <string name="stremio_waiting">سجّل هناك ووافق، وبعدها ارجع هنا.</string>
+    <string name="stremio_connected">مسجّل دخول</string>
+    <string name="stremio_import_again">جيب الجديد من ستريميو</string>
+    <string name="stremio_importing">ننقل أغراضك…</string>
+    <string name="stremio_import_result">إضافات جديدة: %1$d · أفلام ومسلسلات جديدة: %2$d</string>
+    <string name="stremio_import_skipped">إضافات ما انضافت: %1$d</string>
+    <string name="stremio_sign_out">اطلع من حساب ستريميو</string>
+    <string name="stremio_error_sign_in">ما قدرنا نوصل لستريميو. جرّب مرة ثانية.</string>
+    <string name="stremio_error_expired">انتهى الكود. جرّب مرة ثانية.</string>
+    <string name="stremio_error_import">ما قدرنا ننقل أغراضك. جرّب مرة ثانية.</string>
+    <string name="stremio_error_session">ستريميو طلّعك من الحساب. سجّل دخول من جديد.</string>
+</resources>

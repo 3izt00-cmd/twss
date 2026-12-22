@@ -24,6 +24,11 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.core.auth.AuthRepository
 import com.nuvio.app.core.auth.DeviceLinkAuthRepository
 import com.nuvio.app.core.ui.BubbleTail
@@ -40,6 +46,8 @@ import com.nuvio.app.core.ui.NuvioLoadingIndicator
 import com.nuvio.app.core.ui.OfficeFigures
 import com.nuvio.app.core.ui.OfficePlayIcon
 import com.nuvio.app.core.ui.SpeechBubbleShape
+import com.nuvio.app.features.stremio.StremioAccountRepository
+import com.nuvio.app.features.stremio.StremioSignIn
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_auth_continue_without_account
 import nuvio.composeapp.generated.resources.compose_auth_store_locally
@@ -114,6 +122,21 @@ fun AuthScreen(
                 color = AuthTextSecondary,
                 textAlign = TextAlign.Center,
             )
+            Spacer(modifier = Modifier.height(28.dp))
+            val stremio by remember {
+                StremioAccountRepository.ensureLoaded()
+                StremioAccountRepository.state
+            }.collectAsStateWithLifecycle()
+            StremioSignIn(state = stremio, modifier = Modifier.widthIn(max = 360.dp))
+            var wasSignedIn by remember { mutableStateOf(stremio.isSignedIn) }
+            LaunchedEffect(stremio.isSignedIn) {
+                // Stremio's yes opens the app; its things are copied once a profile is open.
+                if (stremio.isSignedIn && !wasSignedIn) {
+                    DeviceLinkAuthRepository.cancel()
+                    AuthRepository.signInAnonymously()
+                }
+                wasSignedIn = stremio.isSignedIn
+            }
         }
     }
 }

@@ -373,6 +373,18 @@ object LibraryRepository {
         pushToServer(snapshot)
     }
 
+    /** Adds titles from another account, keeping the ones already here. Returns how many were new. */
+    fun importLocal(items: List<LibraryItem>): Int {
+        ensureLoaded()
+        val known = localState.snapshot().items.mapTo(mutableSetOf()) { it.type to it.id }
+        val new = items.filter { known.add(it.type to it.id) }
+        val snapshot = new.map(localState::upsert).lastOrNull() ?: return 0
+        persist(snapshot)
+        publish()
+        pushToServer(snapshot)
+        return new.size
+    }
+
     fun remove(id: String) {
         ensureLoaded()
         val removedType = if (AddonEventDispatcher.hasEnabledAddonFor(ADDON_LIBRARY_RESOURCE)) savedItem(id)?.type else null

@@ -33,6 +33,7 @@ import com.nuvio.app.core.ui.NuvioStatusModal
 import com.nuvio.app.core.ui.NuvioSurfaceCard
 import com.nuvio.app.core.ui.NuvioTokens
 import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.features.stremio.StremioAccountCard
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_cancel
@@ -111,6 +112,8 @@ private fun AccountSettingsBody(
                 }
             }
         }
+
+        StremioAccountCard()
 
         NuvioPrimaryButton(
             text = stringResource(Res.string.settings_account_sign_out),
