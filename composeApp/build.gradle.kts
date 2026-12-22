@@ -468,7 +468,7 @@ kotlin {
             freeCompilerArgs += listOf("-Xbinary=bundleId=$iosFrameworkBundleId")
             // Whole-program analysis of the release framework needs more memory than GitHub's free Macs have.
             when (providers.environmentVariable("TWSS_LINK_MODE").orNull) {
-                "fast" -> freeCompilerArgs += "-Xdisable-phases=DevirtualizationAnalysis,Devirtualization,DCEPhase,EscapeAnalysis"
+                "fast" -> freeCompilerArgs += "-Xdisable-phases=DevirtualizationAnalysis,Devirtualization,DCEPhase,EscapeAnalysis,PreCodegenInliner,RemoveRedundantCallsToStaticInitializersPhase"
                 "safe" -> optimized = false
             }
             if (iosDistribution == "full") {
