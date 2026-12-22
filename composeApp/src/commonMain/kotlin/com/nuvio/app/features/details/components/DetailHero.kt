@@ -1,5 +1,9 @@
 package com.nuvio.app.features.details.components
 
+import androidx.compose.material.icons.rounded.Edit
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.app.core.poster.PosterChoiceRepository
+import com.nuvio.app.features.details.posterChoiceKey
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -261,16 +265,44 @@ fun DetailHero(
                     horizontalArrangement = Arrangement.spacedBy(if (isTablet) 28.dp else 16.dp),
                     verticalAlignment = Alignment.Bottom,
                 ) {
-                    meta.poster?.takeIf { it.isNotBlank() }?.let { poster ->
-                        AsyncImage(
-                            model = poster,
-                            contentDescription = null,
+                    val posterChoices by remember {
+                        PosterChoiceRepository.ensureLoaded()
+                        PosterChoiceRepository.choices
+                    }.collectAsStateWithLifecycle()
+                    var showPosterPicker by remember(meta.id) { mutableStateOf(false) }
+                    val poster = posterChoices[meta.posterChoiceKey()]?.url ?: meta.poster
+                    poster?.takeIf { it.isNotBlank() }?.let { posterUrl ->
+                        Box(
                             modifier = Modifier
                                 .width(if (isTablet) 140.dp else 112.dp)
                                 .aspectRatio(2f / 3f)
-                                .clip(RoundedCornerShape(12.dp)),
-                            contentScale = ContentScale.Crop,
-                        )
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable(
+                                    onClickLabel = stringResource(Res.string.poster_picker_title),
+                                    onClick = { showPosterPicker = true },
+                                ),
+                        ) {
+                            AsyncImage(
+                                model = posterUrl,
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop,
+                            )
+                            Icon(
+                                imageVector = Icons.Rounded.Edit,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(6.dp)
+                                    .size(24.dp)
+                                    .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp))
+                                    .padding(5.dp),
+                            )
+                        }
+                    }
+                    if (showPosterPicker) {
+                        PosterPickerSheet(meta = meta, onDismiss = { showPosterPicker = false })
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         if (logoUrl != null && !logoLoadError) {

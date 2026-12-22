@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="poster_picker_title">اختر البوستر</string>
+    <string name="poster_picker_link">الصق رابط صورة (https://…)</string>
+    <string name="poster_picker_original">رجّع البوستر الأصلي</string>
+    <string name="poster_picker_tmdb_hint">أضف مفتاح TMDB المجاني من الإعدادات عشان تطلع لك بوسترات أكثر.</string>
+</resources>

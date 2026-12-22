@@ -1271,7 +1271,8 @@ fun MetaDetailsScreen(
                                                 meta = meta,
                                                 showOverview = isSectionEnabled(MetaScreenSectionKey.OVERVIEW),
                                                 showOverallRatings = metaScreenSettingsUiState.showOverallRatings,
-                                                isMdbListActive = mdbListSettings.isActive,
+                                                isMdbListActive = mdbListSettings.isActive ||
+                                            (metaScreenSettingsUiState.showOverallRatings && meta.externalRatings.isNotEmpty()),
                                                 ratingOrder = mdbListSettings.ratingOrder,
                                                 horizontalPadding = contentHorizontalPadding,
                                                 heroTrailerSourceUrl = heroTrailerSourceUrl,
@@ -1327,7 +1328,8 @@ fun MetaDetailsScreen(
                                     configuredMetaSectionItems(
                                         settings = sectionSettings,
                                         sectionGroups = sectionGroups,
-                                        isMdbListActive = mdbListSettings.isActive,
+                                        isMdbListActive = mdbListSettings.isActive ||
+                                            (metaScreenSettingsUiState.showOverallRatings && meta.externalRatings.isNotEmpty()),
                                         ratingOrder = mdbListSettings.ratingOrder,
                                         meta = meta,
                                         isTablet = isTablet,

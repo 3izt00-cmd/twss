@@ -28,6 +28,7 @@ internal actual object PlatformLocalAccountDataCleaner {
         "discover_catalog_key",
         "continue_watching_preferences_payload",
         "poster_card_style_payload",
+        "custom_poster_choices",
         "episode_release_notifications_payload",
         "episode_release_notification_scheduled_ids",
         "calendar_payload",

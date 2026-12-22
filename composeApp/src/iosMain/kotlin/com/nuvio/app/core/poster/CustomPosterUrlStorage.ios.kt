@@ -6,6 +6,7 @@ import platform.Foundation.NSUserDefaults
 actual object CustomPosterUrlStorage {
     private const val patternKey = "custom_poster_url_pattern"
     private const val enabledScreensKey = "custom_poster_enabled_screens"
+    private const val choicesKey = "custom_poster_choices"
 
     actual fun loadPattern(): String? =
         NSUserDefaults.standardUserDefaults.stringForKey(ProfileScopedKey.of(patternKey))
@@ -15,6 +16,17 @@ actual object CustomPosterUrlStorage {
             NSUserDefaults.standardUserDefaults.removeObjectForKey(ProfileScopedKey.of(patternKey))
         } else {
             NSUserDefaults.standardUserDefaults.setObject(pattern.trim(), forKey = ProfileScopedKey.of(patternKey))
+        }
+    }
+
+    actual fun loadChoices(): String? =
+        NSUserDefaults.standardUserDefaults.stringForKey(ProfileScopedKey.of(choicesKey))
+
+    actual fun saveChoices(payload: String?) {
+        if (payload == null) {
+            NSUserDefaults.standardUserDefaults.removeObjectForKey(ProfileScopedKey.of(choicesKey))
+        } else {
+            NSUserDefaults.standardUserDefaults.setObject(payload, forKey = ProfileScopedKey.of(choicesKey))
         }
     }
 

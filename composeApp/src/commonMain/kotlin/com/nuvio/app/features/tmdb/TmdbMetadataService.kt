@@ -82,6 +82,20 @@ object TmdbMetadataService {
             }
         }
 
+    /** Every poster TMDB has in Arabic, English or without words; empty without a TMDB key. */
+    suspend fun fetchPosterUrls(id: String, type: String, imdbId: String?): List<String> =
+        withContext(Dispatchers.Default) {
+            if (TmdbSettingsRepository.effectiveApiKey().isBlank()) return@withContext emptyList()
+            val mediaType = TmdbService.normalizeMediaType(type)
+            if (mediaType != "movie" && mediaType != "tv") return@withContext emptyList()
+            val tmdbId = TmdbService.ensureTmdbId(id, mediaType, fallbackImdbId = imdbId)
+                ?: return@withContext emptyList()
+            fetch<TmdbImagesResponse>(
+                endpoint = "$mediaType/$tmdbId/images",
+                query = mapOf("include_image_language" to "ar,en,null"),
+            )?.posters.orEmpty().mapNotNull { buildImageUrl(it.filePath, "w500") }
+        }
+
     suspend fun fetchPersonDetail(
         personId: Int,
         preferCrewCredits: Boolean? = null,
