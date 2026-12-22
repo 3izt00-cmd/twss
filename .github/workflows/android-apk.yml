@@ -34,6 +34,16 @@ jobs:
             echo "::notice::ratings key: present, MDBList answered $code"
           fi
 
+      # Confirms Stremio's sign-in service still answers the way the app expects.
+      - name: Check the Stremio sign-in
+        continue-on-error: true
+        run: |
+          curl -s "https://link.stremio.com/api/v2/create?type=Create" > /tmp/link.json || true
+          echo "::notice::stremio create: $(jq -c '.result | {code: (.code|type), link: (.link|tostring|split("?")[0])}' /tmp/link.json)"
+          code="$(jq -r '.result.code' /tmp/link.json)"
+          echo "::notice::stremio read: $(curl -s -w ' %{http_code}' "https://link.stremio.com/api/v2/read?type=Read&code=$code" | head -c 200)"
+          echo "::notice::stremio api: $(curl -s -w ' %{http_code}' -H 'Content-Type: application/json' -d '{"authKey":"none","collection":"libraryItem","ids":[],"all":true}' https://api.strem.io/api/datastoreGet | head -c 200)"
+
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
