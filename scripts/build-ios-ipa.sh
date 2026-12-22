@@ -41,6 +41,10 @@ fi
 if [[ -n "${NUVIO_KOTLIN_NATIVE_JVMARGS:-}" ]]; then
     build_environment+=("ORG_GRADLE_PROJECT_kotlin.native.jvmArgs=${NUVIO_KOTLIN_NATIVE_JVMARGS}")
 fi
+swift_flags=()
+if [[ -n "${TWSS_SWIFT_FLAGS:-}" ]]; then
+    swift_flags+=("OTHER_SWIFT_FLAGS=\$(inherited) ${TWSS_SWIFT_FLAGS}")
+fi
 "${build_environment[@]}" \
     xcodebuild \
     -project iosApp/iosApp.xcodeproj \
@@ -52,6 +56,7 @@ fi
     CODE_SIGNING_ALLOWED=NO \
     CODE_SIGNING_REQUIRED=NO \
     CODE_SIGN_IDENTITY= \
+    ${swift_flags[@]+"${swift_flags[@]}"} \
     build
 
 app_path="${derived_data}/Build/Products/${configuration}-iphoneos/TWSS.app"
