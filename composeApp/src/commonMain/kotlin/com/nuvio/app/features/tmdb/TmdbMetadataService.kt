@@ -11,6 +11,9 @@ import com.nuvio.app.features.details.MoreLikeThisSource
 import com.nuvio.app.features.details.PersonDetail
 import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.home.PosterShape
+import com.nuvio.app.features.player.DeviceLanguagePreferences
+import com.nuvio.app.features.settings.AppLanguage
+import com.nuvio.app.features.settings.ThemeSettingsRepository
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.Dispatchers
@@ -105,13 +108,20 @@ object TmdbMetadataService {
             )
         }
 
+    /** A person's or a studio's page has no other source, so it opens even while film pages do without TMDB. */
+    private fun TmdbSettings.pageLanguage(): String {
+        if (enabled) return language
+        val chosen: AppLanguage = ThemeSettingsRepository.selectedAppLanguage.value
+        if (chosen != AppLanguage.DEVICE) return chosen.code
+        return DeviceLanguagePreferences.preferredLanguageCodes().firstOrNull()?.substringBefore('-') ?: "en"
+    }
+
     suspend fun fetchPersonDetail(
         personId: Int,
         preferCrewCredits: Boolean? = null,
     ): PersonDetail? = withContext(Dispatchers.Default) {
         val settings = TmdbSettingsRepository.snapshot()
-        if (!settings.enabled) return@withContext null
-        val language = normalizeTmdbLanguage(settings.language)
+        val language = normalizeTmdbLanguage(settings.pageLanguage())
         val cacheKey = "$personId:${preferCrewCredits?.toString() ?: "auto"}:$language"
         personCache[cacheKey]?.let { return@withContext it }
 
@@ -435,8 +445,7 @@ object TmdbMetadataService {
         fallbackName: String? = null,
     ): TmdbEntityBrowseData? = withContext(Dispatchers.Default) {
         val settings = TmdbSettingsRepository.snapshot()
-        if (!settings.enabled) return@withContext null
-        val language = normalizeTmdbLanguage(settings.language)
+        val language = normalizeTmdbLanguage(settings.pageLanguage())
         val normalizedSourceType = normalizeEntitySourceType(sourceType)
         val cacheKey = "${entityKind.routeValue}:$entityId:$normalizedSourceType:$language"
         entityBrowseCache[cacheKey]?.let { return@withContext it }

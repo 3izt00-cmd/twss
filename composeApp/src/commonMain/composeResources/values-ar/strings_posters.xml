@@ -9,4 +9,5 @@
     <string name="poster_picker_tab_poster">البوستر</string>
     <string name="poster_picker_tab_background">الخلفية</string>
     <string name="poster_picker_together">خلّ الخلفية نفس البوستر</string>
+    <string name="person_needs_key">صفحات الممثلين تحتاج مفتاح TMDB المجاني من الإعدادات.</string>
 </resources>

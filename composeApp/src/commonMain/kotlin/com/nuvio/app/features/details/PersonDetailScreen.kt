@@ -71,6 +71,7 @@ import com.nuvio.app.features.details.components.DetailPosterRailSection
 import com.nuvio.app.features.details.components.ExpandableDescription
 import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.tmdb.TmdbMetadataService
+import com.nuvio.app.features.tmdb.TmdbSettingsRepository
 import com.nuvio.app.core.poster.withCustomPosterUrls
 import com.nuvio.app.features.watched.WatchedRepository
 import com.nuvio.app.features.watchprogress.CurrentDateProvider
@@ -107,7 +108,8 @@ fun PersonDetailScreen(
     val fullyWatchedSeriesKeys by WatchedRepository.fullyWatchedSeriesKeys.collectAsStateWithLifecycle()
     val resolvedAvatarTransitionKey = avatarTransitionKey ?: castAvatarSharedTransitionKey(personId)
 
-    LaunchedEffect(personId) {
+    var attempt by remember(personId) { mutableStateOf(0) }
+    LaunchedEffect(personId, attempt) {
         uiState = PersonDetailUiState.Loading
         val detail = TmdbMetadataService.fetchPersonDetail(
             personId = personId,
@@ -120,7 +122,13 @@ fun PersonDetailScreen(
             }
             PersonDetailUiState.Success(detail.withCustomPosterUrls(pattern))
         } else {
-            PersonDetailUiState.Error(getString(Res.string.person_load_failed, personName))
+            PersonDetailUiState.Error(
+                if (TmdbSettingsRepository.effectiveApiKey().isBlank()) {
+                    getString(Res.string.person_needs_key)
+                } else {
+                    getString(Res.string.person_load_failed, personName)
+                },
+            )
         }
     }
 
@@ -140,10 +148,7 @@ fun PersonDetailScreen(
             )
             is PersonDetailUiState.Error -> PersonDetailError(
                 message = state.message,
-                onRetry = {
-                    uiState = PersonDetailUiState.Loading
-                    // Retry will be triggered by the LaunchedEffect above if we reset
-                },
+                onRetry = { attempt++ },
             )
             is PersonDetailUiState.Success -> PersonDetailContent(
                 person = state.personDetail,
