@@ -35,6 +35,8 @@ jobs:
       KOTLIN_DAEMON_JVMARGS: -Xmx2048M
       TWSS_LINK_MODE: ${{ matrix.mode }}
       TWSS_SWIFT_FLAGS: -D XCODE_26_SDK
+      TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+      MDBLIST_API_KEY: ${{ secrets.MDBLIST_API_KEY }}
       RELEASE_PROPERTIES_BASE64: ${{ secrets.NUVIO_LOCAL_PROPERTIES_BASE64 }}
 
     steps:

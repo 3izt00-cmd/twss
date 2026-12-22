@@ -61,6 +61,7 @@ import com.nuvio.app.core.ui.ArtworkBackdrop
 import com.nuvio.app.core.ui.NuvioTokens
 import com.nuvio.app.core.ui.featherArtwork
 import com.nuvio.app.features.details.MetaDetails
+import com.nuvio.app.features.details.shownBackground
 import com.nuvio.app.features.details.formatRuntimeForDisplay
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.detail_logo_content_description
@@ -174,7 +175,7 @@ private fun BackdropArtwork(
                 },
             ),
     ) {
-        val imageUrl = meta.background ?: meta.poster
+        val imageUrl = meta.shownBackground()
         if (imageUrl != null) {
             AsyncImage(
                 model = imageUrl,

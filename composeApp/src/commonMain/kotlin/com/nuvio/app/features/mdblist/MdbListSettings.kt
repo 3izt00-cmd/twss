@@ -16,12 +16,14 @@ data class MdbListSettings(
     val showOnHero: Boolean = false,
     val ratingOrder: List<String> = MdbListMetadataService.PROVIDER_PRIORITY_ORDER,
     val accountScope: MdbListAuthScope? = null,
+    /** The key the app was built with, used until someone enters their own or signs in. */
+    val builtInKey: String = MdbListConfig.API_KEY,
 ) {
     val hasApiKey: Boolean
         get() = apiKey.isNotBlank()
 
     val hasCredentials: Boolean
-        get() = hasApiKey || accountScope != null
+        get() = hasApiKey || accountScope != null || builtInKey.isNotBlank()
 
     val isActive: Boolean
         get() = enabled && hasCredentials
@@ -29,6 +31,7 @@ data class MdbListSettings(
     internal val credential: MdbListRatingsCredential?
         get() = apiKey.trim().takeIf { it.isNotEmpty() }?.let { MdbListRatingsCredential.ApiKey(it) }
             ?: accountScope?.let { MdbListRatingsCredential.Account(it) }
+            ?: builtInKey.takeIf { it.isNotBlank() }?.let { MdbListRatingsCredential.ApiKey(it) }
 
     internal fun withAccount(state: MdbListAuthState, profileId: Int): MdbListSettings = copy(
         accountScope = state.scope.takeIf { state.isAuthenticated && it.profileId == profileId }

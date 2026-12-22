@@ -8,7 +8,6 @@ import com.nuvio.app.core.ui.BubbleTail
 import com.nuvio.app.core.ui.OfficePlayIcon
 import com.nuvio.app.core.ui.OfficeSignMark
 import com.nuvio.app.core.ui.SpeechBubbleShape
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.MutatePriority
@@ -52,6 +51,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -164,30 +164,14 @@ fun HomeHeroSection(
         )
         val heroWidthPx = with(LocalDensity.current) { maxWidth.toPx() }
         val currentPage = pagerState.currentPage
-        val visiblePages = listOf(
-            currentPage,
-            (currentPage - 1).coerceAtLeast(0),
-            (currentPage + 1).coerceAtMost(pagerState.pageCount - 1),
-        ).distinct()
-            .mapNotNull { index ->
-                val pageOffset = heroPageOffset(pagerState, index)
-                val visibility = (1f - abs(pageOffset)).coerceIn(0f, 1f)
-                if (visibility <= 0f) {
-                    null
-                } else {
-                    HeroPageLayer(
-                        itemIndex = index % items.size,
-                        visibility = visibility,
-                        offset = pageOffset,
-                    )
-                }
-            }
-            .sortedBy(HeroPageLayer::visibility)
-        val currentItem = visiblePages
-            .lastOrNull()
-            ?.itemIndex
-            ?.let(items::get)
-            ?: items[currentPage % items.size]
+        // The neighbours stay ready beside the current page. How far each one has moved is read
+        // while drawing, so a swipe moves layers without rebuilding the page on every frame.
+        val layers = remember(currentPage, items.size) {
+            listOf(currentPage - 1, currentPage + 1, currentPage)
+                .filter { it in 0 until pagerState.pageCount }
+                .map { page -> HeroPageLayer(page = page, itemIndex = page % items.size) }
+        }
+        val currentItem = items[currentPage % items.size]
 
         Box(
             modifier = Modifier
@@ -213,7 +197,8 @@ fun HomeHeroSection(
             val picture: @Composable (Modifier) -> Unit = { pictureModifier ->
                 HeroPicture(
                     items = items,
-                    layers = visiblePages,
+                    layers = layers,
+                    pagerState = pagerState,
                     isTablet = layout.isTablet,
                     widthPx = heroWidthPx,
                     modifier = pictureModifier.then(openCurrent),
@@ -221,14 +206,19 @@ fun HomeHeroSection(
             }
             val words: @Composable (Modifier) -> Unit = { wordsModifier ->
                 Box(modifier = wordsModifier.then(openCurrent), contentAlignment = Alignment.BottomStart) {
-                    visiblePages.forEach { layer ->
+                    layers.forEach { layer ->
                         val item = items[layer.itemIndex]
-                        key(item.stableKey()) {
+                        key(layer.page) {
                             Box(
-                                modifier = Modifier.graphicsLayer {
-                                    alpha = layer.visibility
-                                    translationX = -layer.offset * heroWidthPx * HERO_CONTENT_PARALLAX
-                                },
+                                modifier = Modifier
+                                    .graphicsLayer {
+                                        val offset = heroPageOffset(pagerState, layer.page)
+                                        alpha = heroPageVisibility(offset)
+                                        translationX = -offset * heroWidthPx * HERO_CONTENT_PARALLAX
+                                    }
+                                    .then(
+                                        if (layer.page == currentPage) Modifier else Modifier.clearAndSetSemantics {},
+                                    ),
                             ) {
                                 HeroContentBlock(
                                     item = item,
@@ -254,7 +244,7 @@ fun HomeHeroSection(
                     if (items.size > 1) {
                         HeroPageMarks(
                             itemCount = items.size,
-                            activeIndex = visiblePages.lastOrNull()?.itemIndex ?: 0,
+                            activeIndex = currentPage % items.size,
                             onSelect = { index ->
                                 coroutineScope.launch {
                                     pagerState.animateScrollToPage(
@@ -310,7 +300,7 @@ fun HomeHeroSection(
                     }
                     picture(Modifier.fillMaxWidth().weight(1f))
                     Spacer(modifier = Modifier.height(14.dp))
-                    words(Modifier.fillMaxWidth())
+                    words(Modifier.fillMaxWidth().height(heroWordsHeight()))
                     Spacer(modifier = Modifier.height(14.dp))
                     controls()
                 }
@@ -323,6 +313,7 @@ fun HomeHeroSection(
 private fun HeroPicture(
     items: List<MetaPreview>,
     layers: List<HeroPageLayer>,
+    pagerState: PagerState,
     isTablet: Boolean,
     widthPx: Float,
     modifier: Modifier,
@@ -333,7 +324,7 @@ private fun HeroPicture(
             .background(MaterialTheme.colorScheme.surface),
     ) {
         layers.forEach { layer ->
-            key(layer.itemIndex) {
+            key(layer.page) {
                 val imageUrl = items[layer.itemIndex].banner ?: items[layer.itemIndex].poster
                 val backdropFocus = rememberBackdropFocusState(imageUrl)
                 AsyncImage(
@@ -342,8 +333,9 @@ private fun HeroPicture(
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {
-                            alpha = layer.visibility * backdropFocus.revealAlpha
-                            translationX = -layer.offset * widthPx * HERO_BACKGROUND_PARALLAX
+                            val offset = heroPageOffset(pagerState, layer.page)
+                            alpha = heroPageVisibility(offset) * backdropFocus.revealAlpha
+                            translationX = -offset * widthPx * HERO_BACKGROUND_PARALLAX
                             scaleX = HERO_BACKGROUND_SCALE
                             scaleY = HERO_BACKGROUND_SCALE
                         },
@@ -424,10 +416,15 @@ private fun HeroPageMarks(
 }
 
 private data class HeroPageLayer(
+    val page: Int,
     val itemIndex: Int,
-    val visibility: Float,
-    val offset: Float,
 )
+
+private fun heroPageVisibility(offset: Float): Float = (1f - abs(offset)).coerceIn(0f, 1f)
+
+/** One height for every title, so the picture keeps its size while swiping. */
+@Composable
+private fun heroWordsHeight(): Dp = 172.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.4f)
 
 private fun heroPageOffset(
     pagerState: PagerState,
@@ -481,9 +478,7 @@ private fun HeroContentBlock(
     val logoUrl = item.logo?.takeIf { it.isNotBlank() }
 
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .animateContentSize(),
+        modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.Start,
     ) {
         if (logoUrl != null && !logoLoadError) {
