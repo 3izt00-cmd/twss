@@ -136,6 +136,11 @@ object NetworkStatusRepository {
             return NetworkCondition.NoInternet
         }
 
+        // no account server in this build, so internet access is all that matters
+        if (ServerConfigurationRepository.active.value.backendUrl.endsWith(".invalid")) {
+            return NetworkCondition.Online
+        }
+
         val supabaseReachable = SupabaseEndpointConfig.restEndpointUrls().any { url ->
             probeReachable(
                 url = url,
