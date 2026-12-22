@@ -1,5 +1,10 @@
 package com.nuvio.app
 
+import com.nuvio.app.core.ui.nuvio
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.Person
 import nuvio.composeapp.generated.resources.sidebar_home
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -31,8 +36,7 @@ import com.nuvio.app.core.ui.NuvioNavBarScrollState
 import com.nuvio.app.core.ui.NuvioClassicNavigationBar
 import com.nuvio.app.core.ui.FloatingNavigationBar
 import com.nuvio.app.core.ui.FloatingNavigationItem
-import com.nuvio.app.core.ui.NavigationWord
-import com.nuvio.app.core.ui.WordsNavigationBar
+import com.nuvio.app.core.ui.RoundNavigationBar
 import com.nuvio.app.core.ui.PlatformBackHandler
 import com.nuvio.app.core.ui.rememberNuvioNavBarScrollState
 import com.nuvio.app.features.profiles.NuvioProfile
@@ -90,7 +94,7 @@ internal fun MainTabsDestination(
         val navBarScrollState = rememberNuvioNavBarScrollState()
         val navBarStyleSetting by remember { ThemeSettingsRepository.navBarStyle }.collectAsStateWithLifecycle()
         val navBarGlowEnabled by ThemeSettingsRepository.navBarGlowEnabled.collectAsStateWithLifecycle()
-        val usesWords = !isTabletLayout &&
+        val usesRound = !isTabletLayout &&
             navBarStyleSetting != NavBarStyle.COMPACT && navBarStyleSetting != NavBarStyle.CLASSIC
         val profileLabel = stringResource(Res.string.compose_nav_profile)
         val floatingNavigationItems = listOf(
@@ -122,8 +126,8 @@ internal fun MainTabsDestination(
                         onClick = onClick,
                         onProfileSelected = onProfileSelected,
                         onAddProfileRequested = onAddProfileRequested,
-                        triggerContent = if (usesWords) {
-                            { selected -> NavigationWord(profileLabel, selected) }
+                        triggerContent = if (usesRound) {
+                            { selected -> ProfileMark(selected) }
                         } else {
                             null
                         },
@@ -187,7 +191,7 @@ internal fun MainTabsDestination(
                         actions = tabActions,
                         modifier = Modifier
                             .fillMaxSize()
-                            .then(if (navBarStyleSetting == NavBarStyle.ADAPTIVE) Modifier.nestedScroll(navBarScrollState.nestedScrollConnection) else Modifier)
+                            .then(if (usesRound || navBarStyleSetting == NavBarStyle.ADAPTIVE) Modifier.nestedScroll(navBarScrollState.nestedScrollConnection) else Modifier)
                             .padding(innerPadding),
                     )
                 }
@@ -209,14 +213,15 @@ internal fun MainTabsDestination(
 
                 if (!isTabletLayout && !useNativeBottomTabs && navBarStyleSetting != NavBarStyle.CLASSIC) {
                     when (navBarStyleSetting) {
-                        NavBarStyle.EXPANDED -> navBarScrollState.expand()
                         NavBarStyle.COMPACT -> navBarScrollState.collapse()
                         else -> {}
                     }
-                    if (usesWords) {
-                        WordsNavigationBar(
+                    if (usesRound) {
+                        LaunchedEffect(selectedTab) { navBarScrollState.expand() }
+                        RoundNavigationBar(
                             items = floatingNavigationItems,
-                            modifier = Modifier.align(Alignment.BottomCenter),
+                            scrollState = navBarScrollState,
+                            modifier = Modifier.align(Alignment.BottomEnd),
                         )
                     } else {
                         FloatingNavigationBar(
@@ -230,4 +235,14 @@ internal fun MainTabsDestination(
             }
         }
     }
+}
+
+@Composable
+private fun ProfileMark(selected: Boolean) {
+    Icon(
+        imageVector = Icons.Filled.Person,
+        contentDescription = null,
+        modifier = Modifier.size(24.dp),
+        tint = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.nuvio.colors.textMuted,
+    )
 }

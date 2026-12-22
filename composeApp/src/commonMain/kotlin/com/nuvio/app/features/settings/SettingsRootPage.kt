@@ -10,11 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,7 +30,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private class SettingsTile(val title: StringResource, val hint: StringResource, val onClick: () -> Unit)
 
-/** Every page as a small tile, two to a row, under the name of its group. */
+/** Every page as a round-ended row, one under the other, under the name of its group. */
 internal fun LazyListScope.settingsRootContent(
     onPageClick: (SettingsPage) -> Unit,
     onSwitchProfileClick: (() -> Unit)? = null,
@@ -81,20 +77,13 @@ internal fun LazyListScope.settingsRootContent(
                 if (category == null) {
                     Text(
                         text = stringResource(group.labelRes),
-                        modifier = Modifier.padding(horizontal = 2.dp),
+                        modifier = Modifier.padding(horizontal = 6.dp),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
                     )
                 }
-                tiles.chunked(2).forEach { row ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        row.forEach { tile -> TileCard(tile, Modifier.weight(1f).fillMaxHeight()) }
-                    }
-                }
+                tiles.forEach { tile -> TileCard(tile, Modifier.fillMaxWidth()) }
                 if (group == SettingsCategory.You && SocialRepository.isAvailable) {
                     var showFriends by remember { mutableStateOf(false) }
                     TileCard(
@@ -113,10 +102,10 @@ internal fun LazyListScope.settingsRootContent(
 private fun TileCard(tile: SettingsTile, modifier: Modifier) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(28.dp))
             .background(MaterialTheme.nuvio.colors.surface)
             .clickable(role = Role.Button, onClick = tile.onClick)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 24.dp, vertical = 10.dp),
     ) {
         Text(
             text = stringResource(tile.title),
