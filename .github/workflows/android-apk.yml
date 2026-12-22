@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [android]
-    paths-ignore: ['.github/tv-build', '.github/workflows/tv-apk.yml', '.github/workflows/android-apk.yml']
+    paths-ignore: ['.github/tv-build', '.github/tv-release', '.github/workflows/tv-release.yml', '.github/workflows/tv-apk.yml', '.github/workflows/android-apk.yml']
 
 permissions:
   contents: read

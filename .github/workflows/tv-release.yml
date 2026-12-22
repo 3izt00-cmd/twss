@@ -1,0 +1,62 @@
+name: Publish TV APK
+
+# Puts a finished TV build where the Downloader app can fetch it.
+# .github/tv-release names the "Build TV APK" run to take it from.
+on:
+  push:
+    branches: [android]
+    paths: ['.github/tv-release']
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Read which build to publish
+        run: echo "RUN=$(head -1 .github/tv-release)" >> "$GITHUB_ENV"
+
+      # Puts the owner's sharing server in place and tells the app where it is.
+      - name: Set up the sharing server
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::share server: no Cloudflare key yet"
+          else
+            url="$(./share-server/deploy.sh)"
+            echo "SHARE_SERVER_URL=$url" >> "$GITHUB_ENV"
+            echo "::notice::share server: ready"
+          fi
+
+      # Whoever makes the first code owns the server, so nobody gets the app before the owner has.
+      - name: Make sure the code server has its owner
+        run: |
+          status="$(curl -s -o /dev/null -w '%{http_code}' -H 'X-Owner-Key: 00000000000000000000000000000000' "$SHARE_SERVER_URL/shares")"
+          if [ "$status" != 403 ]; then
+            echo "::error::share server: no owner yet (answered $status)"
+            exit 1
+          fi
+          echo "::notice::share server: has its owner"
+
+      - uses: actions/download-artifact@v6
+        with:
+          name: TWSS-TV
+          path: out
+          run-id: ${{ env.RUN }}
+          github-token: ${{ github.token }}
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mv out/TWSS-TV.apk out/twss.apk
+          source="$(head -1 .github/tv-build)"
+          gh release view tv >/dev/null 2>&1 || gh release create tv --target "$GITHUB_SHA" --title "TWSS TV" --notes "TWSS"
+          gh release edit tv --notes "That's What She Said for Android TV and Google TV. No addons included. Based on NuvioTV (GPL-3.0); source: https://github.com/3izt00-cmd/NuvioTV/tree/$source"
+          gh release upload tv out/twss.apk --clobber
+          echo "::notice::published"
