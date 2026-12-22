@@ -14,7 +14,6 @@ internal enum class AppIconOption(
     GOLD(
         key = "gold",
         platformName = "AppIconGold",
-        entitlement = CosmeticEntitlement.GOLD_THEME,
     ),
     ARCTIC_BLUE(
         key = "arctic_blue",
@@ -35,6 +34,10 @@ internal enum class AppIconOption(
     GRAPHITE(
         key = "graphite",
         platformName = "AppIconGraphite",
+    ),
+    WHITE(
+        key = "white",
+        platformName = "AppIconWhite",
     ),
     ;
 
