@@ -1,5 +1,9 @@
 package com.nuvio.app.features.player
 
+import kotlinx.coroutines.delay
+import androidx.compose.ui.focus.onFocusChanged
+import com.nuvio.app.core.ui.PlatformBackHandler
+import com.nuvio.app.core.ui.LocalIsTelevision
 import com.nuvio.app.features.player.skip.creditsStartSeconds
 import androidx.compose.runtime.setValue
 import com.nuvio.app.features.tracking.TrackingScrobbleCoordinator
@@ -150,6 +154,15 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
     LaunchedEffect(keyFocusRequester) {
         keyFocusRequester.requestFocus()
     }
+    val isTelevision = LocalIsTelevision.current
+    var isSurfaceFocused by remember { mutableStateOf(false) }
+    if (isTelevision) {
+        LaunchedEffect(controlsVisible) {
+            delay(80)
+            runCatching { (if (controlsVisible) PlayerPlayFocus else keyFocusRequester).requestFocus() }
+        }
+        PlatformBackHandler(enabled = controlsVisible && !playerControlsLocked) { controlsVisible = false }
+    }
 
     BindAutoSyncRuntimeEffects() // AutoSync hook
 
@@ -161,6 +174,23 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
             .onSizeChanged { layoutSize = it }
             .onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown || playerControlsLocked) return@onKeyEvent false
+                if (isTelevision) {
+                    // With the controls up the arrows walk between them; without, they drive the film.
+                    controlsActivityTick += 1
+                    when {
+                        event.key == Key.MediaPlayPause -> togglePlayback()
+                        !isSurfaceFocused || controlsVisible -> return@onKeyEvent false
+                        event.key == Key.DirectionCenter || event.key == Key.Enter || event.key == Key.NumPadEnter -> {
+                            togglePlayback()
+                            controlsVisible = true
+                        }
+                        event.key == Key.DirectionLeft && playbackGesturesEnabled -> seekBy(-10_000L)
+                        event.key == Key.DirectionRight && playbackGesturesEnabled -> seekBy(10_000L)
+                        event.key == Key.DirectionUp || event.key == Key.DirectionDown -> controlsVisible = true
+                        else -> return@onKeyEvent false
+                    }
+                    return@onKeyEvent true
+                }
                 when {
                     event.key == Key.Spacebar -> togglePlayback()
                     event.key == Key.DirectionLeft && playbackGesturesEnabled -> seekBy(-10_000L)
@@ -172,6 +202,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                 true
             }
             .focusRequester(keyFocusRequester)
+            .onFocusChanged { isSurfaceFocused = it.isFocused }
             .focusable()
             .playerSurfaceTapGestures(
                 layoutSize = layoutSize,

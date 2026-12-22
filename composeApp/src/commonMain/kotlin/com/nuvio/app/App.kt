@@ -1,5 +1,6 @@
 package com.nuvio.app
 
+import com.nuvio.app.core.ui.TelevisionFocusKeeper
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -115,6 +116,6 @@ internal fun AppEnvironment(content: @Composable () -> Unit) {
         customThemeColors = customThemeColors,
         backdrop = backdrop,
     ) {
-        content()
+        TelevisionFocusKeeper(content)
     }
 }

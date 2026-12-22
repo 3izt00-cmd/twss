@@ -1,5 +1,7 @@
 package com.nuvio.app.features.streams
 
+import com.nuvio.app.core.ui.LocalIsTelevision
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
@@ -181,7 +183,7 @@ private fun FilterChip(
             .background(containerColor)
             .clickable(
                 interactionSource = interactionSource,
-                indication = null,
+                indication = LocalIndication.current.takeIf { LocalIsTelevision.current },
                 onClick = onClick,
             )
             .padding(horizontal = 14.dp),

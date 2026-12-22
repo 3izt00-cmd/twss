@@ -532,6 +532,7 @@ kotlin {
                 implementation(libs.androidx.appcompat)
                 implementation(libs.androidx.activity.compose)
                 implementation(libs.androidx.core.splashscreen)
+                implementation("com.google.zxing:core:3.5.3")
                 implementation(libs.androidx.work.runtime)
                 implementation(libs.coil.gif)
                 implementation("androidx.recyclerview:recyclerview:1.4.0")

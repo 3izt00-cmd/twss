@@ -1,5 +1,7 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.core.ui.touchOnly
+import com.nuvio.app.core.ui.takesRemote
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -91,6 +93,7 @@ internal fun PlayerSidePanel(
                     if (modal) {
                         Modifier
                             .background(Color.Black.copy(alpha = 0.34f))
+                            .touchOnly()
                             .clickable(
                                 interactionSource = backgroundInteraction,
                                 indication = null,
@@ -115,6 +118,8 @@ internal fun PlayerSidePanel(
                     .fillMaxHeight()
                     .clip(shape)
                     .background(tokens.colors.surfaceElevated)
+                    .takesRemote()
+                    .touchOnly()
                     .clickable(
                         interactionSource = panelInteraction,
                         indication = null,

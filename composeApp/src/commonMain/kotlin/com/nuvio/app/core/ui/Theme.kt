@@ -1,5 +1,7 @@
 package com.nuvio.app.core.ui
 
+import androidx.compose.material.ripple.RippleAlpha
+import androidx.compose.foundation.LocalIndication
 import com.nuvio.app.features.appearance.on
 import nuvio.composeapp.generated.resources.zilla_slab_bold
 import nuvio.composeapp.generated.resources.zilla_slab_semibold
@@ -225,6 +227,16 @@ private val NuvioRippleConfiguration = RippleConfiguration(
     color = Color.Black,
 )
 
+/** Filled buttons have no frame of their own, so the one in focus is shaded clearly. */
+private val TelevisionRippleConfiguration = RippleConfiguration(
+    rippleAlpha = RippleAlpha(
+        draggedAlpha = 0.16f,
+        focusedAlpha = 0.34f,
+        hoveredAlpha = 0.08f,
+        pressedAlpha = 0.4f,
+    ),
+)
+
 @Composable
 fun NuvioTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -241,14 +253,15 @@ fun NuvioTheme(
     val tokens = defaultNuvioThemeTokens(palette, amoled = amoled, colorScheme = colorScheme)
 
     val density = LocalDensity.current
+    val isTelevision = LocalIsTelevision.current
     CompositionLocalProvider(
         LocalDensity provides Density(
-            density = density.density,
+            density = if (isTelevision) density.density * TELEVISION_SCALE else density.density,
             fontScale = 1f,
         ),
         LocalNuvioThemeTokens provides tokens,
         LocalNuvioTypeScale provides NuvioTypeTokens,
-        LocalRippleConfiguration provides NuvioRippleConfiguration,
+        LocalRippleConfiguration provides if (isTelevision) TelevisionRippleConfiguration else NuvioRippleConfiguration,
         LocalAppTheme provides appTheme,
         LocalThemePalette provides palette,
     ) {
@@ -256,7 +269,14 @@ fun NuvioTheme(
             colorScheme = colorScheme,
             typography = NuvioTypography,
         ) {
-            SkeletonAnimationProvider(content = content)
+            if (isTelevision) {
+                val focusFrame = remember(palette.secondary) { TelevisionFocusIndication(palette.secondary) }
+                CompositionLocalProvider(LocalIndication provides focusFrame) {
+                    SkeletonAnimationProvider(content = content)
+                }
+            } else {
+                SkeletonAnimationProvider(content = content)
+            }
         }
     }
 }

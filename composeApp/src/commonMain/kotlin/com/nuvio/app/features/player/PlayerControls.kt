@@ -1,5 +1,7 @@
 package com.nuvio.app.features.player
 
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -657,6 +659,9 @@ private fun SideControlButton(
 
 private val PlayBubbleTail = 7.dp
 
+/** Where the remote lands when the controls appear; there is one player at a time. */
+internal val PlayerPlayFocus = FocusRequester()
+
 /** The speech bubble from the sign, holding play and pause. */
 @Composable
 internal fun PlayPauseControlButton(
@@ -676,6 +681,7 @@ internal fun PlayPauseControlButton(
             .size(width = metrics.playIconSize * 1.5f, height = metrics.playIconSize * 1.5f + PlayBubbleTail)
             .clip(bubble)
             .background(MaterialTheme.colorScheme.primary)
+            .focusRequester(PlayerPlayFocus)
             .clickable(onClick = onClick)
             .padding(bottom = PlayBubbleTail),
         contentAlignment = Alignment.Center,

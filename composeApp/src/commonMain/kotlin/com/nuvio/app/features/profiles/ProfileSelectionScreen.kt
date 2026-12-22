@@ -1,5 +1,7 @@
 package com.nuvio.app.features.profiles
 
+import com.nuvio.app.core.ui.LocalIsTelevision
+import androidx.compose.foundation.LocalIndication
 import com.nuvio.app.core.ui.signFrame
 import com.nuvio.app.core.ui.OfficeSignMark
 import androidx.compose.animation.core.Animatable
@@ -367,7 +369,7 @@ private fun ProfileAvatarCard(
             .clickable(
                 enabled = enabled,
                 interactionSource = interactionSource,
-                indication = null,
+                indication = LocalIndication.current.takeIf { LocalIsTelevision.current },
                 onClick = onClick,
             )
             .padding(8.dp),
@@ -517,7 +519,7 @@ private fun AddProfileCard(
             .clickable(
                 enabled = enabled,
                 interactionSource = interactionSource,
-                indication = null,
+                indication = LocalIndication.current.takeIf { LocalIsTelevision.current },
                 onClick = onClick,
             )
             .padding(8.dp),
