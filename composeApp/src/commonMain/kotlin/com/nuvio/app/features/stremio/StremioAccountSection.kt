@@ -20,6 +20,7 @@ import com.nuvio.app.core.ui.NuvioPrimaryButton
 import com.nuvio.app.core.ui.NuvioSurfaceCard
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_cancel
+import nuvio.composeapp.generated.resources.addons_lock_stremio
 import nuvio.composeapp.generated.resources.stremio_code
 import nuvio.composeapp.generated.resources.stremio_connected
 import nuvio.composeapp.generated.resources.stremio_description
@@ -63,6 +64,7 @@ internal fun StremioAccountCard() {
                 )
                 state.lastImport?.let { result ->
                     StremioNote(stringResource(Res.string.stremio_import_result, result.addons, result.titles))
+                    if (result.addonsLocked) StremioNote(stringResource(Res.string.addons_lock_stremio))
                     if (result.skippedAddons > 0) {
                         StremioNote(stringResource(Res.string.stremio_import_skipped, result.skippedAddons))
                     }

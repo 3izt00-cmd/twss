@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="addons_lock_title">قفل الإضافات برمز سري</string>
+    <string name="addons_lock_description">ما يفتحها أحد إلا برمزك من 4 أرقام. إذا نسيته ما فيه طريقة ترجعه.</string>
+    <string name="addons_lock_shut">الإضافات مقفلة</string>
+    <string name="addons_lock_open">اكتب الرمز</string>
+    <string name="addons_lock_new">اختر رمز للإضافات</string>
+    <string name="addons_lock_again">اكتبه مرة ثانية</string>
+    <string name="addons_lock_mismatch">الرمزين مو نفس بعض. جرّب مرة ثانية.</string>
+    <string name="addons_lock_remove">اكتب الرمز عشان تشيل القفل</string>
+    <string name="addons_lock_install">الإضافات مقفلة. افتحها بالرمز وضيفها مرة ثانية.</string>
+    <string name="addons_lock_stremio">الإضافات مقفلة، فما انضافت إضافات ستريميو. افتحها بالرمز وبعدها جيب الجديد.</string>
+    <string name="settings_tile_account">حساب ستريميو والخروج</string>
+    <string name="settings_tile_switch_profile">غيّر الشخص</string>
+    <string name="settings_tile_party">ادخل مع أصحابك بكود</string>
+    <string name="settings_tile_appearance">اللون والأيقونة واللغة</string>
+    <string name="settings_tile_layout">الرئيسية والبطاقات</string>
+    <string name="settings_tile_addons">ضيفها واقفلها</string>
+    <string name="settings_tile_playback">الترجمة والتشغيل التلقائي</string>
+    <string name="settings_tile_integrations">المواقع المربوطة</string>
+    <string name="settings_tile_tracking">وين يتسجل اللي شفته</string>
+    <string name="settings_tile_notifications">نزول حلقة جديدة</string>
+    <string name="settings_tile_advanced">البداية والملفات</string>
+    <string name="settings_tile_about">النسخة والتحديثات</string>
+</resources>

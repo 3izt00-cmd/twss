@@ -4,6 +4,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.app.features.addons.addonsLockSetting
 import com.nuvio.app.core.build.AppFeaturePolicy
 import com.nuvio.app.features.search.SearchHistoryRepository
 import nuvio.composeapp.generated.resources.Res
@@ -34,6 +35,7 @@ internal fun LazyListScope.contentDiscoveryContent(
     onCatalogsClick: () -> Unit,
     onCollectionsClick: () -> Unit,
 ) {
+    addonsLockSetting(isTablet)
     item {
         val recentSearchesEnabled by remember {
             SearchHistoryRepository.ensureLoaded()

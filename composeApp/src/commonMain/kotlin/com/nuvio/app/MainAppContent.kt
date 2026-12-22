@@ -789,6 +789,11 @@ internal fun MainAppContent(
                         navController.navigate(AddonsSettingsRoute(addonsSettingsTitle)) {
                             launchSingleTop = true
                         }
+                        if (com.nuvio.app.features.addons.AddonsLock.isLocked) {
+                            NuvioToastController.show(getString(Res.string.addons_lock_install))
+                            AppDeepLinkRepository.markConsumed(deepLink)
+                            return@collectLatest
+                        }
                         NuvioToastController.show(getString(Res.string.addons_modal_checking_title))
                         AddonRepository.initialize()
                         when (val result = AddonRepository.addAddon(deepLink.manifestUrl)) {

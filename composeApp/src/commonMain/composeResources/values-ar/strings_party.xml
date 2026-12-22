@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="party_title">حفلة المشاهدة</string>
+    <string name="party_title">نشوف سوا</string>
     <string name="party_start_title">شاهدوا معًا</string>
     <string name="party_start_description">ادعُ أصدقاءك. يشغّل كل شخص المحتوى من مصادره الخاصة ويبقى الجميع متزامنين.</string>
     <string name="party_start_action">بدء حفلة مشاهدة</string>

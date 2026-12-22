@@ -11,6 +11,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.core.ui.NuvioScreen
 import com.nuvio.app.core.ui.NuvioScreenHeader
 import com.nuvio.app.features.addons.AddonRepository
+import com.nuvio.app.features.addons.addonsLockedContent
+import com.nuvio.app.features.addons.rememberAddonsLocked
 import com.nuvio.app.features.addons.rememberAddonListRows
 import com.nuvio.app.features.addons.enabledAddons
 import com.nuvio.app.features.addons.firstEnabledManifestError
@@ -176,6 +178,7 @@ fun AddonsSettingsScreen(
     onBack: () -> Unit,
 ) {
     val addonListRows = rememberAddonListRows()
+    val addonsLocked = rememberAddonsLocked()
 
     NuvioScreen(
         modifier = Modifier.fillMaxSize(),
@@ -187,7 +190,7 @@ fun AddonsSettingsScreen(
                 onBack = onBack,
             )
         }
-        addonsSettingsContent(addonListRows)
+        if (addonsLocked) addonsLockedContent() else addonsSettingsContent(addonListRows)
     }
 }
 
@@ -200,6 +203,7 @@ fun PluginsSettingsScreen(
         return
     }
 
+    val addonsLocked = rememberAddonsLocked()
     LaunchedEffect(Unit) {
         PluginRepository.initialize()
     }
@@ -213,7 +217,7 @@ fun PluginsSettingsScreen(
                 onBack = onBack,
             )
         }
-        pluginsSettingsContent()
+        if (addonsLocked) addonsLockedContent() else pluginsSettingsContent()
     }
 }
 

@@ -79,6 +79,7 @@ internal object LocalAccountDataCleaner {
         com.nuvio.app.core.poster.PosterChoiceRepository.clearLocalState()
         com.nuvio.app.features.reviews.MyReviewsRepository.clearLocalState()
         com.nuvio.app.features.stremio.StremioAccountRepository.clearLocalState()
+        com.nuvio.app.features.addons.AddonsLock.clearLocalState()
         CardDepthStyleRepository.clearLocalState()
         TrackingProviderRegistry.clearLocalState()
         TrackingSettingsRepository.clearLocalState()

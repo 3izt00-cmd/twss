@@ -23,7 +23,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContent
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import com.nuvio.app.core.ui.BubbleTail
 import com.nuvio.app.core.ui.SignCorner
+import com.nuvio.app.core.ui.SpeechBubbleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Speed
@@ -102,7 +104,6 @@ internal fun PlayerControlsShell(
     onRuntimeClick: () -> Unit = {},
     releaseInfo: String? = null,
     badges: List<StreamBadge> = emptyList(),
-    hideDetails: Boolean = false,
     onNextEpisodeClick: (() -> Unit)? = null,
     onInteraction: () -> Unit = {},
     showPlaybackControls: Boolean = true,
@@ -186,7 +187,7 @@ internal fun PlayerControlsShell(
     val density = LocalDensity.current
     var timelineHeight by remember { mutableStateOf(0.dp) }
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val centerControlHeight = metrics.playIconSize + maxOf(metrics.playButtonPadding, metrics.sideButtonPadding) * 2
+        val centerControlHeight = metrics.playIconSize * 1.5f + PlayBubbleTail
         val centerBottomPadding = if (useLegacyLayout) metrics.centerLift else maxOf(
             metrics.centerLift,
             timelineHeight * 2 + centerControlHeight + 16.dp - maxHeight,
@@ -215,7 +216,7 @@ internal fun PlayerControlsShell(
                     Brush.verticalGradient(
                         colors = listOf(
                             Color.Transparent,
-                            Color.Black.copy(alpha = if (useLegacyLayout) 0.7f else 0.8f),
+                            Color.Black.copy(alpha = 0.7f),
                         ),
                     ),
                 ),
@@ -260,14 +261,21 @@ internal fun PlayerControlsShell(
             } else {
                 if (showPlaybackControls) {
                     PlayerToolbar(
-                        isLocked = isLocked,
                         onLockToggle = onLockToggle,
                         onBack = onBack,
-                        onPartyClick = onPartyClick,
-                        partyActive = partyActive,
-                        onSwitchEngineClick = onSwitchEngineClick,
+                        details = {
+                            PlayerTimelineDetails(
+                                title = title,
+                                seasonNumber = seasonNumber,
+                                episodeNumber = episodeNumber,
+                                episodeTitle = episodeTitle,
+                                releaseInfo = releaseInfo.takeIf { episodeNumber == null },
+                                metrics = metrics,
+                                badges = badges,
+                            )
+                        },
                         modifier = Modifier
-                            .align(Alignment.TopEnd)
+                            .align(Alignment.TopStart)
                             .windowInsetsPadding(WindowInsets.safeContent.only(WindowInsetsSides.Top))
                             .padding(horizontal = metrics.horizontalPadding, vertical = metrics.verticalPadding / 4),
                     )
@@ -276,7 +284,12 @@ internal fun PlayerControlsShell(
                     warnings = parentalWarnings,
                     isVisible = showParentalGuide,
                     onAnimationComplete = onParentalGuideAnimationComplete,
-                    contentPadding = PaddingValues(horizontal = metrics.horizontalPadding, vertical = metrics.verticalPadding),
+                    // Below the title, which shares this corner.
+                    contentPadding = PaddingValues(
+                        start = metrics.horizontalPadding,
+                        end = metrics.horizontalPadding,
+                        top = metrics.verticalPadding + 72.dp,
+                    ),
                     modifier = Modifier.align(Alignment.TopStart),
                 )
             }
@@ -340,34 +353,26 @@ internal fun PlayerControlsShell(
                         .windowInsetsPadding(playerTimelineBottomInsets(metrics))
                         .padding(horizontal = metrics.horizontalPadding),
                 ) {
-                    if (!hideDetails) {
-                        PlayerTimelineDetails(
-                            title = title,
-                            seasonNumber = seasonNumber,
-                            episodeNumber = episodeNumber,
-                            episodeTitle = episodeTitle,
-                            releaseInfo = releaseInfo,
-                            metrics = metrics,
-                            badges = badges,
-                        )
-                    }
                     PlayerChapterTitle(chapters = chapters, positionMs = displayedPositionMs)
-                    PlayerTimeline(
+                    PlayerTimelineRow(
                         snapshot = playbackSnapshot,
                         displayedPositionMs = displayedPositionMs,
+                        showRemainingTime = showRemainingTime,
+                        onRuntimeClick = {
+                            onInteraction()
+                            onRuntimeClick()
+                        },
                         onScrubChange = onScrubChange,
                         onScrubFinished = {
                             onInteraction()
                             onScrubFinished(it)
                         },
+                        metrics = metrics,
                         chapters = chapters,
                     )
+                    Spacer(modifier = Modifier.height(6.dp))
                     PlayerControlActions(
                         playbackSnapshot = playbackSnapshot,
-                        displayedPositionMs = displayedPositionMs,
-                        showRemainingTime = showRemainingTime,
-                        onRuntimeClick = onRuntimeClick,
-                        metrics = metrics,
                         resizeMode = resizeMode,
                         onSubtitleClick = onSubtitleClick,
                         onSubtitleLongClick = onSubtitleLongClick,
@@ -382,6 +387,8 @@ internal fun PlayerControlsShell(
                         onOpenInExternalPlayer = onOpenInExternalPlayer,
                         onStreamInfoClick = onStreamInfoClick,
                         onSubmitIntroClick = onSubmitIntroClick,
+                        onPartyClick = onPartyClick,
+                        onSwitchEngineClick = onSwitchEngineClick,
                         onInteraction = onInteraction,
                     )
                 }
@@ -633,20 +640,24 @@ private fun SideControlButton(
 ) {
     Box(
         modifier = Modifier
-            .clip(SignCorner)
-            .clickable(onClick = onClick)
-            .padding(metrics.sideButtonPadding),
+            .size(metrics.sideIconSize + 12.dp)
+            .clip(RoundedCornerShape(11.dp))
+            .background(playerGlass())
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = Color.White,
-            modifier = Modifier.size(metrics.playIconSize),
+            modifier = Modifier.size(metrics.sideIconSize - 4.dp),
         )
     }
 }
 
+private val PlayBubbleTail = 7.dp
+
+/** The speech bubble from the sign, holding play and pause. */
 @Composable
 internal fun PlayPauseControlButton(
     isPlaying: Boolean,
@@ -657,17 +668,22 @@ internal fun PlayPauseControlButton(
     val playPausePainter = appIconPainter(
         if (isPlaying) AppIconResource.PlayerPause else AppIconResource.PlayerPlay,
     )
+    val bubble = remember { SpeechBubbleShape(BubbleTail.BottomCenter, tail = PlayBubbleTail, radius = 14.dp) }
+    val content = MaterialTheme.colorScheme.onPrimary
 
     Box(
         modifier = Modifier
-            .clip(SignCorner)
+            .size(width = metrics.playIconSize * 1.5f, height = metrics.playIconSize * 1.5f + PlayBubbleTail)
+            .clip(bubble)
+            .background(MaterialTheme.colorScheme.primary)
             .clickable(onClick = onClick)
-            .padding(metrics.playButtonPadding),
+            .padding(bottom = PlayBubbleTail),
         contentAlignment = Alignment.Center,
     ) {
         if (isBuffering) {
             NuvioLoadingIndicator(
-                modifier = Modifier.size(metrics.playIconSize),
+                modifier = Modifier.size(metrics.playIconSize * 0.7f),
+                color = content,
             )
         } else {
             Icon(
@@ -677,8 +693,8 @@ internal fun PlayPauseControlButton(
                 } else {
                     stringResource(Res.string.detail_btn_play)
                 },
-                tint = Color.White,
-                modifier = Modifier.size(metrics.playIconSize),
+                tint = content,
+                modifier = Modifier.size(metrics.playIconSize * 0.7f),
             )
         }
     }

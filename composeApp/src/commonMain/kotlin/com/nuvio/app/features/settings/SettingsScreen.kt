@@ -56,6 +56,9 @@ import com.nuvio.app.core.ui.PlatformBackHandler
 import com.nuvio.app.core.ui.isLiquidGlassNativeTabBarSupported
 import com.nuvio.app.features.addons.AddonListRow
 import com.nuvio.app.features.addons.AddonRepository
+import com.nuvio.app.features.addons.AddonsLock
+import com.nuvio.app.features.addons.addonsLockedContent
+import com.nuvio.app.features.addons.rememberAddonsLocked
 import com.nuvio.app.features.details.MetaScreenSettingsRepository
 import com.nuvio.app.features.details.MetaScreenSettingsUiState
 import com.nuvio.app.core.ui.PosterCardStyleRepository
@@ -384,6 +387,11 @@ fun SettingsScreen(
             onRequestedPageConsumed()
         }
 
+        ScreenActivityEffect(page) { active ->
+            // Back at the first page, the addons ask for their code again.
+            if (active && page == SettingsPage.Root) AddonsLock.lock()
+        }
+
         PlatformBackHandler(
             enabled = screenActive && previousPage != null && (rootActionsEnabled || onExternalBack != null),
             onBack = ::navigateBack,
@@ -549,6 +557,7 @@ private fun MobileSettingsScreen(
     onCollectionsClick: () -> Unit = {},
     onWatchPartyClick: () -> Unit = {},
 ) {
+    val addonsLocked = rememberAddonsLocked()
     val saveableStateHolder = rememberSaveableStateHolder()
     saveableStateHolder.SaveableStateProvider(page.name) {
         var settingsSearchQuery by rememberSaveable { mutableStateOf("") }
@@ -656,7 +665,6 @@ private fun MobileSettingsScreen(
                     )
                     if (settingsSearchQuery.isBlank()) {
                         settingsRootContent(
-                            isTablet = false,
                             onPageClick = { openSearchTarget(SettingsSearchTarget.Page(it)) },
                             onSwitchProfileClick = onSwitchProfile,
                             onWatchPartyClick = watchPartyRowClick,
@@ -746,7 +754,7 @@ private fun MobileSettingsScreen(
                     isTablet = false,
                     uiState = posterCardStyleUiState,
                 )
-                SettingsPage.ContentDiscovery -> contentDiscoveryContent(
+                SettingsPage.ContentDiscovery -> if (addonsLocked) addonsLockedContent() else contentDiscoveryContent(
                     isTablet = false,
                     showPluginsEntry = AppFeaturePolicy.pluginsEnabled,
                     onAddonsClick = onAddonsClick,
@@ -764,7 +772,7 @@ private fun MobileSettingsScreen(
                 SettingsPage.UsenetSorting -> usenetSortingContent(isTablet = false)
                 SettingsPage.UsenetDiagnostics -> usenetDiagnosticsContent(isTablet = false)
                 SettingsPage.UsenetStats -> usenetStatsContent(isTablet = false)
-                SettingsPage.Addons -> addonsSettingsContent(addonListRows)
+                SettingsPage.Addons -> if (addonsLocked) addonsLockedContent() else addonsSettingsContent(addonListRows)
                 SettingsPage.MediaServers -> mediaServersSettingsContent(
                     isTablet = false,
                     onServerClick = { onPageChange(SettingsPage.MediaServer) },
@@ -773,7 +781,11 @@ private fun MobileSettingsScreen(
                     isTablet = false,
                     onBack = onNavigateBack,
                 )
-                SettingsPage.Plugins -> if (AppFeaturePolicy.pluginsEnabled) pluginsSettingsContent() else addonsSettingsContent(addonListRows)
+                SettingsPage.Plugins -> when {
+                    addonsLocked -> addonsLockedContent()
+                    AppFeaturePolicy.pluginsEnabled -> pluginsSettingsContent()
+                    else -> addonsSettingsContent(addonListRows)
+                }
                 SettingsPage.Homescreen -> homescreenSettingsContent(
                     isTablet = false,
                     heroEnabled = homescreenHeroEnabled,
@@ -913,6 +925,7 @@ private fun TabletSettingsScreen(
     onCollectionsClick: () -> Unit = {},
     onWatchPartyClick: () -> Unit = {},
 ) {
+    val addonsLocked = rememberAddonsLocked()
     var selectedCategory by rememberSaveable { mutableStateOf(SettingsCategory.Look.name) }
     val activeCategory = settingsCategoryForName(selectedCategory)
     val statusBarPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -1078,7 +1091,6 @@ private fun TabletSettingsScreen(
                         )
                         if (settingsSearchQuery.isBlank()) {
                             settingsRootContent(
-                                isTablet = true,
                                 onPageClick = ::openInlinePage,
                                 onSwitchProfileClick = onSwitchProfile,
                                 onWatchPartyClick = watchPartyRowClick,
@@ -1169,7 +1181,7 @@ private fun TabletSettingsScreen(
                         isTablet = true,
                         uiState = posterCardStyleUiState,
                     )
-                    SettingsPage.ContentDiscovery -> contentDiscoveryContent(
+                    SettingsPage.ContentDiscovery -> if (addonsLocked) addonsLockedContent() else contentDiscoveryContent(
                         isTablet = true,
                         showPluginsEntry = AppFeaturePolicy.pluginsEnabled,
                         onAddonsClick = { openInlinePage(SettingsPage.Addons) },
@@ -1187,7 +1199,7 @@ private fun TabletSettingsScreen(
                     SettingsPage.UsenetSorting -> usenetSortingContent(isTablet = true)
                     SettingsPage.UsenetDiagnostics -> usenetDiagnosticsContent(isTablet = true)
                     SettingsPage.UsenetStats -> usenetStatsContent(isTablet = true)
-                    SettingsPage.Addons -> addonsSettingsContent(addonListRows)
+                    SettingsPage.Addons -> if (addonsLocked) addonsLockedContent() else addonsSettingsContent(addonListRows)
                     SettingsPage.MediaServers -> mediaServersSettingsContent(
                         isTablet = true,
                         onServerClick = { openInlinePage(SettingsPage.MediaServer) },
@@ -1196,7 +1208,11 @@ private fun TabletSettingsScreen(
                         isTablet = true,
                         onBack = onNavigateBack,
                     )
-                    SettingsPage.Plugins -> if (AppFeaturePolicy.pluginsEnabled) pluginsSettingsContent() else addonsSettingsContent(addonListRows)
+                    SettingsPage.Plugins -> when {
+                    addonsLocked -> addonsLockedContent()
+                    AppFeaturePolicy.pluginsEnabled -> pluginsSettingsContent()
+                    else -> addonsSettingsContent(addonListRows)
+                }
                     SettingsPage.Homescreen -> homescreenSettingsContent(
                         isTablet = true,
                         heroEnabled = homescreenHeroEnabled,

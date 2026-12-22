@@ -143,7 +143,7 @@ internal fun PlayerScreenContent(args: PlayerScreenArgs) {
             sliderOverlayBottomPadding(metrics)
         } else {
             playerTimelineBottomInsets(metrics).asPaddingValues().calculateBottomPadding() +
-                72.dp + PlayerSliderOverlayGap
+                84.dp + PlayerSliderOverlayGap
         }
         runtime.sideGestureSystemEdgeExclusionPx = with(density) {
             PlayerSideGestureSystemEdgeExclusion.toPx()
