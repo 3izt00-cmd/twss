@@ -19,6 +19,8 @@ jobs:
     env:
       KEYSTORE_BASE64: ${{ secrets.TWSS_ANDROID_KEYSTORE_BASE64 }}
       KEYSTORE_PASSWORD: ${{ secrets.TWSS_ANDROID_KEYSTORE_PASSWORD }}
+      TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+      MDBLIST_API_KEY: ${{ secrets.MDBLIST_API_KEY }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
