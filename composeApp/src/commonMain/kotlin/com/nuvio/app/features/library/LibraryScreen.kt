@@ -1,5 +1,7 @@
 package com.nuvio.app.features.library
 
+import androidx.compose.material.icons.rounded.RateReview
+import com.nuvio.app.features.reviews.MyReviewsSheet
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -130,6 +132,23 @@ fun LibraryScreen(
     val libraryPosterScreens by CustomPosterUrlRepository.enabledScreens.collectAsStateWithLifecycle()
     val effectivePosterPattern = remember(libraryPosterPattern, libraryPosterScreens) {
         if (CustomPosterScreen.LIBRARY in libraryPosterScreens) libraryPosterPattern else ""
+    }
+    var showMyReviews by remember { mutableStateOf(false) }
+    if (showMyReviews) {
+        MyReviewsSheet(
+            onOpen = { review ->
+                onPreviewClick?.invoke(
+                    MetaPreview(
+                        id = review.id,
+                        type = review.type,
+                        name = review.name,
+                        poster = review.poster,
+                        releaseInfo = review.releaseInfo,
+                    ),
+                )
+            },
+            onDismiss = { showMyReviews = false },
+        )
     }
     val cloudUiState by CloudLibraryRepository.uiState.collectAsStateWithLifecycle()
     val cloudSettings by remember {
@@ -384,6 +403,13 @@ fun LibraryScreen(
                                             )
                                         }
                                     }
+                                }
+                                IconButton(onClick = { showMyReviews = true }) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.RateReview,
+                                        contentDescription = stringResource(Res.string.my_reviews_title),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
                                 }
                                 if (onCalendarClick != null) {
                                     IconButton(onClick = onCalendarClick) {

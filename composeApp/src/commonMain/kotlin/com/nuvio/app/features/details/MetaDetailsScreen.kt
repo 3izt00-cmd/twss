@@ -1,5 +1,6 @@
 package com.nuvio.app.features.details
 
+import com.nuvio.app.features.reviews.MyReviewCard
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -1321,6 +1322,15 @@ fun MetaDetailsScreen(
                                                 onHeroTrailerReady = onHeroTrailerReady,
                                                 onHeroTrailerEnded = onHeroTrailerFinished,
                                                 onHeroTrailerError = onHeroTrailerFinished,
+                                            )
+                                        }
+                                    }
+
+                                    if (useTabletLayout) {
+                                        item(key = "my_review") {
+                                            MyReviewCard(
+                                                meta = meta,
+                                                modifier = Modifier.padding(horizontal = contentHorizontalPadding),
                                             )
                                         }
                                     }
