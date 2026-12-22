@@ -30,9 +30,11 @@ import com.nuvio.app.core.ui.NuvioModalBottomSheet
 import com.nuvio.app.core.ui.NuvioStatusModal
 import com.nuvio.app.core.ui.dismissNuvioBottomSheet
 import com.nuvio.app.core.ui.labelRes
+import com.nuvio.app.features.appearance.BackdropPicker
 import com.nuvio.app.isIos
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.backdrop_title
 import nuvio.composeapp.generated.resources.cd_selected
 import nuvio.composeapp.generated.resources.settings_appearance_app_icon
 import nuvio.composeapp.generated.resources.settings_appearance_app_language
@@ -68,6 +70,11 @@ internal fun LazyListScope.appearanceSettingsContent(
                     onThemeSelected = onThemeSelected,
                 )
             }
+        }
+    }
+    item {
+        SettingsSection(title = stringResource(Res.string.backdrop_title), isTablet = isTablet) {
+            SettingsGroup(isTablet = isTablet) { BackdropPicker() }
         }
     }
     item {

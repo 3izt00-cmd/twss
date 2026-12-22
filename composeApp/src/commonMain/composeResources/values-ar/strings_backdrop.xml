@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backdrop_title">لون الخلفية</string>
+    <string name="backdrop_original">الأصلي</string>
+    <string name="backdrop_black">أسود</string>
+    <string name="backdrop_charcoal">فحمي</string>
+    <string name="backdrop_grey">رمادي</string>
+    <string name="backdrop_navy">كحلي</string>
+    <string name="backdrop_teal">تركوازي</string>
+    <string name="backdrop_green">أخضر</string>
+    <string name="backdrop_brown">بني</string>
+    <string name="backdrop_wine">عنابي</string>
+    <string name="backdrop_purple">بنفسجي</string>
+    <string name="backdrop_any">أو حرّك واختر أي لون</string>
+</resources>

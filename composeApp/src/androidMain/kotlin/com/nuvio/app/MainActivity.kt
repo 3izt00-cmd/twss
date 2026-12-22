@@ -135,6 +135,7 @@ open class MainActivity : AppCompatActivity() {
         com.nuvio.app.features.streams.StreamArrangementStorage.initialize(applicationContext)
         com.nuvio.app.features.reviews.LetterboxdStorage.initialize(applicationContext)
         com.nuvio.app.features.share.ShareStorage.initialize(applicationContext)
+        com.nuvio.app.features.appearance.BackdropStorage.initialize(applicationContext)
         CardDepthStyleStorage.initialize(applicationContext)
         DebridSettingsStorage.initialize(applicationContext)
         TmdbSettingsStorage.initialize(applicationContext)
