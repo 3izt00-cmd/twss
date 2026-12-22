@@ -21,15 +21,18 @@ concurrency:
 
 jobs:
   build:
-    name: Build ${{ matrix.mode }} ${{ inputs.configuration }} IPA
+    name: Build ${{ inputs.configuration }} IPA on ${{ matrix.mac }}
     strategy:
       fail-fast: false
       matrix:
-        mode: [safe]
-    runs-on: macos-26-intel
+        # GitHub is often out of one kind of free Mac, so both kinds are asked for.
+        include:
+          - { mode: safe, mac: macos-26-intel, xcode: "26.6" }
+          - { mode: safe, mac: macos-15-intel, xcode: "26.3" }
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 240
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer
       GRADLE_OPTS: -Dfile.encoding=UTF-8
       IOS_CONFIGURATION: ${{ inputs.configuration }}
       KOTLIN_DAEMON_JVMARGS: -Xmx2048M
@@ -130,7 +133,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: framework-${{ matrix.mode }}
+          name: framework-${{ matrix.mac }}
           path: composeApp/build/xcode-frameworks
           if-no-files-found: ignore
           retention-days: 3
@@ -158,7 +161,7 @@ jobs:
       - name: Upload test IPA
         uses: actions/upload-artifact@v7
         with:
-          name: TWSS-ipa-${{ matrix.mode }}
+          name: TWSS-ipa-${{ matrix.mac }}
           path: build/ios-ipa/*.ipa
           if-no-files-found: error
           retention-days: 7
