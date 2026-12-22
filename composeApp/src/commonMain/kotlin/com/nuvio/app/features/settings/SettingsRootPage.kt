@@ -1,5 +1,11 @@
 package com.nuvio.app.features.settings
 
+import com.nuvio.app.features.social.SocialSheet
+import com.nuvio.app.features.social.SocialRepository
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -88,6 +94,14 @@ internal fun LazyListScope.settingsRootContent(
                     ) {
                         row.forEach { tile -> TileCard(tile, Modifier.weight(1f).fillMaxHeight()) }
                     }
+                }
+                if (group == SettingsCategory.You && SocialRepository.isAvailable) {
+                    var showFriends by remember { mutableStateOf(false) }
+                    TileCard(
+                        SettingsTile(Res.string.social_title, Res.string.social_tile) { showFriends = true },
+                        Modifier.fillMaxWidth(),
+                    )
+                    if (showFriends) SocialSheet(onOpen = null, onDismiss = { showFriends = false })
                 }
             }
         }

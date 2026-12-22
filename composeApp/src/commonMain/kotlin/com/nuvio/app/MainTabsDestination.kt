@@ -40,6 +40,7 @@ import com.nuvio.app.features.profiles.ProfileSwitcherTab
 import com.nuvio.app.features.settings.NavBarStyle
 import com.nuvio.app.features.settings.ThemeSettingsRepository
 import com.nuvio.app.features.share.ShareRepository
+import com.nuvio.app.features.social.SocialRepository
 import com.nuvio.app.features.stremio.StremioAccountRepository
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_nav_home
@@ -75,6 +76,7 @@ internal fun MainTabsDestination(
         ShareRepository.refreshGuest()
         ShareRepository.keepFriendsUpToDate()
     }
+    LaunchedEffect(Unit) { SocialRepository.keepPublished() }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isTabletLayout = useTabletFloatingTabBar || maxWidth >= 768.dp

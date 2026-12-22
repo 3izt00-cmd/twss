@@ -57,6 +57,7 @@ import com.nuvio.app.core.ui.dismissNuvioBottomSheet
 import com.nuvio.app.core.ui.nuvioSafeBottomPadding
 import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.features.details.components.RatingStars
+import com.nuvio.app.features.social.SocialTitleCard
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_delete
@@ -69,9 +70,18 @@ import nuvio.composeapp.generated.resources.my_reviews_none
 import nuvio.composeapp.generated.resources.my_reviews_title
 import org.jetbrains.compose.resources.stringResource
 
-/** The viewer's own stars and words on a title page. Tapping it opens the editor. */
+/** The viewer's own review on a title page, and under it what friends thought. */
 @Composable
 internal fun MyReviewCard(meta: MetaDetails, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        OwnReviewCard(meta)
+        SocialTitleCard(meta)
+    }
+}
+
+/** The viewer's own stars and words. Tapping it opens the editor. */
+@Composable
+private fun OwnReviewCard(meta: MetaDetails, modifier: Modifier = Modifier) {
     val reviews by remember {
         MyReviewsRepository.ensureLoaded()
         MyReviewsRepository.reviews

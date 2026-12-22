@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="social_title">أخوياي</string>
+    <string name="social_tile">مراجعاتهم وتوب 4 حقك</string>
+    <string name="social_intro">اختر اسم، وضيف أخوياك بأسمائهم. ما يشوف أحد الثاني إلا بعد ما يوافق.</string>
+    <string name="social_name">اسمك (حروف وأرقام بدون مسافات)</string>
+    <string name="social_password">كلمة سر (8 خانات أو أكثر)</string>
+    <string name="social_password_help">نفس الاسم وكلمة السر يرجعون لك أخوياك ومراجعاتك على أي جهاز ثاني.</string>
+    <string name="social_enter">ادخل</string>
+    <string name="social_busy">لحظة…</string>
+    <string name="social_leave">اطلع</string>
+    <string name="social_give_name">عط أخوياك هالاسم يضيفونك</string>
+    <string name="social_my_top">توب 4 حقي</string>
+    <string name="social_top">توب 4</string>
+    <string name="social_pick_top">اختر توب 4</string>
+    <string name="social_pick_help">من مكتبتك ومراجعاتك. وأي عمل ثاني افتح صفحته واضغط "حطه في توب 4".</string>
+    <string name="social_search">ابحث</string>
+    <string name="social_friend_name">اسم خويك</string>
+    <string name="social_add">ضيفه</string>
+    <string name="social_asked">أرسلنا طلب لـ %1$s. إذا وافق تشوفون بعض.</string>
+    <string name="social_now_friends">صرت أنت و%1$s أخوياء</string>
+    <string name="social_wants_you">%1$s يبي يضيفك</string>
+    <string name="social_accept">موافق</string>
+    <string name="social_decline">لا</string>
+    <string name="social_friends">أخوياك</string>
+    <string name="social_no_friends">ما عندك أخوياء للحين. اكتب اسم واحد فوق.</string>
+    <string name="social_review_count">المراجعات: %1$d</string>
+    <string name="social_newest">آخر مراجعاتهم</string>
+    <string name="social_no_reviews">ما كتب شي للحين.</string>
+    <string name="social_remove">احذفه من أخوياي</string>
+    <string name="social_friends_said">وش قالوا أخوياك</string>
+    <string name="social_nobody_said">ما أحد من أخوياك قيّمه للحين.</string>
+    <string name="social_top_add">حطه في توب 4</string>
+    <string name="social_top_in">في توب 4 ✓</string>
+    <string name="social_top_remove">شيله من توب 4</string>
+    <string name="social_top_full">توب 4 مليان. شيل واحد أول.</string>
+    <string name="social_error_taken">الاسم مأخوذ، أو كلمة السر غلط.</string>
+    <string name="social_error_nobody">ما فيه أحد بهالاسم.</string>
+    <string name="social_error_full">القائمة مليانة.</string>
+    <string name="social_error_connection">ما قدرنا نتصل. جرّب مرة ثانية.</string>
+</resources>

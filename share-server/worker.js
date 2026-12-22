@@ -5,6 +5,9 @@ const CODE_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I/L
 const LINK_HOURS = 12;
 const MAX_ADDONS = 30;
 const MAX_SHARES = 20;
+const MAX_PEOPLE = 300;
+const MAX_FRIENDS = 50;
+const MAX_REVIEWS = 300;
 
 export default {
   async fetch(request, env) {
@@ -29,6 +32,7 @@ async function route(request, env) {
   const parts = url.pathname.split("/").filter(Boolean);
   const [head, code, addonId, ...rest] = parts;
   if (head === "shares") return owner(request, env, parts[1]);
+  if (head === "social") return social(request, env, parts.slice(1));
   if (request.method !== "GET" && request.method !== "HEAD") throw new Refusal(405);
   if (head === "g" && parts.length === 2) return guest(env, url.origin, code);
   if (head === "a" && addonId && rest.length) return addon(env, url, code, addonId, rest);
@@ -92,6 +96,96 @@ async function readInput(request) {
 // An addon keeps its id when the list changes, so the friend's app does not see it as a new one.
 function withIds(urls, before) {
   return urls.map((url) => before.find((it) => it.url === url) || { id: randomText(10), url });
+}
+
+// ---- reviews among friends ----
+// "person:NAME" holds the sign-in and who is a friend of whom; "page:NAME" what friends may see.
+// Only the two of them see each other, and only after the other one said yes.
+
+async function social(request, env, [action, target]) {
+  const name = cleanName(decodeURIComponent(request.headers.get("X-Name") || ""));
+  const key = request.headers.get("X-Key") || "";
+  if (!name || !/^[a-f0-9]{64}$/.test(key)) throw new Refusal(401);
+  const digest = await sha256("person:" + key);
+  let me = await env.SHARES.get("person:" + name, "json");
+
+  if (request.method === "POST" && action === "enter") {
+    if (!me) {
+      const people = Number(await env.SHARES.get("people")) || 0;
+      if (people >= MAX_PEOPLE) throw new Refusal(409);
+      me = { key: digest, friends: [], asked: [] };
+      await env.SHARES.put("person:" + name, JSON.stringify(me));
+      await env.SHARES.put("people", String(people + 1));
+    } else if (me.key !== digest) {
+      throw new Refusal(403);
+    }
+    return json({ name, page: await env.SHARES.get("page:" + name, "json") });
+  }
+  if (!me || me.key !== digest) throw new Refusal(me ? 403 : 401);
+
+  if (request.method === "GET" && !action) {
+    const friends = await Promise.all(me.friends.map(async (it) => ({ name: it, page: await env.SHARES.get("page:" + it, "json") })));
+    return json({ friends, asked: me.asked });
+  }
+  if (request.method === "PUT" && action === "page") {
+    await env.SHARES.put("page:" + name, JSON.stringify(cleanPage(await request.json().catch(() => null))));
+    return json({ ok: true });
+  }
+
+  const other = cleanName(decodeURIComponent(target || ""));
+  if (action !== "friends" || !other || other === name) throw new Refusal(404);
+  const them = await env.SHARES.get("person:" + other, "json");
+  const save = (who, value) => env.SHARES.put("person:" + who, JSON.stringify(value));
+  const without = (list, who) => list.filter((it) => it !== who);
+  if (request.method === "POST") {
+    if (!them) throw new Refusal(404);
+    if (me.friends.includes(other)) return json({ state: "friends" });
+    if (me.asked.includes(other)) {
+      // They asked first, so asking back is the yes.
+      if (me.friends.length >= MAX_FRIENDS || them.friends.length >= MAX_FRIENDS) throw new Refusal(409);
+      await save(name, { ...me, asked: without(me.asked, other), friends: [...me.friends, other] });
+      await save(other, { ...them, asked: without(them.asked, name), friends: [...without(them.friends, name), name] });
+      return json({ state: "friends" });
+    }
+    if (!them.asked.includes(name)) {
+      if (them.asked.length >= MAX_FRIENDS) throw new Refusal(409);
+      await save(other, { ...them, asked: [...them.asked, name] });
+    }
+    return json({ state: "asked" });
+  }
+  if (request.method === "DELETE") {
+    await save(name, { ...me, asked: without(me.asked, other), friends: without(me.friends, other) });
+    if (them) await save(other, { ...them, asked: without(them.asked, name), friends: without(them.friends, name) });
+    return json({ ok: true });
+  }
+  throw new Refusal(405);
+}
+
+function cleanName(value) {
+  const name = value.normalize("NFKC").trim().toLowerCase();
+  return /^[\p{L}\p{N}_]{2,20}$/u.test(name) ? name : null;
+}
+
+const cut = (value, length) => (typeof value === "string" ? value.slice(0, length) : "");
+
+function cleanTitle(it) {
+  const poster = cut(it?.poster, 500);
+  return { id: cut(it?.id, 120), type: cut(it?.type, 20), name: cut(it?.name, 200), poster: poster.startsWith("https://") ? poster : null, releaseInfo: cut(it?.releaseInfo, 20) || null };
+}
+
+function cleanPage(input) {
+  if (!input || !Array.isArray(input.top) || !Array.isArray(input.reviews)) throw new Refusal(400);
+  const named = (it) => it && it.id && it.name;
+  return {
+    top: input.top.filter(named).slice(0, 4).map(cleanTitle),
+    reviews: input.reviews.filter(named).slice(0, MAX_REVIEWS).map((it) => ({
+      ...cleanTitle(it),
+      rating: Math.min(10, Math.max(0, Math.trunc(Number(it.rating)) || 0)),
+      liked: it.liked === true,
+      text: cut(it.text, 2000),
+      date: cut(it.date, 10),
+    })),
+  };
 }
 
 // ---- the friend ----
