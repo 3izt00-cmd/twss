@@ -39,6 +39,7 @@ import com.nuvio.app.features.profiles.NuvioProfile
 import com.nuvio.app.features.profiles.ProfileSwitcherTab
 import com.nuvio.app.features.settings.NavBarStyle
 import com.nuvio.app.features.settings.ThemeSettingsRepository
+import com.nuvio.app.features.share.ShareRepository
 import com.nuvio.app.features.stremio.StremioAccountRepository
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_nav_home
@@ -70,6 +71,10 @@ internal fun MainTabsDestination(
     PlatformBackHandler(enabled = rootRouteActive, onBack = onBack)
     val stremioSignedIn = StremioAccountRepository.state.collectAsStateWithLifecycle().value.isSignedIn
     LaunchedEffect(stremioSignedIn) { StremioAccountRepository.importIfWaiting() }
+    LaunchedEffect(Unit) {
+        ShareRepository.refreshGuest()
+        ShareRepository.keepFriendsUpToDate()
+    }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isTabletLayout = useTabletFloatingTabBar || maxWidth >= 768.dp

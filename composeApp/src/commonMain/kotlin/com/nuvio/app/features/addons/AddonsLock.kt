@@ -3,6 +3,7 @@ package com.nuvio.app.features.addons
 import com.nuvio.app.features.profiles.PinVerifyResult
 import com.nuvio.app.features.profiles.ProfilePinCrypto
 import com.nuvio.app.features.profiles.generateProfilePinSalt
+import com.nuvio.app.features.share.ShareRepository
 import com.nuvio.app.features.watched.WatchedClock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -54,7 +55,7 @@ internal object AddonsLock {
     val isLocked: Boolean
         get() {
             ensureLoaded()
-            return _state.value.isLocked
+            return _state.value.isLocked || ShareRepository.isGuest
         }
 
     fun setCode(pin: String) {

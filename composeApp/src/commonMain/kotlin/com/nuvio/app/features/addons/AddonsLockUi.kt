@@ -24,6 +24,7 @@ import com.nuvio.app.features.profiles.PinEntryDialog
 import com.nuvio.app.features.profiles.PinVerifyResult
 import com.nuvio.app.features.settings.SettingsGroup
 import com.nuvio.app.features.settings.SettingsSwitchRow
+import com.nuvio.app.features.share.ShareRepository
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.addons_lock_again
 import nuvio.composeapp.generated.resources.addons_lock_description
@@ -33,6 +34,7 @@ import nuvio.composeapp.generated.resources.addons_lock_open
 import nuvio.composeapp.generated.resources.addons_lock_remove
 import nuvio.composeapp.generated.resources.addons_lock_shut
 import nuvio.composeapp.generated.resources.addons_lock_title
+import nuvio.composeapp.generated.resources.share_guest
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
@@ -42,12 +44,26 @@ internal fun rememberAddonsLocked(): Boolean {
         AddonsLock.ensureLoaded()
         AddonsLock.state
     }.collectAsStateWithLifecycle()
-    return state.isLocked
+    val share by remember {
+        ShareRepository.ensureLoaded()
+        ShareRepository.state
+    }.collectAsStateWithLifecycle()
+    return state.isLocked || share.isGuest
 }
 
 /** Stands where the addons would be until the code is given. */
 internal fun LazyListScope.addonsLockedContent() {
     item(key = "addons_locked") {
+        if (ShareRepository.isGuest) {
+            Text(
+                text = stringResource(Res.string.share_guest),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 48.dp),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            return@item
+        }
         var asks by remember { mutableStateOf(true) }
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 48.dp),

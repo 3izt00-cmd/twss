@@ -46,6 +46,7 @@ import com.nuvio.app.core.ui.NuvioLoadingIndicator
 import com.nuvio.app.core.ui.OfficeFigures
 import com.nuvio.app.core.ui.OfficePlayIcon
 import com.nuvio.app.core.ui.SpeechBubbleShape
+import com.nuvio.app.features.share.ShareCodeEntry
 import com.nuvio.app.features.stremio.StremioAccountRepository
 import com.nuvio.app.features.stremio.StremioSignIn
 import nuvio.composeapp.generated.resources.Res
@@ -128,6 +129,14 @@ fun AuthScreen(
                 StremioAccountRepository.state
             }.collectAsStateWithLifecycle()
             StremioSignIn(state = stremio, modifier = Modifier.widthIn(max = 360.dp))
+            Spacer(modifier = Modifier.height(10.dp))
+            ShareCodeEntry(
+                onOpened = {
+                    DeviceLinkAuthRepository.cancel()
+                    AuthRepository.signInAnonymously()
+                },
+                modifier = Modifier.widthIn(max = 360.dp),
+            )
             var wasSignedIn by remember { mutableStateOf(stremio.isSignedIn) }
             LaunchedEffect(stremio.isSignedIn) {
                 // Stremio's yes opens the app; its things are copied once a profile is open.

@@ -57,6 +57,20 @@ jobs:
             echo "::notice::ratings key: present, MDBList answered $code"
           fi
 
+      # Puts the owner's sharing server in place and tells the app where it is.
+      - name: Set up the sharing server
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::share server: no Cloudflare key yet"
+          else
+            url="$(./share-server/deploy.sh)"
+            echo "SHARE_SERVER_URL=$url" >> "$GITHUB_ENV"
+            echo "::notice::share server: ready"
+          fi
+
       - name: Set up Java
         uses: actions/setup-java@v5
         with:

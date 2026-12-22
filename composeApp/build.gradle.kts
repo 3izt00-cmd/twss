@@ -54,6 +54,9 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
     @get:Input
     abstract val mdbListApiKey: Property<String>
 
+    @get:Input
+    abstract val shareServerUrl: Property<String>
+
     @TaskAction
     fun generate() {
         val props = Properties()
@@ -127,6 +130,19 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
                 |    const val CLIENT_ID = "${props.getProperty("SIMKL_CLIENT_ID", "")}"
                 |    const val REDIRECT_URI = "${props.getProperty("SIMKL_REDIRECT_URI", "nuvio://auth/simkl")}"
                 |    const val APP_NAME = "${props.getProperty("SIMKL_APP_NAME", "nuvio")}"
+                |}
+                """.trimMargin()
+            )
+        }
+
+        outDir.resolve("com/nuvio/app/features/share").apply {
+            mkdirs()
+            resolve("ShareConfig.kt").writeText(
+                """
+                |package com.nuvio.app.features.share
+                |
+                |object ShareConfig {
+                |    const val SERVER_URL = "${shareServerUrl.get()}"
                 |}
                 """.trimMargin()
             )
@@ -336,6 +352,7 @@ val generateRuntimeConfigs = tasks.register<GenerateRuntimeConfigsTask>("generat
     sentryDsn.set(runtimeConfigValue("SENTRY_DSN"))
     tmdbApiKey.set(runtimeConfigValue("TMDB_API_KEY"))
     mdbListApiKey.set(runtimeConfigValue("MDBLIST_API_KEY"))
+    shareServerUrl.set(runtimeConfigValue("SHARE_SERVER_URL"))
     sentryEnvironment.set(
         when {
             requestedGradleTasks.any { "benchmark" in it } -> "benchmark"

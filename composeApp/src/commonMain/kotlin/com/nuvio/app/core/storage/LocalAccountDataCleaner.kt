@@ -82,6 +82,7 @@ internal object LocalAccountDataCleaner {
         com.nuvio.app.features.addons.AddonsLock.clearLocalState()
         com.nuvio.app.features.streams.StreamArrangementRepository.clearLocalState()
         com.nuvio.app.features.reviews.LetterboxdRepository.clearLocalState()
+        com.nuvio.app.features.share.ShareRepository.clearLocalState()
         CardDepthStyleRepository.clearLocalState()
         TrackingProviderRegistry.clearLocalState()
         TrackingSettingsRepository.clearLocalState()

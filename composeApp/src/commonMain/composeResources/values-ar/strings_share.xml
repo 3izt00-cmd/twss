@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_title">رمز لخويك</string>
+    <string name="share_description">يدخل بالرمز ويتابع بس. إضافاتك وحساباتك ما توصل جهازه.</string>
+    <string name="share_name">لمين الرمز؟ (اختياري)</string>
+    <string name="share_make">سوّ رمز</string>
+    <string name="share_busy">لحظة…</string>
+    <string name="share_copy">انسخ</string>
+    <string name="share_copied">انتسخ الرمز</string>
+    <string name="share_stop">وقّفه</string>
+    <string name="share_enter">ادخل برمز</string>
+    <string name="share_open">افتح</string>
+    <string name="share_stopped">صاحب الرمز وقّفه.</string>
+    <string name="share_guest">الإضافات عند صاحب الرمز.</string>
+    <string name="share_error_no_addons">ضيف إضافاتك أول.</string>
+    <string name="share_error_failed">ما ضبطت. جرّب مرة ثانية.</string>
+    <string name="share_error_wrong">الرمز غلط أو موقوف.</string>
+    <string name="share_error_connection">ما قدرنا نتصل. جرّب مرة ثانية.</string>
+    <string name="share_password">كلمة سر (8 خانات أو أكثر)</string>
+    <string name="share_continue">كمّل</string>
+    <string name="share_password_help">اختر كلمة سر لرموزك. تكتب نفسها لو غيّرت جوالك أو نزّلت التطبيق من جديد.</string>
+    <string name="share_error_password">كلمة السر غلط.</string>
+</resources>
