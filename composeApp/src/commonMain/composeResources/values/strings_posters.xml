@@ -9,4 +9,5 @@
     <string name="poster_picker_tab_poster">Poster</string>
     <string name="poster_picker_tab_background">Background</string>
     <string name="poster_picker_together">Use the poster as the background too</string>
+    <string name="person_needs_key">Actor pages need a free TMDB key in the settings.</string>
 </resources>

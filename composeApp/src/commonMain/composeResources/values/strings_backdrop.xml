@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backdrop_title">Background colour</string>
+    <string name="backdrop_original">Original</string>
+    <string name="backdrop_black">Black</string>
+    <string name="backdrop_charcoal">Charcoal</string>
+    <string name="backdrop_grey">Grey</string>
+    <string name="backdrop_navy">Navy</string>
+    <string name="backdrop_teal">Teal</string>
+    <string name="backdrop_green">Green</string>
+    <string name="backdrop_brown">Brown</string>
+    <string name="backdrop_wine">Wine</string>
+    <string name="backdrop_purple">Purple</string>
+    <string name="backdrop_any">Or slide to any colour</string>
+</resources>

@@ -1,5 +1,6 @@
 package com.nuvio.app.core.ui
 
+import com.nuvio.app.features.appearance.on
 import nuvio.composeapp.generated.resources.zilla_slab_bold
 import nuvio.composeapp.generated.resources.zilla_slab_semibold
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -230,10 +231,11 @@ fun NuvioTheme(
     appTheme: AppTheme = AppTheme.WHITE,
     amoled: Boolean = false,
     customThemeColors: CustomThemeColors = CustomThemeColors.Default,
+    backdrop: Int? = null,
     content: @Composable () -> Unit,
 ) {
-    val palette = remember(appTheme, customThemeColors) {
-        ThemeColors.getColorPalette(appTheme, customThemeColors)
+    val palette = remember(appTheme, customThemeColors, backdrop) {
+        ThemeColors.getColorPalette(appTheme, customThemeColors).on(backdrop)
     }
     val colorScheme = buildColorScheme(palette, amoled = amoled)
     val tokens = defaultNuvioThemeTokens(palette, amoled = amoled, colorScheme = colorScheme)
