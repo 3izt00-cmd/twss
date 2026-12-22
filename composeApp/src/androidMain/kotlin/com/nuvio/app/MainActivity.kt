@@ -1,5 +1,7 @@
 package com.nuvio.app
 
+import com.nuvio.app.core.ui.LocalIsTelevision
+import android.content.pm.PackageManager
 import android.content.Intent
 import android.content.res.Configuration
 import com.nuvio.app.features.audiosync.AudioSyncFallback
@@ -172,6 +174,8 @@ open class MainActivity : AppCompatActivity() {
         EpisodeReleaseNotificationPlatform.bindActivity(this)
         handleIncomingAppIntent(intent)
 
+        val isTelevision = packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ||
+            resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK == Configuration.UI_MODE_TYPE_TELEVISION
         var loadingAnimation = false
         val launchIcon = AppIconOption.fromPlatformName(intent?.component?.className?.substringAfterLast('.'))
         splashScreen.setKeepOnScreenCondition { loadingAnimation }
@@ -183,6 +187,7 @@ open class MainActivity : AppCompatActivity() {
             CompositionLocalProvider(
                 LocalLaunchAnimationLoading provides { loadingAnimation = it },
                 LocalLaunchIcon provides launchIcon,
+                LocalIsTelevision provides isTelevision,
             ) {
                 App()
             }

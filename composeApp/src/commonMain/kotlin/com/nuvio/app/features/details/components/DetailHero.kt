@@ -1,5 +1,6 @@
 package com.nuvio.app.features.details.components
 
+import com.nuvio.app.core.ui.touchOnly
 import androidx.compose.material.icons.rounded.Edit
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.core.poster.PosterChoiceRepository
@@ -98,6 +99,9 @@ fun DetailHero(
         modifier = modifier.fillMaxWidth(),
     ) {
         val heroHeight = detailHeroHeight(maxWidth - verticalBarWidth(), isTablet)
+        // On a phone the picture keeps its own shape, as a header; the poster row stands below it.
+        val pictureHeight = if (isTablet) heroHeight else detailPictureHeight(maxWidth - verticalBarWidth())
+        val pictureZoom = if (isTablet) 1.08f else 1f
         val trailerAlpha by animateFloatAsState(
             targetValue = if (heroTrailerReady) 1f else 0f,
             animationSpec = tween(durationMillis = 300),
@@ -122,7 +126,8 @@ fun DetailHero(
                 .heroStretchHeight(heroHeight, stretchPx)
                 .graphicsLayer {
                     clip = true
-                },
+                }
+                .then(if (cinematicBackground) Modifier else Modifier.background(bottomGradientColor)),
         ) {
             Box(
                 modifier = Modifier
@@ -131,7 +136,9 @@ fun DetailHero(
             ) {
                 Box(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .heroStretchHeight(pictureHeight, stretchPx)
                         .then(if (cinematicBackground) Modifier.featherArtwork() else Modifier),
                 ) {
                     val imageUrl = meta.shownBackground()
@@ -143,13 +150,13 @@ fun DetailHero(
                             modifier = Modifier
                                 .align(Alignment.TopCenter)
                                 .fillMaxWidth()
-                                .height(heroHeight)
+                                .height(pictureHeight)
                                 .heroStretchZoom(stretchPx)
                                 .graphicsLayer {
                                     alpha = backdropFocus.revealAlpha
                                     translationY = scrollOffset() * 0.5f
-                                    scaleX = 1.08f
-                                    scaleY = 1.08f
+                                    scaleX = pictureZoom
+                                    scaleY = pictureZoom
                                 },
                             alignment = backdropFocus.focusedAlignment(
                                 if (isTablet) Alignment.TopCenter else Alignment.Center,
@@ -180,13 +187,13 @@ fun DetailHero(
                             modifier = Modifier
                                 .align(Alignment.TopCenter)
                                 .fillMaxWidth()
-                                .height(heroHeight)
+                                .height(pictureHeight)
                                 .heroStretchZoom(stretchPx)
                                 .graphicsLayer {
                                     alpha = trailerAlpha
                                     translationY = scrollOffset() * 0.5f
-                                    scaleX = 1.08f
-                                    scaleY = 1.08f
+                                    scaleX = pictureZoom
+                                    scaleY = pictureZoom
                                 },
                             onReady = onHeroTrailerReady,
                             onEnded = onHeroTrailerEnded,
@@ -198,6 +205,7 @@ fun DetailHero(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
+                            .touchOnly()
                             .clickable(
                                 enabled = heroTrailerReady,
                                 interactionSource = remember { MutableInteractionSource() },
@@ -241,17 +249,28 @@ fun DetailHero(
                     // The picture melts into the one page colour behind the words.
                     Box(
                         modifier = Modifier
-                            .fillMaxSize()
+                            .align(Alignment.TopCenter)
+                            .fillMaxWidth()
+                            .heroStretchHeight(pictureHeight, stretchPx)
                             .background(
                                 Brush.verticalGradient(
-                                    colorStops = arrayOf(
-                                        0.00f to bottomGradientColor.copy(alpha = 0.20f),
-                                        0.30f to bottomGradientColor.copy(alpha = 0.10f),
-                                        0.55f to bottomGradientColor.copy(alpha = 0.45f),
-                                        0.78f to bottomGradientColor.copy(alpha = 0.90f),
-                                        0.92f to bottomGradientColor,
-                                        1.00f to bottomGradientColor,
-                                    ),
+                                    colorStops = if (isTablet) {
+                                        arrayOf(
+                                            0.00f to bottomGradientColor.copy(alpha = 0.20f),
+                                            0.30f to bottomGradientColor.copy(alpha = 0.10f),
+                                            0.55f to bottomGradientColor.copy(alpha = 0.45f),
+                                            0.78f to bottomGradientColor.copy(alpha = 0.90f),
+                                            0.92f to bottomGradientColor,
+                                            1.00f to bottomGradientColor,
+                                        )
+                                    } else {
+                                        arrayOf(
+                                            0.00f to bottomGradientColor.copy(alpha = 0.30f),
+                                            0.28f to Color.Transparent,
+                                            0.62f to Color.Transparent,
+                                            1.00f to bottomGradientColor,
+                                        )
+                                    },
                                 ),
                             ),
                     )
@@ -346,7 +365,10 @@ fun DetailHero(
 
 private fun detailHeroHeight(maxWidth: Dp, isTablet: Boolean): Dp =
     if (!isTablet) {
-        (maxWidth * 1.33f).coerceIn(420.dp, 760.dp)
+        detailPictureHeight(maxWidth) + 128.dp
     } else {
         (maxWidth * 0.42f).coerceIn(300.dp, 420.dp)
     }
+
+/** Backgrounds are drawn wide, sixteen by nine. */
+private fun detailPictureHeight(maxWidth: Dp): Dp = (maxWidth * (9f / 16f)).coerceAtMost(420.dp)

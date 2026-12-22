@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.features.addons.addonsLockSetting
+import com.nuvio.app.features.phonesetup.phoneSetupContent
 import com.nuvio.app.features.share.shareCodesContent
 import com.nuvio.app.core.build.AppFeaturePolicy
 import com.nuvio.app.features.search.SearchHistoryRepository
@@ -36,6 +37,7 @@ internal fun LazyListScope.contentDiscoveryContent(
     onCatalogsClick: () -> Unit,
     onCollectionsClick: () -> Unit,
 ) {
+    phoneSetupContent()
     addonsLockSetting(isTablet)
     shareCodesContent()
     item {

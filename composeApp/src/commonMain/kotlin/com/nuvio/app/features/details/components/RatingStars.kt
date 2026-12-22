@@ -1,5 +1,15 @@
 package com.nuvio.app.features.details.components
 
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.LocalIndication
+import com.nuvio.app.core.ui.LocalIsTelevision
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
@@ -92,6 +102,25 @@ fun RatingStars(
                     true
                 }
             }
+            .then(
+                if (LocalIsTelevision.current) {
+                    val source = remember { MutableInteractionSource() }
+                    Modifier
+                        .onKeyEvent { event ->
+                            val step = when (event.key) {
+                                Key.DirectionLeft -> if (rtl) 1 else -1
+                                Key.DirectionRight -> if (rtl) -1 else 1
+                                else -> return@onKeyEvent false
+                            }
+                            if (event.type == KeyEventType.KeyDown) select(currentValue + step)
+                            true
+                        }
+                        .indication(source, LocalIndication.current)
+                        .focusable(interactionSource = source)
+                } else {
+                    Modifier
+                },
+            )
             .pointerInput(rtl) {
                 fun valueAt(x: Float): Int {
                     val width = size.width.toFloat().coerceAtLeast(1f)

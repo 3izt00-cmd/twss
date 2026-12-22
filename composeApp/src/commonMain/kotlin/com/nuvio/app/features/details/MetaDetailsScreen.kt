@@ -1,5 +1,7 @@
 package com.nuvio.app.features.details
 
+import com.nuvio.app.core.ui.LocalIsTelevision
+import androidx.compose.foundation.LocalIndication
 import com.nuvio.app.features.reviews.MyReviewCard
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.Crossfade
@@ -2677,7 +2679,7 @@ private fun TabbedSectionGroup(
                         modifier = Modifier
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
-                                indication = null,
+                                indication = LocalIndication.current.takeIf { LocalIsTelevision.current },
                             ) { selectedTab = key.name },
                     )
                 }

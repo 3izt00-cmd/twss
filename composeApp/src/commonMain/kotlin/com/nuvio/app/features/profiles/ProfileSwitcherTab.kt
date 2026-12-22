@@ -1,5 +1,7 @@
 package com.nuvio.app.features.profiles
 
+import com.nuvio.app.core.ui.LocalIsTelevision
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -204,7 +206,7 @@ fun ProfileSwitcherTab(
             .onGloballyPositioned { triggerCoordinates = it }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
-                indication = null,
+                indication = LocalIndication.current.takeIf { LocalIsTelevision.current },
                 onClick = onClick,
             )
             .pointerInput(profiles, activeProfile?.profileIndex) {
@@ -536,7 +538,7 @@ private fun PopupAddProfileBubble(
             .clip(tokens.shapes.compactCard)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
-                indication = null,
+                indication = LocalIndication.current.takeIf { LocalIsTelevision.current },
                 onClick = onClick,
             )
             .padding(NuvioTokens.Space.s4),
@@ -630,7 +632,7 @@ private fun PopupProfileBubble(
             .clip(tokens.shapes.compactCard)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
-                indication = null,
+                indication = LocalIndication.current.takeIf { LocalIsTelevision.current },
                 onClick = onClick,
             )
             .padding(NuvioTokens.Space.s4),

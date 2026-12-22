@@ -1,5 +1,7 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.core.ui.touchOnly
+import com.nuvio.app.core.ui.takesRemote
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -41,6 +43,7 @@ internal fun PlayerOverlayScaffold(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .touchOnly()
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -68,6 +71,7 @@ internal fun PlayerOverlayScaffold(
                             drawRect(verticalGradient)
                         }
                     }
+                    .takesRemote()
                     .padding(contentPadding),
                 content = content,
             )
