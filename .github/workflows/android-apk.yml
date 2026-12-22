@@ -111,6 +111,7 @@ jobs:
           cp "$(find androidApp/build/outputs/apk -name '*arm64-v8a*.apk' -print -quit)" out/TWSS-arm64.apk
           cp "$(find androidApp/build/outputs/apk -name '*armeabi-v7a*.apk' -print -quit)" out/TWSS-older-phones.apk
           sha256sum out/*.apk >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p check && cp "$(find androidApp/build/outputs/apk -name '*-x86-*.apk' -print -quit)" check/
 
       - uses: actions/upload-artifact@v7
         with:
@@ -124,3 +125,36 @@ jobs:
           path: out/TWSS-older-phones.apk
           if-no-files-found: error
           retention-days: 14
+      - uses: actions/upload-artifact@v7
+        with:
+          name: emulator-check
+          path: check/*.apk
+          if-no-files-found: error
+          retention-days: 2
+
+  tv-check:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: emulator-check
+          path: apk
+      - name: Let the emulator use the processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          command -v convert || sudo apt-get install -y imagemagick
+      - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          APP: twss|nuvio
+        with:
+          api-level: 34
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          disable-animations: false
+          script: ./.github/tv-check.sh
