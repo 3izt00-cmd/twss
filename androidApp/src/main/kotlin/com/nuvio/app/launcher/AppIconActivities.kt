@@ -15,3 +15,5 @@ class AppIconCopper : MainActivity()
 class AppIconGraphite : MainActivity()
 
 class AppIconGold : MainActivity()
+
+class AppIconWhite : MainActivity()

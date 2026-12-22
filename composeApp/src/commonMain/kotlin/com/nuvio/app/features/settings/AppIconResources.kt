@@ -7,13 +7,14 @@ import org.jetbrains.compose.resources.StringResource
 
 internal val AppIconOption.labelResource: StringResource
     get() = when (this) {
-        AppIconOption.ORIGINAL -> Res.string.settings_appearance_app_icon_original
-        AppIconOption.GOLD -> Res.string.settings_appearance_app_icon_gold
-        AppIconOption.ARCTIC_BLUE -> Res.string.settings_appearance_app_icon_arctic_blue
-        AppIconOption.EMERALD -> Res.string.settings_appearance_app_icon_emerald
-        AppIconOption.ROSE_GOLD -> Res.string.settings_appearance_app_icon_rose_gold
-        AppIconOption.COPPER -> Res.string.settings_appearance_app_icon_copper
-        AppIconOption.GRAPHITE -> Res.string.settings_appearance_app_icon_graphite
+        AppIconOption.ORIGINAL -> Res.string.app_icon_name_original
+        AppIconOption.GOLD -> Res.string.app_icon_name_gold
+        AppIconOption.ARCTIC_BLUE -> Res.string.app_icon_name_arctic_blue
+        AppIconOption.EMERALD -> Res.string.app_icon_name_emerald
+        AppIconOption.ROSE_GOLD -> Res.string.app_icon_name_rose_gold
+        AppIconOption.COPPER -> Res.string.app_icon_name_copper
+        AppIconOption.GRAPHITE -> Res.string.app_icon_name_graphite
+        AppIconOption.WHITE -> Res.string.app_icon_name_white
     }
 
 internal val AppIconOption.previewResource: DrawableResource
@@ -25,6 +26,7 @@ internal val AppIconOption.previewResource: DrawableResource
         AppIconOption.ROSE_GOLD -> Res.drawable.app_icon_rose_gold
         AppIconOption.COPPER -> Res.drawable.app_icon_copper
         AppIconOption.GRAPHITE -> Res.drawable.app_icon_graphite
+        AppIconOption.WHITE -> Res.drawable.app_icon_white
     }
 
 internal val AppIconOption.wordmarkResource: DrawableResource
@@ -36,6 +38,7 @@ internal val AppIconOption.wordmarkResource: DrawableResource
         AppIconOption.ROSE_GOLD -> Res.drawable.app_logo_wordmark_rose_gold
         AppIconOption.COPPER -> Res.drawable.app_logo_wordmark_copper
         AppIconOption.GRAPHITE -> Res.drawable.app_logo_wordmark_graphite
+        AppIconOption.WHITE -> Res.drawable.app_logo_wordmark_original
     }
 
 internal fun AppTheme.wordmarkResource(fallback: AppIconOption): DrawableResource =

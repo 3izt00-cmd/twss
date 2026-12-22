@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="app_icon_background">#000000</color>
+    <color name="app_icon_background">#14161A</color>
+    <color name="app_icon_background_arctic_blue">#BFD9EE</color>
+    <color name="app_icon_background_emerald">#17443F</color>
+    <color name="app_icon_background_rose_gold">#3B2A6B</color>
+    <color name="app_icon_background_copper">#7E2136</color>
+    <color name="app_icon_background_graphite">#232A35</color>
+    <color name="app_icon_background_gold">#E8A91C</color>
+    <color name="app_icon_background_white">#F6F1E6</color>
     <color name="nuvio_background">#232A35</color>
 </resources>
