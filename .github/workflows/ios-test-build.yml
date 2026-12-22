@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [full, fast]
+        mode: [safe]
     runs-on: macos-26-intel
     timeout-minutes: 240
     env:
@@ -76,7 +76,7 @@ jobs:
         run: |
           mkdir -p ~/.gradle
           {
-            echo "org.gradle.jvmargs=-Xmx12288M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=768M"
+            echo "org.gradle.jvmargs=-Xmx8192M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=768M"
             echo "kotlin.daemon.jvmargs=-Xmx2048M"
             echo "kotlin.native.jvmArgs=-Xmx9216M"
           } >> ~/.gradle/gradle.properties
@@ -98,6 +98,15 @@ jobs:
           monitor_pid=$!
           trap 'kill "${monitor_pid}" 2>/dev/null || true' EXIT
           ./scripts/build-ios-ipa.sh
+
+      - name: Keep the linked framework if a later step failed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: framework-${{ matrix.mode }}
+          path: composeApp/build/xcode-frameworks
+          if-no-files-found: ignore
+          retention-days: 3
 
       - name: Summarize IPA
         run: |
