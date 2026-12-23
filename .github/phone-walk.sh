@@ -19,7 +19,7 @@ press() { adb shell input swipe $1 $2 $1 $2 140; }
 shot home; up; shot home-2; up; up; shot home-3; up; up; shot home-4
 for i in 1 2 3 4 5 6; do adb shell input swipe 540 700 540 1800 200; done; sleep 2
 adb shell input tap 200 1530; sleep 14; shot netflix; back
-up; adb shell input swipe 950 1100 150 1100 300; sleep 2; adb shell input swipe 950 1100 150 1100 300; sleep 3; shot shelves; tap "Sagas"; sleep 8; shot sagas; tap "Harry Potter"; sleep 10; shot saga; back; sleep 2; shot sagas-again; back
+up; adb shell input swipe 950 1100 150 1100 300; sleep 2; adb shell input swipe 950 1100 150 1100 300; sleep 3; shot shelves; tap "Sagas"; sleep 8; shot sagas; tap "Harry Potter"; sleep 10; shot saga; back; sleep 2; shot sagas-again; back; sleep 2; tap "Around the world"; sleep 6; shot world; back; sleep 2
 press 427 2070; sleep 6; shot search; tap "Pick for me"; sleep 14; shot pick; tap "Another one"; sleep 12; shot pick-again; back; press 640 2070; sleep 5; shot library
 press 850 2070; sleep 6; shot me; up; shot settings; up; up; shot settings-2
 adb shell input swipe 540 600 540 1500 300; sleep 1; tap "Layout"; sleep 4; shot layout; up; shot layout-2
