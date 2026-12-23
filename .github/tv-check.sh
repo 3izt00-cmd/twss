@@ -12,7 +12,7 @@ adb logcat -c
 adb shell cmd locale set-app-locales "$pkg" --user 0 --locales ar-SA
 open_app() { adb shell monkey -p "$pkg" -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null; }
 open_app; sleep 3; shot intro; sleep 12; shot door
-key $U $U $U $OK; sleep 14
+key $OK; sleep 14
 key $OK; sleep 5; key $D; shot profile-form; key $OK; sleep 2; adb shell input text Me; sleep 1; shot profile-typed
 key 66; sleep 2; shot profile-done
 for i in 1 2 3 4; do key $D; done; shot profile-create
@@ -25,6 +25,8 @@ key $D; shot home-down; key $D $D; shot home-row; key $OK; sleep 12; shot title
 key $D; shot title-down; key $U $U; shot title-up; key $U; shot title-back; key $D; shot title-back-down; key $D $D $D; shot title-more; key $BACK; sleep 3
 key $U $U $U $U $U $U; shot menu; key $D $D; shot menu-down; key $U $U $U $U; key $R $R $R $OK; sleep 6; shot settings
 key $D; shot settings-down; key $D $OK; sleep 4; shot settings-page; key $BACK; sleep 2
-arabic; open_app; sleep 25; key $OK; sleep 16; shot ar-home; key $D $D $D $OK; sleep 12; shot ar-title
-key $BACK; sleep 2; key $U $U $U $U $U $U; key $L $L $OK; sleep 6; shot ar-library; key $L $OK; sleep 5; shot ar-settings
+adb shell wm size 1080x2340; adb shell wm density 440; sleep 2
+adb shell am force-stop "$pkg"; open_app; sleep 18; key $OK; sleep 14; shot phone-home
+adb shell input tap 860 2150; sleep 6; shot phone-me; adb shell wm size reset; adb shell wm density reset; sleep 2
+adb shell pm clear "$pkg"; open_app; sleep 16; key $U; shot door-up; key $OK; sleep 9; shot ar-door
 adb logcat -d | grep -E "FATAL|AndroidRuntime|ANR in" | head -40
