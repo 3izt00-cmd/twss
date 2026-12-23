@@ -1,5 +1,13 @@
 package com.nuvio.app.features.reviews
 
+import nuvio.composeapp.generated.resources.social_top_add
+import nuvio.composeapp.generated.resources.social_top_in
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import com.nuvio.app.features.social.SocialRepository
+import com.nuvio.app.core.ui.NuvioPrimaryButton
+import com.nuvio.app.core.ui.takesRemote
+import com.nuvio.app.core.ui.LocalIsTelevision
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,9 +81,60 @@ import org.jetbrains.compose.resources.stringResource
 /** The viewer's own review on a title page, and under it what friends thought. */
 @Composable
 internal fun MyReviewCard(meta: MetaDetails, modifier: Modifier = Modifier) {
+    // A television keeps the page for the film; these open on their own from the button by "play".
+    if (LocalIsTelevision.current) return
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         OwnReviewCard(meta)
         SocialTitleCard(meta)
+    }
+}
+
+/** On a television: the review, Letterboxd and the top four, in a list of their own. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun MyReviewButton(meta: MetaDetails, modifier: Modifier = Modifier) {
+    var isOpen by remember(meta.id) { mutableStateOf(false) }
+    Text(
+        text = stringResource(Res.string.my_review_title),
+        modifier = modifier
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .clickable { isOpen = true }
+            .padding(horizontal = 24.dp, vertical = 14.dp),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurface,
+    )
+    if (!isOpen) return
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    val top by remember {
+        SocialRepository.ensureLoaded()
+        SocialRepository.state
+    }.collectAsStateWithLifecycle()
+    NuvioModalBottomSheet(
+        onDismissRequest = { scope.launch { dismissNuvioBottomSheet(sheetState = sheetState, onDismiss = { isOpen = false }) } },
+        sheetState = sheetState,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .takesRemote()
+                .padding(horizontal = 24.dp)
+                .padding(bottom = nuvioSafeBottomPadding(20.dp)),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            OwnReviewCard(meta)
+            NuvioPrimaryButton(
+                text = stringResource(
+                    if (top.top.any { it.isFor(meta.id, meta.type) }) Res.string.social_top_in else Res.string.social_top_add,
+                ),
+                onClick = {
+                    SocialRepository.toggleTop(
+                        MyReview(id = meta.id, type = meta.type, name = meta.name, poster = meta.poster, releaseInfo = meta.releaseInfo),
+                    )
+                },
+            )
+        }
     }
 }
 

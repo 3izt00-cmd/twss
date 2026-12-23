@@ -1,5 +1,7 @@
 package com.nuvio.app.features.social
 
+import androidx.compose.material.icons.rounded.Star
+import com.nuvio.app.core.ui.LocalIsTelevision
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -65,6 +67,7 @@ internal fun MyPage() {
     val colors = MaterialTheme.colorScheme
     var sheet by remember { mutableStateOf<SocialView?>(null) }
     var isEditing by remember { mutableStateOf(false) }
+    val isTelevision = LocalIsTelevision.current
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Box(Modifier.fillMaxWidth()) {
@@ -94,7 +97,9 @@ internal fun MyPage() {
                     modifier = Modifier.weight(1f),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                 ) {
-                    if (SocialRepository.isAvailable) {
+                    if (isTelevision) {
+                        PillButton(Icons.Rounded.Star, stringResource(Res.string.social_my_top)) { sheet = SocialView.PickTop }
+                    } else if (SocialRepository.isAvailable) {
                         PillButton(Icons.Rounded.PersonAdd, stringResource(Res.string.social_title)) { sheet = SocialView.Everyone }
                     }
                     PillButton(Icons.Rounded.Edit, stringResource(Res.string.my_page_edit)) { isEditing = true }
@@ -110,11 +115,11 @@ internal fun MyPage() {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            social.name?.let {
+            social.name?.takeUnless { isTelevision }?.let {
                 Text(text = "@$it", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             }
         }
-        Column(
+        if (!isTelevision) Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(28.dp))

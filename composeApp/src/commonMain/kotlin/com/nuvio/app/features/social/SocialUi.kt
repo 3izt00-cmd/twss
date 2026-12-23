@@ -108,7 +108,10 @@ internal fun SocialSheet(
             val shown = view
             when {
                 shown is SocialView.PickTop -> {
-                    Heading(stringResource(Res.string.social_pick_top), onBack = { view = SocialView.Everyone })
+                    Heading(
+                        stringResource(Res.string.social_pick_top),
+                        onBack = { if (start == SocialView.PickTop) onDismiss() else view = SocialView.Everyone },
+                    )
                     TopPicker(state)
                 }
                 state.name == null -> {

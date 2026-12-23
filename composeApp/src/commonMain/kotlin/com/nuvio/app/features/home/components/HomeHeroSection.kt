@@ -1,5 +1,9 @@
 package com.nuvio.app.features.home.components
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import com.nuvio.app.core.ui.meltsInto
+import com.nuvio.app.core.ui.LocalIsTelevision
 import com.nuvio.app.core.ui.touchOnly
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
@@ -162,7 +166,7 @@ fun HomeHeroSection(
             maxWidthDp = maxWidth.value,
             viewportHeightDp = viewportHeight?.value,
             mobileBelowSectionHeightHintDp = mobileBelowSectionHeightHint?.value,
-        )
+        ).forScreen()
         val heroWidthPx = with(LocalDensity.current) { maxWidth.toPx() }
         val currentPage = pagerState.currentPage
         // The neighbours stay ready beside the current page. How far each one has moved is read
@@ -258,8 +262,38 @@ fun HomeHeroSection(
                 }
             }
 
+            // On a television the whole picture fills the corner, edge to edge, and melts into the page.
+            if (LocalIsTelevision.current) {
+                val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+                Box(modifier = Modifier.fillMaxSize()) {
+                    HeroPicture(
+                        items = items,
+                        layers = layers,
+                        pagerState = pagerState,
+                        isTablet = true,
+                        widthPx = heroWidthPx,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .fillMaxHeight()
+                            .aspectRatio(16f / 9f, matchHeightConstraintsFirst = true)
+                            .meltsInto(MaterialTheme.colorScheme.background, sideways = true, isRtl = isRtl),
+                        corner = 0.dp,
+                    )
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .fillMaxHeight()
+                            .fillMaxWidth(0.46f)
+                            .padding(start = layout.contentHorizontalPadding)
+                            .padding(top = HERO_TABLET_MENU_SPACE, bottom = layout.contentVerticalPadding),
+                    ) {
+                        words(Modifier.fillMaxWidth().weight(1f).clipToBounds())
+                        Spacer(modifier = Modifier.height(12.dp))
+                        controls()
+                    }
+                }
             // The words sit straight on the page; the picture is a rounded card.
-            if (layout.isTablet) {
+            } else if (layout.isTablet) {
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
@@ -318,10 +352,11 @@ private fun HeroPicture(
     isTablet: Boolean,
     widthPx: Float,
     modifier: Modifier,
+    corner: Dp = 20.dp,
 ) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(corner))
             .background(MaterialTheme.colorScheme.surface),
     ) {
         layers.forEach { layer ->
@@ -455,7 +490,7 @@ fun HomeHeroReservedSpace(
             maxWidthDp = maxWidth.value,
             viewportHeightDp = viewportHeight?.value,
             mobileBelowSectionHeightHintDp = mobileBelowSectionHeightHint?.value,
-        )
+        ).forScreen()
 
         Spacer(
             modifier = Modifier
@@ -516,6 +551,11 @@ private fun HeroContentBlock(
         )
     }
 }
+
+/** A television has room for the picture in its own shape. */
+@Composable
+internal fun HomeHeroLayout.forScreen(): HomeHeroLayout =
+    if (LocalIsTelevision.current) copy(heroHeight = 470.dp) else this
 
 internal fun homeHeroLayout(
     maxWidthDp: Float,

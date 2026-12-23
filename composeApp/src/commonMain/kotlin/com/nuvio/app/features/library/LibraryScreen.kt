@@ -1,5 +1,6 @@
 package com.nuvio.app.features.library
 
+import com.nuvio.app.core.ui.LocalIsTelevision
 import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.RateReview
 import com.nuvio.app.features.reviews.MyReviewsSheet
@@ -424,7 +425,7 @@ fun LibraryScreen(
                                         }
                                     }
                                 }
-                                if (SocialRepository.isAvailable) {
+                                if (SocialRepository.isAvailable && !LocalIsTelevision.current) {
                                     IconButton(onClick = { showFriends = true }) {
                                         Icon(
                                             imageVector = Icons.Rounded.Group,
