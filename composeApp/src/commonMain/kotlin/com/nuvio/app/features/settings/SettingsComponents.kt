@@ -494,11 +494,12 @@ internal fun HomescreenCatalogRow(
     val tokens = MaterialTheme.nuvio
     val horizontalPadding = if (isTablet) 20.dp else 16.dp
     val verticalPadding = if (isTablet) 18.dp else 16.dp
+    val isTelevision = LocalIsTelevision.current
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onExpandedChange(!expanded) }
+            .then(if (isTelevision) Modifier else Modifier.clickable { onExpandedChange(!expanded) })
             .padding(horizontal = horizontalPadding, vertical = verticalPadding),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -510,6 +511,8 @@ internal fun HomescreenCatalogRow(
             Column(
                 modifier = Modifier
                     .weight(1f)
+                    // The remote cannot go into what it already stands on, so here the row itself is not a button.
+                    .then(if (isTelevision) Modifier.clickable { onExpandedChange(!expanded) } else Modifier)
                     .padding(end = 12.dp)
                     .then(if (isTablet) Modifier.widthIn(max = 560.dp) else Modifier),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -574,7 +577,7 @@ internal fun HomescreenCatalogRow(
                         uncheckedTrackColor = tokens.colors.borderDefault,
                     ),
                 )
-                if (LocalIsTelevision.current) {
+                if (isTelevision) {
                     IconButton(onClick = { onStep(-1) }) {
                         Icon(Icons.Rounded.KeyboardArrowUp, stringResource(Res.string.row_order_up), tint = tokens.colors.textPrimary)
                     }

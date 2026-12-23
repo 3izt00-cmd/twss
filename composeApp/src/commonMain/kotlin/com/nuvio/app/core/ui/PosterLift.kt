@@ -82,10 +82,11 @@ internal fun Modifier.posterCardClickable(
         // A layer of its own for every card, kept up to date on every frame of a scroll, is what a
         // television can least afford; there the title opens without its poster flying to it.
         if (onClick == null && onLongClick == null) return this
-        return combinedClickable(
+        val (place, open) = rememberRemoteReturn { onClick?.invoke() }
+        return then(place).combinedClickable(
             interactionSource = null,
             indication = LocalIndication.current,
-            onClick = { onClick?.invoke() },
+            onClick = open,
             onLongClick = onLongClick,
         )
     }
