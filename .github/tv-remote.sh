@@ -26,7 +26,8 @@ on() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; echo "ON $1 $(a
 key $D; on 1; key $D; on 2; key $D; on 3; shot start
 for i in 1 2 3; do adb shell cat /sdcard/u.xml | tr '>' '\n' | grep 'focused="true"' | grep -q 'Top 250' && break; key $D; on "down$i"; done
 key $R $R $R $R; on sagas-tile; key $OK; sleep 8; on in-sagas; shot sagas; key $D; on sagas-d; shot sagas-d; key $R; on sagas-r; key $OK; sleep 12; on in-saga; shot saga; key $BACK; sleep 4; on back1; shot back1; key $BACK; sleep 4; on back2; shot back2
-for i in 1 2 3 4 5 6; do key $U; done; on top; key $R $R $R $OK; sleep 6; on me; shot me; tap Look; sleep 2; tap Layout; sleep 3; tap "Order of lists and collections"; sleep 5; shot order
-for i in 1 2 3 4 5 6; do key $D; on "order$i"; done; shot order-focus; key $R; on right1; key $R; on right2; key $R; on right3; shot order-right; key $OK; sleep 2; on moved; shot order-moved
+key $OK; sleep 8; on again; key $BACK; sleep 4; on back3; for i in 1 2 3 4 5 6; do key $U; done; on top; key $L $L $L; key $R $R $R $OK; sleep 6; on me; shot me; tap Look; sleep 2; tap Layout; sleep 3; tap "Order of lists and collections"; sleep 5; shot order
+for i in 1 2 3 4 5 6; do key $D; on "order$i"; done; shot order-focus; key $R; on right1; key $R; on right2; shot order-right; key $OK; sleep 2; on moved; shot order-moved; key $R; on right3; key $OK $OK; sleep 2; on moved2; shot order-moved2
+key $BACK; sleep 2; key $BACK; sleep 3; key $U $U $U $U; key $L $L $L $L $OK; sleep 5; shot home-after
 grep -E "FATAL|AndroidRuntime|ANR in" log.txt | head -40
 pkill -f "adb logcat" || true
