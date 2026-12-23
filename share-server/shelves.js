@@ -6,11 +6,10 @@ export const ARE_SHOWN = false;
 
 const row = (key, ar, en, more = {}) => ({ key, ar, en, ...more });
 const years = (from, to) => ({ from: `${from}-01-01`, to: `${to}-12-31` });
-const THIS_YEAR = new Date().getUTCFullYear();
 
 const eras = [
   row("2020s", "من 2020 إلى اليوم", "The 2020s", { ...years(2020, 2029), poster: ["Dune", 2021] }),
-  row("2010s", "العشرية (2010 - 2019)", "The 2010s", { ...years(2010, 2019), poster: ["Inception", 2010] }),
+  row("2010s", "2010 إلى 2019", "The 2010s", { ...years(2010, 2019), poster: ["Inception", 2010] }),
   row("2000s", "الألفينات", "The 2000s", { ...years(2000, 2009), poster: ["Gladiator", 2000] }),
   row("1990s", "التسعينات", "The 90s", { ...years(1990, 1999), poster: ["Pulp Fiction", 1994] }),
   row("1980s", "الثمانينات", "The 80s", { ...years(1980, 1989), poster: ["Back to the Future", 1985] }),
@@ -21,7 +20,11 @@ const eras = [
   row("1930s", "الثلاثينات", "The 30s", { ...years(1930, 1939), poster: ["Modern Times", 1936], films: true }),
   row("1920s", "العشرينات القديمة", "The 1920s", { ...years(1920, 1929), poster: ["Metropolis", 1927], films: true }),
 ];
-const byYear = Array.from({ length: THIS_YEAR - 1979 }, (_, at) => String(THIS_YEAR - at)).map((it) => row(it, it, it, years(it, it)));
+// Asked each time: while a worker is being loaded its clock still stands at 1970.
+const byYear = () => {
+  const now = new Date().getUTCFullYear();
+  return Array.from({ length: now - 1979 }, (_, at) => String(now - at)).map((it) => row(it, it, it, years(it, it)));
+};
 const kinds = [
   row("Action", "أكشن", "Action", { movie: 28, series: 10759, poster: ["Mad Max: Fury Road", 2015] }),
   row("Comedy", "كوميدي", "Comedy", { movie: 35, series: 35, poster: ["The Grand Budapest Hotel", 2014] }),
@@ -84,7 +87,7 @@ export const SHELVES = {
     row("oscars", "أوسكار أفضل فيلم", "Best Picture winners", { lists: [["movie", "oscars"]], poster: ["Oppenheimer", 2023] }),
   ] },
   eras: { ar: "أعمال كل حقبة", en: "Every era", rows: eras },
-  years: { ar: "أعمال كل سنة", en: "Every year", rows: byYear },
+  years: { ar: "أعمال كل سنة", en: "Every year", get rows() { return byYear(); } },
   kinds: { ar: "الأنواع", en: "Genres", rows: kinds },
   sagas: { ar: "السلاسل", en: "Sagas", rows: sagas },
   world: { ar: "من كل بلد", en: "Around the world", rows: world },
