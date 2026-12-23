@@ -71,6 +71,11 @@ internal fun LazyListScope.shareCodesContent() {
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                Text(
+                    text = stringResource(Res.string.share_each),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 state.given.forEach { given -> GivenCodeRow(given, enabled = !state.isBusy) }
                 NuvioInputField(
                     value = name,
@@ -238,6 +243,9 @@ private fun ShareProblemText(problem: ShareProblem?) {
     val message = when (problem) {
         null -> return
         ShareProblem.NoAddons -> Res.string.share_error_no_addons
+        ShareProblem.HomeAddons -> Res.string.share_error_home
+        ShareProblem.OtherDevice -> Res.string.share_error_other
+        ShareProblem.Full -> Res.string.share_error_full
         ShareProblem.Failed -> Res.string.share_error_failed
         ShareProblem.WrongCode -> Res.string.share_error_wrong
         ShareProblem.NoConnection -> Res.string.share_error_connection

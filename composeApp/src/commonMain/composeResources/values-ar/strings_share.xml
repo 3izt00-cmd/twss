@@ -21,4 +21,8 @@
     <string name="share_have_description">اكتب رمز خويك وتشتغل إضافاته عندك مع إضافاتك. حساباته ما توصلك.</string>
     <string name="share_inside">داخل برمز %1$s</string>
     <string name="share_leave">اطلع</string>
+    <string name="share_each">كل رمز يحمل إضافات الحساب اللي سويته منه. ادخل بحساب ثاني وسوّ رمز ثاني، والأول يبقى زي ما هو.</string>
+    <string name="share_error_home">إضافاتك على شبكة بيتك بس. ضيف وحدة عنوانها على الإنترنت أول.</string>
+    <string name="share_error_other">الرموز مسجلة باسم جهاز ثاني أو نسخة قديمة. احذف سطر owner من Cloudflare، وانتظر دقيقتين، وجرّب.</string>
+    <string name="share_error_full">وصلت الحد الأعلى من الرموز. وقّف واحد أول.</string>
 </resources>

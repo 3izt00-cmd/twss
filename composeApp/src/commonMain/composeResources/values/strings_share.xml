@@ -21,4 +21,8 @@
     <string name="share_have_description">Type a friend's code and their addons work here beside yours. You will not see their accounts.</string>
     <string name="share_inside">Watching with %1$s</string>
     <string name="share_leave">Leave</string>
+    <string name="share_each">Each code carries the addons of the account you made it from. Change accounts, make another, and the first one stays as it is.</string>
+    <string name="share_error_home">Your addons are on your home network only. Add one with an internet address first.</string>
+    <string name="share_error_other">The codes belong to another device or an older install. Delete the owner row in Cloudflare, wait two minutes and try again.</string>
+    <string name="share_error_full">You have reached the limit of codes. Stop one first.</string>
 </resources>
