@@ -34,11 +34,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -57,8 +53,6 @@ import com.nuvio.app.core.ui.SmileMark
 import com.nuvio.app.core.ui.OfficePlayIcon
 import com.nuvio.app.core.ui.SpeechBubbleShape
 import com.nuvio.app.features.share.ShareCodeEntry
-import com.nuvio.app.features.stremio.StremioAccountRepository
-import com.nuvio.app.features.stremio.StremioSignIn
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_auth_continue_without_account
 import nuvio.composeapp.generated.resources.compose_auth_store_locally
@@ -141,12 +135,6 @@ private fun FrontDoor(language: AppLanguage, modifier: Modifier) {
                 textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.height(28.dp))
-            val stremio by remember {
-                StremioAccountRepository.ensureLoaded()
-                StremioAccountRepository.state
-            }.collectAsStateWithLifecycle()
-            StremioSignIn(state = stremio, modifier = Modifier.widthIn(max = 360.dp))
-            Spacer(modifier = Modifier.height(10.dp))
             ShareCodeEntry(
                 onOpened = {
                     DeviceLinkAuthRepository.cancel()
@@ -154,15 +142,6 @@ private fun FrontDoor(language: AppLanguage, modifier: Modifier) {
                 },
                 modifier = Modifier.widthIn(max = 360.dp),
             )
-            var wasSignedIn by remember { mutableStateOf(stremio.isSignedIn) }
-            LaunchedEffect(stremio.isSignedIn) {
-                // Stremio's yes opens the app; its things are copied once a profile is open.
-                if (stremio.isSignedIn && !wasSignedIn) {
-                    DeviceLinkAuthRepository.cancel()
-                    AuthRepository.signInAnonymously()
-                }
-                wasSignedIn = stremio.isSignedIn
-            }
         }
         val isArabic = language == AppLanguage.ARABIC ||
             (language == AppLanguage.DEVICE && LocalLayoutDirection.current == LayoutDirection.Rtl)
