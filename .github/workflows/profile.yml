@@ -4,7 +4,7 @@ name: Profile
 on:
   push:
     branches: [android]
-    paths: ['.github/profile', '.github/profile.sh', '.github/workflows/profile.yml']
+    paths: ['.github/profile', '.github/profile.sh', '.github/profile.py', '.github/workflows/profile.yml']
 
 permissions:
   contents: read
