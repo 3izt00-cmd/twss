@@ -27,7 +27,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListDefaults
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -80,6 +82,7 @@ fun NuvioScreen(
     topPadding: Dp? = null,
     listState: LazyListState = rememberLazyListState(),
     onReorder: ((fromKey: Any, toKey: Any) -> Boolean)? = null,
+    cacheWindow: LazyLayoutCacheWindow = LazyListDefaults.cacheWindow(listState),
     content: LazyListScope.() -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
@@ -102,6 +105,7 @@ fun NuvioScreen(
             top = statusBarTop + nuvioPlatformExtraTopPadding + NuvioTokens.Space.s64,
             bottom = nuvioSafeBottomPadding(0.dp),
         ),
+        cacheWindow = cacheWindow,
         content = content,
     )
 }
