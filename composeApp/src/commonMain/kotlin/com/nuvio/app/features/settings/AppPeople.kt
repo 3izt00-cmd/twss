@@ -18,12 +18,12 @@ import org.jetbrains.compose.resources.stringResource
 /** The people behind this app, shown at the top of About. A part left empty is not shown. */
 internal object AppPeople {
     /** The designer's name as it should read on screen. */
-    const val DESIGNER_NAME = ""
+    const val DESIGNER_NAME = "@Toomuchinformatiiion"
 
     /** The page the designer's row opens, starting with https:// */
-    const val DESIGNER_LINK = ""
+    const val DESIGNER_LINK = "https://t.me/Toomuchinformatiiion"
 
-    const val TEAM_NAME = "جروب المطاريخ"
+    const val TEAM_NAME = "قروب المطانيخ"
     val TEAM_MEMBERS: List<String> = emptyList()
 
     val hasDesigner: Boolean get() = DESIGNER_NAME.isNotBlank() && DESIGNER_LINK.isNotBlank()
@@ -47,14 +47,11 @@ internal fun LazyListScope.appPeopleContent(isTablet: Boolean) {
             }
         }
     }
-    if (AppPeople.TEAM_MEMBERS.isNotEmpty()) {
+    if (AppPeople.TEAM_NAME.isNotBlank()) {
         item {
-            SettingsSection(
-                title = stringResource(Res.string.about_app_team, AppPeople.TEAM_NAME),
-                isTablet = isTablet,
-            ) {
+            SettingsSection(title = stringResource(Res.string.about_app_team), isTablet = isTablet) {
                 SettingsGroup(isTablet = isTablet) {
-                    AppPeople.TEAM_MEMBERS.forEachIndexed { index, name ->
+                    (listOf(AppPeople.TEAM_NAME) + AppPeople.TEAM_MEMBERS).forEachIndexed { index, name ->
                         if (index > 0) SettingsGroupDivider(isTablet = isTablet)
                         Text(
                             text = name,
