@@ -477,14 +477,15 @@ function cover(style, file) {
 async function logo(env, file) {
   const name = Object.keys(PLATFORMS)[Number((file || "").replace(/\.svg$/, ""))];
   if (!name) throw new Refusal(404);
-  const found = env.TMDB_KEY ? await shelved(env, ["logo", name], 24 * 14).then((it) => (it.ok ? it.json() : null)).catch(() => null) : null;
+  const found = env.TMDB_KEY ? await shelved(env, ["sign", name], 24 * 14).then((it) => (it.ok ? it.json() : null)).catch(() => null) : null;
   if (!found?.picture) return cover("colour", file);
   return new Response(null, { status: 302, headers: { Location: picture(found.picture, "original"), "Cache-Control": "public, max-age=86400" } });
 }
 
 async function readLogo(env, name) {
   const [found] = await providersOf(env, "movie", PLATFORMS[name]);
-  return { picture: found?.logo_path };
+  if (!found?.logo_path) throw new Refusal(404); // Not kept, so the next one asks again.
+  return { picture: found.logo_path };
 }
 
 /** The same platform can be listed twice, with and without ads. */
@@ -508,7 +509,7 @@ function shelved(env, what, hours) {
   return env.SHELF.get(env.SHELF.idFromName(name)).fetch("https://shelf/", { headers: { "X-What": encodeURIComponent(name), "X-Hours": String(hours) } });
 }
 
-const shelve = (env, [kind, ...rest]) => ({ meta: titlePage, catalog: titleList, person: findPerson, list: readList, logo: readLogo })[kind](env, ...rest);
+const shelve = (env, [kind, ...rest]) => ({ meta: titlePage, catalog: titleList, person: findPerson, list: readList, sign: readLogo })[kind](env, ...rest);
 
 export class Shelf {
   constructor(state, env) {
