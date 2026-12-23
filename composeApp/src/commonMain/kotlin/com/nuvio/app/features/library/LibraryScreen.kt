@@ -357,7 +357,8 @@ fun LibraryScreen(
     }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val gridColumns = remember(maxWidth) { posterGridColumnCountForWidth(maxWidth) }
+        val posterWidth = com.nuvio.app.core.ui.rememberPosterCardStyleUiState().widthDp
+        val gridColumns = remember(maxWidth, posterWidth) { posterGridColumnCountForWidth(maxWidth, posterWidth) }
 
         NuvioScreen(
             modifier = Modifier.fillMaxSize(),

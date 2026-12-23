@@ -233,8 +233,9 @@ fun SearchScreen(
     BoxWithConstraints(
         modifier = modifier.fillMaxSize(),
     ) {
-        val discoverColumns = remember(maxWidth) {
-            posterGridColumnCountForWidth(maxWidth)
+        val posterWidth = com.nuvio.app.core.ui.rememberPosterCardStyleUiState().widthDp
+        val discoverColumns = remember(maxWidth, posterWidth) {
+            posterGridColumnCountForWidth(maxWidth, posterWidth)
         }
         val homeSectionPadding = remember(maxWidth) {
             homeSectionHorizontalPaddingForWidth(maxWidth.value)

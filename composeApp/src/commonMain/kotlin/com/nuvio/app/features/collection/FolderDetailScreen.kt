@@ -23,6 +23,8 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.LocalRippleConfiguration
+import com.nuvio.app.features.home.components.posterGridColumnCountForWidth
+import com.nuvio.app.core.ui.rememberPosterCardStyleUiState
 import com.nuvio.app.core.ui.NuvioLoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ScrollableTabRow
@@ -59,6 +61,8 @@ import com.nuvio.app.features.home.HomeCatalogSection
 import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.library.LocalLibraryMembershipLookup
 import com.nuvio.app.features.home.PosterShape
+import com.nuvio.app.features.house.HouseAddon
+import com.nuvio.app.core.ui.LocalIsTelevision
 import com.nuvio.app.features.home.canOpenCatalog
 import com.nuvio.app.features.home.stableKey
 import com.nuvio.app.features.home.components.HomeCatalogRowSection
@@ -90,7 +94,10 @@ fun FolderDetailScreen(
     }.collectAsState()
     val folder = uiState.folder
     val useNativeNavigation = LocalUseNativeNavigation.current
-    val coverImageUrl = folder?.coverImageUrl?.takeIf { it.isNotBlank() }
+    // Stretched over the page, a tile made to be small (a logo, a face, a name) is only cut and pushes the titles down.
+    val isTelevision = LocalIsTelevision.current
+    val coverImageUrl = folder?.takeIf { !isTelevision && it.posterShape == PosterShape.Landscape && !HouseAddon.isCover(it.coverImageUrl) }
+        ?.coverImageUrl?.takeIf { it.isNotBlank() }
     val density = LocalDensity.current
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val maxHeroHeightPx = with(density) { FolderCoverHeight.toPx() }
@@ -276,7 +283,8 @@ private fun TabbedGridContent(
         if (selectedTab == null) return
 
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val columns = remember(maxWidth) { folderDetailGridColumnsForWidth(maxWidth) }
+            val posterWidth = rememberPosterCardStyleUiState().widthDp
+            val columns = remember(maxWidth, posterWidth) { posterGridColumnCountForWidth(maxWidth, posterWidth) }
 
             when {
                 selectedTab.isLoading && selectedTab.items.isEmpty() -> LoadingIndicator()
@@ -390,15 +398,6 @@ private fun PaginationLoadingFooter() {
         )
     }
 }
-
-private fun folderDetailGridColumnsForWidth(screenWidth: Dp): Int =
-    when {
-        screenWidth >= 1400.dp -> 7
-        screenWidth >= 1200.dp -> 6
-        screenWidth >= 1000.dp -> 5
-        screenWidth >= 840.dp -> 4
-        else -> 3
-    }
 
 @Composable
 private fun LoadingIndicator() {
