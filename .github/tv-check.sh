@@ -32,6 +32,8 @@ key $D; shot title-down; key $U; shot title-up; key $U $U; shot title-back; key 
 key $U $U $U $U $U $U; shot menu; key $D $D; shot menu-down; smooth television key $D $D $D $D $D $U $U $U $U $U; smooth television-again key $D $D $D $D $D $U $U $U $U $U; key $U $U $U $U $U; key $R $R $R $OK; sleep 6; shot me
 tap Settings; sleep 3; shot settings; tap Look; sleep 2; tap Appearance; sleep 3; shot look; key $D $D $D $D $D $D; shot look-down
 tap Font; sleep 3; shot font; key $D $D; shot font-down; key $OK; sleep 2; shot font-cairo; key $BACK; sleep 2; shot look-cairo; key $BACK $BACK; sleep 2; shot after-cairo
+adb shell am force-stop "$pkg"; open_app; sleep 18; key $OK; sleep 14; key $U $U $R $R $R $OK; sleep 6; tap Settings; sleep 3; tap Services; sleep 2; shot services; tap Integrations; sleep 3; shot integrations; tap "TMDB Enrichment"; sleep 3; shot tmdb
+key $BACK $BACK; sleep 2; tap System; sleep 2; shot system; tap About; sleep 3; shot about; tap "Abdulaziz"; sleep 4; shot about-link; key $BACK; sleep 2
 adb shell wm size 1080x2340; adb shell wm density 440; sleep 2
 adb shell am force-stop "$pkg"; open_app; sleep 18; key $OK; sleep 14; shot phone-home; smooth phone swipes; smooth phone-again swipes; adb shell dumpsys package "$pkg" | grep -iE 'versionName|status=' | head -4
 adb shell input tap 860 2150; sleep 6; shot phone-me; adb shell wm size reset; adb shell wm density reset; sleep 2
