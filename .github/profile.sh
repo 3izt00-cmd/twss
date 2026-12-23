@@ -16,6 +16,6 @@ adb pull /data/local/tmp/perf.data . >/dev/null
 gunzip -k names/mapping.txt.gz
 sp="$(ls -d "$ANDROID_HOME"/ndk/*/simpleperf | sort -V | tail -1)"; bin="$sp/bin/linux/x86_64/simpleperf"; echo "TOOL $bin"
 tid="$(adb shell pidof $pkg | tr -d '\r')"
-"$bin" report -i perf.data --proguard-mapping-file names/mapping.txt --sort comm --percent-limit 1 2>/dev/null | head -30 | sed 's/^/COMM /'
-"$bin" report -i perf.data --proguard-mapping-file names/mapping.txt --tids "$tid" --children --sort symbol --percent-limit 0.7 2>/dev/null | head -260 | cut -c1-230 | sed 's/^/MAIN /'
-"$bin" report -i perf.data --proguard-mapping-file names/mapping.txt --tids "$tid" --sort symbol --percent-limit 0.5 2>/dev/null | head -70 | cut -c1-200 | sed 's/^/SELF /'
+"$bin" report -i perf.data --proguard-mapping-file names/mapping.txt --sort comm --percent-limit 1 2>&1 | head -30 | sed 's/^/COMM /'
+"$bin" report -i perf.data --proguard-mapping-file names/mapping.txt --tids "$tid" --children --sort symbol --percent-limit 0.7 2>&1 | head -260 | cut -c1-230 | sed 's/^/MAIN /'
+"$bin" report -i perf.data --proguard-mapping-file names/mapping.txt --tids "$tid" --sort symbol --percent-limit 0.5 2>&1 | head -70 | cut -c1-200 | sed 's/^/SELF /'
