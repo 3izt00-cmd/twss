@@ -31,6 +31,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -205,6 +207,8 @@ internal fun CollectionFolderCard(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
+                            // It lies over the name, which a screen reader then cannot reach.
+                            .semantics { contentDescription = folder.title }
                             .posterCardClickable(onClick = onClick, onLongClick = null),
                     )
                 }
