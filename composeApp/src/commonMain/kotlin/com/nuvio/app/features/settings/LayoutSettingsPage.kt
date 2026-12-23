@@ -1,5 +1,8 @@
 package com.nuvio.app.features.settings
 
+import com.nuvio.app.features.house.PlatformLookPicker
+import com.nuvio.app.features.house.HouseAddon
+import com.nuvio.app.features.collection.CollectionRepository
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -8,7 +11,6 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.core.ui.floatingNavigationGlowSupported
 import com.nuvio.app.core.ui.labelRes
-import com.nuvio.app.isIos
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_settings_page_continue_watching
 import nuvio.composeapp.generated.resources.compose_settings_page_homescreen
@@ -16,6 +18,7 @@ import nuvio.composeapp.generated.resources.compose_settings_page_meta_screen
 import nuvio.composeapp.generated.resources.compose_settings_page_poster_customization
 import nuvio.composeapp.generated.resources.compose_settings_page_streams
 import nuvio.composeapp.generated.resources.compose_settings_root_streams_description
+import nuvio.composeapp.generated.resources.platform_look_title
 import nuvio.composeapp.generated.resources.settings_appearance_continue_watching_description
 import nuvio.composeapp.generated.resources.settings_appearance_liquid_glass
 import nuvio.composeapp.generated.resources.settings_appearance_liquid_glass_description
@@ -99,14 +102,22 @@ internal fun LazyListScope.layoutSettingsContent(
             }
         }
     }
-    if (!isIos || liquidGlassNativeTabBarSupported) {
+    item {
+        val collections by CollectionRepository.collections.collectAsStateWithLifecycle()
+        collections.firstOrNull { it.id == HouseAddon.PLATFORMS_ROW }?.let { row ->
+            SettingsSection(title = stringResource(Res.string.platform_look_title), isTablet = isTablet) {
+                SettingsGroup(isTablet = isTablet) { PlatformLookPicker(HouseAddon.lookOf(row)) }
+            }
+        }
+    }
+    run {
         item {
             var showNavBarStyleSheet by remember { mutableStateOf(false) }
             val selectedNavBarStyle by ThemeSettingsRepository.navBarStyle.collectAsStateWithLifecycle()
             val glowEnabled by ThemeSettingsRepository.navBarGlowEnabled.collectAsStateWithLifecycle()
             val liquidGlassNativeTabBarEnabled by ThemeSettingsRepository.liquidGlassNativeTabBarEnabled.collectAsStateWithLifecycle()
             val effectiveNavBarStyle = if (isTablet) NavBarStyle.COMPACT else selectedNavBarStyle
-            val navBarStyleAvailable = !isIos
+            val navBarStyleAvailable = true
             SettingsSection(
                 title = stringResource(Res.string.settings_appearance_nav_bar_style),
                 isTablet = isTablet,

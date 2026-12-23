@@ -16,6 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -114,15 +115,25 @@ object AuthRepository {
     }
 
     @OptIn(ExperimentalUuidApi::class)
-    fun signInAnonymously() {
+    fun signInAnonymously() = signInWithLocalId(Uuid.random().toString())
+
+    /** An account brings the id its profiles were made under. */
+    internal fun signInWithLocalId(userId: String) {
         _error.value = null
-        val userId = Uuid.random().toString()
         AuthStorage.saveAnonymousUserId(userId)
         _state.value = AuthState.Authenticated(
             userId = userId,
             email = null,
             isAnonymous = true,
         )
+    }
+
+    /** Goes through the opening again for the same person, after what is kept here was replaced. */
+    internal suspend fun openAgain(userId: String) {
+        _state.value = AuthState.Loading
+        // Long enough for the opening screen to be up; the same state twice in a row would go unseen.
+        delay(400)
+        signInWithLocalId(userId)
     }
 
     suspend fun signUpWithEmail(email: String, password: String): Result<Unit> = runCatching {

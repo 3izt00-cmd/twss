@@ -54,15 +54,44 @@ internal object LocalAccountDataCleaner {
         WatchedRepository.clearLocalState()
         LibraryRepository.runAccountStorageWipe {
             wipePlatformStorage()
+            // The next account starts with nothing of this one's, not even a search.
+            com.nuvio.app.core.account.AccountEntries.write(emptyMap())
         }
 
-        ProfileRepository.clearInMemory()
         MemberAccessRepository.clearLocalState()
-        AddonRepository.clearLocalState()
         ServerRepository.clearLocalState()
         if (AppFeaturePolicy.pluginsEnabled) {
             PluginRepository.clearLocalState()
         }
+        com.nuvio.app.core.account.AccountRepository.clearLocalState()
+        com.nuvio.app.features.share.ShareRepository.clearLocalState()
+        TrackingProviderRegistry.clearLocalState()
+        P2pSettingsRepository.clearLocalState()
+        UsenetRepository.clearLocalState()
+        forgetWhatWasRead()
+    }
+
+    /**
+     * Puts an account's own entries in place and has everything read them afresh. What belongs to the
+     * device, such as a media server's sign-in, stays as it is.
+     */
+    fun replaceWith(entries: Map<String, String>) {
+        SyncManager.cancelAccountSync()
+        WatchProgressSourceCoordinator.clearLocalState()
+        ContinueWatchingEnrichmentCache.clearLocalState()
+        // These two write by themselves a moment after a change, which must not land on top of the new entries.
+        WatchProgressRepository.clearLocalState()
+        WatchedRepository.clearLocalState()
+        LibraryRepository.runAccountStorageWipe { com.nuvio.app.core.account.AccountEntries.write(entries) }
+        WatchProgressRepository.clearLocalState()
+        WatchedRepository.clearLocalState()
+        com.nuvio.app.features.share.ShareRepository.clearLocalState()
+        forgetWhatWasRead()
+    }
+
+    private fun forgetWhatWasRead() {
+        ProfileRepository.clearInMemory()
+        AddonRepository.clearLocalState()
         HomeRepository.clear()
         HomeCatalogSettingsRepository.clearLocalState()
         MetaScreenSettingsRepository.clearLocalState()
@@ -83,16 +112,12 @@ internal object LocalAccountDataCleaner {
         com.nuvio.app.features.streams.StreamArrangementRepository.clearLocalState()
         com.nuvio.app.features.reviews.LetterboxdRepository.clearLocalState()
         com.nuvio.app.features.reviews.LetterboxdWatchlistRepository.clearLocalState()
-        com.nuvio.app.features.share.ShareRepository.clearLocalState()
         com.nuvio.app.features.social.SocialRepository.clearLocalState()
         com.nuvio.app.features.appearance.BackdropRepository.clearLocalState()
         CardDepthStyleRepository.clearLocalState()
-        TrackingProviderRegistry.clearLocalState()
         TrackingSettingsRepository.clearLocalState()
         PlayerSettingsRepository.clearLocalState()
         StreamBadgeSettingsRepository.clearLocalState()
-        P2pSettingsRepository.clearLocalState()
-        UsenetRepository.clearLocalState()
         CatalogRepository.clear()
         StreamsRepository.clear()
         MetaDetailsRepository.clear()

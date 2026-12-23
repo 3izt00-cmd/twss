@@ -1,5 +1,6 @@
 package com.nuvio.app.features.appearance
 
+import com.nuvio.app.core.ui.LocalIsTelevision
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -41,10 +42,11 @@ private const val ANY_BRIGHTNESS = 0.18f
 /** Ready colours, and a slider for any other; the app changes at once, so it is its own preview. */
 @Composable
 internal fun BackdropPicker() {
-    val picked by remember {
+    val saved by remember {
         BackdropRepository.ensureLoaded()
         BackdropRepository.color
     }.collectAsStateWithLifecycle()
+    val picked = backdropOrDefault(saved, LocalIsTelevision.current)
     var hue by remember { mutableStateOf(picked?.let { HsvColor.fromRgb(it).hue } ?: 220f) }
     Column(
         modifier = Modifier.fillMaxWidth().padding(16.dp),

@@ -1,0 +1,124 @@
+package com.nuvio.app.features.house
+
+import com.nuvio.app.core.storage.ProfileScopedKey
+import com.nuvio.app.features.addons.AddonRepository
+import com.nuvio.app.features.addons.httpRequestRaw
+import com.nuvio.app.features.collection.Collection
+import com.nuvio.app.features.collection.CollectionRepository
+import com.nuvio.app.features.profiles.ProfilePinCrypto
+import com.nuvio.app.features.share.ShareConfig
+import com.nuvio.app.features.share.ShareRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+/** How the platforms' tiles are drawn; the server draws them (share-server/worker.js). */
+internal enum class PlatformLook(val key: String, val shape: String = "landscape") {
+    /** Every platform's own sign. */
+    Own("logo", shape = "square"),
+    Colour("colour"),
+    Dark("dark"),
+    Light("light"),
+    Line("line"),
+}
+
+@Serializable
+private data class HouseRecord(
+    val hasGivenAddons: Boolean = false,
+    /** What each ready folder row looked like when it was given, to tell whether it was changed since. */
+    val rows: Map<String, String> = emptyMap(),
+)
+
+/**
+ * The app's own addon and its ready rows. Everyone gets them once: what a person removes stays
+ * removed, and a row they changed is theirs and is not written over.
+ */
+internal object HouseAddon {
+    const val PLATFORMS_ROW = "twss-platforms"
+    private const val SUBTITLES = "https://opensubtitles-v3.strem.io/manifest.json"
+    private const val KEY = "house_given"
+    private val lookInAddress = Regex("/cover/([a-z]+)/")
+
+    private val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    }
+
+    private val base: String? get() = ShareConfig.SERVER_URL.trimEnd('/').takeIf { it.startsWith("https://") }?.let { "$it/addon/ar" }
+
+    /** Called once a profile is open. */
+    suspend fun settleIn() {
+        val base = base ?: return
+        // A visitor watches with somebody else's addons and has nothing of their own to fill.
+        if (ShareRepository.isGuest) return
+        AddonRepository.initialize()
+        CollectionRepository.initialize()
+        val key = ProfileScopedKey.of(KEY)
+        var record = HouseStorage.load(key)?.let { runCatching { json.decodeFromString<HouseRecord>(it) }.getOrNull() } ?: HouseRecord()
+        val address = "$base/manifest.json"
+        if (!record.hasGivenAddons) {
+            AddonRepository.addReady(listOf(address, SUBTITLES))
+            record = record.copy(hasGivenAddons = true)
+            HouseStorage.save(key, json.encodeToString(record))
+        }
+        // Without the addon its rows would open on nothing.
+        if (AddonRepository.uiState.value.addons.none { it.manifestUrl == address }) return
+        val ready = fetchRows("$base/collections.json") ?: return
+        // The person may have been changed while the server was answering.
+        if (key != ProfileScopedKey.of(KEY)) return
+        ready.forEach { row ->
+            val now = digest(row)
+            val given = record.rows[row.id]
+            val here = CollectionRepository.getCollection(row.id)
+            when {
+                given == null && here == null -> CollectionRepository.addCollection(row)
+                given != null && given != now && here != null && digest(here) == given ->
+                    CollectionRepository.updateCollection(row.drawnAs(lookOf(here)))
+                given == now -> return@forEach
+                // Removed or changed by the person: noted as seen, and left alone.
+                else -> Unit
+            }
+            record = record.copy(rows = record.rows + (row.id to now))
+        }
+        HouseStorage.save(key, json.encodeToString(record))
+    }
+
+    fun lookOf(row: Collection): PlatformLook {
+        val found = row.folders.firstNotNullOfOrNull { folder -> folder.coverImageUrl?.let(lookInAddress::find)?.groupValues?.get(1) }
+        return PlatformLook.entries.firstOrNull { it.key == found } ?: PlatformLook.Own
+    }
+
+    fun setLook(look: PlatformLook) {
+        val row = CollectionRepository.getCollection(PLATFORMS_ROW) ?: return
+        if (lookOf(row) != look) CollectionRepository.updateCollection(row.drawnAs(look))
+    }
+
+    private fun Collection.drawnAs(look: PlatformLook): Collection =
+        copy(
+            folders = folders.map { folder ->
+                val cover = folder.coverImageUrl
+                if (cover == null || !cover.contains(lookInAddress)) return@map folder
+                folder.copy(coverImageUrl = cover.replace(lookInAddress, "/cover/${look.key}/"), tileShape = look.shape)
+            },
+        )
+
+    /** The tiles' look is the person's choice, not a change to the row. */
+    private fun digest(row: Collection): String =
+        ProfilePinCrypto.sha256Hex(json.encodeToString(row.drawnAs(PlatformLook.Own))).take(16)
+
+    private suspend fun fetchRows(url: String): List<Collection>? =
+        try {
+            val answer = httpRequestRaw(method = "GET", url = url, headers = mapOf("Accept" to "application/json"), body = "")
+            if (answer.status == 200) json.decodeFromString<List<Collection>>(answer.body) else null
+        } catch (error: Throwable) {
+            if (error is CancellationException) throw error
+            null
+        }
+}
+
+/** Remembers for each profile what it was given. */
+internal expect object HouseStorage {
+    fun load(key: String): String?
+    fun save(key: String, payload: String)
+}

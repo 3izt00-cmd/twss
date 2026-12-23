@@ -25,6 +25,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.app.core.account.AccountCard
+import com.nuvio.app.core.account.AccountRepository
+import com.nuvio.app.core.account.rememberAccountState
 import com.nuvio.app.core.auth.AuthRepository
 import com.nuvio.app.core.auth.AuthState
 import com.nuvio.app.core.build.AppFeaturePolicy
@@ -33,9 +36,13 @@ import com.nuvio.app.core.ui.NuvioStatusModal
 import com.nuvio.app.core.ui.NuvioSurfaceCard
 import com.nuvio.app.core.ui.NuvioTokens
 import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.features.share.ShareRepository
 import com.nuvio.app.features.stremio.StremioAccountCard
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.account_busy
+import nuvio.composeapp.generated.resources.account_sign_out_erases
+import nuvio.composeapp.generated.resources.account_sign_out_message
 import nuvio.composeapp.generated.resources.action_cancel
 import nuvio.composeapp.generated.resources.compose_settings_page_account
 import nuvio.composeapp.generated.resources.auth_account_deletion_failed
@@ -66,6 +73,7 @@ private fun AccountSettingsBody(
     isTablet: Boolean,
 ) {
     val authState by AuthRepository.state.collectAsStateWithLifecycle()
+    val account = rememberAccountState()
     val scope = rememberCoroutineScope()
     var showSignOutConfirm by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
@@ -113,10 +121,14 @@ private fun AccountSettingsBody(
             }
         }
 
+        val isLocal = (authState as? AuthState.Authenticated)?.isAnonymous == true
+        if (isLocal && !ShareRepository.isGuest) AccountCard()
+
         StremioAccountCard()
 
         NuvioPrimaryButton(
-            text = stringResource(Res.string.settings_account_sign_out),
+            text = stringResource(if (account.isBusy) Res.string.account_busy else Res.string.settings_account_sign_out),
+            enabled = !account.isBusy,
             onClick = { showSignOutConfirm = true },
         )
 
@@ -133,13 +145,19 @@ private fun AccountSettingsBody(
 
     NuvioStatusModal(
         title = stringResource(Res.string.settings_account_sign_out_confirm_title),
-        message = stringResource(Res.string.settings_account_sign_out_confirm_message),
+        message = stringResource(
+            when {
+                account.name != null -> Res.string.account_sign_out_message
+                AccountRepository.isAvailable && !ShareRepository.isGuest -> Res.string.account_sign_out_erases
+                else -> Res.string.settings_account_sign_out_confirm_message
+            },
+        ),
         isVisible = showSignOutConfirm,
         confirmText = stringResource(Res.string.settings_account_sign_out),
         dismissText = stringResource(Res.string.action_cancel),
         onConfirm = {
             showSignOutConfirm = false
-            scope.launch { AuthRepository.signOut() }
+            if (account.name != null) AccountRepository.signOut() else scope.launch { AuthRepository.signOut() }
         },
         onDismiss = { showSignOutConfirm = false },
     )

@@ -249,6 +249,20 @@ object AddonRepository {
         return AddAddonResult.Success(manifest)
     }
 
+    /** Puts the app's own addons after the ones that are here; their manifests are read afterwards. */
+    internal fun addReady(manifestUrls: List<String>) {
+        initialize()
+        if (isUsingPrimaryAddonsFromSecondaryProfile()) return
+        val here = _uiState.value.addons.mapTo(mutableSetOf()) { it.manifestUrl }
+        val fresh = manifestUrls.filterNot(here::contains)
+        if (fresh.isEmpty()) return
+        _uiState.update { current ->
+            current.copy(addons = current.addons + fresh.map { (null as ManagedAddon?).toPendingAddon(manifestUrl = it) })
+        }
+        persist()
+        fresh.forEach(::refreshAddon)
+    }
+
     fun removeAddon(manifestUrl: String) {
         if (isUsingPrimaryAddonsFromSecondaryProfile()) return
         log.i { "removeAddon() — $manifestUrl" }

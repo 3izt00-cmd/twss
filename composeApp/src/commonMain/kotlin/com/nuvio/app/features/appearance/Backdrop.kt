@@ -24,28 +24,39 @@ internal enum class Backdrop(val rgb: Int?, val label: StringResource) {
     Purple(0x221A33, Res.string.backdrop_purple),
 }
 
+/** Nothing chosen yet: black on a phone, the app's own colour on a television. */
+internal const val BACKDROP_UNSET = -1
+private const val ORIGINAL_KEY = "original"
+
+internal fun backdropOrDefault(picked: Int?, isTelevision: Boolean): Int? = when {
+    picked != BACKDROP_UNSET -> picked
+    isTelevision -> null
+    else -> Backdrop.Black.rgb
+}
+
 /** The colour behind every page; null keeps the app's own. */
 internal object BackdropRepository {
-    private val _color = MutableStateFlow<Int?>(null)
+    private val _color = MutableStateFlow<Int?>(BACKDROP_UNSET)
     val color: StateFlow<Int?> = _color.asStateFlow()
     private var hasLoaded = false
 
     fun ensureLoaded() {
         if (hasLoaded) return
         hasLoaded = true
-        _color.value = BackdropStorage.load()?.toIntOrNull(16)?.takeIf { it in 0..0xFFFFFF }
+        val saved = BackdropStorage.load()
+        _color.value = if (saved == ORIGINAL_KEY) null else saved?.toIntOrNull(16)?.takeIf { it in 0..0xFFFFFF } ?: BACKDROP_UNSET
     }
 
     fun set(rgb: Int?) {
         ensureLoaded()
         if (_color.value == rgb) return
         _color.value = rgb
-        BackdropStorage.save(rgb?.toString(16)?.padStart(6, '0'))
+        BackdropStorage.save(rgb?.toString(16)?.padStart(6, '0') ?: ORIGINAL_KEY)
     }
 
     fun clearLocalState() {
         hasLoaded = false
-        _color.value = null
+        _color.value = BACKDROP_UNSET
     }
 }
 

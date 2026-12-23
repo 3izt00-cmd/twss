@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="platform_look_title">Platform tiles</string>
+    <string name="platform_look_own">Their own</string>
+    <string name="platform_look_colour">Colorful</string>
+    <string name="platform_look_dark">Dark</string>
+    <string name="platform_look_light">Light</string>
+    <string name="platform_look_line">Outline</string>
+</resources>

@@ -24,6 +24,7 @@ internal actual object PlatformLocalAccountDataCleaner {
         "nuvio_letterboxd",
         "nuvio_share",
         "nuvio_social",
+        "nuvio_account",
         "nuvio_backdrop",
         "nuvio_debrid_settings",
         "nuvio_mdblist_settings",

@@ -33,6 +33,8 @@ async function route(request, env) {
   const [head, code, addonId, ...rest] = parts;
   if (head === "shares") return owner(request, env, parts[1]);
   if (head === "social") return social(request, env, parts.slice(1));
+  if (head === "vault") return vault(request, env, parts.slice(1));
+  if (head === "addon" && request.method === "GET") return ownAddon(env, url, parts.slice(1));
   if (request.method !== "GET" && request.method !== "HEAD") throw new Refusal(405);
   if (head === "g" && parts.length === 2) return guest(env, url.origin, code);
   if (head === "a" && addonId && rest.length) return addon(env, url, code, addonId, rest);
@@ -188,6 +190,540 @@ function cleanPage(input) {
   };
 }
 
+// ---- accounts ----
+// An account is a name and one sealed parcel. The app locks the parcel with a key made from the
+// password and never sends either, so nothing kept here can be read by whoever runs this server.
+// Each name is an object of its own: only one of two people asking for it at once can get it.
+
+const MAX_PARCEL = 8_000_000;
+const PIECE = 1_000_000; // one stored value holds at most 2 MB
+const MAX_ACCOUNTS = 3000;
+const MAX_NEW_A_DAY = 10; // from one address
+const MAX_WRONG = 10; // from one address, for one name
+const MAX_WRONG_ALL = 300;
+const HOUR = 3600e3;
+
+async function vault(request, env, [action, target]) {
+  if (!env.VAULT) throw new Refusal(503);
+  const at = (name) => env.VAULT.get(env.VAULT.idFromName(name));
+  const from = (await sha256("from:" + (request.headers.get("CF-Connecting-IP") || ""))).slice(0, 16);
+  const ask = (name, what, values = {}, body = null) =>
+    at(name).fetch("https://vault/" + what, { method: "POST", headers: { "X-From": from, ...values }, body });
+
+  if (request.method === "GET" && action === "names") {
+    const name = accountName(target);
+    if (!name) throw new Refusal(400);
+    return ask("name:" + name, "taken");
+  }
+  const name = accountName(request.headers.get("X-Name"));
+  const key = request.headers.get("X-Key") || "";
+  if (!name || !/^[a-f0-9]{64}$/.test(key)) throw new Refusal(401);
+  const values = { "X-Digest": await sha256("vault:" + key), "X-Version": request.headers.get("X-Version") || "" };
+  const mine = "name:" + name;
+
+  if (request.method === "GET" && !action) return ask(mine, "open", values);
+  if (request.method === "GET" && action === "version") return ask(mine, "version", values);
+  if (request.method === "DELETE" && !action) {
+    const answer = await ask(mine, "remove", values);
+    if (answer.ok) await ask("all", "leave");
+    return answer;
+  }
+  if (action || (request.method !== "POST" && request.method !== "PUT")) throw new Refusal(405);
+
+  if (Number(request.headers.get("Content-Length")) > MAX_PARCEL) throw new Refusal(413);
+  const parcel = await request.text();
+  if (parcel.length > MAX_PARCEL) throw new Refusal(413);
+  if (!/^[A-Za-z0-9+/=]{40,}$/.test(parcel)) throw new Refusal(400);
+  if (request.method === "PUT") return ask(mine, "save", values, parcel);
+
+  if ((await (await ask(mine, "taken")).json()).taken) throw new Refusal(409);
+  const room = await ask("all", "join");
+  if (!room.ok) return room;
+  const made = await ask(mine, "make", values, parcel);
+  if (!made.ok) await ask("all", "leave");
+  return made;
+}
+
+/** The app folds a name the same way before it makes the key: see AccountName.kt. */
+function accountName(value) {
+  let name;
+  try {
+    name = decodeURIComponent(value || "");
+  } catch {
+    return null;
+  }
+  return /^[a-z0-9_\u0621\u0624\u0626-\u0628\u062a-\u063a\u0641-\u0648\u064a]{3,20}$/.test(name) ? name : null;
+}
+
+export class Vault {
+  constructor(state) {
+    this.store = state.storage;
+  }
+
+  async fetch(request) {
+    const what = new URL(request.url).pathname.slice(1);
+    const from = request.headers.get("X-From");
+    if (what === "join" || what === "leave") return this.count(what, from);
+
+    const head = await this.store.get("head");
+    if (what === "taken") return json({ taken: !!head });
+
+    const digest = request.headers.get("X-Digest");
+    if (what === "make") {
+      const parcel = await request.text();
+      if (await this.store.get("head")) return json({ error: "taken" }, 409);
+      return this.write({ digest, version: 0 }, parcel);
+    }
+
+    const wrong = await this.store.get("wrong") || { since: 0, all: 0, by: {} };
+    const isFresh = Date.now() - wrong.since < HOUR;
+    if (isFresh && ((wrong.by[from] || 0) >= MAX_WRONG || wrong.all >= MAX_WRONG_ALL)) return json({ error: "wait" }, 429);
+    if (!head || head.digest !== digest) {
+      const now = isFresh ? wrong : { since: Date.now(), all: 0, by: {} };
+      now.all += 1;
+      now.by[from] = (now.by[from] || 0) + 1;
+      if (head) await this.store.put("wrong", now);
+      return json({ error: "wrong" }, 403);
+    }
+
+    if (what === "version") return json({ version: head.version, savedAt: head.savedAt });
+    if (what === "open") {
+      const pieces = await this.store.get(pieceNames(head.pieces));
+      return json({ version: head.version, savedAt: head.savedAt, parcel: pieceNames(head.pieces).map((it) => pieces.get(it)).join("") });
+    }
+    if (what === "remove") {
+      await this.store.deleteAll();
+      return json({ ok: true });
+    }
+    if (what === "save") {
+      const parcel = await request.text();
+      // Another device saved in the meantime: this one has to look at that first.
+      const now = await this.store.get("head");
+      if (!now || String(now.version) !== request.headers.get("X-Version")) return json({ error: "newer", version: now?.version }, 409);
+      return this.write(now, parcel);
+    }
+    return json({ error: "failed" }, 404);
+  }
+
+  async write(head, parcel) {
+    const pieces = Math.ceil(parcel.length / PIECE);
+    const next = { digest: head.digest, version: head.version + 1, savedAt: Date.now(), pieces };
+    const values = { head: next };
+    pieceNames(pieces).forEach((name, at) => (values[name] = parcel.slice(at * PIECE, (at + 1) * PIECE)));
+    const spare = pieceNames(head.pieces || 0).slice(pieces);
+    // Nothing is awaited in between, so the two are kept together or not at all.
+    const kept = this.store.put(values);
+    if (spare.length) this.store.delete(spare);
+    await kept;
+    return json({ version: next.version, savedAt: next.savedAt });
+  }
+
+  async count(what, from) {
+    const total = await this.store.get("total") || 0;
+    if (what === "leave") {
+      await this.store.put("total", Math.max(0, total - 1));
+      return json({ ok: true });
+    }
+    const day = Math.floor(Date.now() / (24 * HOUR));
+    const today = await this.store.get("today");
+    const fresh = today?.day === day ? today : { day, by: {} };
+    if (total >= MAX_ACCOUNTS) return json({ error: "full" }, 507);
+    if ((fresh.by[from] || 0) >= MAX_NEW_A_DAY) return json({ error: "wait" }, 429);
+    fresh.by[from] = (fresh.by[from] || 0) + 1;
+    await this.store.put({ total: total + 1, today: fresh });
+    return json({ ok: true });
+  }
+}
+
+const pieceNames = (count) => Array.from({ length: count }, (_, at) => "piece:" + at);
+
+// ---- the app's own addon ----
+// Lists and pages of films and series from TMDB, in Arabic first. It names titles and plays nothing.
+
+const TMDB = "https://api.themoviedb.org/3";
+const PICTURE = "https://image.tmdb.org/t/p/";
+const PAGE = 20;
+// The house lists. Change them here and everyone has the new ones after the next build of the server.
+const LISTS = {
+  movie: [
+    ["imdb", "توب 250 IMDb", "IMDb top 250", { list: "snoak/imdb-top-250-movies" }],
+    ["letterboxd", "توب 250 ليتربوكسد", "Letterboxd top 250", { list: "abdulwahabaa/letterboxd-top-250" }],
+    ["trending", "رائج هالأسبوع", "Trending this week", { path: "/trending/movie/week" }],
+    ["platforms", "الأفلام", "Films", { of: "platforms" }],
+    ["directors", "أفلامه", "Films", { of: "directors" }],
+    ["actors", "الأفلام", "Films", { of: "actors" }],
+  ],
+  series: [
+    ["imdb", "توب 250 مسلسل IMDb", "IMDb top 250 series", { list: "snoak/imdb-top-250-shows" }],
+    ["trending", "رائج هالأسبوع", "Trending this week", { path: "/trending/tv/week" }],
+    ["platforms", "المسلسلات", "Series", { of: "platforms" }],
+  ],
+};
+const PEOPLE = {
+  directors: [
+    "Christopher Nolan", "Martin Scorsese", "Steven Spielberg", "Quentin Tarantino",
+    "Stanley Kubrick", "Alfred Hitchcock", "David Fincher", "Denis Villeneuve",
+    "Ridley Scott", "James Cameron", "Francis Ford Coppola", "Peter Jackson",
+    "Akira Kurosawa", "Hayao Miyazaki", "Bong Joon Ho", "Paul Thomas Anderson",
+    "Wes Anderson", "Clint Eastwood", "Guillermo del Toro", "Joel Coen",
+  ],
+  actors: [
+    "Leonardo DiCaprio", "Tom Hanks", "Al Pacino", "Robert De Niro",
+    "Brad Pitt", "Denzel Washington", "Johnny Depp", "Tom Cruise",
+    "Morgan Freeman", "Matt Damon", "Christian Bale", "Joaquin Phoenix",
+    "Jack Nicholson", "Anthony Hopkins", "Cillian Murphy", "Keanu Reeves",
+    "Robert Downey Jr.", "Meryl Streep", "Scarlett Johansson", "Margot Robbie",
+  ],
+};
+// name: where it is asked about, what TMDB calls it there, the network its own series are under.
+const PLATFORMS = {
+  "Netflix": { region: "SA", called: /^netflix$/i, network: "213", colour: "#7A1F24" },
+  "Prime Video": { region: "SA", called: /prime video$/i, network: "1024", colour: "#1F4E73" },
+  "Disney+": { region: "SA", called: /^disney/i, network: "2739", colour: "#24336B" },
+  "HBO Max": { region: "US", called: /^(hbo )?max$/i, network: "49|3186", colour: "#46306E" },
+  "Apple TV+": { region: "SA", called: /^apple tv( ?plus| ?\+)?$/i, network: "2552", colour: "#3A3F47" },
+  "Shahid": { region: "SA", called: /^shahid/i, network: "", colour: "#1E6B57" },
+  "OSN+": { region: "SA", called: /^osn/i, network: "", colour: "#8A4A1F" },
+  "STARZPLAY": { region: "SA", called: /^starz ?play/i, network: "", colour: "#5B2A4E" },
+  "Hulu": { region: "US", called: /^hulu$/i, network: "453", colour: "#1E6B3C" },
+  "Paramount+": { region: "US", called: /^paramount/i, network: "4330", colour: "#1D4F8F" },
+};
+const STYLES = ["colour", "dark", "light", "line"];
+const GENRES = {
+  movie: { 28: ["أكشن", "Action"], 12: ["مغامرة", "Adventure"], 16: ["أنيميشن", "Animation"], 35: ["كوميدي", "Comedy"], 80: ["جريمة", "Crime"], 99: ["وثائقي", "Documentary"], 18: ["دراما", "Drama"], 10751: ["عائلي", "Family"], 14: ["فانتازيا", "Fantasy"], 36: ["تاريخي", "History"], 27: ["رعب", "Horror"], 9648: ["غموض", "Mystery"], 10749: ["رومانسي", "Romance"], 878: ["خيال علمي", "Science fiction"], 53: ["إثارة", "Thriller"], 10752: ["حربي", "War"] },
+  series: { 10759: ["أكشن ومغامرة", "Action & adventure"], 16: ["أنيميشن", "Animation"], 35: ["كوميدي", "Comedy"], 80: ["جريمة", "Crime"], 99: ["وثائقي", "Documentary"], 18: ["دراما", "Drama"], 10751: ["عائلي", "Family"], 10762: ["أطفال", "Kids"], 9648: ["غموض", "Mystery"], 10765: ["خيال علمي وفانتازيا", "Sci-fi & fantasy"], 10768: ["حرب وسياسة", "War & politics"] },
+};
+
+async function ownAddon(env, url, [language, resource, type, ...rest]) {
+  if (language !== "ar" && language !== "en") throw new Refusal(404);
+  if (resource === "cover") return type === "logo" ? logo(env, rest[0]) : cover(type, rest[0]);
+  if (!env.TMDB_KEY) throw new Refusal(503);
+  if (resource === "manifest.json") return json(ownManifest(language), 200, "public, max-age=3600");
+  if (resource === "collections.json") return json(ownFolders(`${url.origin}/addon/${language}`, language), 200, "public, max-age=3600");
+  if (resource === "face") return face(env, type, rest[0]);
+  if (!LISTS[type] || !rest.length || !rest.at(-1).endsWith(".json")) throw new Refusal(404);
+  const id = decodeURIComponent(rest[0].replace(/\.json$/, ""));
+  const extra = Object.fromEntries(new URLSearchParams(rest.length > 1 ? rest[1].replace(/\.json$/, "") : ""));
+
+  if (resource === "meta" && rest.length === 1 && /^tt\d{5,10}$/.test(id)) return shelved(env, ["meta", language, type, id], 24);
+  if (resource === "catalog" && rest.length <= 2) {
+    if (id === "search") {
+      const words = (extra.search || "").trim().slice(0, 80);
+      return json({ metas: words ? await search(env, language, type, words) : [] }, 200, "public, max-age=3600");
+    }
+    const source = LISTS[type].find(([it]) => it === id)?.[3];
+    if (!source) throw new Refusal(404);
+    const page = Math.floor((Number(extra.skip) || 0) / PAGE) + 1;
+    if (page < 1 || page > 50) return json({ metas: [] });
+    // A plus sign can arrive as a space, depending on who wrote the address.
+    const plain = (it) => (it || "").replaceAll("+", " ").trim();
+    const who = source.of ? namesOf(source.of).find((it) => plain(it) === plain(extra.genre)) : "";
+    if (who === undefined) throw new Refusal(404);
+    return shelved(env, ["catalog", language, type, id, String(page), who], source.path ? 6 : 24);
+  }
+  throw new Refusal(404);
+}
+
+const namesOf = (group) => (group === "platforms" ? Object.keys(PLATFORMS) : PEOPLE[group]);
+
+function ownManifest(language) {
+  const at = language === "ar" ? 0 : 1;
+  const catalogs = Object.entries(LISTS).flatMap(([type, lists]) => [
+    ...lists.map(([id, ar, en, source]) => ({
+      type, id, name: [ar, en][at],
+      extra: [...(source.of ? [{ name: "genre", isRequired: true, options: namesOf(source.of) }] : []), { name: "skip" }],
+      ...(source.of ? { showInHome: false } : {}),
+    })),
+    { type, id: "search", name: ["بحث", "Search"][at], extra: [{ name: "search", isRequired: true }] },
+  ]);
+  return {
+    id: "app.twss.titles", version: "1.0.0", name: "That's What She Said",
+    description: ["أفلام ومسلسلات وقوائم جاهزة. ", "Films, series and ready lists. "][at] + "This product uses the TMDB API but is not endorsed or certified by TMDB. Lists by MDBList.",
+    resources: ["catalog", { name: "meta", types: ["movie", "series"], idPrefixes: ["tt"] }],
+    types: ["movie", "series"], catalogs, behaviorHints: { configurable: false },
+  };
+}
+
+/** The app's folders: a tile for each platform, director and actor, opening on their titles. */
+function ownFolders(base, language) {
+  const at = language === "ar" ? 0 : 1;
+  const source = (type, catalogId, genre) => ({ provider: "addon", addonId: "app.twss.titles", type, catalogId, genre });
+  const folder = (group, name, index, picture, shape, types) => ({
+    id: `twss-${group}-${index}`, title: name, coverImageUrl: picture, tileShape: shape, hideTitle: group === "platforms",
+    sources: types.map((type) => source(type, group, name)),
+  });
+  const row = (group, title, folders) => ({ id: "twss-" + group, title, viewMode: "TABBED_GRID", showAllTab: false, pinToTop: group === "platforms", folders });
+  const people = (group) => PEOPLE[group].map((name, index) => folder(group, name, index, `${base}/face/${group}/${index}`, "poster", ["movie"]));
+  return [
+    row("platforms", ["المنصات", "Platforms"][at], Object.keys(PLATFORMS).map((name, index) => folder("platforms", name, index, `${base}/cover/logo/${index}.svg`, "square", ["movie", "series"]))),
+    row("directors", ["المخرجين", "Directors"][at], people("directors")),
+    row("actors", ["الممثلين", "Actors"][at], people("actors")),
+  ];
+}
+
+/** A platform's tile with its name drawn as shapes, so it looks the same on every device. */
+function cover(style, file) {
+  const index = Number((file || "").replace(/\.svg$/, ""));
+  const name = Object.keys(PLATFORMS)[index];
+  if (!name || !STYLES.includes(style)) throw new Refusal(404);
+  const { colour } = PLATFORMS[name];
+  const [page, ink] = { colour: [colour, "#F4EBD8"], dark: ["#1B1B1D", "#F2F2F2"], light: ["#E8DDC4", "#232A35"], line: ["#0B0B0C", "#F4EBD8"] }[style];
+  const frame = style === "line" ? `<rect x="8" y="8" width="624" height="344" rx="34" fill="none" stroke="${colour}" stroke-width="12"/>` : "";
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"><rect width="640" height="360" fill="${page}"/>${frame}<path fill="${ink}" d="${NAMES[index]}"/></svg>`;
+  return new Response(svg, { headers: { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=604800" } });
+}
+
+/** The platform's own sign, from TMDB; its name on a colour when TMDB has none. */
+async function logo(env, file) {
+  const name = Object.keys(PLATFORMS)[Number((file || "").replace(/\.svg$/, ""))];
+  if (!name) throw new Refusal(404);
+  const found = env.TMDB_KEY ? await shelved(env, ["logo", name], 24 * 14).then((it) => (it.ok ? it.json() : null)).catch(() => null) : null;
+  if (!found?.picture) return cover("colour", file);
+  return new Response(null, { status: 302, headers: { Location: picture(found.picture, "original"), "Cache-Control": "public, max-age=86400" } });
+}
+
+async function readLogo(env, name) {
+  const [found] = await providersOf(env, "movie", PLATFORMS[name]);
+  return { picture: found?.logo_path };
+}
+
+/** The same platform can be listed twice, with and without ads. */
+async function providersOf(env, kind, platform) {
+  const { results } = await tmdb(env, "/watch/providers/" + kind, { watch_region: platform.region });
+  return results.filter((it) => platform.called.test(it.provider_name)).sort((a, b) => (a.display_priority || 0) - (b.display_priority || 0));
+}
+
+async function face(env, group, index) {
+  const name = PEOPLE[group]?.[Number(index)];
+  if (!name) throw new Refusal(404);
+  const person = await (await shelved(env, ["person", group, name], 24 * 14)).json();
+  if (!person.picture) throw new Refusal(404);
+  return new Response(null, { status: 302, headers: { Location: picture(person.picture, "w500"), "Cache-Control": "public, max-age=86400" } });
+}
+
+/** Each answer is kept for a few hours, so TMDB is asked once for everybody. */
+function shelved(env, what, hours) {
+  if (!env.SHELF) return shelve(env, what).then((it) => json(it, 200, "public, max-age=3600"));
+  const name = JSON.stringify(what);
+  return env.SHELF.get(env.SHELF.idFromName(name)).fetch("https://shelf/", { headers: { "X-What": encodeURIComponent(name), "X-Hours": String(hours) } });
+}
+
+const shelve = (env, [kind, ...rest]) => ({ meta: titlePage, catalog: titleList, person: findPerson, list: readList, logo: readLogo })[kind](env, ...rest);
+
+export class Shelf {
+  constructor(state, env) {
+    this.store = state.storage;
+    this.env = env;
+  }
+
+  async fetch(request) {
+    const what = request.headers.get("X-What");
+    const life = Number(request.headers.get("X-Hours")) * HOUR;
+    const kept = await this.store.get("kept");
+    if (kept && Date.now() - kept.at < life) return this.answer(kept.text);
+    try {
+      this.working ??= this.fill(what).finally(() => (this.working = null));
+      return this.answer(await this.working);
+    } catch (error) {
+      if (kept) return this.answer(kept.text); // Yesterday's list is better than none.
+      return json({ error: "failed" }, error instanceof Refusal ? error.status : 502);
+    }
+  }
+
+  async fill(what) {
+    const text = JSON.stringify(await shelve(this.env, JSON.parse(decodeURIComponent(what))));
+    if (text.length < 900_000) {
+      await this.store.put("kept", { at: Date.now(), text });
+      await this.store.setAlarm(Date.now() + 30 * 24 * HOUR);
+    }
+    return text;
+  }
+
+  async alarm() {
+    await this.store.deleteAll();
+  }
+
+  answer(text) {
+    return new Response(text, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+  }
+}
+
+async function tmdb(env, path, values = {}) {
+  const url = new URL(TMDB + path);
+  for (const [name, value] of Object.entries(values)) if (value !== "") url.searchParams.set(name, value);
+  const isToken = env.TMDB_KEY.length > 60;
+  if (!isToken) url.searchParams.set("api_key", env.TMDB_KEY);
+  const answer = await fetch(url, { headers: { Accept: "application/json", ...(isToken ? { Authorization: `Bearer ${env.TMDB_KEY}` } : {}) } });
+  if (!answer.ok) throw new Refusal(answer.status === 404 ? 404 : 502);
+  return answer.json();
+}
+
+const tongue = (language) => (language === "ar" ? "ar-SA" : "en-US");
+const kindOf = (type) => (type === "movie" ? "movie" : "tv");
+const picture = (path, size) => (path ? PICTURE + size + path : undefined);
+
+async function titleList(env, language, type, id, page, who) {
+  const source = LISTS[type].find(([it]) => it === id)[3];
+  if (source.path) return { metas: await inBoth(env, language, type, source.path, { page }) };
+  if (source.list) {
+    const all = (await (await shelved(env, ["list", type, source.list], 24)).json()).ids;
+    return { metas: await fromIds(env, language, type, all.slice((page - 1) * PAGE, page * PAGE)) };
+  }
+  if (source.of === "platforms") return { metas: await onPlatform(env, language, type, PLATFORMS[who], page) };
+  const person = await (await shelved(env, ["person", source.of, who], 24 * 14)).json();
+  const [mine, english] = await Promise.all([tongue(language), "en-US"].map((it) => tmdb(env, `/person/${person.id}/movie_credits`, { language: it })));
+  const seen = new Set();
+  const works = (source.of === "directors" ? mine.crew.filter((it) => it.job === "Director") : mine.cast.filter((it) => !/\b(self|himself|herself|archive|uncredited)\b/i.test(it.character || "") && !it.genre_ids?.includes(99)))
+    .filter((it) => it.release_date && it.vote_count >= 30 && !seen.has(it.id) && seen.add(it.id))
+    .sort((a, b) => b.vote_count - a.vote_count);
+  return { metas: await described(env, language, type, works.slice((page - 1) * PAGE, page * PAGE), [...english.crew, ...english.cast]) };
+}
+
+async function findPerson(env, group, name) {
+  const { results } = await tmdb(env, "/search/person", { query: name, include_adult: "false" });
+  const field = group === "directors" ? "Directing" : "Acting";
+  const person = results.find((it) => it.name === name && it.known_for_department === field) || results.find((it) => it.known_for_department === field) || results[0];
+  if (!person) throw new Refusal(404);
+  return { id: person.id, picture: person.profile_path };
+}
+
+/** Somebody else keeps these lists up to date on MDBList; only the order of the titles is read. */
+async function readList(env, type, list) {
+  if (!env.MDBLIST_KEY) throw new Refusal(503);
+  const answer = await fetch(`https://api.mdblist.com/lists/${list}/items?limit=300&apikey=${encodeURIComponent(env.MDBLIST_KEY)}`);
+  if (!answer.ok) throw new Refusal(502);
+  const found = await answer.json();
+  const items = Array.isArray(found) ? found : found[type === "movie" ? "movies" : "shows"] || [];
+  const ids = [...items].sort((a, b) => (a.rank || 0) - (b.rank || 0)).map((it) => it.imdb_id || it.ids?.imdb).filter((it) => /^tt\d+$/.test(it || ""));
+  if (!ids.length) throw new Refusal(502);
+  return { ids };
+}
+
+async function fromIds(env, language, type, ids) {
+  const found = await Promise.all(ids.map(async (id) => {
+    const answer = await tmdb(env, "/find/" + id, { external_source: "imdb_id", language: tongue(language) }).catch(() => null);
+    const it = answer?.[kindOf(type) + "_results"]?.[0];
+    if (!it?.poster_path) return null;
+    // The Arabic answer names the film in Arabic or in its own script; the English name is what people look for.
+    const english = language === "ar" && it.original_language !== "ar" && it.original_language !== "en"
+      ? await tmdb(env, `/${kindOf(type)}/${it.id}`, { language: "en-US" }).catch(() => null) : null;
+    return preview(language, type, id, it, english);
+  }));
+  return found.filter(Boolean);
+}
+
+async function onPlatform(env, language, type, platform, page) {
+  const values = { sort_by: "popularity.desc", page, include_adult: "false" };
+  if (type === "series" && platform.network) return inBoth(env, language, type, "/discover/tv", { ...values, with_networks: platform.network });
+  const ids = (await providersOf(env, kindOf(type), platform)).map((it) => it.provider_id);
+  if (!ids.length) throw new Refusal(404);
+  return inBoth(env, language, type, "/discover/" + kindOf(type), { ...values, watch_region: platform.region, with_watch_providers: ids.join("|"), with_watch_monetization_types: "flatrate|free|ads" });
+}
+
+const search = (env, language, type, words) =>
+  inBoth(env, language, type, "/search/" + kindOf(type), { query: words, page: 1, include_adult: "false" });
+
+async function inBoth(env, language, type, path, values) {
+  const [mine, english] = await Promise.all([
+    tmdb(env, path, { ...values, language: tongue(language) }),
+    language === "en" ? null : tmdb(env, path, { ...values, language: "en-US" }),
+  ]);
+  return described(env, language, type, (mine.results || []).slice(0, PAGE), english?.results || []);
+}
+
+async function described(env, language, type, titles, english) {
+  const byId = new Map(english.map((it) => [it.id, it]));
+  const found = await Promise.all(titles.filter((it) => it.poster_path && !it.adult).map(async (it) => {
+    const ids = await tmdb(env, `/${kindOf(type)}/${it.id}/external_ids`).catch(() => null);
+    return /^tt\d+$/.test(ids?.imdb_id || "") ? preview(language, type, ids.imdb_id, it, byId.get(it.id)) : null;
+  }));
+  const seen = new Set();
+  return found.filter((it) => it && !seen.has(it.id) && seen.add(it.id));
+}
+
+const preview = (language, type, id, it, english) => ({
+  id, type, name: nameOf(it, english),
+  poster: picture(it.poster_path, "w500"), background: picture(it.backdrop_path, "w1280"),
+  description: it.overview || english?.overview || undefined,
+  releaseInfo: (it.release_date || it.first_air_date || "").slice(0, 4) || undefined,
+  genres: (it.genre_ids || []).map((genre) => GENRES[type][genre]?.[language === "ar" ? 0 : 1]).filter(Boolean),
+});
+
+/** Names stay in English, the story is in Arabic; an Arabic title keeps its own name. */
+function nameOf(it, english) {
+  const own = it.original_title || it.original_name;
+  if (it.original_language === "ar" || it.original_language === "en") return own || it.title || it.name;
+  return english?.title || english?.name || it.title || it.name;
+}
+
+async function titlePage(env, language, type, imdb) {
+  const kind = kindOf(type);
+  const found = (await tmdb(env, "/find/" + imdb, { external_source: "imdb_id" }))[kind + "_results"]?.[0];
+  if (!found) throw new Refusal(404);
+  const values = { language: tongue(language), append_to_response: "credits,videos,images,translations", include_image_language: "ar,en,null", include_video_language: "ar,en" };
+  const it = await tmdb(env, `/${kind}/${found.id}`, values);
+  const english = it.translations?.translations?.find((one) => one.iso_639_1 === "en")?.data;
+  const crew = it.credits?.crew || [];
+  const logos = it.images?.logos || [];
+  const logo = logos.find((one) => one.iso_639_1 === language) || logos.find((one) => one.iso_639_1 === "en");
+  const minutes = it.runtime || it.episode_run_time?.[0];
+  const from = (it.release_date || it.first_air_date || "").slice(0, 4);
+  const to = it.last_air_date?.slice(0, 4);
+  const meta = {
+    id: imdb, type, name: nameOf(it, { title: english?.title || english?.name }),
+    poster: picture(it.poster_path, "w500"), background: picture(it.backdrop_path, "original"), logo: picture(logo?.file_path, "w500"),
+    description: it.overview || english?.overview || undefined,
+    releaseInfo: type === "movie" ? from : from + "-" + (/^(Ended|Canceled)$/.test(it.status) && to ? to : ""),
+    released: day(it.release_date || it.first_air_date),
+    runtime: minutes ? minutes + " min" : undefined,
+    genres: (it.genres || []).map((one) => GENRES[type][one.id]?.[language === "ar" ? 0 : 1] || one.name),
+    country: (it.production_countries || []).map((one) => one.name).join(", ") || undefined,
+    cast: (it.credits?.cast || []).slice(0, 12).map((one) => one.name),
+    director: type === "movie" ? crew.filter((one) => one.job === "Director").map((one) => one.name) : (it.created_by || []).map((one) => one.name),
+    writer: crew.filter((one) => one.job === "Screenplay" || one.job === "Writer").slice(0, 4).map((one) => one.name),
+    trailers: (it.videos?.results || []).filter((one) => one.site === "YouTube" && one.type === "Trailer").slice(0, 3).map((one) => ({ source: one.key, type: "Trailer" })),
+    behaviorHints: type === "movie" ? { defaultVideoId: imdb } : {},
+  };
+  if (type === "series") meta.videos = await episodes(env, language, found.id, imdb, it.seasons || []);
+  return { meta };
+}
+
+async function episodes(env, language, id, imdb, seasons) {
+  const numbers = seasons.map((it) => it.season_number);
+  const groups = [];
+  for (let at = 0; at < Math.min(numbers.length, 200); at += 20) groups.push(numbers.slice(at, at + 20));
+  const read = (tongues) => Promise.all(groups.map((group) => tmdb(env, "/tv/" + id, { language: tongues, append_to_response: group.map((it) => "season/" + it).join(",") })));
+  const [mine, english] = await Promise.all([read(tongue(language)), language === "en" ? [] : read("en-US")]);
+  const all = (answers) => answers.flatMap((it) => numbers.flatMap((number) => it["season/" + number]?.episodes || []));
+  const other = new Map(all(english).map((it) => [it.season_number + ":" + it.episode_number, it]));
+  return all(mine).map((it) => {
+    const en = other.get(it.season_number + ":" + it.episode_number);
+    return {
+      id: `${imdb}:${it.season_number}:${it.episode_number}`, season: it.season_number, episode: it.episode_number,
+      // Without an Arabic name TMDB only counts the episode.
+      title: (/^(الحلقة|حلقة|Episode)\s*\d+$/.test(it.name || "") && en?.name) || it.name || en?.name || String(it.episode_number),
+      overview: it.overview || en?.overview || undefined,
+      thumbnail: picture(it.still_path, "w500"), released: day(it.air_date),
+    };
+  });
+}
+
+// The platforms' names in the app's own letters, made by tools outside the server.
+const NAMES = [
+  "M223 155H215V218L206 218L165 170H165V205H175V218H142V205H150V155H140V142H161L200 187H200V155H189V142H223ZM281 202Q281 209 274 214Q268 220 256 220Q244 220 237 213Q229 206 229 193Q229 180 236 172Q243 164 256 164Q267 164 274 170Q281 177 281 187Q281 191 280 195H245Q246 207 257 207Q264 207 266 205Q268 202 268 199ZM265 186Q265 182 263 178Q261 175 256 175Q251 175 248 178Q246 181 245 186ZM331 202Q330 211 325 215Q320 220 312 220Q303 220 297 215Q292 211 292 202V176H284V165H292V149H307V165H326V176H307V200Q307 207 313 207Q315 207 317 206Q320 204 320 198ZM362 136Q366 136 370 137Q375 138 378 141L381 155L369 157L366 148Q364 147 362 147Q356 147 356 155V165H369V176H356V207H365V218H334V207H341V176H334V165H341V157Q341 149 346 142Q352 136 362 136ZM402 218H373V207H380V149H372V137H395V207H402ZM415 156V140H430V156ZM438 218H408V207H415V177H408V165H431V207H438ZM502 218H475V207H479L471 199L463 207H467V218H442V207H449L464 192L448 177H442V165H469V177H466L473 184L480 177H477V165H500V177H495L480 191L496 207H502Z",
+  "M124 170Q124 180 117 185Q110 190 102 190H92V199H102V210H74V199H80V161H74V150H101Q112 150 118 155Q124 161 124 170ZM110 170Q110 165 108 163Q106 161 99 161H92V179H99Q106 179 108 177Q110 174 110 170ZM154 168Q156 168 158 168Q160 169 162 170L164 185L155 186L153 179Q151 178 150 178Q148 178 146 179Q145 181 145 184V201H152V210H128V201H133V177H127V168H144V176Q145 173 147 170Q150 168 154 168ZM173 161V149H185V161ZM191 210H168V201H174V177H168V168H186V201H191ZM272 210H255V187Q255 181 253 179Q251 177 248 177Q244 177 242 179Q240 182 240 186V201H245V210H228V187Q228 181 226 179Q224 177 221 177Q217 177 215 179Q213 182 213 186V201H221V210H196V201H201V177H196V168H213V175Q217 168 225 168Q230 168 234 170Q238 172 239 177Q243 168 252 168Q258 168 262 171Q267 175 267 182V201H272ZM316 197Q315 202 310 207Q305 211 297 211Q287 211 281 206Q275 200 275 190Q275 180 281 174Q286 168 296 168Q305 168 310 173Q315 178 315 186Q315 189 315 192H288Q289 201 297 201Q302 201 304 199Q306 197 306 195ZM303 185Q304 182 302 179Q300 176 296 176Q292 176 290 178Q288 181 288 185ZM397 161H392L371 210H362L341 161H335V150H360V161H355L367 191H367L379 161H374V150H397ZM406 161V149H418V161ZM424 210H401V201H406V177H400V168H418V201H424ZM476 210H459V202Q457 206 454 208Q450 211 445 211Q437 211 432 205Q427 200 427 190Q427 181 432 174Q436 168 446 168Q451 168 454 170Q457 172 459 175V156H451V147H471V201H476ZM459 189V188Q459 183 456 180Q454 177 450 177Q446 177 443 180Q440 183 440 189Q440 195 442 198Q445 201 449 201Q454 201 456 197Q459 194 459 189ZM520 197Q520 202 515 207Q510 211 501 211Q492 211 486 206Q480 200 480 190Q480 180 485 174Q490 168 500 168Q509 168 514 173Q520 178 520 186Q520 189 519 192H492Q493 201 502 201Q506 201 508 199Q510 197 510 195ZM508 185Q508 182 506 179Q505 176 500 176Q497 176 495 178Q493 181 492 185ZM568 189Q568 199 562 205Q555 211 545 211Q536 211 530 205Q524 200 524 190Q524 181 529 174Q535 168 546 168Q557 168 563 174Q568 180 568 189ZM556 189Q556 182 553 180Q550 177 546 177Q541 177 539 180Q536 183 536 189Q536 194 538 198Q541 202 546 202Q550 202 553 198Q556 195 556 189Z",
+  "M195 180Q195 197 185 208Q175 218 156 218H120V205H129V155H120V142H155Q175 142 185 152Q195 163 195 180ZM178 180Q178 155 155 155H144V205H155Q166 205 172 199Q178 193 178 180ZM208 156V140H224V156ZM231 218H202V207H209V177H201V165H224V207H231ZM285 202Q285 211 278 215Q271 220 259 220Q254 220 248 218Q242 217 237 214L239 199L251 201V207Q253 208 255 208Q257 208 259 208Q263 208 266 207Q269 206 269 203Q269 199 264 198Q260 197 253 196Q247 195 242 192Q237 188 237 181Q237 171 245 167Q252 164 261 164Q271 164 281 169L282 182L270 184L269 176Q265 175 261 175Q258 175 256 176Q254 178 254 180Q254 184 258 185Q263 186 269 187Q275 188 280 191Q285 194 285 202ZM356 218H327V207H334V188Q334 182 331 179Q329 176 325 176Q319 176 316 179Q313 182 313 188V207H320V218H291V207H298V177H290V165H313V173Q319 164 330 164Q338 164 343 169Q349 173 349 182V207H356ZM412 202Q412 209 405 214Q399 220 387 220Q375 220 368 213Q360 206 360 193Q360 180 367 172Q374 164 387 164Q398 164 405 170Q412 177 412 187Q412 191 411 195H376Q377 207 388 207Q395 207 397 205Q399 202 399 199ZM396 186Q396 182 394 178Q392 175 387 175Q382 175 379 178Q377 181 376 186ZM476 177H471L454 218L449 232H456V243H426V232H435L439 219L420 177H415V165H442V177H437L448 201H448L456 177H452V165H476ZM480 190V180H496V165H506V180H521V190H506V206H496V190Z",
+  "M156 218H124V205H132V186H99V205H108V218H75V205H84V155H75V142H108V155H99V173H132V155H124V142H156V155H148V205H156ZM231 196Q231 205 225 212Q219 218 205 218H165V205H173V155H165V142H205Q216 142 222 147Q228 151 228 160Q228 166 225 170Q221 175 214 176V176Q223 177 227 183Q231 188 231 196ZM211 164Q211 159 208 157Q205 155 201 155H189V173H200Q206 173 209 170Q211 168 211 164ZM214 195Q214 185 202 185H189V205H201Q214 205 214 195ZM315 180Q315 196 305 208Q294 220 276 220Q257 220 247 208Q237 196 237 180Q237 163 247 152Q258 140 276 140Q294 140 305 152Q315 164 315 180ZM298 180Q298 168 292 161Q287 154 276 154Q264 154 259 162Q254 169 254 180Q254 190 259 198Q264 206 276 206Q288 206 293 199Q298 192 298 180ZM443 155H433V205H441V218H411V205H417V176H417L397 212H390L368 174H368V205H375V218H345V205H353V155H344V142H366L394 189H394L420 142H443ZM454 169Q461 166 466 165Q471 164 477 164Q486 164 492 169Q498 173 498 182V205Q498 209 502 209Q503 209 504 209L504 217Q500 220 495 220Q484 220 483 209V209Q481 213 476 216Q472 220 466 220Q460 220 455 216Q449 213 449 204Q449 195 457 191Q465 188 474 188Q479 188 483 189V187Q483 183 482 179Q481 175 474 175Q472 175 470 175Q468 176 466 176L464 184L452 183ZM483 197V196Q481 196 479 195Q477 195 475 195Q471 195 468 197Q465 198 465 203Q465 205 466 207Q468 209 471 209Q475 209 479 206Q482 203 483 197ZM568 218H541V207H545L537 199L529 207H533V218H508V207H515L530 192L514 177H508V165H535V177H532L539 184L547 177H543V165H566V177H561L546 191L562 207H568Z",
+  "M146 216H117V203H123L120 196H96L93 203H100V216H71V203H78L99 157H89V144H113L139 203H146ZM116 185 109 165H108L100 185ZM207 190Q207 201 201 209Q195 217 184 217Q173 217 169 210V228H177V240H148V228H154V177H147V166H169V176Q171 171 175 168Q178 165 185 165Q195 165 201 172Q207 178 207 190ZM192 191Q192 184 189 180Q185 176 180 176Q175 176 172 180Q169 185 169 191L169 193Q169 199 172 202Q175 206 180 206Q185 206 189 202Q192 199 192 191ZM270 190Q270 201 264 209Q258 217 247 217Q236 217 232 210V228H241V240H211V228H217V177H210V166H232V176Q234 171 238 168Q242 165 249 165Q258 165 264 172Q270 178 270 190ZM255 191Q255 184 252 180Q249 176 243 176Q238 176 235 180Q232 185 232 191L232 193Q232 199 235 202Q238 206 243 206Q249 206 252 202Q255 199 255 191ZM302 216H274V205H281V151H274V140H295V205H302ZM355 200Q354 207 348 212Q343 217 332 217Q321 217 313 211Q306 204 306 192Q306 180 313 173Q319 165 331 165Q342 165 348 171Q354 177 355 187Q355 190 354 194H321Q322 206 333 206Q339 206 341 203Q343 200 343 198ZM340 186Q340 182 338 179Q336 175 331 175Q327 175 324 178Q322 181 321 186ZM447 168 435 169 433 157H421V203H433V216H395V203H406V157H395L393 169L380 168L382 144H445ZM525 157H518L493 216H483L457 157H450V144H480V157H474L488 193H489L503 157H497V144H525ZM529 190V180H543V166H553V180H567V190H553V204H543V190Z",
+  "M200 195Q200 207 191 213Q183 220 169 220Q162 220 154 218Q146 216 142 212L144 193L157 194L157 203Q161 205 163 206Q166 206 168 206Q175 206 179 204Q183 203 183 197Q183 191 178 188Q173 186 167 185Q161 184 156 182Q150 180 146 176Q142 172 142 164Q142 151 151 146Q160 140 170 140Q178 140 185 143Q191 145 195 149L196 166L183 167L182 158Q179 156 176 155Q173 154 170 154Q166 154 163 156Q159 158 159 162Q159 167 163 169Q167 170 173 172Q177 173 184 174Q190 176 195 181Q200 185 200 195ZM270 218H241V207H248V188Q248 182 245 179Q243 176 239 176Q233 176 230 179Q228 182 227 187V207H234V218H205V207H212V149H205V137H227V173Q233 164 244 164Q252 164 258 169Q263 173 263 182V207H270ZM280 169Q287 166 291 165Q296 164 303 164Q311 164 317 169Q324 173 324 182V205Q324 209 327 209Q328 209 330 209L330 217Q325 220 320 220Q310 220 308 209V209Q306 213 302 216Q298 220 291 220Q286 220 280 216Q275 213 275 204Q275 195 283 191Q291 188 300 188Q305 188 308 189V187Q308 183 307 179Q306 175 300 175Q297 175 295 175Q293 176 292 176L290 184L277 183ZM308 197V196Q307 196 305 195Q303 195 301 195Q297 195 294 197Q291 198 291 203Q291 205 292 207Q293 209 297 209Q301 209 304 206Q308 203 308 197ZM398 218H369V207H376V188Q376 182 374 179Q371 176 367 176Q362 176 359 179Q356 182 356 187V207H363V218H333V207H340V149H333V137H356V173Q361 164 373 164Q380 164 386 169Q391 173 391 182V207H398ZM410 156V140H425V156ZM433 218H404V207H411V177H403V165H426V207H433ZM501 218H479V208Q476 213 472 216Q468 220 460 220Q450 220 444 212Q438 205 438 193Q438 181 444 172Q450 164 462 164Q468 164 472 167Q476 169 479 173V149H468V137H494V207H501ZM479 191V190Q479 184 475 180Q472 176 466 176Q461 176 458 180Q454 184 454 192Q454 199 457 203Q461 207 466 207Q472 207 475 202Q479 197 479 191Z",
+  "M258 180Q258 196 247 208Q237 220 218 220Q200 220 189 208Q179 196 179 180Q179 163 190 152Q201 140 219 140Q237 140 247 152Q258 164 258 180ZM241 180Q241 168 235 161Q229 154 219 154Q207 154 202 162Q197 169 197 180Q197 190 202 198Q207 206 219 206Q230 206 236 199Q241 192 241 180ZM323 195Q323 207 315 213Q307 220 293 220Q285 220 277 218Q269 216 265 212L267 193L280 194L280 203Q284 205 287 206Q289 206 291 206Q298 206 302 204Q306 203 306 197Q306 191 301 188Q296 186 290 185Q284 184 279 182Q273 180 269 176Q266 172 266 164Q266 151 274 146Q283 140 293 140Q301 140 308 143Q315 145 318 149L319 166L306 167L305 158Q302 156 299 155Q296 154 294 154Q289 154 286 156Q283 158 283 162Q283 167 287 169Q291 170 296 172Q301 173 307 174Q313 176 318 181Q323 185 323 195ZM413 155H405V218L396 218L355 170H354V205H365V218H331V205H339V155H330V142H351L389 187H390V155H379V142H413ZM419 190V180H435V165H445V180H460V190H445V206H435V190Z",
+  "M117 191Q117 200 111 205Q105 210 94 210Q88 210 82 208Q77 207 73 204L75 189L85 190L84 197Q87 199 90 199Q92 200 93 200Q98 200 101 198Q104 197 104 193Q104 188 100 186Q97 185 92 184Q88 183 84 182Q79 180 77 177Q74 174 74 168Q74 158 80 154Q87 150 95 150Q100 150 106 152Q111 154 114 157L114 169L105 170L104 163Q102 162 99 161Q97 161 95 161Q91 161 89 162Q87 163 87 166Q87 170 90 171Q93 173 97 174Q100 174 105 176Q110 177 113 180Q117 184 117 191ZM176 171 166 172 164 161H155V199H164V209H134V199H143V161H133L132 172L122 171L123 151H174ZM239 209H216V199H220L218 193H199L196 199H202V209H179V199H184L201 161H193V151H212L233 199H239ZM215 184 209 168H208L202 184ZM295 209H280L268 187H261V199H267V209H242V199H249V161H242V151H269Q279 151 285 155Q291 160 291 169Q291 174 288 178Q285 182 280 184L288 199H295ZM278 169Q278 164 275 163Q273 161 266 161H261V177H266Q273 177 276 175Q278 173 278 169ZM345 209H298L298 203L327 161V161H311L310 170L299 169L301 151H344L345 156L315 199V199H335L336 188L347 189ZM400 170Q400 180 394 185Q387 190 379 190H370V199H379V209H352V199H358V161H352V151H378Q389 151 395 156Q400 161 400 170ZM387 170Q387 166 385 164Q383 161 377 161H370V179H377Q383 179 385 177Q387 174 387 170ZM448 209H405V199H411V161H405V151H431V161H423V199H438L440 188L450 188ZM512 209H489V199H494L492 193H472L470 199H475V209H452V199H458L474 161H466V151H486L507 199H512ZM489 184 483 168H482L476 184ZM569 161H564L547 186V199H557V209H526V199H535V186L518 161H513V151H537V161H532L542 176H542L552 161H546V151H569Z",
+  "M274 218H242V205H250V186H218V205H226V218H194V205H202V155H194V142H226V155H218V173H250V155H242V142H274V155H266V205H274ZM346 218H324V210Q318 219 306 219Q299 219 293 215Q288 210 288 201V177H281V165H303V195Q303 202 305 205Q308 208 312 208Q318 208 321 204Q324 201 324 195V177H315V165H339V207H346ZM380 218H350V207H357V149H350V137H373V207H380ZM449 218H426V210Q421 219 409 219Q402 219 396 215Q390 210 390 201V177H383V165H406V195Q406 202 408 205Q410 208 415 208Q420 208 423 204Q426 201 426 195V177H418V165H441V207H449Z",
+  "M124 170Q124 180 117 185Q110 190 102 190H92V199H102V210H74V199H80V161H74V150H101Q112 150 118 155Q124 161 124 170ZM111 170Q111 165 108 163Q106 161 99 161H92V179H99Q106 179 108 177Q111 174 111 170ZM131 171Q137 169 140 168Q144 168 149 168Q156 168 161 171Q166 175 166 182V200Q166 203 168 203Q169 203 170 203L170 209Q167 211 163 211Q155 211 154 203V203Q152 206 149 208Q145 211 140 211Q136 211 132 208Q128 206 128 199Q128 191 134 189Q140 186 147 186Q151 186 154 187V185Q154 182 153 179Q152 176 147 176Q145 176 144 176Q142 176 141 177L139 183L130 182ZM154 193V192Q152 192 151 192Q149 192 148 192Q145 192 142 193Q140 194 140 198Q140 200 141 201Q142 202 145 202Q148 202 151 200Q153 198 154 193ZM201 168Q202 168 205 168Q207 169 209 170L211 185L202 186L200 179Q198 178 197 178Q195 178 193 179Q192 181 192 184V201H199V210H174V201H180V177H174V168H191V176Q192 173 194 170Q196 168 201 168ZM219 171Q224 169 228 168Q231 168 236 168Q243 168 248 171Q253 175 253 182V200Q253 203 256 203Q257 203 257 203L258 209Q254 211 250 211Q242 211 241 203V203Q239 206 236 208Q233 211 228 211Q223 211 219 208Q215 206 215 199Q215 191 221 189Q227 186 234 186Q238 186 241 187V185Q241 182 240 179Q239 176 234 176Q232 176 231 176Q229 176 228 177L226 183L217 182ZM241 193V192Q240 192 238 192Q236 192 235 192Q232 192 229 193Q227 194 227 198Q227 200 228 201Q229 202 232 202Q235 202 238 200Q241 198 241 193ZM339 210H321V187Q321 181 319 179Q318 177 314 177Q310 177 308 179Q306 182 306 186V201H312V210H294V187Q294 181 292 179Q291 177 287 177Q283 177 281 179Q279 182 279 186V201H287V210H262V201H267V177H262V168H279V175Q283 168 292 168Q296 168 300 170Q304 172 305 176Q309 168 319 168Q324 168 329 171Q333 175 333 182V201H339ZM386 189Q386 199 380 205Q373 211 363 211Q354 211 348 205Q342 200 342 190Q342 181 347 174Q353 167 364 167Q375 167 381 174Q386 180 386 189ZM374 189Q374 182 371 180Q368 177 364 177Q359 177 356 180Q354 183 354 189Q354 194 356 198Q359 202 364 202Q368 202 371 198Q374 195 374 189ZM440 210H423V204Q418 211 409 211Q403 211 399 207Q395 204 395 196V177H389V168H407V192Q407 197 408 199Q410 202 414 202Q418 202 420 199Q423 196 423 192V177H416V168H434V201H440ZM495 210H472V201H478V187Q478 181 476 179Q474 177 471 177Q467 177 464 179Q462 182 462 186V201H467V210H444V201H450V177H444V168H462V175Q466 168 475 168Q481 168 485 171Q490 175 490 182V201H495ZM534 197Q533 204 529 208Q525 211 518 211Q511 211 507 207Q503 204 503 198V177H497V168H503V156H515V168H530V177H515V195Q515 201 520 201Q521 201 523 200Q525 199 525 194ZM536 188V180H548V168H556V180H568V188H556V200H548V188Z",
+];
+
+const day = (date) => (/^\d{4}-\d\d-\d\d$/.test(date || "") ? date + "T00:00:00.000Z" : undefined);
+
 // ---- the friend ----
 
 async function readShare(env, code) {
@@ -212,9 +748,11 @@ async function addon(env, url, code, addonId, rest) {
   if (rest.some((it) => decodeURIComponent(it) === "..")) throw new Refusal(400);
   if (!/^(manifest\.json|(catalog|meta|stream|subtitles|addon_catalog)\/.+\.json)$/.test(tail)) throw new Refusal(404);
 
-  const answer = await fetch(`${base}/${tail}${source.search || url.search}`, {
-    headers: { Accept: "application/json", "User-Agent": "TWSS-share/1.0" },
-  });
+  const place = `${base}/${tail}${source.search || url.search}`;
+  // A server cannot call itself over the network, so its own addon is asked directly.
+  const answer = source.origin === url.origin
+    ? await route(new Request(place), env)
+    : await fetch(place, { headers: { Accept: "application/json", "User-Agent": "TWSS-share/1.0" } });
   if (!answer.ok) throw new Refusal(answer.status === 404 ? 404 : 502);
   const body = await answer.json();
   const secrets = secretsOf(source, base);

@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -33,6 +34,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -45,6 +47,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.app.core.account.AccountDoor
+import com.nuvio.app.core.account.AccountRepository
 import com.nuvio.app.core.auth.AuthRepository
 import com.nuvio.app.core.auth.DeviceLinkAuthRepository
 import com.nuvio.app.core.ui.BubbleTail
@@ -54,6 +58,7 @@ import com.nuvio.app.core.ui.OfficePlayIcon
 import com.nuvio.app.core.ui.SpeechBubbleShape
 import com.nuvio.app.features.share.ShareCodeEntry
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.account_without
 import nuvio.composeapp.generated.resources.compose_auth_continue_without_account
 import nuvio.composeapp.generated.resources.compose_auth_store_locally
 import org.jetbrains.compose.resources.stringResource
@@ -89,6 +94,7 @@ private fun FrontDoor(language: AppLanguage, modifier: Modifier) {
         val nameSize = if (maxWidth >= 700.dp) 54.sp else 34.sp
         Column(
             modifier = Modifier
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -106,42 +112,22 @@ private fun FrontDoor(language: AppLanguage, modifier: Modifier) {
                 textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.height(36.dp))
-            Row(
-                modifier = Modifier
-                    .height(72.dp)
-                    .widthIn(min = 300.dp)
-                    .background(MaterialTheme.colorScheme.primary, SpeechBubbleShape(BubbleTail.BottomCenter, tail = 12.dp, radius = 16.dp))
-                    .clickable(role = Role.Button) {
-                        DeviceLinkAuthRepository.cancel()
-                        AuthRepository.signInAnonymously()
-                    }
-                    .padding(start = 32.dp, end = 32.dp, bottom = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                OfficePlayIcon(MaterialTheme.colorScheme.onPrimary, size = 18.dp)
-                Text(
-                    text = stringResource(Res.string.compose_auth_continue_without_account),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onPrimary,
-                    fontWeight = FontWeight.Bold,
-                )
+            val withoutAccount = {
+                DeviceLinkAuthRepository.cancel()
+                AuthRepository.signInAnonymously()
             }
-            Spacer(modifier = Modifier.height(14.dp))
-            Text(
-                text = stringResource(Res.string.compose_auth_store_locally),
-                style = MaterialTheme.typography.bodyMedium,
-                color = AuthTextSecondary,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(modifier = Modifier.height(28.dp))
-            ShareCodeEntry(
-                onOpened = {
-                    DeviceLinkAuthRepository.cancel()
-                    AuthRepository.signInAnonymously()
-                },
-                modifier = Modifier.widthIn(max = 360.dp),
-            )
+            if (AccountRepository.isAvailable) {
+                AccountDoor(modifier = Modifier.widthIn(max = 360.dp)) {
+                    ShareCodeEntry(onOpened = withoutAccount)
+                    TextButton(onClick = withoutAccount) {
+                        Text(text = stringResource(Res.string.account_without), color = AuthTextSecondary)
+                    }
+                }
+            } else {
+                WalkIn(onClick = withoutAccount)
+                Spacer(modifier = Modifier.height(28.dp))
+                ShareCodeEntry(onOpened = withoutAccount, modifier = Modifier.widthIn(max = 360.dp))
+            }
         }
         val isArabic = language == AppLanguage.ARABIC ||
             (language == AppLanguage.DEVICE && LocalLayoutDirection.current == LayoutDirection.Rtl)
@@ -162,6 +148,36 @@ private fun FrontDoor(language: AppLanguage, modifier: Modifier) {
             fontWeight = FontWeight.Bold,
         )
     }
+}
+
+/** The one way in when there is no server to keep accounts on. */
+@Composable
+private fun WalkIn(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .height(72.dp)
+            .widthIn(min = 300.dp)
+            .background(MaterialTheme.colorScheme.primary, SpeechBubbleShape(BubbleTail.BottomCenter, tail = 12.dp, radius = 16.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(start = 32.dp, end = 32.dp, bottom = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OfficePlayIcon(MaterialTheme.colorScheme.onPrimary, size = 18.dp)
+        Text(
+            text = stringResource(Res.string.compose_auth_continue_without_account),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onPrimary,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+    Spacer(modifier = Modifier.height(14.dp))
+    Text(
+        text = stringResource(Res.string.compose_auth_store_locally),
+        style = MaterialTheme.typography.bodyMedium,
+        color = AuthTextSecondary,
+        textAlign = TextAlign.Center,
+    )
 }
 
 @Composable

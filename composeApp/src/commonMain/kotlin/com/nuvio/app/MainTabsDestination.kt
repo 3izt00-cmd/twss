@@ -49,7 +49,12 @@ import com.nuvio.app.features.profiles.ProfileSwitcherTab
 import com.nuvio.app.features.settings.NavBarStyle
 import com.nuvio.app.features.settings.ThemeSettingsRepository
 import com.nuvio.app.features.share.ShareRepository
+import com.nuvio.app.core.account.AccountRepository
+import com.nuvio.app.features.house.HouseAddon
+import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.social.SocialRepository
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.nuvio.app.features.stremio.StremioAccountRepository
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_nav_home
@@ -81,11 +86,16 @@ internal fun MainTabsDestination(
     PlatformBackHandler(enabled = rootRouteActive, onBack = onBack)
     val stremioSignedIn = StremioAccountRepository.state.collectAsStateWithLifecycle().value.isSignedIn
     LaunchedEffect(stremioSignedIn) { StremioAccountRepository.importIfWaiting() }
+    val openProfile = ProfileRepository.state.collectAsStateWithLifecycle().value.activeProfile?.profileIndex
+    LaunchedEffect(openProfile) { if (openProfile != null) HouseAddon.settleIn() }
     LaunchedEffect(Unit) {
         ShareRepository.refreshGuest()
         ShareRepository.keepFriendsUpToDate()
     }
     LaunchedEffect(Unit) { SocialRepository.keepPublished() }
+    // The main pages stop when another page covers them and when the app is put away.
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { AccountRepository.refresh() }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { AccountRepository.saveSoon() }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isTabletLayout = useTabletFloatingTabBar || maxWidth >= 768.dp
@@ -101,7 +111,7 @@ internal fun MainTabsDestination(
         val navBarStyleSetting by remember { ThemeSettingsRepository.navBarStyle }.collectAsStateWithLifecycle()
         val navBarGlowEnabled by ThemeSettingsRepository.navBarGlowEnabled.collectAsStateWithLifecycle()
         val usesRound = !isTabletLayout &&
-            navBarStyleSetting != NavBarStyle.COMPACT && navBarStyleSetting != NavBarStyle.CLASSIC
+            navBarStyleSetting == NavBarStyle.ADAPTIVE
         val profileLabel = stringResource(Res.string.compose_nav_profile)
         val floatingNavigationItems = listOf(
             FloatingNavigationItem(
@@ -198,7 +208,7 @@ internal fun MainTabsDestination(
                         actions = tabActions,
                         modifier = Modifier
                             .fillMaxSize()
-                            .then(if (usesRound || navBarStyleSetting == NavBarStyle.ADAPTIVE) Modifier.nestedScroll(navBarScrollState.nestedScrollConnection) else Modifier)
+                            .then(if (usesRound) Modifier.nestedScroll(navBarScrollState.nestedScrollConnection) else Modifier)
                             .padding(innerPadding)
                             .remotePage(pageFocus),
                     )
