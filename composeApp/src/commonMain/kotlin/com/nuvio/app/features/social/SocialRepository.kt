@@ -82,6 +82,9 @@ internal object SocialRepository {
     private const val FRESH_MS = 60_000L
     private const val MAX_SENT = 300
 
+    /** The four are kept here even before there is an account; nothing goes to the server without one. */
+    private val signedIn: SocialRecord? get() = record?.takeIf { it.name.isNotEmpty() }
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val json = Json {
         ignoreUnknownKeys = true
@@ -119,13 +122,13 @@ internal object SocialRepository {
         val page = entered.page ?: SocialPage()
         // Films come from Letterboxd by themselves; the rest was written in this app on another device.
         MyReviewsRepository.addMissing(page.reviews.filterNot { it.isFromLetterboxd })
-        store(SocialRecord(name = entered.name, key = key, profile = ProfileRepository.activeProfileId, top = page.top))
+        store(SocialRecord(name = entered.name, key = key, profile = ProfileRepository.activeProfileId, top = page.top.ifEmpty { record?.top.orEmpty() }))
         read()
         null
     }
 
     fun ask(typedName: String) = run {
-        val me = record ?: return@run null
+        val me = signedIn ?: return@run null
         val other = typedName.trim().removePrefix("@").lowercase()
         val answer = ask("POST", "/social/friends/" + other.percentEncoded(), me.name, me.key)
         when (answer.status) {
@@ -145,7 +148,7 @@ internal object SocialRepository {
 
     /** Ends a friendship, or turns down someone who asked. */
     fun remove(name: String) = run {
-        val me = record ?: return@run null
+        val me = signedIn ?: return@run null
         val answer = ask("DELETE", "/social/friends/" + name.percentEncoded(), me.name, me.key)
         if (answer.status != 200) return@run SocialProblem.NoConnection
         record?.let { now ->
@@ -157,12 +160,12 @@ internal object SocialRepository {
     fun refresh() {
         ensureLoaded()
         val now = WatchedClock.nowEpochMs()
-        if (record == null || !isAvailable || reading?.isActive == true || now - readAtEpochMs in 0 until FRESH_MS) return
+        if (signedIn == null || !isAvailable || reading?.isActive == true || now - readAtEpochMs in 0 until FRESH_MS) return
         reading = scope.launch { attempt { read() } }
     }
 
     fun toggleTop(title: MyReview) {
-        val me = record ?: return
+        val me = record ?: SocialRecord(name = "", key = "")
         val isThere = me.top.any { it.isFor(title.id, title.type) }
         when {
             isThere -> store(me.copy(top = me.top.filterNot { it.isFor(title.id, title.type) }))
@@ -173,9 +176,10 @@ internal object SocialRepository {
 
     /** Leaves on this device only; the account and the friends stay. */
     fun leave() {
+        val top = record?.top.orEmpty()
         clearLocalState()
         hasLoaded = true
-        SocialStorage.save(null)
+        store(SocialRecord(name = "", key = "", top = top))
     }
 
     fun forgetProblem() = _state.update { it.copy(problem = null) }
@@ -199,7 +203,7 @@ internal object SocialRepository {
             if (social.name == null) null else SocialPage(top = social.top, reviews = allReviews(written, films.entries))
         }.distinctUntilChanged().collectLatest { page ->
             delay(SEND_AFTER_MS)
-            val me = record ?: return@collectLatest
+            val me = signedIn ?: return@collectLatest
             if (page == null || page == me.sent || me.profile != ProfileRepository.activeProfileId) return@collectLatest
             val answer = attempt { ask("PUT", "/social/page", me.name, me.key, json.encodeToString(page)) }
             if (answer?.status == 200) record?.let { now -> store(now.copy(sent = page)) }
@@ -210,7 +214,7 @@ internal object SocialRepository {
         (written + films.map { it.asReview() }).sortedByDescending { it.date }.take(MAX_SENT)
 
     private suspend fun read() {
-        val me = record ?: return
+        val me = signedIn ?: return
         val answer = ask("GET", "/social", me.name, me.key)
         if (answer.status != 200) return
         val all = json.decodeFromString<FriendsAnswer>(answer.body)
@@ -261,7 +265,7 @@ internal object SocialRepository {
 
     private fun show() = _state.update {
         it.copy(
-            name = record?.name,
+            name = signedIn?.name,
             top = record?.top.orEmpty(),
             friends = record?.friends.orEmpty(),
             asked = record?.asked.orEmpty(),

@@ -3,7 +3,8 @@ package com.nuvio.app.features.share
 import com.nuvio.app.core.ui.NuvioToastController
 import com.nuvio.app.features.addons.AddonRepository
 import com.nuvio.app.features.addons.httpRequestRaw
-import com.nuvio.app.features.profiles.ProfilePinCrypto
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,7 +30,12 @@ import org.jetbrains.compose.resources.getString
 data class GivenCode(val code: String, val name: String = "", val created: Long = 0L)
 
 @Serializable
-private data class GuestPass(val code: String, val addons: List<String> = emptyList())
+private data class GuestPass(
+    val code: String,
+    val addons: List<String> = emptyList(),
+    /** Came in through the front door with it, so nothing here is the visitor's own. */
+    val onlyWatches: Boolean = true,
+)
 
 @Serializable
 private data class ShareRecord(
@@ -44,17 +50,15 @@ private data class ShareRecord(
 private data class ShareInput(val name: String, val addons: List<String>)
 
 @Serializable
-private data class GivenList(val shares: List<GivenCode> = emptyList())
-
-@Serializable
 private data class GuestList(val addons: List<String> = emptyList())
 
-internal enum class ShareProblem { NoAddons, Failed, WrongPassword, WrongCode, NoConnection }
+internal enum class ShareProblem { NoAddons, Failed, WrongCode, NoConnection }
 
 internal data class ShareState(
     val given: List<GivenCode> = emptyList(),
-    val hasPassword: Boolean = false,
     val isGuest: Boolean = false,
+    /** The friend's code this device watches with, if any. */
+    val enteredCode: String? = null,
     val isBusy: Boolean = false,
     val problem: ShareProblem? = null,
 )
@@ -64,9 +68,7 @@ internal data class ShareState(
  * the friend's app asks it for lists and films and never learns the addons' addresses.
  */
 internal object ShareRepository {
-    const val PASSWORD_LENGTH = 8
     private const val SEND_AFTER_MS = 3_000L
-    private const val PASSWORD_ROUNDS = 5_000
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val json = Json { ignoreUnknownKeys = true }
@@ -82,7 +84,7 @@ internal object ShareRepository {
     val isGuest: Boolean
         get() {
             ensureLoaded()
-            return record.guest != null
+            return record.guest?.onlyWatches == true
         }
 
     fun ensureLoaded() {
@@ -96,36 +98,12 @@ internal object ShareRepository {
 
     // ---- giving codes out ----
 
-    /** The password makes the codes the owner's on any device, also after the app is installed again. */
-    fun usePassword(password: String) = run(ShareProblem.Failed) {
-        var key = "share:" + password.trim()
-        repeat(PASSWORD_ROUNDS) { key = ProfilePinCrypto.sha256Hex(key) }
-        val answer = ask("GET", "/shares", key)
-        when (answer.status) {
-            200 -> {
-                val given = json.decodeFromString<GivenList>(answer.body).shares
-                store(record.copy(ownerKey = key, given = given, sent = shareableAddons()))
-                null
-            }
-            // Nobody has made a code yet: this password becomes the owner's with the first one.
-            401 -> {
-                store(record.copy(ownerKey = key))
-                null
-            }
-            403 -> ShareProblem.WrongPassword
-            else -> ShareProblem.Failed
-        }
-    }
-
     fun give(name: String) = run(ShareProblem.Failed) {
         val addons = shareableAddons()
         if (addons.isEmpty()) return@run ShareProblem.NoAddons
-        val key = record.ownerKey ?: return@run ShareProblem.WrongPassword
+        // This device's own key: whoever holds it can change and stop the codes it made.
+        val key = record.ownerKey ?: newOwnerKey().also { store(record.copy(ownerKey = it)) }
         val answer = ask("POST", "/shares", key, json.encodeToString(ShareInput(name.trim(), addons)))
-        if (answer.status == 403) {
-            store(record.copy(ownerKey = null, given = emptyList()))
-            return@run ShareProblem.WrongPassword
-        }
         if (answer.status != 200) return@run ShareProblem.Failed
         val given = json.decodeFromString<GivenCode>(answer.body)
         store(record.copy(given = record.given + given, sent = if (record.given.isEmpty()) addons else record.sent))
@@ -156,10 +134,39 @@ internal object ShareRepository {
         }
     }
 
-    private fun shareableAddons(): List<String> =
-        AddonRepository.uiState.value.addons.filter { it.enabled }.map { it.manifestUrl }
+    /** What came from a friend's code stays out: it is not this person's to pass on. */
+    private fun shareableAddons(): List<String> {
+        val visiting = record.guest?.addons.orEmpty()
+        return AddonRepository.uiState.value.addons.filter { it.enabled }.map { it.manifestUrl }.filterNot(visiting::contains)
+    }
+
+    @OptIn(ExperimentalUuidApi::class)
+    private fun newOwnerKey(): String = Uuid.random().toHexString() + Uuid.random().toHexString()
 
     // ---- coming in with one ----
+
+    /** Adds a friend's addons beside this person's own. */
+    fun join(typed: String) = run(ShareProblem.NoConnection) {
+        val code = tidyShareCode(typed) ?: return@run ShareProblem.WrongCode
+        if (record.given.any { it.code == code }) return@run ShareProblem.WrongCode
+        val answer = ask("GET", "/g/$code")
+        when (answer.status) {
+            200 -> {
+                record.guest?.addons?.forEach(AddonRepository::removeAddon)
+                store(record.copy(guest = GuestPass(code, onlyWatches = false)))
+                refreshGuest()
+                null
+            }
+            404 -> ShareProblem.WrongCode
+            else -> ShareProblem.NoConnection
+        }
+    }
+
+    fun leave() {
+        val guest = record.guest?.takeUnless { it.onlyWatches } ?: return
+        guest.addons.forEach(AddonRepository::removeAddon)
+        store(record.copy(guest = null))
+    }
 
     fun enter(typed: String, onOpened: () -> Unit) = run(ShareProblem.NoConnection) {
         val code = tidyShareCode(typed) ?: return@run ShareProblem.WrongCode
@@ -191,7 +198,7 @@ internal object ShareRepository {
             }
             404 -> {
                 guest.addons.forEach(AddonRepository::removeAddon)
-                store(ShareRecord())
+                store(record.copy(guest = null))
                 NuvioToastController.show(getString(Res.string.share_stopped))
             }
         }
@@ -247,7 +254,9 @@ internal object ShareRepository {
         show()
     }
 
-    private fun show() = _state.update { it.copy(given = record.given, hasPassword = record.ownerKey != null, isGuest = record.guest != null) }
+    private fun show() = _state.update { 
+        it.copy(given = record.given, isGuest = isGuest, enteredCode = record.guest?.code)
+     }
 }
 
 internal fun tidyShareCode(typed: String): String? =

@@ -637,7 +637,7 @@ private fun MobileSettingsScreen(
                         onBack = previousPage?.let { { onNavigateBack() } },
                     )
                 }
-            } else {
+            } else if (page == SettingsPage.Root) {
                 item { Spacer(modifier = Modifier.height(44.dp)) }
             }
 

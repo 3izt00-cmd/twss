@@ -1,5 +1,13 @@
 package com.nuvio.app.features.share
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,6 +49,7 @@ internal fun LazyListScope.shareCodesContent() {
             ShareRepository.state
         }.collectAsStateWithLifecycle()
         var name by remember { mutableStateOf("") }
+        var entering by remember { mutableStateOf(false) }
         NuvioSurfaceCard {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
@@ -49,15 +58,19 @@ internal fun LazyListScope.shareCodesContent() {
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold,
                 )
+                ShareChoice(entering) {
+                    entering = it
+                    ShareRepository.forgetProblem()
+                }
+                if (entering) {
+                    HaveCode(state)
+                    return@Column
+                }
                 Text(
                     text = stringResource(Res.string.share_description),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (!state.hasPassword) {
-                    SharePasswordEntry(state)
-                    return@Column
-                }
                 state.given.forEach { given -> GivenCodeRow(given, enabled = !state.isBusy) }
                 NuvioInputField(
                     value = name,
@@ -78,27 +91,71 @@ internal fun LazyListScope.shareCodesContent() {
     }
 }
 
+/** Two halves of one pill: give a code, or use one. */
 @Composable
-private fun SharePasswordEntry(state: ShareState) {
-    var password by remember { mutableStateOf("") }
+private fun ShareChoice(entering: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.background)
+            .padding(4.dp),
+    ) {
+        listOf(false to Res.string.share_choice_give, true to Res.string.share_choice_have).forEach { (value, label) ->
+            val selected = entering == value
+            Text(
+                text = stringResource(label),
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(CircleShape)
+                    .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent)
+                    .selectable(selected = selected, role = Role.Tab) { onChange(value) }
+                    .padding(vertical = 12.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
+private fun HaveCode(state: ShareState) {
+    var code by remember { mutableStateOf("") }
     Text(
-        text = stringResource(Res.string.share_password_help),
+        text = stringResource(Res.string.share_have_description),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+    val entered = state.enteredCode
+    if (entered != null) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(Res.string.share_inside, spacedShareCode(entered)),
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            TextButton(enabled = !state.isBusy, onClick = ShareRepository::leave) {
+                Text(stringResource(Res.string.share_leave), color = MaterialTheme.colorScheme.error)
+            }
+        }
+        return
+    }
     NuvioInputField(
-        value = password,
+        value = code,
         onValueChange = {
-            password = it
+            code = it.uppercase().take(9)
             ShareRepository.forgetProblem()
         },
-        placeholder = stringResource(Res.string.share_password),
+        placeholder = "XXXX-XXXX",
     )
     ShareProblemText(state.problem)
     NuvioPrimaryButton(
-        text = stringResource(if (state.isBusy) Res.string.share_busy else Res.string.share_continue),
-        enabled = !state.isBusy && password.trim().length >= ShareRepository.PASSWORD_LENGTH,
-        onClick = { ShareRepository.usePassword(password) },
+        text = stringResource(if (state.isBusy) Res.string.share_busy else Res.string.share_open),
+        enabled = !state.isBusy && tidyShareCode(code) != null,
+        onClick = { ShareRepository.join(code) },
     )
 }
 
@@ -182,7 +239,6 @@ private fun ShareProblemText(problem: ShareProblem?) {
         null -> return
         ShareProblem.NoAddons -> Res.string.share_error_no_addons
         ShareProblem.Failed -> Res.string.share_error_failed
-        ShareProblem.WrongPassword -> Res.string.share_error_password
         ShareProblem.WrongCode -> Res.string.share_error_wrong
         ShareProblem.NoConnection -> Res.string.share_error_connection
     }

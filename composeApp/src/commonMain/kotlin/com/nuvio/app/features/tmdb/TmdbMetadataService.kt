@@ -1,5 +1,6 @@
 package com.nuvio.app.features.tmdb
 
+import com.nuvio.app.features.reviews.MyReview
 import co.touchlab.kermit.Logger
 import com.nuvio.app.features.addons.httpGetText
 import com.nuvio.app.features.details.MetaCompany
@@ -84,6 +85,23 @@ object TmdbMetadataService {
                 backdrop
             }
         }
+
+    /** Films and series by name, as a list to pick from; empty without a TMDB key. */
+    suspend fun searchTitles(name: String): List<MyReview> = withContext(Dispatchers.Default) {
+        val language = normalizeTmdbLanguage(TmdbSettingsRepository.snapshot().pageLanguage())
+        fetch<TmdbTitleSearch>(endpoint = "search/multi", query = mapOf("query" to name, "language" to language))
+            ?.results.orEmpty()
+            .filter { (it.mediaType == "movie" || it.mediaType == "tv") && it.posterPath != null }
+            .mapNotNull { found ->
+                MyReview(
+                    id = "tmdb:${found.id}",
+                    type = if (found.mediaType == "tv") "series" else "movie",
+                    name = found.title ?: found.name ?: return@mapNotNull null,
+                    poster = buildImageUrl(found.posterPath, "w342"),
+                    releaseInfo = (found.releaseDate ?: found.firstAirDate)?.take(4)?.ifBlank { null },
+                )
+            }
+    }
 
     /** Every poster TMDB has in Arabic, English or without words; empty without a TMDB key. */
     suspend fun fetchPosterUrls(id: String, type: String, imdbId: String?): List<String> =
@@ -2294,4 +2312,18 @@ internal data class TmdbDiscoverResult(
     @SerialName("first_air_date") val firstAirDate: String? = null,
     @SerialName("vote_average") val voteAverage: Double? = null,
     @SerialName("vote_count") val voteCount: Int? = null,
+)
+
+@Serializable
+private data class TmdbTitleSearch(val results: List<TmdbFoundTitle> = emptyList())
+
+@Serializable
+private data class TmdbFoundTitle(
+    val id: Int,
+    @SerialName("media_type") val mediaType: String = "",
+    val title: String? = null,
+    val name: String? = null,
+    @SerialName("poster_path") val posterPath: String? = null,
+    @SerialName("release_date") val releaseDate: String? = null,
+    @SerialName("first_air_date") val firstAirDate: String? = null,
 )
