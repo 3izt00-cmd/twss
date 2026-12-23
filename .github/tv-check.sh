@@ -3,12 +3,14 @@
 # pictures into the log.
 set -u
 words() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -oE '(text|content-desc)="[^"]+"' | head -${1:-30} | tr '\n' ' '; echo; }
-shot() { adb exec-out screencap -p > s.png; convert s.png -resize 640x -quality 55 s.jpg; echo "PIC $1 $(base64 -w0 s.jpg)"; echo "WORDS $1 $(words)"; }
+gone() { [ "$(timeout 10 adb get-state 2>/dev/null | tr -d "\r")" = device ] && return; echo "GONE before $1"; tail -60 log.txt | cut -c1-240; free -m; dmesg 2>/dev/null | tail -5; sudo dmesg | grep -iE "oom|kill|segfault" | tail -5; exit 0; }
+shot() { gone "$1"; adb exec-out screencap -p > s.png; convert s.png -resize 640x -quality 55 s.jpg; echo "PIC $1 $(base64 -w0 s.jpg)"; echo "WORDS $1 $(words)"; }
 key() { for k in "$@"; do adb shell input keyevent "$k"; sleep 0.8; done; }
 U=19 D=20 L=21 R=22 OK=23 BACK=4
 adb install -r apk/*.apk
 pkg="$(adb shell pm list packages | tr -d '\r' | sed 's/package://' | grep -m1 -E "$APP")"; echo "APP $pkg"
 adb logcat -c
+(adb logcat -v time > log.txt 2>&1 &)
 adb shell cmd locale set-app-locales "$pkg" --user 0 --locales ar-SA
 open_app() { adb shell monkey -p "$pkg" -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null; }
 open_app; sleep 3; shot intro; sleep 12; shot door
@@ -28,5 +30,6 @@ key $D; shot settings-down; key $D $OK; sleep 4; shot settings-page; key $BACK; 
 adb shell wm size 1080x2340; adb shell wm density 440; sleep 2
 adb shell am force-stop "$pkg"; open_app; sleep 18; key $OK; sleep 14; shot phone-home
 adb shell input tap 860 2150; sleep 6; shot phone-me; adb shell wm size reset; adb shell wm density reset; sleep 2
-adb shell pm clear "$pkg"; open_app; sleep 16; key $U; shot door-up; key $OK; sleep 9; shot ar-door
-adb logcat -d | grep -E "FATAL|AndroidRuntime|ANR in" | head -40
+timeout 20 adb shell pm clear "$pkg"; open_app; sleep 16; key $U; shot door-up; key $OK; sleep 9; shot ar-door
+grep -E "FATAL|AndroidRuntime|ANR in" log.txt | head -40
+pkill -f "adb logcat" || true
