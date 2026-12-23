@@ -1,5 +1,8 @@
 package com.nuvio.app.features.social
 
+import com.nuvio.app.features.tmdb.TmdbMetadataService
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.produceState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -65,7 +68,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val NEWEST_SHOWN = 60
 
-private sealed interface SocialView {
+internal sealed interface SocialView {
     data object Everyone : SocialView
     data object PickTop : SocialView
     data class One(val name: String) : SocialView
@@ -74,9 +77,13 @@ private sealed interface SocialView {
 /** Friends, their reviews and the top four. [onOpen] is absent where a title cannot be opened from. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun SocialSheet(onOpen: ((MyReview) -> Unit)?, onDismiss: () -> Unit) {
+internal fun SocialSheet(
+    onOpen: ((MyReview) -> Unit)?,
+    start: SocialView = SocialView.Everyone,
+    onDismiss: () -> Unit,
+) {
     val state = rememberSocialState()
-    var view by remember { mutableStateOf<SocialView>(SocialView.Everyone) }
+    var view by remember { mutableStateOf(start) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     val open: ((MyReview) -> Unit)? = onOpen?.let { action ->
@@ -100,13 +107,13 @@ internal fun SocialSheet(onOpen: ((MyReview) -> Unit)?, onDismiss: () -> Unit) {
         ) {
             val shown = view
             when {
-                state.name == null -> {
-                    Heading(stringResource(Res.string.social_title))
-                    EnterForm(state)
-                }
                 shown is SocialView.PickTop -> {
                     Heading(stringResource(Res.string.social_pick_top), onBack = { view = SocialView.Everyone })
                     TopPicker(state)
+                }
+                state.name == null -> {
+                    Heading(stringResource(Res.string.social_title))
+                    EnterForm(state)
                 }
                 shown is SocialView.One -> {
                     val friend = state.friends.firstOrNull { it.name == shown.name }
@@ -123,7 +130,7 @@ internal fun SocialSheet(onOpen: ((MyReview) -> Unit)?, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun rememberSocialState(): SocialState {
+internal fun rememberSocialState(): SocialState {
     val state by remember {
         SocialRepository.ensureLoaded()
         SocialRepository.state
@@ -300,11 +307,17 @@ private fun TopPicker(state: SocialState) {
     }.collectAsStateWithLifecycle()
     val reviews by MyReviewsRepository.reviews.collectAsStateWithLifecycle()
     var search by remember { mutableStateOf("") }
-    val titles = remember(library.items, reviews, search) {
-        (reviews + library.items.map { MyReview(id = it.id, type = it.type, name = it.name, poster = it.poster, releaseInfo = it.releaseInfo) })
-            .distinctBy { it.type to it.id }
-            .filter { it.name.contains(search.trim(), ignoreCase = true) }
+    val found by produceState(emptyList<MyReview>(), search) {
+        value = emptyList()
+        if (search.trim().length < 2) return@produceState
+        delay(350)
+        value = TmdbMetadataService.searchTitles(search.trim())
     }
+    val titles = remember(library.items, reviews, search, found) {
+        (state.top + reviews + library.items.map { MyReview(id = it.id, type = it.type, name = it.name, poster = it.poster, releaseInfo = it.releaseInfo) })
+            .distinctBy { it.type to it.id }
+            .filter { it.name.contains(search.trim(), ignoreCase = true) } + found
+    }.distinctBy { it.type to it.id }
     Note(stringResource(Res.string.social_pick_help))
     NuvioInputField(value = search, onValueChange = { search = it }, placeholder = stringResource(Res.string.social_search))
     LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -325,15 +338,15 @@ private fun TopPicker(state: SocialState) {
 }
 
 @Composable
-private fun TopFour(
+internal fun TopFour(
     titles: List<MyReview>,
-    label: String,
+    label: String?,
     onTitle: ((MyReview) -> Unit)?,
     onEmpty: (() -> Unit)? = null,
     onRemove: ((MyReview) -> Unit)? = null,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
+        if (label != null) Text(
             text = label,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.primary,
@@ -455,7 +468,6 @@ private fun TitleReview(review: MyReview, by: String?, onOpen: ((MyReview) -> Un
 internal fun SocialTitleCard(meta: MetaDetails, modifier: Modifier = Modifier) {
     if (!SocialRepository.isAvailable) return
     val state = rememberSocialState()
-    if (state.name == null) return
     val year = meta.releaseInfo?.take(4)
     val about = remember(state.friends, meta.id, meta.type, meta.name) {
         state.friends.mapNotNull { friend ->
@@ -467,7 +479,7 @@ internal fun SocialTitleCard(meta: MetaDetails, modifier: Modifier = Modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = stringResource(Res.string.social_friends_said),
+                    text = stringResource(if (state.name == null) Res.string.social_my_top else Res.string.social_friends_said),
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
@@ -480,7 +492,7 @@ internal fun SocialTitleCard(meta: MetaDetails, modifier: Modifier = Modifier) {
                     },
                 ) { Text(stringResource(if (isInTop) Res.string.social_top_in else Res.string.social_top_add)) }
             }
-            if (about.isEmpty()) Note(stringResource(Res.string.social_nobody_said))
+            if (about.isEmpty() && state.name != null) Note(stringResource(Res.string.social_nobody_said))
             about.forEach { (name, review) ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Initial(name, 34.dp)
@@ -521,7 +533,7 @@ private fun Note(text: String) {
 }
 
 @Composable
-private fun Initial(name: String, size: Dp) {
+internal fun Initial(name: String, size: Dp) {
     Box(
         modifier = Modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
         contentAlignment = Alignment.Center,

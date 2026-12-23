@@ -67,6 +67,7 @@ fun ProfileEditScreen(
     onBack: () -> Unit,
     onSaved: () -> Unit,
     modifier: Modifier = Modifier,
+    canDelete: Boolean = true,
 ) {
     val isNew = profile == null
     val scope = rememberCoroutineScope()
@@ -329,7 +330,7 @@ fun ProfileEditScreen(
             )
         }
 
-        if (!isNew && (currentProfile?.profileIndex ?: 0) > 1) {
+        if (canDelete && !isNew && (currentProfile?.profileIndex ?: 0) > 1) {
             item {
                 Spacer(modifier = Modifier.height(8.dp))
                 Button(

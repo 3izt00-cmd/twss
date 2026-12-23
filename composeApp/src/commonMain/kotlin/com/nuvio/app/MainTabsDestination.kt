@@ -228,7 +228,7 @@ internal fun MainTabsDestination(
                         RoundNavigationBar(
                             items = floatingNavigationItems,
                             scrollState = navBarScrollState,
-                            modifier = Modifier.align(Alignment.BottomEnd),
+                            modifier = Modifier.align(Alignment.BottomCenter),
                         )
                     } else {
                         FloatingNavigationBar(

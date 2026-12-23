@@ -13,7 +13,7 @@
     <string name="social_my_top">My top 4</string>
     <string name="social_top">Top 4</string>
     <string name="social_pick_top">Pick your top 4</string>
-    <string name="social_pick_help">From your library and reviews. For anything else, open its page and tap "Put in my top 4".</string>
+    <string name="social_pick_help">Type any film or series, or pick from your library and reviews.</string>
     <string name="social_search">Search</string>
     <string name="social_friend_name">Your friend's name</string>
     <string name="social_add">Add</string>
@@ -38,4 +38,6 @@
     <string name="social_error_nobody">Nobody has this name.</string>
     <string name="social_error_full">The list is full.</string>
     <string name="social_error_connection">Could not connect. Try again.</string>
+    <string name="my_page_edit">Edit</string>
+    <string name="my_page_add_friend">Add a friend</string>
 </resources>

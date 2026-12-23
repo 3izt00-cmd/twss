@@ -13,7 +13,7 @@
     <string name="social_my_top">توب 4 حقي</string>
     <string name="social_top">توب 4</string>
     <string name="social_pick_top">اختر توب 4</string>
-    <string name="social_pick_help">من مكتبتك ومراجعاتك. وأي عمل ثاني افتح صفحته واضغط "حطه في توب 4".</string>
+    <string name="social_pick_help">اكتب اسم أي فيلم أو مسلسل، أو اختر من مكتبتك ومراجعاتك.</string>
     <string name="social_search">ابحث</string>
     <string name="social_friend_name">اسم خويك</string>
     <string name="social_add">ضيفه</string>
@@ -38,4 +38,6 @@
     <string name="social_error_nobody">ما فيه أحد بهالاسم.</string>
     <string name="social_error_full">القائمة مليانة.</string>
     <string name="social_error_connection">ما قدرنا نتصل. جرّب مرة ثانية.</string>
+    <string name="my_page_edit">عدّل</string>
+    <string name="my_page_add_friend">ضيف خويك</string>
 </resources>
