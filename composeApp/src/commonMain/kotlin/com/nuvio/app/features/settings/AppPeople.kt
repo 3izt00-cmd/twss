@@ -15,7 +15,7 @@ import nuvio.composeapp.generated.resources.about_app_designer
 import nuvio.composeapp.generated.resources.about_app_team
 import org.jetbrains.compose.resources.stringResource
 
-/** The people behind this app, shown at the top of About. A part left empty is not shown. */
+/** The people behind this app, the whole of the About page. A part left empty is not shown. */
 internal object AppPeople {
     /** The designer's name as it should read on screen. */
     const val DESIGNER_NAME = "Abdulaziz"

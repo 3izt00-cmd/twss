@@ -280,6 +280,13 @@ internal fun settingsSearchEntries(
         description = stringResource(Res.string.compose_settings_root_notifications_description),
     )
     addPage(
+        page = SettingsPage.About,
+        key = "about",
+        title = pageTitles.getValue(SettingsPage.About),
+        description = stringResource(Res.string.about_app_designer),
+        category = aboutCategory,
+    )
+    addPage(
         page = SettingsPage.LicensesAttributions,
         key = "licenses-attributions",
         title = licensesPage,
