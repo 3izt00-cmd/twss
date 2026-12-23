@@ -30,6 +30,12 @@ private data class HouseRecord(
     val rows: Map<String, String> = emptyMap(),
 )
 
+@Serializable
+private data class MetaAnswer(val meta: MetaGenres)
+
+@Serializable
+private data class MetaGenres(val genres: List<String> = emptyList())
+
 /**
  * The app's own addon and its ready rows. Everyone gets them once: what a person removes stays
  * removed, and a row they changed is theirs and is not written over.
@@ -66,7 +72,7 @@ internal object HouseAddon {
         AddonRepository.moveTo(otherAddress, address)
         // Without the addon its rows would open on nothing.
         if (AddonRepository.uiState.value.addons.none { it.manifestUrl == address }) return
-        val ready = fetchRows("$base/collections.json") ?: return
+        val ready = fetchRows("$base/collections.json?v=2") ?: return
         // The person may have been changed while the server was answering.
         if (key != ProfileScopedKey.of(KEY)) return
         ready.forEach { row ->
@@ -84,6 +90,14 @@ internal object HouseAddon {
             record = record.copy(rows = record.rows + (row.id to now))
         }
         HouseStorage.save(key, json.encodeToString(record))
+    }
+
+    fun address(isArabic: Boolean): String? = base?.let { "$it/${if (isArabic) "ar" else "en"}/manifest.json" }
+
+    /** In English, as [com.nuvio.app.features.pick.Taste] knows them. */
+    suspend fun genresOf(type: String, id: String): List<String>? {
+        val answer = httpRequestRaw(method = "GET", url = "${base ?: return null}/en/meta/$type/$id.json", headers = mapOf("Accept" to "application/json"), body = "")
+        return if (answer.status == 200) json.decodeFromString<MetaAnswer>(answer.body).meta.genres else null
     }
 
     /** The app gives this one to everybody itself, so it does not travel with a code. */

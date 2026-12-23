@@ -5,6 +5,7 @@ import com.nuvio.app.core.poster.withCustomPosterUrls
 import com.nuvio.app.features.collection.CollectionRepository
 import com.nuvio.app.features.collection.TmdbCollectionSourceResolver
 import com.nuvio.app.features.collection.catalogRouteKey
+import com.nuvio.app.features.collection.folderById
 import com.nuvio.app.features.library.LibraryRepository
 import com.nuvio.app.features.servers.ServerCatalog
 import com.nuvio.app.features.servers.serverMessage
@@ -226,8 +227,7 @@ private suspend fun fetchCollectionSourcePage(
 ): CatalogPage {
     CollectionRepository.initialize()
     val source = CollectionRepository.getCollection(target.collectionId)
-        ?.folders
-        ?.firstOrNull { it.id == target.folderId }
+        ?.folderById(target.folderId)
         ?.resolvedSources
         ?.firstOrNull { it.catalogRouteKey() == target.sourceKey }
         ?: error(getString(Res.string.catalog_load_failed))

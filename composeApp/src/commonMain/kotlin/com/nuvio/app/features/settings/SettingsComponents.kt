@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -62,10 +64,13 @@ import com.nuvio.app.core.ui.NuvioActionLabel
 import com.nuvio.app.core.ui.NuvioBackButton
 import com.nuvio.app.core.ui.NuvioDragHandle
 import com.nuvio.app.core.ui.NuvioSectionLabel
+import com.nuvio.app.core.ui.LocalIsTelevision
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.core.ui.nuvioConsumePointerEvents
 import com.nuvio.app.features.home.HomeCatalogSettingsItem
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.row_order_down
+import nuvio.composeapp.generated.resources.row_order_up
 import nuvio.composeapp.generated.resources.settings_homescreen_collection_with_addon
 import nuvio.composeapp.generated.resources.settings_homescreen_display_name
 import nuvio.composeapp.generated.resources.settings_homescreen_hero_source
@@ -483,6 +488,7 @@ internal fun HomescreenCatalogRow(
     onTitleChange: (String) -> Unit,
     onEnabledChange: (Boolean) -> Unit,
     dragHandleScope: ReorderableCollectionItemScope?,
+    onStep: (direction: Int) -> Unit = {},
     onPinnedDragAttempt: () -> Unit = {},
 ) {
     val tokens = MaterialTheme.nuvio
@@ -568,7 +574,14 @@ internal fun HomescreenCatalogRow(
                         uncheckedTrackColor = tokens.colors.borderDefault,
                     ),
                 )
-                if (item.isPinnedToTop) {
+                if (LocalIsTelevision.current) {
+                    IconButton(onClick = { onStep(-1) }) {
+                        Icon(Icons.Rounded.KeyboardArrowUp, stringResource(Res.string.row_order_up), tint = tokens.colors.textPrimary)
+                    }
+                    IconButton(onClick = { onStep(1) }) {
+                        Icon(Icons.Rounded.KeyboardArrowDown, stringResource(Res.string.row_order_down), tint = tokens.colors.textPrimary)
+                    }
+                } else if (item.isPinnedToTop) {
                     IconButton(
                         onClick = onPinnedDragAttempt,
                     ) {

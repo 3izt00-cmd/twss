@@ -178,6 +178,7 @@ object ProfileRepository {
         CustomPosterUrlRepository.onProfileChanged()
         com.nuvio.app.core.poster.PosterChoiceRepository.onProfileChanged()
         com.nuvio.app.features.reviews.MyReviewsRepository.onProfileChanged()
+        com.nuvio.app.features.pick.PickForMe.clearLocalState()
         val selectedProfile = _state.value.profiles.find { it.profileIndex == profileIndex }
         _state.value = _state.value.copy(
             activeProfile = selectedProfile,

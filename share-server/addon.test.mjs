@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { Miniflare, Response } from "miniflare";
-import { ARE_SHOWN, SHELVES } from "./shelves.js";
+import { SHELVES } from "./shelves.js";
 
 let asked = [], isDown = false;
 const film = (id, more = {}) => ({ id, title: "فيلم " + id, original_title: "Film " + id, original_language: "en", poster_path: "/p.jpg", backdrop_path: "/b.jpg", overview: "", release_date: "2026-01-02", genre_ids: [28], vote_count: 100 + id, ...more });
@@ -77,11 +77,14 @@ try {
   assert.ok(asked.some((it) => it.startsWith("/3/discover/tv") && it.includes("with_networks=213")));
   for (const way of ["Disney%2B", "Disney+"]) assert.ok((await read(`/addon/ar/catalog/movie/platforms/genre=${way}.json`)).metas.length);
 
-  assert.equal((await read("/addon/ar/collections.json")).length, 3 + (ARE_SHOWN ? Object.keys(SHELVES).length : 0));
-  const whole = await read("/addon/ar/collections.json?all=1");
-  assert.equal(whole.find((it) => it.id === "twss-years").folders[0].title, String(new Date().getUTCFullYear()));
+  assert.equal((await read("/addon/ar/collections.json")).length, 3);
+  const whole = await read("/addon/ar/collections.json?v=2");
+  const shelves = whole.find((it) => it.id === "twss-shelves").folders;
+  assert.deepEqual(shelves.map((it) => it.id), Object.keys(SHELVES).map((it) => "twss-shelves-" + it));
+  assert.equal(shelves.find((it) => it.id === "twss-shelves-years").folders[0].title, String(new Date().getUTCFullYear()));
+  assert.equal((await get("/addon/ar/poster/sagas")).status, 302);
   const offered = new Map(manifest.catalogs.map((it) => [it.type + ":" + it.id, it.extra.find((one) => one.name === "genre")?.options]));
-  for (const shelf of whole) for (const one of shelf.folders) for (const from of one.sources) {
+  for (const one of whole.flatMap((it) => it.folders).flatMap((it) => it.folders || [it])) for (const from of one.sources) {
     assert.ok(offered.has(from.type + ":" + from.catalogId), from.catalogId);
     if (from.genre) assert.ok(offered.get(from.type + ":" + from.catalogId).includes(from.genre), from.genre);
   }

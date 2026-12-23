@@ -11,6 +11,7 @@ import com.nuvio.app.features.catalog.nextCatalogPaginationState
 import com.nuvio.app.features.catalog.supportsPagination
 import com.nuvio.app.core.poster.withCustomPosterUrls
 import com.nuvio.app.core.i18n.localizedMediaTypeLabel
+import com.nuvio.app.features.house.HouseAddon
 import com.nuvio.app.features.home.HomeCatalogSettingsRepository
 import com.nuvio.app.features.home.HomeCatalogSection
 import com.nuvio.app.features.home.MetaPreview
@@ -127,7 +128,7 @@ object FolderDetailRepository {
             return
         }
 
-        val folder = collection.folders.find { it.id == folderId }
+        val folder = collection.folderById(folderId)
         if (folder == null) {
             _uiState.value = FolderDetailUiState(isLoading = false)
             return
@@ -205,6 +206,7 @@ object FolderDetailRepository {
                                 genre = catalogSource.genre,
                                 showCatalogType = showCatalogType,
                                 folderTitle = folder.title,
+                                isOwnFolder = addon?.manifestUrl?.let(HouseAddon::isOwn) == true,
                                 withType = { name, type ->
                                     runBlocking { getString(Res.string.home_catalog_default_title, name, type) }
                                 },
@@ -522,10 +524,11 @@ internal fun folderCatalogTabLabel(
     genre: String?,
     showCatalogType: Boolean,
     folderTitle: String? = null,
+    isOwnFolder: Boolean = false,
     withType: (name: String, type: String) -> String,
 ): String {
     // Inside "Netflix" the tabs only have to say films or series.
-    if (genre != null && genre == folderTitle && typeLabel.isNotBlank()) return typeLabel
+    if (genre != null && (genre == folderTitle || isOwnFolder) && typeLabel.isNotBlank()) return typeLabel
     val name = if (genre != null) "$catalogName · $genre" else catalogName
     return if (showCatalogType && typeLabel.isNotBlank()) withType(name, typeLabel) else name
 }

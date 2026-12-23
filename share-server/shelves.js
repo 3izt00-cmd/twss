@@ -1,9 +1,6 @@
 // The ready folders beyond the platforms and the people: what each one is called, which films it
 // holds and whose poster stands on it. Change them here; the apps read them again on opening.
 
-/** Off until their pictures are agreed on: collections.json?all=1 and look.html show them anyway. */
-export const ARE_SHOWN = false;
-
 const row = (key, ar, en, more = {}) => ({ key, ar, en, ...more });
 const years = (from, to) => ({ from: `${from}-01-01`, to: `${to}-12-31` });
 
@@ -78,21 +75,24 @@ export const WINNERS = [
   ["On the Waterfront", 1954], ["From Here to Eternity", 1953], ["The Greatest Show on Earth", 1952], ["An American in Paris", 1951], ["All About Eve", 1950],
 ];
 
-/** tops open on whole lists of their own; the others all share one list that is told which folder it is for. */
+/**
+ * One tile each on the home page; inside it stand its own folders. tops open on whole lists of their own,
+ * the others all share one list that is told which folder it is for.
+ */
 export const SHELVES = {
-  tops: { ar: "توب 250 والجوائز", en: "Top 250 and awards", rows: [
+  tops: { ar: "توب 250 والجوائز", en: "Top 250 and awards", poster: ["The Shawshank Redemption", 1994], rows: [
     row("imdb", "توب 250 فيلم IMDb", "IMDb top 250 films", { lists: [["movie", "imdb"]], poster: ["The Shawshank Redemption", 1994] }),
     row("imdb-series", "توب 250 مسلسل IMDb", "IMDb top 250 series", { lists: [["series", "imdb"]], show: ["Breaking Bad", 2008] }),
     row("letterboxd", "توب 250 ليتربوكسد", "Letterboxd top 250", { lists: [["movie", "letterboxd"]], poster: ["Harakiri", 1962] }),
     row("oscars", "أوسكار أفضل فيلم", "Best Picture winners", { lists: [["movie", "oscars"]], poster: ["Oppenheimer", 2023] }),
   ] },
-  eras: { ar: "أعمال كل حقبة", en: "Every era", rows: eras },
-  years: { ar: "أعمال كل سنة", en: "Every year", get rows() { return byYear(); } },
-  kinds: { ar: "الأنواع", en: "Genres", rows: kinds },
-  sagas: { ar: "السلاسل", en: "Sagas", rows: sagas },
-  world: { ar: "من كل بلد", en: "Around the world", rows: world },
+  eras: { ar: "أعمال كل حقبة", en: "Every era", poster: ["Casablanca", 1942], rows: eras },
+  years: { ar: "أعمال كل سنة", en: "Every year", poster: ["2001: A Space Odyssey", 1968], get rows() { return byYear(); } },
+  kinds: { ar: "الأنواع", en: "Genres", poster: ["Pulp Fiction", 1994], rows: kinds },
+  sagas: { ar: "السلاسل", en: "Sagas", poster: ["The Lord of the Rings: The Fellowship of the Ring", 2001], rows: sagas },
+  world: { ar: "من كل بلد", en: "Around the world", poster: ["Parasite", 2019], rows: world },
 };
-export const shelfRow = (group, key) => SHELVES[group]?.rows.find((it) => it.key === key);
+export const shelfRow = (group, key) => (key === "" ? SHELVES[group] : SHELVES[group]?.rows.find((it) => it.key === key));
 
 /** What TMDB's discover is asked for a folder: the best known first, leaving out what people did not like. */
 export function askedOf(group, it, type) {

@@ -201,6 +201,8 @@ data class CollectionFolder(
     val heroBackdropUrl: String? = null,
     val heroVideoUrl: String? = null,
     val titleLogoUrl: String? = null,
+    /** Folders inside this one, one level deep: a tile that opens on more tiles. */
+    val folders: List<CollectionFolder> = emptyList(),
 ) {
     val posterShape: PosterShape
         get() = when (tileShape.lowercase()) {
@@ -271,3 +273,7 @@ data class ValidationResult(
     val collectionCount: Int = 0,
     val folderCount: Int = 0,
 )
+
+/** A folder of this collection, or one that stands inside another. */
+internal fun Collection.folderById(id: String): CollectionFolder? =
+    folders.firstNotNullOfOrNull { folder -> folder.takeIf { it.id == id } ?: folder.folders.firstOrNull { it.id == id } }

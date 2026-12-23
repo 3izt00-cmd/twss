@@ -289,6 +289,35 @@ object HomeCatalogSettingsRepository {
         move(key = key, direction = 1)
     }
 
+    /**
+     * One place up or down, whatever the row is: with a remote there is no dragging. The order becomes the
+     * person's own, and a collection that was kept at the top comes loose.
+     */
+    fun step(item: HomeCatalogSettingsItem, direction: Int) {
+        ensureLoaded()
+        val order = effectiveOrderedKeys().toMutableList()
+        val from = order.indexOf(item.key)
+        val to = from + direction
+        if (from == -1 || to !in order.indices) return
+        val isBelowPinned = order[to] in pinnedCollectionKeys() && !item.isPinnedToTop
+        if (isBelowPinned) return
+        if (item.isPinnedToTop) {
+            collectionDefinitions = collectionDefinitions.map { if (it.key == item.key) it.copy(isPinnedToTop = false) else it }
+        }
+        order.add(to, order.removeAt(from))
+        followAddonsOrder = false
+        preferences = preferences.toMutableMap().apply {
+            order.forEachIndexed { index, key -> get(key)?.let { put(key, it.copy(order = index)) } }
+        }
+        publish()
+        persist()
+        if (item.isPinnedToTop) {
+            item.collectionId?.let(CollectionRepository::getCollection)?.let { CollectionRepository.updateCollection(it.copy(pinToTop = false)) }
+        }
+        HomeRepository.applyCurrentSettings()
+        HomeCatalogSettingsSyncService.triggerPush()
+    }
+
     fun moveByIndex(fromIndex: Int, toIndex: Int) {
         ensureLoaded()
         moveInEffectiveOrder(effectiveOrderedKeys(), fromIndex, toIndex)
