@@ -408,7 +408,7 @@ async function ownAddon(env, url, [language, resource, type, ...rest]) {
   // Older apps cannot open a folder that holds folders.
   const isWhole = Number(url.searchParams.get("v")) >= 2;
   if (resource === "collections.json") return json(ownFolders(`${url.origin}/addon/${language}`, language, isWhole), 200, "public, max-age=3600");
-  if (resource === "look.html") return url.searchParams.has("all") ? choices(env, language, type) : folderLook(`${url.origin}/addon/${language}`, language, type);
+  if (resource === "look.html") return url.searchParams.has("all") || url.searchParams.has("count") ? choices(env, language, type, url.searchParams.has("count")) : folderLook(`${url.origin}/addon/${language}`, language, type);
   if (resource === "poster") return shelfPoster(env, type, decodeURIComponent(rest[0] || ""));
   if (resource === "face") return face(env, type, rest[0]);
   if (!LISTS[type] || !rest.length || !rest.at(-1).endsWith(".json")) throw new Refusal(404);
@@ -498,9 +498,9 @@ async function shelfPoster(env, group, key) {
   if (!shelfRow(group, key)) throw new Refusal(404);
   const flag = group === "world" && FLAGS[key || group];
   if (flag) return new Response(Uint8Array.from(atob(flag), (it) => it.charCodeAt(0)), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=604800" } });
-  const { scene } = shelfRow(group, key);
+  const { scene, poster } = shelfRow(group, key);
   if (scene) return new Response(null, { status: 302, headers: { Location: picture(scene, "w500"), "Cache-Control": "public, max-age=86400" } });
-  const answer = await shelved(env, ["scene", group, key], 24 * (group === "years" ? 2 : 14));
+  const answer = await shelved(env, ["scene", group, key, ...(poster || [])], 24 * (group === "years" ? 2 : 14));
   const { picture: path } = answer.ok ? await answer.json() : {};
   if (!path) throw new Refusal(404);
   return new Response(null, { status: 302, headers: { Location: picture(path, "w500"), "Cache-Control": "public, max-age=86400" } });
@@ -553,9 +553,17 @@ async function byName(env, language, titles) {
   return found.filter(Boolean);
 }
 
-/** Every picture a folder could wear, with its address, to choose from. */
-async function choices(env, language, group) {
+/** Every picture a folder could wear, with its address, to choose from; or what each folder opens on. */
+async function choices(env, language, group, isCounted) {
   if (!SHELVES[group] && group !== "wide") throw new Refusal(404);
+  if (isCounted) {
+    const all = await Promise.all(SHELVES[group].rows.slice(0, 24).map(async (it) => {
+      const type = it.lists?.[0][0] || "movie";
+      const answer = await shelved(env, ["catalog", language, type, it.lists?.[0][1] || group, "1", it.lists ? "" : it.key], 24);
+      return `${it.key}: ${answer.ok ? await answer.json().then(({ metas }) => `${metas.length} | ${metas.slice(0, 6).map((one) => one.name).join(", ")}`) : answer.status}`;
+    }));
+    return new Response(all.join("\n"), { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  }
   const keys = group === "wide" ? Object.keys(PLATFORMS) : ["", ...SHELVES[group].rows.map((it) => it.key)].slice(0, 45);
   const found = await Promise.all(keys.map(async (key) => {
     const answer = await shelved(env, group === "wide" ? ["words", key] : ["arts", group, key], 1);
