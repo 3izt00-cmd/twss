@@ -31,6 +31,8 @@ import com.nuvio.app.core.ui.landscapePosterWidth
 import com.nuvio.app.core.ui.nuvioCardDepth
 import com.nuvio.app.core.ui.posterCardClickable
 import com.nuvio.app.core.ui.rememberPosterCardStyleUiState
+import com.nuvio.app.core.ui.cardPicture
+import com.nuvio.app.core.ui.LocalIsTelevision
 import com.nuvio.app.features.collection.Collection
 import com.nuvio.app.features.collection.CollectionFolder
 import com.nuvio.app.features.home.PosterShape
@@ -137,7 +139,7 @@ private fun CollectionFolderCard(
                 containerColor = MaterialTheme.colorScheme.surface,
             ),
             elevation = CardDefaults.cardElevation(
-                defaultElevation = 2.dp,
+                defaultElevation = 0.dp,
             ),
         ) {
             Box(
@@ -147,7 +149,7 @@ private fun CollectionFolderCard(
                 when {
                     !imageUrl.isNullOrBlank() -> {
                         CollectionCardRemoteImage(
-                            imageUrl = imageUrl,
+                            imageUrl = cardPicture(imageUrl, LocalIsTelevision.current) ?: imageUrl,
                             contentDescription = folder.title,
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop,

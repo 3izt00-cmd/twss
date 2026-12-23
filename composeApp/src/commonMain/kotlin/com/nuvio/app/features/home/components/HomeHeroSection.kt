@@ -180,7 +180,8 @@ fun HomeHeroSection(
         // The neighbours stay ready beside the current page. How far each one has moved is read
         // while drawing, so a swipe moves layers without rebuilding the page on every frame.
         val layers = remember(currentPage, items.size) {
-            listOf(currentPage - 1, currentPage + 1, currentPage)
+            // Nothing is swiped on a television, so only the next one waits there.
+            (if (isTelevision) listOf(currentPage + 1, currentPage) else listOf(currentPage - 1, currentPage + 1, currentPage))
                 .filter { it in 0 until pagerState.pageCount }
                 .map { page -> HeroPageLayer(page = page, itemIndex = page % items.size) }
         }
