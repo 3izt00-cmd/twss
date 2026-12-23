@@ -19,12 +19,12 @@ for i in 1 2 3 4; do key $D; done; shot profile-create
 key $OK; sleep 8; shot profile-after; key $OK; sleep 14; shot entered
 adb shell am start -a android.intent.action.VIEW -d "stremio://v3-cinemeta.strem.io/manifest.json" "$pkg"; sleep 10; shot addon
 key $OK; sleep 8; shot addon-2
-adb shell am force-stop "$pkg"; open_app; sleep 18; shot reopened; key $OK; sleep 18; shot home
+arabic() { adb root >/dev/null; sleep 4; adb shell "setprop persist.sys.locale ar-SA; settings put system system_locales ar-SA; stop; start"; sleep 45; adb wait-for-device; sleep 10; }
+adb shell am force-stop "$pkg"; open_app; sleep 18; key $OK; sleep 16; shot home
 key $D; shot home-down; key $D $D; shot home-row; key $OK; sleep 12; shot title
-key $D $D; shot title-down; key $D $D $D; shot title-more; key $BACK; sleep 3
-key $U $U $U $U $U $U; shot menu; key $L $L $L; shot menu-left; key $OK; sleep 6; shot settings
-key $D $D; shot settings-down; key $OK; sleep 4; shot settings-page; key $BACK; sleep 2
-adb shell wm size 1080x2340; adb shell wm density 440; sleep 2
-adb shell am force-stop "$pkg"; open_app; sleep 18; key $OK; sleep 16; shot phone-home
-adb shell input swipe 540 1700 540 900 400; sleep 3; shot phone-scrolled
+key $D; shot title-down; key $U $U; shot title-up; key $U; shot title-back; key $D; shot title-back-down; key $D $D $D; shot title-more; key $BACK; sleep 3
+key $U $U $U $U $U $U; shot menu; key $D $D; shot menu-down; key $U $U $U $U; key $R $R $R $OK; sleep 6; shot settings
+key $D; shot settings-down; key $D $OK; sleep 4; shot settings-page; key $BACK; sleep 2
+arabic; open_app; sleep 25; key $OK; sleep 16; shot ar-home; key $D $D $D $OK; sleep 12; shot ar-title
+key $BACK; sleep 2; key $U $U $U $U $U $U; key $L $L $OK; sleep 6; shot ar-library; key $L $OK; sleep 5; shot ar-settings
 adb logcat -d | grep -E "FATAL|AndroidRuntime|ANR in" | head -40
