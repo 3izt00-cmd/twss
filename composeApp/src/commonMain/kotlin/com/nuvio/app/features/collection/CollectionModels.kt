@@ -203,6 +203,10 @@ data class CollectionFolder(
     val titleLogoUrl: String? = null,
     /** Folders inside this one, one level deep: a tile that opens on more tiles. */
     val folders: List<CollectionFolder> = emptyList(),
+    /** #RRGGBB: the edge of a tile that has a [note], and the ground under a logo on one that has none. */
+    val tint: String? = null,
+    /** With it, even empty, the name is written on the picture and this line under the name. */
+    val note: String? = null,
 ) {
     val posterShape: PosterShape
         get() = when (tileShape.lowercase()) {

@@ -1,5 +1,18 @@
 package com.nuvio.app.features.home.components
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalDensity
+import com.nuvio.app.core.ui.parseHexColor
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -128,6 +141,10 @@ internal fun CollectionFolderCard(
     ) {
         val shapeCorner = RoundedCornerShape(posterCardStyle.cornerRadiusDp.dp)
         val imageUrl = collectionFolderCardImageUrl(folder)
+        val tint = remember(folder.tint) { folder.tint?.let(::parseHexColor)?.let { Color(0xFF000000 or it.toLong()) } }
+        val isScene = folder.note != null
+        // A name on its own colour: only the wide drawings are made without a ground.
+        val isWordmark = !isScene && tint != null && "/cover/wide/" in imageUrl.orEmpty()
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -138,8 +155,9 @@ internal fun CollectionFolderCard(
                 ),
             shape = shapeCorner,
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface,
+                containerColor = if (isWordmark) tint ?: Color.Black else MaterialTheme.colorScheme.surface,
             ),
+            border = if (isScene) BorderStroke(1.5.dp, tint ?: MaterialTheme.colorScheme.primary) else null,
             elevation = CardDefaults.cardElevation(
                 defaultElevation = 0.dp,
             ),
@@ -153,8 +171,8 @@ internal fun CollectionFolderCard(
                         CollectionCardRemoteImage(
                             imageUrl = cardPicture(imageUrl, LocalIsTelevision.current) ?: imageUrl,
                             contentDescription = folder.title,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop,
+                            modifier = if (isWordmark) Modifier.fillMaxSize(0.66f) else Modifier.fillMaxSize(),
+                            contentScale = if (isWordmark) ContentScale.Fit else ContentScale.Crop,
                             animateIfPossible = animateGifs &&
                                 isAnimatedCollectionFolderImage(folder, imageUrl) &&
                                 LocalScreenActive.current,
@@ -176,6 +194,8 @@ internal fun CollectionFolderCard(
                     }
                 }
 
+                folder.note?.let { SceneName(folder.title, it, tint ?: MaterialTheme.colorScheme.primary) }
+
                 if (onClick != null) {
                     Box(
                         modifier = Modifier
@@ -186,7 +206,7 @@ internal fun CollectionFolderCard(
             }
         }
 
-        if (!folder.hideTitle) {
+        if (!folder.hideTitle && !isScene) {
             Text(
                 text = folder.title,
                 style = MaterialTheme.typography.bodyMedium,
@@ -197,6 +217,51 @@ internal fun CollectionFolderCard(
         }
     }
 }
+
+/** The folder's name over the foot of its scene, with a line of its colour beside it. */
+@Composable
+private fun SceneName(title: String, note: String, tint: Color) {
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(sceneShade),
+        contentAlignment = Alignment.BottomStart,
+    ) {
+        // The letters follow the tile, whose size is the person's choice.
+        val unit = maxWidth.value / 100f
+        val isWide = maxWidth > maxHeight
+        val density = LocalDensity.current
+        val size = with(density) { (unit * if (isWide) 8f else 12.5f).dp.toSp() }
+        val small = with(density) { (unit * if (isWide) 5f else 7.4f).dp.toSp() }
+        Row(
+            modifier = Modifier.padding(horizontal = (unit * 7).dp, vertical = (unit * 8).dp).height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy((unit * 5).dp),
+        ) {
+            Box(Modifier.width(2.5.dp).fillMaxHeight().background(tint, RoundedCornerShape(2.dp)))
+            Column {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = size, lineHeight = size * 1.2f),
+                    color = Color.White,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (note.isNotEmpty()) {
+                    Text(
+                        text = note,
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = small, lineHeight = small * 1.35f),
+                        // Lighter than the edge, so that it can be read over a dark scene.
+                        color = lerp(tint, Color.White, 0.35f),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+    }
+}
+
+private val sceneShade = Brush.verticalGradient(0.42f to Color.Transparent, 0.8f to Color(0xD9000000), 1f to Color(0xF2000000))
 
 private fun collectionFolderCardImageUrl(folder: CollectionFolder): String? {
     return if (folder.mobileFocusGifEnabled) {
