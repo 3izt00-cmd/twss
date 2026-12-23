@@ -12,8 +12,10 @@ import androidx.compose.foundation.gestures.BringIntoViewSpec
 internal class TelevisionScroll(private val screenHeightPx: Int) : BringIntoViewSpec {
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
         // Rows of cards are wider than the screen is tall; they keep the system's steady place.
-        if (containerSize > screenHeightPx || size >= containerSize * (BOTTOM - TOP)) {
-            return offset - containerSize * PLACE
+        if (containerSize > screenHeightPx) return offset - containerSize * PLACE
+        // Something nearly as tall as the screen starts at its top.
+        if (size >= containerSize * (BOTTOM - TOP)) {
+            return offset - minOf(containerSize * TOP, (containerSize - size).coerceAtLeast(0f))
         }
         return when {
             offset < containerSize * TOP -> offset - minOf(containerSize * PLACE_FROM_ABOVE, containerSize * BOTTOM - size)

@@ -1275,7 +1275,7 @@ fun MetaDetailsScreen(
                                 ) {
                                     item(key = "detail-hero") {
                                         if (useTabletLayout) {
-                                          Box(modifier = Modifier.showsWholeHeader(listState) { heroHeightPx.intValue }) {
+                                          Box(modifier = Modifier.showsWholeHeader()) {
                                             TabletDetailHero(
                                                 meta = meta,
                                                 showOverview = isSectionEnabled(MetaScreenSectionKey.OVERVIEW),
