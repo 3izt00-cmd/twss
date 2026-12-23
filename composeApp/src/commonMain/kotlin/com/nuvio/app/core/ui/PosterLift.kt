@@ -18,16 +18,22 @@ import androidx.compose.ui.graphics.GraphicsContext
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalGraphicsContext
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.toSize
 
 internal val LocalPosterClickAnchor = staticCompositionLocalOf<((PosterZoomAnchor) -> Unit)?> { null }
 
 internal class PosterLiftSource(private val graphicsContext: GraphicsContext) : RememberObserver {
     val layer = graphicsContext.createGraphicsLayer()
-    var bounds: Rect? = null
+    var place: LayoutCoordinates? = null
+
+    /** Worked out when the card is pressed rather than on every frame that moves it. */
+    val bounds: Rect?
+        get() = place?.takeIf { it.isAttached }?.let { Rect(it.positionInRoot(), it.size.toSize()) }
     var isLifted by mutableStateOf(false)
         private set
     private var rememberCount = 0
@@ -72,6 +78,17 @@ internal fun Modifier.posterCardClickable(
     zoomImageUrl: String? = null,
     zoomCornerRadius: Dp = NuvioTokens.Radius.poster,
 ): Modifier {
+    if (LocalIsTelevision.current) {
+        // A layer of its own for every card, kept up to date on every frame of a scroll, is what a
+        // television can least afford; there the title opens without its poster flying to it.
+        if (onClick == null && onLongClick == null) return this
+        return combinedClickable(
+            interactionSource = null,
+            indication = LocalIndication.current,
+            onClick = { onClick?.invoke() },
+            onLongClick = onLongClick,
+        )
+    }
     val graphicsContext = LocalGraphicsContext.current
     val source = remember(graphicsContext, zoomImageUrl) { PosterLiftSource(graphicsContext) }
     val onPosterClickAnchor = LocalPosterClickAnchor.current
@@ -81,13 +98,7 @@ internal fun Modifier.posterCardClickable(
             if (!source.isLifted) drawLayer(source.layer)
         }
         .onGloballyPositioned { coordinates ->
-            val position = coordinates.positionInRoot()
-            source.bounds = Rect(
-                left = position.x,
-                top = position.y,
-                right = position.x + coordinates.size.width,
-                bottom = position.y + coordinates.size.height,
-            )
+            source.place = coordinates
         }
         .then(this)
     if (onClick == null && onLongClick == null) return posterModifier

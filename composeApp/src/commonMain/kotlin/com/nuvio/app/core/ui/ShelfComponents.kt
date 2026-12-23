@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.lazy.LazyListPrefetchStrategy
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.gestures.stopScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -70,7 +72,7 @@ fun <T> NuvioShelfSection(
     viewAllPillSize: NuvioViewAllPillSize = NuvioViewAllPillSize.Default,
     key: ((T) -> Any)? = null,
     animatePlacement: Boolean = false,
-    state: LazyListState = rememberLazyListState(),
+    state: LazyListState = rememberShelfState(),
     itemContent: @Composable (T) -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
@@ -117,6 +119,24 @@ fun <T> NuvioShelfSection(
             }
         }
     }
+}
+
+/** A television shows ten cards in a row: they are made while nothing moves, not all at once as the row comes in. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun rememberShelfState(): LazyListState =
+    if (LocalIsTelevision.current) {
+        val strategy = remember { LazyListPrefetchStrategy(nestedPrefetchItemCount = 10) }
+        rememberLazyListState(prefetchStrategy = strategy)
+    } else {
+        rememberLazyListState()
+    }
+
+/** TMDB's picture in a size that fits a card: the full one takes longer to fetch and to unpack, and looks the same. */
+internal fun cardPicture(url: String?, isTelevision: Boolean): String? = when {
+    url == null || !url.startsWith("https://image.tmdb.org/t/p/") -> url
+    isTelevision -> url.replace("/t/p/w500/", "/t/p/w342/").replace("/t/p/w1280/", "/t/p/w500/").replace("/t/p/original/", "/t/p/w500/")
+    else -> url.replace("/t/p/w1280/", "/t/p/w780/").replace("/t/p/original/", "/t/p/w780/")
 }
 
 @Composable
@@ -170,16 +190,18 @@ fun NuvioPosterCard(
             if (imageUrl != null) {
                 val platformContext = coil3.compose.LocalPlatformContext.current
                 val hasFallback = !fallbackImageUrl.isNullOrBlank() && fallbackImageUrl != imageUrl
+                val isTelevision = LocalIsTelevision.current
                 val imageModel = remember(imageUrl, fallbackImageUrl, platformContext) {
+                    val picture = cardPicture(imageUrl, isTelevision)
                     if (hasFallback) {
                         coil3.request.ImageRequest.Builder(platformContext)
-                            .data(imageUrl)
+                            .data(picture)
                             .memoryCacheKeyExtras(
                                 mapOf(com.nuvio.app.core.poster.CustomPosterFallbackInterceptor.FALLBACK_URL_KEY to fallbackImageUrl!!)
                             )
                             .build()
                     } else {
-                        imageUrl
+                        picture
                     }
                 }
                 AsyncImage(
