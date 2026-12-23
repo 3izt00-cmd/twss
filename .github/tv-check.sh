@@ -6,6 +6,7 @@ words() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell ca
 gone() { [ "$(timeout 10 adb get-state 2>/dev/null | tr -d "\r")" = device ] && return; echo "GONE before $1"; tail -60 log.txt | cut -c1-240; free -m; dmesg 2>/dev/null | tail -5; sudo dmesg | grep -iE "oom|kill|segfault" | tail -5; exit 0; }
 shot() { gone "$1"; adb exec-out screencap -p > s.png; convert s.png -resize 640x -quality 55 s.jpg; echo "PIC $1 $(base64 -w0 s.jpg)"; echo "WORDS $1 $(words)"; }
 key() { for k in "$@"; do adb shell input keyevent "$k"; sleep 0.8; done; }
+tap() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; local b; b=$(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep -E "(text|content-desc)=\"$1\"" | tail -1 | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr -c '0-9\n' ' '); set -- "$1" $b; [ $# -ge 5 ] && adb shell input tap $((($2+$4)/2)) $((($3+$5)/2)) || echo "NOTAP $1"; }
 U=19 D=20 L=21 R=22 OK=23 BACK=4
 adb install -r apk/*.apk
 pkg="$(adb shell pm list packages | tr -d '\r' | sed 's/package://' | grep -m1 -E "$APP")"; echo "APP $pkg"
@@ -25,8 +26,9 @@ arabic() { adb root >/dev/null; sleep 4; adb shell "setprop persist.sys.locale a
 adb shell am force-stop "$pkg"; open_app; sleep 18; key $OK; sleep 16; shot home
 key $D; shot home-down; key $D $D; shot home-row; key $OK; sleep 12; shot title
 key $D; shot title-down; key $U $U $U; shot title-back; key $D; shot title-back-down; key $D $D $D; shot title-more; key $BACK; sleep 3
-key $U $U $U $U $U $U; shot menu; key $D $D; shot menu-down; key $U $U $U $U; key $R $R $R $OK; sleep 6; key $D $L $U $U $U $OK; sleep 3; shot settings
-key $D; shot settings-down; key $D $OK; sleep 4; shot settings-page; key $BACK; sleep 2
+key $U $U $U $U $U $U; shot menu; key $D $D; shot menu-down; key $U $U $U $U $U; key $R $R $R $OK; sleep 6; shot me
+tap Settings; sleep 3; shot settings; tap Look; sleep 2; tap Appearance; sleep 3; shot look; key $D $D $D $D $D $D; shot look-down
+tap Font; sleep 3; shot font; key $D $D; shot font-down; tap Cairo; sleep 2; shot font-cairo; key $BACK; sleep 2; shot look-cairo; key $BACK $BACK; sleep 2; shot after-cairo
 adb shell wm size 1080x2340; adb shell wm density 440; sleep 2
 adb shell am force-stop "$pkg"; open_app; sleep 18; key $OK; sleep 14; shot phone-home
 adb shell input tap 860 2150; sleep 6; shot phone-me; adb shell wm size reset; adb shell wm density reset; sleep 2
