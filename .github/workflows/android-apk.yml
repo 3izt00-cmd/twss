@@ -135,7 +135,7 @@ jobs:
   tv-check:
     needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 18
     continue-on-error: true
     steps:
       - uses: actions/checkout@v6
@@ -155,6 +155,8 @@ jobs:
           api-level: 34
           target: android-tv
           arch: x86
+          ram-size: 3072M
+          cores: 3
           profile: tv_1080p
           disable-animations: false
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -prop persist.sys.locale=ar-SA

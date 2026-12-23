@@ -24,8 +24,8 @@ key $OK; sleep 8; shot addon-2
 arabic() { adb root >/dev/null; sleep 4; adb shell "setprop persist.sys.locale ar-SA; settings put system system_locales ar-SA; stop; start"; sleep 45; adb wait-for-device; sleep 10; }
 adb shell am force-stop "$pkg"; open_app; sleep 18; key $OK; sleep 16; shot home
 key $D; shot home-down; key $D $D; shot home-row; key $OK; sleep 12; shot title
-key $D; shot title-down; key $U $U; shot title-up; key $U; shot title-back; key $D; shot title-back-down; key $D $D $D; shot title-more; key $BACK; sleep 3
-key $U $U $U $U $U $U; shot menu; key $D $D; shot menu-down; key $U $U $U $U; key $R $R $R $OK; sleep 6; shot settings
+key $D; shot title-down; key $OK; sleep 4; shot review; key $D; shot review-down; key $BACK; sleep 3; key $U $U $U; shot title-back; key $D; shot title-back-down; key $D $D $D; shot title-more; key $BACK; sleep 3
+key $U $U $U $U $U $U; shot menu; key $D $D; shot menu-down; key $U $U $U $U; key $R $R $R $OK; sleep 6; key $D $L $U $U $U $OK; sleep 3; shot settings
 key $D; shot settings-down; key $D $OK; sleep 4; shot settings-page; key $BACK; sleep 2
 adb shell wm size 1080x2340; adb shell wm density 440; sleep 2
 adb shell am force-stop "$pkg"; open_app; sleep 18; key $OK; sleep 14; shot phone-home
