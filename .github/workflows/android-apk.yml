@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [android]
-    paths-ignore: ['.github/tv-build', '.github/tv-release', '.github/workflows/tv-release.yml', '.github/workflows/tv-apk.yml', '.github/workflows/android-apk.yml', '.github/tv-check.sh', '.github/tv-walk', '.github/workflows/tv-walk.yml', 'share-server/**', '.github/phone-walk', '.github/phone-walk.sh', '.github/workflows/phone-walk.yml', '.github/workflows/server.yml', '.github/addon-check.sh']
+    paths-ignore: ['.github/tv-build', '.github/tv-release', '.github/workflows/tv-release.yml', '.github/workflows/tv-apk.yml', '.github/workflows/android-apk.yml', '.github/tv-check.sh', '.github/tv-walk', '.github/workflows/tv-walk.yml', 'share-server/**', '.github/signing-key.sh', '.github/workflows/signing-check.yml', '.github/phone-walk', '.github/phone-walk.sh', '.github/workflows/phone-walk.yml', '.github/workflows/server.yml', '.github/addon-check.sh']
 
 permissions:
   contents: read
@@ -84,8 +84,9 @@ jobs:
       - name: Prepare the signing key
         run: |
           if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
-            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > twss.keystore
-            pass="$KEYSTORE_PASSWORD"
+            ./.github/signing-key.sh twss.keystore "$RUNNER_TEMP/pass"
+            pass="$(cat "$RUNNER_TEMP/pass")"
+            echo "::add-mask::$pass"
           else
             pass="$(openssl rand -hex 16)"
             echo "::add-mask::$pass"

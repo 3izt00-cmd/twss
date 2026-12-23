@@ -1,0 +1,21 @@
+name: Signing key check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [android]
+    paths: ['.github/signing-key.sh', '.github/workflows/signing-check.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Try the key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.TWSS_ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.TWSS_ANDROID_KEYSTORE_PASSWORD }}
+        run: ./.github/signing-key.sh "$RUNNER_TEMP/key" "$RUNNER_TEMP/pass"
