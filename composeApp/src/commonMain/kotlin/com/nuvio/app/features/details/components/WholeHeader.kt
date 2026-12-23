@@ -1,23 +1,27 @@
 package com.nuvio.app.features.details.components
 
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
-import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.relocation.BringIntoViewModifierNode
+import androidx.compose.ui.relocation.bringIntoView
 import com.nuvio.app.core.ui.LocalIsTelevision
 
 /** On a television the header shows whole, its title included, while the remote is on one of its buttons. */
-internal fun Modifier.showsWholeHeader(listState: LazyListState, headerHeightPx: () -> Int): Modifier = composed {
-    if (!LocalIsTelevision.current) return@composed Modifier
-    var isFocused by remember { mutableStateOf(false) }
-    val height = headerHeightPx()
-    LaunchedEffect(isFocused, height) {
-        if (isFocused && height <= listState.layoutInfo.viewportSize.height) listState.animateScrollToItem(0)
+@Composable
+internal fun Modifier.showsWholeHeader(): Modifier =
+    if (LocalIsTelevision.current) then(WholeHeaderElement) else this
+
+private data object WholeHeaderElement : ModifierNodeElement<WholeHeaderNode>() {
+    override fun create() = WholeHeaderNode()
+    override fun update(node: WholeHeaderNode) = Unit
+}
+
+/** A button asking to be seen asks for all of the header instead. */
+private class WholeHeaderNode : Modifier.Node(), BringIntoViewModifierNode {
+    override suspend fun bringIntoView(childCoordinates: LayoutCoordinates, boundsProvider: () -> Rect?) {
+        if (isAttached) bringIntoView()
     }
-    Modifier.onFocusChanged { isFocused = it.hasFocus }
 }
