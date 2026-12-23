@@ -1,7 +1,7 @@
 name: Publish TV APK
 
 # Puts a finished TV build where the Downloader app can fetch it.
-# .github/tv-release names the "Build TV APK" run to take it from.
+# .github/tv-release names the "Build APK" run to take it from.
 on:
   push:
     branches: [android]
@@ -45,7 +45,7 @@ jobs:
 
       - uses: actions/download-artifact@v6
         with:
-          name: TWSS-TV
+          name: TWSS-apk-older-phones
           path: out
           run-id: ${{ env.RUN }}
           github-token: ${{ github.token }}
@@ -54,9 +54,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mv out/TWSS-TV.apk out/twss.apk
-          source="$(head -1 .github/tv-build)"
+          mv out/TWSS-older-phones.apk out/twss.apk
           gh release view tv >/dev/null 2>&1 || gh release create tv --target "$GITHUB_SHA" --title "TWSS TV" --notes "TWSS"
-          gh release edit tv --notes "That's What She Said for Android TV and Google TV. No addons included. Based on NuvioTV (GPL-3.0); source: https://github.com/3izt00-cmd/NuvioTV/tree/$source"
+          gh release edit tv --notes "That's What She Said for Android TV and Google TV. No addons included. Based on Nuvio (GPL-3.0); source: https://github.com/3izt00-cmd/twss/tree/$GITHUB_SHA"
           gh release upload tv out/twss.apk --clobber
           echo "::notice::published"
