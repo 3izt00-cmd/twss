@@ -18,7 +18,7 @@ import org.jetbrains.compose.resources.stringResource
 /** The people behind this app, shown at the top of About. A part left empty is not shown. */
 internal object AppPeople {
     /** The designer's name as it should read on screen. */
-    const val DESIGNER_NAME = "@Toomuchinformatiiion"
+    const val DESIGNER_NAME = "Abdulaziz"
 
     /** The page the designer's row opens, starting with https:// */
     const val DESIGNER_LINK = "https://t.me/Toomuchinformatiiion"
