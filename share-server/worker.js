@@ -382,16 +382,16 @@ const PEOPLE = {
 };
 // name: where it is asked about, what TMDB calls it there, the network its own series are under.
 const PLATFORMS = {
-  "Netflix": { region: "SA", called: /^netflix$/i, network: "213", colour: "#7A1F24" },
-  "Prime Video": { region: "SA", called: /prime video$/i, network: "1024", colour: "#1F4E73" },
-  "Disney+": { region: "US", called: /^disney/i, network: "2739", colour: "#24336B" },
-  "HBO Max": { region: "US", called: /^(hbo )?max$/i, network: "49|3186", colour: "#46306E" },
-  "Apple TV+": { region: "SA", called: /^apple tv( ?plus| ?\+)?$/i, network: "2552", colour: "#3A3F47" },
+  "Netflix": { region: "SA", called: /^netflix$/i, network: "213", colour: "#7A1F24", word: "/Ai3sZtq7afD07waB615luFR4GRZ.png", ground: "#000000" },
+  "Prime Video": { region: "SA", called: /prime video$/i, network: "1024", colour: "#1F4E73", word: "/w7HfLNm9CWwRmAMU58udl2L7We7.png", ground: "#FFFFFF" },
+  "Disney+": { region: "US", called: /^disney/i, network: "2739", colour: "#24336B", word: "/PQxvkeK8cTtD7vjataBsNpjbJ5.png", ground: "#0C2348" },
+  "HBO Max": { region: "US", called: /^(hbo )?max$/i, network: "49|3186", colour: "#46306E", word: "/uSBq5DwYhoQImv7amsTcq0DRmKf.png", ground: "#000000", isWhitened: true },
+  "Apple TV+": { region: "SA", called: /^apple tv( ?plus| ?\+)?$/i, network: "2552", colour: "#3A3F47", word: "/4KAy34EHvRM25Ih8wb82AuGU7zJ.png", ground: "#151517", isWhitened: true },
   "Shahid": { region: "SA", called: /^shahid/i, network: "", colour: "#1E6B57" },
   "OSN+": { region: "SA", called: /^osn/i, network: "", colour: "#8A4A1F" },
   "STARZPLAY": { region: "SA", called: /^starz ?play/i, network: "", colour: "#5B2A4E" },
-  "Hulu": { region: "US", called: /^hulu$/i, network: "453", colour: "#1E6B3C" },
-  "Paramount+": { region: "US", called: /^paramount/i, network: "4330", colour: "#1D4F8F" },
+  "Hulu": { region: "US", called: /^hulu$/i, network: "453", colour: "#1E6B3C", word: "/pqUTCleNUiTLAVlelGxUgWn1ELh.png", ground: "#07140D" },
+  "Paramount+": { region: "US", called: /^paramount/i, network: "4330", colour: "#1D4F8F", word: "/fi83B1oztoS47xxcemFdPMhIzK.png", ground: "#0B4FD8", isWhitened: true },
 };
 const STYLES = ["colour", "dark", "light", "line"];
 const GENRES = {
@@ -401,7 +401,7 @@ const GENRES = {
 
 async function ownAddon(env, url, [language, resource, type, ...rest]) {
   if (language !== "ar" && language !== "en") throw new Refusal(404);
-  if (resource === "cover") return type === "logo" ? logo(env, rest[0]) : cover(type, rest[0]);
+  if (resource === "cover") return type === "logo" ? logo(env, rest[0]) : type === "wide" ? wideLogo(env, rest[0]) : cover(type, rest[0]);
   if (!env.TMDB_KEY) throw new Refusal(503);
   if (resource === "manifest.json") return json(ownManifest(language), 200, "public, max-age=3600");
   // Older apps cannot open a folder that holds folders.
@@ -461,16 +461,19 @@ function ownFolders(base, language, isWhole) {
     id: `twss-${group}-${index}`, title: name, coverImageUrl: picture, tileShape: shape, hideTitle: group === "platforms",
     sources: types.map((type) => source(type, group, name)),
   });
+  const dress = (it) => ({ tint: it.tint, note: it.note?.[at] || "" });
   const row = (group, title, folders) => ({ id: "twss-" + group, title, viewMode: "TABBED_GRID", showAllTab: false, pinToTop: group === "platforms" || group === "shelves", folders });
   const people = (group) => PEOPLE[group].map((name, index) => folder(group, name, index, `${base}/face/${group}/${index}`, "poster", ["movie"]));
   return [
-    row("platforms", ["المنصات", "Platforms"][at], Object.keys(PLATFORMS).map((name, index) => folder("platforms", name, index, `${base}/cover/logo/${index}.svg`, "square", ["movie", "series"]))),
+    row("platforms", ["المنصات", "Platforms"][at], Object.keys(PLATFORMS).map((name, index) => (isWhole
+      ? { ...folder("platforms", name, index, `${base}/cover/wide/${index}.png`, "landscape", ["movie", "series"]), tint: PLATFORMS[name].ground }
+      : folder("platforms", name, index, `${base}/cover/logo/${index}.svg`, "square", ["movie", "series"])))),
     row("directors", ["المخرجين", "Directors"][at], people("directors")),
     row("actors", ["الممثلين", "Actors"][at], people("actors")),
     ...(isWhole ? [row("shelves", ["الكولكشنات", "Collections"][at], Object.entries(SHELVES).map(([group, shelf]) => ({
-      ...folder("shelves", shelf[language], group, `${base}/poster/${group}`, "poster", []),
+      ...folder("shelves", shelf[language], group, `${base}/poster/${group}`, "poster", []), ...dress(shelf),
       folders: shelf.rows.map((it) => ({
-        ...folder(group, it[language], it.key, `${base}/poster/${group}/${encodeURIComponent(it.key)}`, "poster", []),
+        ...folder(group, it[language], it.key, `${base}/poster/${group}/${encodeURIComponent(it.key)}`, "poster", []), ...dress(it),
         sources: it.lists ? it.lists.map(([type, list]) => source(type, list)) : (it.films || group === "sagas" ? ["movie"] : ["movie", "series"]).map((type) => source(type, group, it.key)),
       })),
     })))] : []),
@@ -482,9 +485,11 @@ function folderLook(base, language, group) {
   const all = ownFolders(base, language, true);
   const inside = all.at(-1).folders.find((it) => it.id === "twss-shelves-" + group);
   const rows = inside ? [inside] : all;
-  const tile = (it) => `<div class="t"><img src="${it.coverImageUrl}" class="${it.tileShape}"><p>${it.hideTitle ? "" : it.title}</p></div>`;
+  const tile = (it) => it.note !== undefined
+    ? `<div class="t s" style="--c:${it.tint}"><img src="${it.coverImageUrl}"><p><b>${it.title}</b><i>${it.note}</i></p></div>`
+    : `<div class="t ${it.tint ? "w" : ""}" style="background:${it.tint || "none"}"><img src="${it.coverImageUrl}" class="${it.tileShape}"></div>`;
   return new Response(`<!DOCTYPE html><html lang="${language}" dir="${language === "ar" ? "rtl" : "ltr"}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>TWSS</title>
-<style>body{margin:0;padding:26px;background:#000;color:#f2f2f2;font:600 17px "Noto Sans Arabic","Noto Sans",system-ui,sans-serif}h2{font-size:24px;margin:6px 4px 14px}section{margin-bottom:26px}.r{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px}img{width:100%;border-radius:18px;background:#171717;object-fit:cover;display:block;aspect-ratio:.675}img.square{aspect-ratio:1}p{margin:9px 4px 0;font-size:15px}</style>
+<style>body{margin:0;padding:26px;background:#000;color:#f2f2f2;font:600 17px "Noto Sans Arabic","Noto Sans",system-ui,sans-serif}h2{font-size:24px;margin:6px 4px 14px}section{margin-bottom:26px}.r{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}img{width:100%;border-radius:18px;background:#171717;object-fit:cover;display:block;aspect-ratio:.675}img.square{aspect-ratio:1}img.landscape{aspect-ratio:1.77}.t{border-radius:18px;overflow:hidden}.w img{background:none;object-fit:contain;padding:13% 17%;box-sizing:border-box}.s{position:relative;border:2px solid var(--c)}.s img{border-radius:0}.s::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,#000000e6 88%,#000)}p{position:absolute;z-index:1;bottom:14px;margin:0;inset-inline:12px;padding-inline-start:9px;border-inline-start:3px solid var(--c)}p b{display:block;font-size:20px;line-height:1.25}p i{font-style:normal;font-size:12px;color:var(--c)}</style>
 ${rows.map((it) => `<section><h2>${it.title}</h2><div class="r">${it.folders.map(tile).join("")}</div></section>`).join("")}</html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
 
@@ -510,11 +515,11 @@ async function readArts(env, group, key) {
   let found, of = "movie";
   if (it.show) found = await findTitle(env, "tv", ...it.show);
   else if (it.poster) found = await findTitle(env, "movie", ...it.poster);
-  else if (group === "sagas") found = await tmdb(env, "/collection/" + (await findSaga(env, key)));
+  else if (group === "sagas" && key) found = await tmdb(env, "/collection/" + (await findSaga(env, key)));
   else found = (await tmdb(env, "/discover/movie", askedOf(group, it, "movie"))).results?.[0];
   if (!found?.poster_path) throw new Refusal(404);
   if (it.show) of = "tv";
-  if (group === "sagas" && key) of = "collection";
+  if (group === "sagas" && !it.poster) of = "collection";
   const { posters = [] } = await tmdb(env, `/${of}/${found.id}/images`, { include_image_language: "null" }).catch(() => ({}));
   const plain = posters.filter((one) => !one.iso_639_1).sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0)).map((one) => one.file_path);
   return { pictures: [...plain.slice(0, 8), found.poster_path] };
@@ -583,6 +588,13 @@ async function logo(env, file) {
   const found = env.TMDB_KEY ? await shelved(env, ["sign", name], 24 * 14).then((it) => (it.ok ? it.json() : null)).catch(() => null) : null;
   if (!found?.picture) return cover("colour", file);
   return new Response(null, { status: 302, headers: { Location: picture(found.picture, "original"), "Cache-Control": "public, max-age=86400" } });
+}
+
+/** The wide tile: the name as the platform writes it, for the app to stand on its colour; the rest wear their sign. */
+function wideLogo(env, file) {
+  const { word, isWhitened } = Object.values(PLATFORMS)[Number((file || "").replace(/\.png$/, ""))] || {};
+  if (!word) return logo(env, file);
+  return new Response(null, { status: 302, headers: { Location: picture(word, isWhitened ? "w500_filter(duotone,ffffff,ffffff)" : "w500"), "Cache-Control": "public, max-age=86400" } });
 }
 
 async function readLogo(env, name) {
