@@ -158,6 +158,27 @@ internal fun rememberRemoteTyping(): RemoteTyping {
 internal fun Modifier.touchOnly(): Modifier =
     if (LocalIsTelevision.current) focusProperties { canFocus = false } else this
 
+/** A page under a floating bar. The bar lies over the page, so "down" from it has to be told where to go. */
+@Composable
+internal fun Modifier.remotePage(page: FocusRequester): Modifier =
+    if (LocalIsTelevision.current) focusRequester(page).focusGroup() else this
+
+@Composable
+internal fun Modifier.remoteLeadsDownTo(page: FocusRequester): Modifier =
+    if (LocalIsTelevision.current) focusProperties { down = page } else this
+
+/** The remote starts on this when the page opens, rather than on the back button. */
+@Composable
+internal fun Modifier.remoteStartsHere(): Modifier {
+    if (!LocalIsTelevision.current) return this
+    val requester = remember { FocusRequester() }
+    LaunchedEffect(requester) {
+        delay(600)
+        runCatching { requester.requestFocus() }
+    }
+    return focusRequester(requester).focusGroup()
+}
+
 /** A panel that opens over the page takes the remote with it, and keeps it until it closes. */
 @Composable
 internal fun Modifier.takesRemote(): Modifier {

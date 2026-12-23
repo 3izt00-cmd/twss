@@ -1,5 +1,8 @@
 package com.nuvio.app.features.details.components
 
+import com.nuvio.app.core.ui.remoteStartsHere
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -40,8 +43,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -147,34 +148,35 @@ private fun BackdropArtwork(
     onHeroTrailerFinished: () -> Unit = {},
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val opacity = NuvioTokens.Opacity
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val trailerAlpha by animateFloatAsState(
         targetValue = if (heroTrailerReady) 1f else 0f,
         animationSpec = tween(durationMillis = NuvioTokens.Motion.sheetEnterMillis),
         label = "tablet_detail_hero_trailer_alpha",
     )
-    val gradientIntensity by animateFloatAsState(
-        targetValue = if (heroTrailerReady) 0.3f else 1f,
-        animationSpec = tween(durationMillis = NuvioTokens.Motion.sheetEnterMillis),
-        label = "tablet_detail_hero_gradient_intensity",
-    )
     val artworkModifier = Modifier
         .fillMaxSize()
 
-    Box(
+    // A header in the picture's own shape, sixteen by nine; it melts into the page towards the words.
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .then(
-                if (cinematic) {
-                    Modifier.featherArtwork {
-                        cinematicStartFade(size.width, gradientIntensity, isRtl)
-                    }
+            .then(if (cinematic) Modifier else Modifier.background(gradientColor)),
+    ) {
+        val pictureWidth = if (maxWidth > maxHeight) maxWidth * 0.62f else maxWidth
+      Box(
+        modifier = Modifier
+            .align(Alignment.TopEnd)
+            .width(pictureWidth)
+            .aspectRatio(16f / 9f)
+            .featherArtwork(
+                if (maxWidth > maxHeight) {
+                    { headerStartFade(size.width, isRtl) }
                 } else {
-                    Modifier.background(gradientColor)
+                    null
                 },
             ),
-    ) {
+      ) {
         val imageUrl = meta.shownBackground()
         if (imageUrl != null) {
             AsyncImage(
@@ -217,57 +219,21 @@ private fun BackdropArtwork(
                 onError = onHeroTrailerFinished,
             )
         }
-
-        if (!cinematic) Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .drawWithCache {
-                    val sideFade = Brush.horizontalGradient(
-                        colorStops = arrayOf(
-                            0.00f to gradientColor,
-                            0.12f to gradientColor.copy(alpha = 0.98f * gradientIntensity),
-                            0.34f to gradientColor.copy(alpha = opacity.overlayHeavy * gradientIntensity),
-                            0.62f to gradientColor.copy(alpha = opacity.overlayLight * gradientIntensity),
-                            0.86f to gradientColor.copy(alpha = opacity.subtle * gradientIntensity),
-                            1.00f to Color.Transparent,
-                        ),
-                        startX = if (isRtl) size.width else 0f,
-                        endX = if (isRtl) 0f else size.width,
-                    )
-                    val bottomSpread = Brush.radialGradient(
-                        colorStops = arrayOf(
-                            0.00f to gradientColor.copy(alpha = 0.12f * gradientIntensity),
-                            0.55f to gradientColor.copy(alpha = 0.12f * gradientIntensity),
-                            1.00f to Color.Transparent,
-                        ),
-                        center = Offset(if (isRtl) size.width else 0f, size.height * 1.15f),
-                        radius = size.width * 0.72f,
-                    )
-                    onDrawBehind {
-                        drawRect(sideFade)
-                        drawRect(bottomSpread)
-                    }
-                },
-        )
+      }
     }
 }
 
-private fun cinematicStartFade(width: Float, intensity: Float, isRtl: Boolean): Brush {
-    val opacity = NuvioTokens.Opacity
-    fun visible(overlay: Float) = Color.Black.copy(alpha = 1f - overlay * intensity)
-    return Brush.horizontalGradient(
-        colorStops = arrayOf(
-            0.00f to Color.Transparent,
-            0.12f to visible(0.98f),
-            0.34f to visible(opacity.overlayHeavy),
-            0.62f to visible(opacity.overlayLight),
-            0.86f to visible(opacity.subtle),
-            1.00f to Color.Black,
-        ),
-        startX = if (isRtl) width else 0f,
-        endX = if (isRtl) 0f else width,
-    )
-}
+private fun headerStartFade(width: Float, isRtl: Boolean): Brush = Brush.horizontalGradient(
+    colorStops = arrayOf(
+        0.00f to Color.Transparent,
+        0.18f to Color.Black.copy(alpha = 0.25f),
+        0.40f to Color.Black.copy(alpha = 0.85f),
+        0.52f to Color.Black,
+        1.00f to Color.Black,
+    ),
+    startX = if (isRtl) width else 0f,
+    endX = if (isRtl) 0f else width,
+)
 
 @Composable
 fun TabletDetailHero(
@@ -300,18 +266,22 @@ fun TabletDetailHero(
             .heightIn(min = TabletHeroHeight)
             .onSizeChanged { onHeightChanged(it.height) },
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(LocalVerticalBarPadding.current)
-                .widthIn(max = 760.dp)
+                .widthIn(max = 860.dp)
                 .padding(
                     start = horizontalPadding,
                     end = space.s32,
                     top = TabletHeroTopInset,
                     bottom = space.s40,
                 ),
+            horizontalArrangement = Arrangement.spacedBy(space.s28),
+            verticalAlignment = Alignment.Bottom,
         ) {
+          ChosenPoster(meta, width = 170.dp)
+          Column(modifier = Modifier.weight(1f)) {
             if (logoUrl != null && !logoLoadError) {
                 AsyncImage(
                     model = logoUrl,
@@ -394,8 +364,9 @@ fun TabletDetailHero(
             }
             if (actions != null) {
                 Spacer(modifier = Modifier.height(space.s28))
-                actions()
+                Box(Modifier.remoteStartsHere()) { actions() }
             }
+          }
         }
 
         if (heroTrailerSourceUrl != null) {
