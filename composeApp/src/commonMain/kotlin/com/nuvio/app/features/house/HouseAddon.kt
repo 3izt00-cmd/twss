@@ -12,11 +12,16 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.encodeToJsonElement
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 
 /** How the platforms' tiles are drawn; the server draws them (share-server/worker.js). */
 internal enum class PlatformLook(val key: String, val shape: String = "landscape") {
-    /** Every platform's own sign. */
-    Own("logo", shape = "square"),
+    /** Every platform's own name, as it writes it, on its own colour. */
+    Own("wide"),
     Colour("colour"),
     Dark("dark"),
     Light("light"),
@@ -81,7 +86,7 @@ internal object HouseAddon {
             val here = CollectionRepository.getCollection(row.id)
             when {
                 given == null && here == null -> CollectionRepository.addCollection(row)
-                given != null && given != now && here != null && digest(here) == given ->
+                given != null && given != now && here != null && (digest(here) == given || digestBeforeScenes(here) == given) ->
                     CollectionRepository.updateCollection(row.drawnAs(lookOf(here)))
                 given == now -> return@forEach
                 // Removed or changed by the person: noted as seen, and left alone.
@@ -127,6 +132,22 @@ internal object HouseAddon {
     /** The tiles' look is the person's choice, not a change to the row. */
     private fun digest(row: Collection): String =
         ProfilePinCrypto.sha256Hex(json.encodeToString(row.drawnAs(PlatformLook.Own))).take(16)
+
+    /** The same, as 1.1.0-beta.38 and older wrote it down: square signs, and tiles that held no tiles. */
+    private fun digestBeforeScenes(row: Collection): String {
+        val drawn = row.copy(
+            folders = row.folders.map { folder ->
+                val cover = folder.coverImageUrl
+                if (cover == null || !cover.contains(lookInAddress)) return@map folder
+                folder.copy(coverImageUrl = cover.replace(lookInAddress, "/cover/logo/"), tileShape = "square")
+            },
+        )
+        val tree = json.encodeToJsonElement(drawn).jsonObject.mapValues { (name, value) ->
+            if (name != "folders") return@mapValues value
+            JsonArray(value.jsonArray.map { JsonObject(it.jsonObject - setOf("folders", "tint", "note")) })
+        }
+        return ProfilePinCrypto.sha256Hex(JsonObject(tree).toString()).take(16)
+    }
 
     private suspend fun fetchRows(url: String): List<Collection>? =
         try {

@@ -1,6 +1,7 @@
 // Lets a friend watch through someone's addons without ever receiving the addons' addresses, which
 // often carry that person's account keys. The friend's app only knows this server and a short code.
 
+import { FLAGS } from "./flags.js";
 import { SHELVES, WINNERS, askedOf, shelfRow } from "./shelves.js";
 
 const CODE_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I/L
@@ -466,7 +467,7 @@ function ownFolders(base, language, isWhole) {
   const people = (group) => PEOPLE[group].map((name, index) => folder(group, name, index, `${base}/face/${group}/${index}`, "poster", ["movie"]));
   return [
     row("platforms", ["المنصات", "Platforms"][at], Object.keys(PLATFORMS).map((name, index) => (isWhole
-      ? { ...folder("platforms", name, index, `${base}/cover/wide/${index}.png`, "landscape", ["movie", "series"]), tint: PLATFORMS[name].ground }
+      ? { ...folder("platforms", name, index, `${base}/cover/wide/${index}.svg`, "landscape", ["movie", "series"]), tint: PLATFORMS[name].ground }
       : folder("platforms", name, index, `${base}/cover/logo/${index}.svg`, "square", ["movie", "series"])))),
     row("directors", ["المخرجين", "Directors"][at], people("directors")),
     row("actors", ["الممثلين", "Actors"][at], people("actors")),
@@ -495,6 +496,8 @@ ${rows.map((it) => `<section><h2>${it.title}</h2><div class="r">${it.folders.map
 
 async function shelfPoster(env, group, key) {
   if (!shelfRow(group, key)) throw new Refusal(404);
+  const flag = group === "world" && FLAGS[key || group];
+  if (flag) return new Response(Uint8Array.from(atob(flag), (it) => it.charCodeAt(0)), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=604800" } });
   const { scene } = shelfRow(group, key);
   if (scene) return new Response(null, { status: 302, headers: { Location: picture(scene, "w500"), "Cache-Control": "public, max-age=86400" } });
   const answer = await shelved(env, ["scene", group, key], 24 * (group === "years" ? 2 : 14));
@@ -592,8 +595,8 @@ async function logo(env, file) {
 
 /** The wide tile: the name as the platform writes it, for the app to stand on its colour; the rest wear their sign. */
 function wideLogo(env, file) {
-  const { word, isWhitened } = Object.values(PLATFORMS)[Number((file || "").replace(/\.png$/, ""))] || {};
-  if (!word) return logo(env, (file || "").replace(".png", ".svg"));
+  const { word, isWhitened } = Object.values(PLATFORMS)[Number((file || "").replace(/\.svg$/, ""))] || {};
+  if (!word) return logo(env, file);
   return new Response(null, { status: 302, headers: { Location: picture(word, isWhitened ? "w500_filter(duotone,ffffff,ffffff)" : "w500"), "Cache-Control": "public, max-age=86400" } });
 }
 

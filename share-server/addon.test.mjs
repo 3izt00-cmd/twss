@@ -89,6 +89,7 @@ try {
     if (from.genre) assert.ok(offered.get(from.type + ":" + from.catalogId).includes(from.genre), from.genre);
   }
   assert.equal((await get("/addon/ar/poster/years/1999")).headers.get("Location"), "https://image.tmdb.org/t/p/w500/p.jpg");
+  assert.equal((await get("/addon/ar/poster/world/Turkish")).headers.get("Content-Type"), "image/jpeg");
   assert.equal((await get("/addon/ar/poster/eras/nothing")).status, 404);
   assert.ok((await read("/addon/ar/catalog/movie/eras/genre=1970s.json")).metas.length);
   assert.ok(asked.some((it) => it.startsWith("/3/discover/movie") && it.includes("primary_release_date.gte=1970-01-01") && it.includes("vote_average.gte=6")));
