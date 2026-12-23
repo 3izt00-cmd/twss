@@ -18,7 +18,7 @@ adb logcat -c
 adb shell cmd locale set-app-locales "$pkg" --user 0 --locales ar-SA
 open_app() { adb shell monkey -p "$pkg" -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null; }
 open_app; sleep 3; shot intro; sleep 12; shot door
-key $OK; sleep 14
+key $D $D $D $OK; sleep 14
 key $OK; sleep 5; key $D; shot profile-form; key $OK; sleep 2; adb shell input text Me; sleep 1; shot profile-typed
 key 66; sleep 2; shot profile-done
 for i in 1 2 3 4; do key $D; done; shot profile-create
