@@ -1,0 +1,104 @@
+// The ready folders beyond the platforms and the people: what each one is called, which films it
+// holds and whose poster stands on it. Change them here; the apps read them again on opening.
+
+/** Off until their pictures are agreed on: collections.json?all=1 and look.html show them anyway. */
+export const ARE_SHOWN = false;
+
+const row = (key, ar, en, more = {}) => ({ key, ar, en, ...more });
+const years = (from, to) => ({ from: `${from}-01-01`, to: `${to}-12-31` });
+const THIS_YEAR = new Date().getUTCFullYear();
+
+const eras = [
+  row("2020s", "من 2020 إلى اليوم", "The 2020s", { ...years(2020, 2029), poster: ["Dune", 2021] }),
+  row("2010s", "العشرية (2010 - 2019)", "The 2010s", { ...years(2010, 2019), poster: ["Inception", 2010] }),
+  row("2000s", "الألفينات", "The 2000s", { ...years(2000, 2009), poster: ["Gladiator", 2000] }),
+  row("1990s", "التسعينات", "The 90s", { ...years(1990, 1999), poster: ["Pulp Fiction", 1994] }),
+  row("1980s", "الثمانينات", "The 80s", { ...years(1980, 1989), poster: ["Back to the Future", 1985] }),
+  row("1970s", "السبعينات", "The 70s", { ...years(1970, 1979), poster: ["The Godfather", 1972] }),
+  row("1960s", "الستينات", "The 60s", { ...years(1960, 1969), poster: ["The Good, the Bad and the Ugly", 1966] }),
+  row("1950s", "الخمسينات", "The 50s", { ...years(1950, 1959), poster: ["12 Angry Men", 1957], films: true }),
+  row("1940s", "الأربعينات", "The 40s", { ...years(1940, 1949), poster: ["Casablanca", 1942], films: true }),
+  row("1930s", "الثلاثينات", "The 30s", { ...years(1930, 1939), poster: ["Modern Times", 1936], films: true }),
+  row("1920s", "العشرينات القديمة", "The 1920s", { ...years(1920, 1929), poster: ["Metropolis", 1927], films: true }),
+];
+const byYear = Array.from({ length: THIS_YEAR - 1979 }, (_, at) => String(THIS_YEAR - at)).map((it) => row(it, it, it, years(it, it)));
+const kinds = [
+  row("Action", "أكشن", "Action", { movie: 28, series: 10759, poster: ["Mad Max: Fury Road", 2015] }),
+  row("Comedy", "كوميدي", "Comedy", { movie: 35, series: 35, poster: ["The Grand Budapest Hotel", 2014] }),
+  row("Crime", "جريمة", "Crime", { movie: 80, series: 80, poster: ["GoodFellas", 1990] }),
+  row("Drama", "دراما", "Drama", { movie: 18, series: 18, poster: ["Forrest Gump", 1994] }),
+  row("Science fiction", "خيال علمي", "Science fiction", { movie: 878, series: 10765, poster: ["Interstellar", 2014] }),
+  row("Horror", "رعب", "Horror", { movie: 27, poster: ["The Shining", 1980], films: true }),
+  row("Mystery", "غموض", "Mystery", { movie: 9648, series: 9648, poster: ["Shutter Island", 2010] }),
+  row("Thriller", "إثارة", "Thriller", { movie: 53, poster: ["Se7en", 1995], films: true }),
+  row("Romance", "رومانسي", "Romance", { movie: 10749, poster: ["Titanic", 1997], films: true }),
+  row("War", "حربي", "War", { movie: 10752, series: 10768, poster: ["Saving Private Ryan", 1998] }),
+  row("Western", "غرب أمريكي", "Western", { movie: 37, series: 37, poster: ["Django Unchained", 2012] }),
+  row("Animation", "أنيميشن", "Animation", { movie: 16, series: 16, poster: ["Spider-Man: Into the Spider-Verse", 2018] }),
+  row("History", "تاريخي", "History", { movie: 36, poster: ["Braveheart", 1995], films: true }),
+  row("Documentary", "وثائقي", "Documentary", { movie: 99, series: 99, poster: ["Free Solo", 2018] }),
+];
+const sagas = [
+  ["Harry Potter", "هاري بوتر"], ["The Lord of the Rings", "سيد الخواتم"], ["Star Wars", "حرب النجوم"], ["The Avengers", "أفنجرز"],
+  ["The Dark Knight", "فارس الظلام"], ["The Godfather", "العراب"], ["James Bond", "جيمس بوند"], ["Mission: Impossible", "مهمة مستحيلة"],
+  ["The Fast and the Furious", "فاست آند فيوريوس"], ["Jurassic Park", "جوراسيك بارك"], ["The Matrix", "ماتريكس"], ["John Wick", "جون ويك"],
+  ["Pirates of the Caribbean", "قراصنة الكاريبي"], ["Indiana Jones", "إنديانا جونز"], ["Back to the Future", "العودة إلى المستقبل"], ["Rocky", "روكي"],
+  ["Alien", "إيليان"], ["The Terminator", "المدمر"], ["Toy Story", "حكاية لعبة"], ["The Hunger Games", "ألعاب الجوع"],
+].map(([en, ar]) => row(en, ar, en, { films: true }));
+const world = [
+  row("Korean", "كوري", "Korean", { language: "ko", poster: ["Parasite", 2019] }),
+  row("Anime", "أنمي", "Anime", { language: "ja", genre: 16, poster: ["Akira", 1988] }),
+  row("Japanese", "ياباني", "Japanese", { language: "ja", without: 16, poster: ["Seven Samurai", 1954] }),
+  row("Turkish", "تركي", "Turkish", { language: "tr", poster: ["Miracle in Cell No. 7", 2019] }),
+  row("Indian", "هندي", "Indian", { language: "hi|te|ta|ml", poster: ["3 Idiots", 2009] }),
+  row("Spanish", "إسباني", "Spanish", { language: "es", poster: ["Pan's Labyrinth", 2006] }),
+  row("French", "فرنسي", "French", { language: "fr", poster: ["Amélie", 2001] }),
+  row("Italian", "إيطالي", "Italian", { language: "it", poster: ["Cinema Paradiso", 1988] }),
+];
+
+/** Films that won Best Picture, newest first, by the year they came out. */
+export const WINNERS = [
+  ["One Battle After Another", 2025], ["Anora", 2024], ["Oppenheimer", 2023], ["Everything Everywhere All at Once", 2022], ["CODA", 2021],
+  ["Nomadland", 2021], ["Parasite", 2019], ["Green Book", 2018], ["The Shape of Water", 2017], ["Moonlight", 2016], ["Spotlight", 2015],
+  ["Birdman or (The Unexpected Virtue of Ignorance)", 2014], ["12 Years a Slave", 2013], ["Argo", 2012], ["The Artist", 2011], ["The King's Speech", 2010],
+  ["The Hurt Locker", 2008], ["Slumdog Millionaire", 2008], ["No Country for Old Men", 2007], ["The Departed", 2006], ["Crash", 2005],
+  ["Million Dollar Baby", 2004], ["The Lord of the Rings: The Return of the King", 2003], ["Chicago", 2002], ["A Beautiful Mind", 2001], ["Gladiator", 2000],
+  ["American Beauty", 1999], ["Shakespeare in Love", 1998], ["Titanic", 1997], ["The English Patient", 1996], ["Braveheart", 1995],
+  ["Forrest Gump", 1994], ["Schindler's List", 1993], ["Unforgiven", 1992], ["The Silence of the Lambs", 1991], ["Dances with Wolves", 1990],
+  ["Driving Miss Daisy", 1989], ["Rain Man", 1988], ["The Last Emperor", 1987], ["Platoon", 1986], ["Out of Africa", 1985],
+  ["Amadeus", 1984], ["Terms of Endearment", 1983], ["Gandhi", 1982], ["Chariots of Fire", 1981], ["Ordinary People", 1980],
+  ["Kramer vs. Kramer", 1979], ["The Deer Hunter", 1978], ["Annie Hall", 1977], ["Rocky", 1976], ["One Flew Over the Cuckoo's Nest", 1975],
+  ["The Godfather Part II", 1974], ["The Sting", 1973], ["The Godfather", 1972], ["The French Connection", 1971], ["Patton", 1970],
+  ["Midnight Cowboy", 1969], ["Oliver!", 1968], ["In the Heat of the Night", 1967], ["A Man for All Seasons", 1966], ["The Sound of Music", 1965],
+  ["My Fair Lady", 1964], ["Tom Jones", 1963], ["Lawrence of Arabia", 1962], ["West Side Story", 1961], ["The Apartment", 1960],
+  ["Ben-Hur", 1959], ["Gigi", 1958], ["The Bridge on the River Kwai", 1957], ["Around the World in Eighty Days", 1956], ["Marty", 1955],
+  ["On the Waterfront", 1954], ["From Here to Eternity", 1953], ["The Greatest Show on Earth", 1952], ["An American in Paris", 1951], ["All About Eve", 1950],
+];
+
+/** tops open on whole lists of their own; the others all share one list that is told which folder it is for. */
+export const SHELVES = {
+  tops: { ar: "توب 250 والجوائز", en: "Top 250 and awards", rows: [
+    row("imdb", "توب 250 فيلم IMDb", "IMDb top 250 films", { lists: [["movie", "imdb"]], poster: ["The Shawshank Redemption", 1994] }),
+    row("imdb-series", "توب 250 مسلسل IMDb", "IMDb top 250 series", { lists: [["series", "imdb"]], show: ["Breaking Bad", 2008] }),
+    row("letterboxd", "توب 250 ليتربوكسد", "Letterboxd top 250", { lists: [["movie", "letterboxd"]], poster: ["Harakiri", 1962] }),
+    row("oscars", "أوسكار أفضل فيلم", "Best Picture winners", { lists: [["movie", "oscars"]], poster: ["Oppenheimer", 2023] }),
+  ] },
+  eras: { ar: "أعمال كل حقبة", en: "Every era", rows: eras },
+  years: { ar: "أعمال كل سنة", en: "Every year", rows: byYear },
+  kinds: { ar: "الأنواع", en: "Genres", rows: kinds },
+  sagas: { ar: "السلاسل", en: "Sagas", rows: sagas },
+  world: { ar: "من كل بلد", en: "Around the world", rows: world },
+};
+export const shelfRow = (group, key) => SHELVES[group]?.rows.find((it) => it.key === key);
+
+/** What TMDB's discover is asked for a folder: the best known first, leaving out what people did not like. */
+export function askedOf(group, it, type) {
+  const date = type === "movie" ? "primary_release_date" : "first_air_date";
+  const values = { sort_by: "vote_count.desc", include_adult: "false", "vote_average.gte": "6" };
+  if (it.from) Object.assign(values, { [date + ".gte"]: it.from, [date + ".lte"]: it.to });
+  if (group === "kinds") values.with_genres = it[type];
+  if (it.language) values.with_original_language = it.language;
+  if (it.genre) values.with_genres = it.genre;
+  if (it.without) values.without_genres = it.without;
+  return values;
+}
