@@ -47,7 +47,8 @@ private val LocalSkeletonAnimation = staticCompositionLocalOf<SkeletonAnimation?
 internal fun SkeletonAnimationProvider(content: @Composable () -> Unit) {
     val animation = remember { SkeletonAnimation() }
     val isActive by remember { derivedStateOf { animation.consumers > 0 } }
-    if (isActive) {
+    // A moving shine over the whole page is more than a television can draw smoothly.
+    if (isActive && !LocalIsTelevision.current) {
         LaunchedEffect(animation) {
             animation.progress.snapTo(0f)
             animation.progress.animateTo(

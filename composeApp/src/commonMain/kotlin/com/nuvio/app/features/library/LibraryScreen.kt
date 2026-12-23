@@ -434,7 +434,7 @@ fun LibraryScreen(
                                         )
                                     }
                                 }
-                                IconButton(onClick = { showMyReviews = true }) {
+                                if (!LocalIsTelevision.current) IconButton(onClick = { showMyReviews = true }) {
                                     Icon(
                                         imageVector = Icons.Rounded.RateReview,
                                         contentDescription = stringResource(Res.string.my_reviews_title),

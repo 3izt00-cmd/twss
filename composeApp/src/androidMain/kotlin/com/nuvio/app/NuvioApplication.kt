@@ -1,5 +1,7 @@
 package com.nuvio.app
 
+import coil3.request.allowRgb565
+import android.content.pm.PackageManager
 import android.app.Application
 import android.os.Build
 import coil3.ImageLoader
@@ -27,8 +29,11 @@ import io.ktor.client.engine.okhttp.OkHttp
 class NuvioApplication : Application(), SingletonImageLoader.Factory {
 
     override fun newImageLoader(context: android.content.Context): ImageLoader {
+        val isTelevision = context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
         return ImageLoader.Builder(context)
-            .crossfade(true)
+            .crossfade(!isTelevision)
+            // Televisions have little memory: opaque pictures take half as much this way.
+            .allowRgb565(isTelevision)
             .diskCachePolicy(CachePolicy.ENABLED)
             .memoryCachePolicy(CachePolicy.ENABLED)
             .components {

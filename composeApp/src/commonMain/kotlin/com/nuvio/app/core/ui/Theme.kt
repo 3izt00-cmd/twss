@@ -1,5 +1,8 @@
 package com.nuvio.app.core.ui
 
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.app.features.appearance.AppFontRepository
 import androidx.compose.material.ripple.RippleAlpha
 import androidx.compose.foundation.LocalIndication
 import com.nuvio.app.features.appearance.on
@@ -77,14 +80,26 @@ private fun buildColorScheme(palette: ThemeColorPalette, amoled: Boolean = false
 
 private val SignFont: FontFamily
     @Composable
-    get() = FontFamily(
+    get() = LocalChosenFont.current ?: FontFamily(
         Font(Res.font.zilla_slab_bold, FontWeight.Bold, FontStyle.Normal),
         Font(Res.font.zilla_slab_semibold, FontWeight.SemiBold, FontStyle.Normal),
     )
 
+/** The font picked in the settings, or null for the app's own two. */
+private val LocalChosenFont = staticCompositionLocalOf<FontFamily?> { null }
+
+/** Also reaches the styles the app leaves to Material. */
+private fun Typography.writtenIn(family: FontFamily?): Typography = if (family == null) this else copy(
+    displayMedium = displayMedium.copy(fontFamily = family),
+    headlineMedium = headlineMedium.copy(fontFamily = family),
+    headlineSmall = headlineSmall.copy(fontFamily = family),
+    bodySmall = bodySmall.copy(fontFamily = family),
+    labelSmall = labelSmall.copy(fontFamily = family),
+)
+
 private val JetBrainsSans: FontFamily
     @Composable
-    get() = FontFamily(
+    get() = LocalChosenFont.current ?: FontFamily(
         Font(Res.font.jetbrains_sans_bold, FontWeight.Bold, FontStyle.Normal),
         Font(Res.font.jetbrains_sans_semibold, FontWeight.SemiBold, FontStyle.Normal),
         Font(Res.font.jetbrains_sans_regular, FontWeight.Normal, FontStyle.Normal),
@@ -254,6 +269,12 @@ fun NuvioTheme(
 
     val density = LocalDensity.current
     val isTelevision = LocalIsTelevision.current
+    val chosenFont by remember {
+        AppFontRepository.ensureLoaded()
+        AppFontRepository.font
+    }.collectAsStateWithLifecycle()
+    val family = chosenFont.family()
+    CompositionLocalProvider(LocalChosenFont provides family) {
     CompositionLocalProvider(
         LocalDensity provides Density(
             density = if (isTelevision) density.density * TELEVISION_SCALE else density.density,
@@ -267,7 +288,7 @@ fun NuvioTheme(
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = NuvioTypography,
+            typography = NuvioTypography.writtenIn(family),
         ) {
             if (isTelevision) {
                 val focusFrame = remember(palette.background) { TelevisionFocusIndication(palette.background) }
@@ -278,5 +299,6 @@ fun NuvioTheme(
                 SkeletonAnimationProvider(content = content)
             }
         }
+    }
     }
 }

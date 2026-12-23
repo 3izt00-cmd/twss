@@ -27,6 +27,7 @@ import com.nuvio.app.features.watchprogress.ContinueWatchingEnrichmentCache
 import com.nuvio.app.features.watchprogress.WatchProgressRepository
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.compose_settings_page_licenses_attributions
 import nuvio.composeapp.generated.resources.action_cancel
 import nuvio.composeapp.generated.resources.settings_advanced_clear_cw_cache
 import nuvio.composeapp.generated.resources.settings_advanced_clear_cw_cache_done
@@ -56,6 +57,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun LazyListScope.advancedSettingsContent(
     isTablet: Boolean,
     rememberLastProfileEnabled: Boolean,
+    onLicensesClick: () -> Unit,
 ) {
     item {
         SettingsSection(
@@ -71,6 +73,17 @@ internal fun LazyListScope.advancedSettingsContent(
                     onCheckedChange = ProfileRepository::setRememberLastProfileEnabled,
                 )
             }
+        }
+    }
+    // The licences of the open code this app is built on ask to stay readable from inside it.
+    item {
+        SettingsGroup(isTablet = isTablet) {
+            SettingsNavigationRow(
+                title = stringResource(Res.string.compose_settings_page_licenses_attributions),
+                description = null,
+                isTablet = isTablet,
+                onClick = onLicensesClick,
+            )
         }
     }
     if (SentrySettingsRepository.isSupported) {
