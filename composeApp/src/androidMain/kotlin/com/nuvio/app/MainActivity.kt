@@ -1,5 +1,9 @@
 package com.nuvio.app
 
+import androidx.compose.runtime.remember
+import com.nuvio.app.core.ui.TelevisionScroll
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.ExperimentalFoundationApi
 import com.nuvio.app.core.ui.LocalIsTelevision
 import android.content.pm.PackageManager
 import android.content.Intent
@@ -191,7 +195,13 @@ open class MainActivity : AppCompatActivity() {
                 LocalLaunchIcon provides launchIcon,
                 LocalIsTelevision provides isTelevision,
             ) {
-                App()
+                if (isTelevision) {
+                    val scroll = remember { TelevisionScroll(resources.displayMetrics.heightPixels) }
+                    @OptIn(ExperimentalFoundationApi::class)
+                    CompositionLocalProvider(LocalBringIntoViewSpec provides scroll) { App() }
+                } else {
+                    App()
+                }
             }
         }
     }

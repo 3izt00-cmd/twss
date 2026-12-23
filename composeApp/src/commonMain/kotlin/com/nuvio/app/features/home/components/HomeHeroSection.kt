@@ -85,6 +85,7 @@ private const val HERO_CONTENT_PARALLAX = 0.18f
 private const val HERO_MAX_PAGE_MARKS = 12
 private val HERO_TABLET_MENU_SPACE = 64.dp
 private val HERO_PHONE_GAP = 14.dp
+private val HERO_PHONE_RISE = 40.dp
 private val HERO_BUTTON_HEIGHT = 54.dp
 private const val HERO_SWIPE_THRESHOLD_FRACTION = 0.16f
 private const val HERO_SWIPE_VELOCITY_THRESHOLD = 300f
@@ -298,10 +299,19 @@ fun HomeHeroSection(
                     }
                 }
             } else {
-                Column(modifier = Modifier.fillMaxSize().padding(bottom = layout.contentVerticalPadding)) {
-                    picture(Modifier.fillMaxWidth().weight(1f).meltsInto(page, sideways = false, isRtl = isRtl))
-                    Column(modifier = Modifier.padding(centeredVerticalBarPadding(20.dp))) {
-                        Spacer(modifier = Modifier.height(HERO_PHONE_GAP))
+                Box(modifier = Modifier.fillMaxSize()) {
+                    picture(
+                        Modifier
+                            .fillMaxSize()
+                            .padding(bottom = phoneHeroBelowPicture(layout))
+                            .meltsInto(page, sideways = false, isRtl = isRtl),
+                    )
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(bottom = layout.contentVerticalPadding)
+                            .padding(centeredVerticalBarPadding(20.dp)),
+                    ) {
                         words(Modifier.fillMaxWidth().height(heroWordsHeight()))
                         Spacer(modifier = Modifier.height(HERO_PHONE_GAP))
                         controls()
@@ -341,8 +351,10 @@ private fun HeroPicture(
                             val offset = heroPageOffset(pagerState, layer.page)
                             alpha = heroPageVisibility(offset) * (backdropFocus?.revealAlpha ?: 1f)
                             translationX = -offset * widthPx * HERO_BACKGROUND_PARALLAX
-                            scaleX = HERO_BACKGROUND_SCALE
-                            scaleY = HERO_BACKGROUND_SCALE
+                            // Whole while it stands still; only a moving picture grows to cover its own shift.
+                            val growth = 1f + (HERO_BACKGROUND_SCALE - 1f) * abs(offset).coerceIn(0f, 1f)
+                            scaleX = growth
+                            scaleY = growth
                         },
                     alignment = (if (isTablet) Alignment.TopCenter else Alignment.Center)
                         .let { backdropFocus?.focusedAlignment(it) ?: it },
@@ -429,6 +441,11 @@ private fun heroPageVisibility(offset: Float): Float = (1f - abs(offset)).coerce
 /** One height for every title, so the picture keeps its size while swiping. */
 @Composable
 private fun heroWordsHeight(): Dp = 172.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.4f)
+
+/** What stands under the picture on a phone; a title's name may rise into the picture's melted foot. */
+@Composable
+private fun phoneHeroBelowPicture(layout: HomeHeroLayout): Dp =
+    heroWordsHeight() - HERO_PHONE_RISE + HERO_PHONE_GAP + HERO_BUTTON_HEIGHT + layout.contentVerticalPadding
 
 private fun heroPageOffset(
     pagerState: PagerState,
@@ -526,7 +543,7 @@ internal fun HomeHeroLayout.forScreen(width: Dp): HomeHeroLayout = when {
     LocalIsTelevision.current -> copy(heroHeight = 470.dp)
     isTablet -> this
     else -> copy(
-        heroHeight = width * (9f / 16f) + HERO_PHONE_GAP * 2 + heroWordsHeight() + HERO_BUTTON_HEIGHT + contentVerticalPadding,
+        heroHeight = width * (9f / 16f) + phoneHeroBelowPicture(this),
     )
 }
 
