@@ -10,20 +10,18 @@ adb install -r apk/*.apk
 pkg="$(adb shell pm list packages | tr -d '\r' | sed 's/package://' | grep -m1 -E "$APP")"; echo "APP $pkg"
 adb logcat -c; (adb logcat -v time > log.txt 2>&1 &)
 adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 18; shot door
-tap "Create an account"; sleep 3; shot create
+tap "Create an account"; sleep 3; shot create; back; shot door-again; tap "Create an account"; sleep 2
 tap "Back"; sleep 2; tap "Without an account"; sleep 12; shot who
 tap "Add Profile"; sleep 4; tap "Profile name"; sleep 2; adb shell input text Me; sleep 1; adb shell input keyevent 111; sleep 2; tap "Create Profile"; sleep 6; shot who-made
 sleep 30
 where() { adb shell uiautomator dump /sdcard/u.xml; adb shell cat /sdcard/u.xml | tr '>' '\n' | grep -E '="(Home|Search|Library|Profile|Netflix)"' | cut -c1-420; }
 press() { adb shell input swipe $1 $2 $1 $2 140; }
-echo "BOUNDS"; where; shot home
-press 427 2070; sleep 6; shot press-search
-press 640 2070; sleep 6; shot press-library
-adb shell input tap 850 2070; sleep 6; shot tap-profile
-press 850 2070; sleep 6; shot press-profile
-echo "BOUNDS 2"; where
-tap "Settings"; sleep 5; shot settings; up; shot settings-2
-adb shell input swipe 540 600 540 1900 200; sleep 1; tap "Look"; sleep 4; shot look; tap "Layout"; sleep 4; shot layout; up; shot layout-2
+shot home; up; shot home-2; up; up; shot home-3; up; up; shot home-4
+for i in 1 2 3 4 5 6; do adb shell input swipe 540 700 540 1800 200; done; sleep 2
+adb shell input tap 200 1530; sleep 14; shot netflix; back
+press 427 2070; sleep 6; shot search; press 640 2070; sleep 5; shot library
+press 850 2070; sleep 6; shot me; up; shot settings; up; up; shot settings-2
+adb shell input swipe 540 600 540 1500 300; sleep 1; tap "Layout"; sleep 4; shot layout; up; shot layout-2
 grep -E "FATAL|AndroidRuntime|ANR in" log.txt | head -40
 adb shell dumpsys package "$pkg" | grep -m1 versionName
 pkill -f "adb logcat" || true

@@ -59,3 +59,21 @@ jobs:
           gh release edit tv --notes "That's What She Said for Android TV and Google TV. Comes with lists and subtitles; it includes no streaming addons. Based on Nuvio (GPL-3.0); source: https://github.com/3izt00-cmd/twss/tree/$GITHUB_SHA"
           gh release upload tv out/twss.apk --clobber
           echo "::notice::published"
+
+      # The app looks here for a newer version of itself. A phone refuses an update signed with
+      # another key, so only a build that carries the owner's own key is offered.
+      - name: Offer it to the apps already installed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER_KEY: 97baffce1d32222a839c0f338ae953d619a811906e6a2a0f2dd1f75251c76ce1
+        run: |
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          version="$("$tools/aapt2" dump badging out/twss.apk | sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p")"
+          if ! "$tools/apksigner" verify --print-certs out/twss.apk | grep -qi "$OWNER_KEY"; then
+            echo "::warning::version $version carries a throwaway key: installed apps are not told about it"
+            exit 0
+          fi
+          git show HEAD:.github/release-notes.txt > notes.txt 2>/dev/null || echo "TWSS $version" > notes.txt
+          gh release view "$version" >/dev/null 2>&1 || gh release create "$version" --prerelease --target "$GITHUB_SHA" --title "$version" --notes-file notes.txt
+          gh release upload "$version" out/twss.apk --clobber
+          echo "::notice::installed apps are told about $version"
