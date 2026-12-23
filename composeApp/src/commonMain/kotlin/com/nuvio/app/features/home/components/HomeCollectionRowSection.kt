@@ -93,11 +93,13 @@ private fun HomeCollectionRowSectionContent(
 }
 
 @Composable
-private fun CollectionFolderCard(
+internal fun CollectionFolderCard(
     folder: CollectionFolder,
     modifier: Modifier = Modifier,
     animateGifs: Boolean = true,
     onClick: (() -> Unit)? = null,
+    /** In a grid the card takes the width it is given. */
+    fillsWidth: Boolean = false,
 ) {
     val posterCardStyle = rememberPosterCardStyleUiState()
     // A folder's picture is made for its own shape: a wide card would cut a face or a platform's logo.
@@ -121,7 +123,7 @@ private fun CollectionFolderCard(
     }
 
     Column(
-        modifier = modifier.width(cardWidth),
+        modifier = if (fillsWidth) modifier.fillMaxWidth() else modifier.width(cardWidth * (posterCardStyle.folderSize / 100f)),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         val shapeCorner = RoundedCornerShape(posterCardStyle.cornerRadiusDp.dp)

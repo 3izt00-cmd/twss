@@ -11,6 +11,8 @@ import com.nuvio.app.features.collection.CollectionManagementScreen
 import com.nuvio.app.features.collection.CollectionRepository
 import com.nuvio.app.features.collection.FolderDetailRepository
 import com.nuvio.app.features.collection.FolderDetailScreen
+import com.nuvio.app.features.collection.FolderShelfScreen
+import com.nuvio.app.features.collection.folderById
 import com.nuvio.app.features.home.HomeCatalogSection
 import com.nuvio.app.features.settings.SettingsScreen
 import com.nuvio.app.navigation.AppRoute
@@ -156,6 +158,15 @@ internal fun FolderDestination(
     onPosterLongClick: (PosterActionTarget) -> Unit,
 ) {
     val onBack = rememberGuardedPopBackStack(navController, route)
+    val shelf = CollectionRepository.getCollection(route.collectionId)?.folderById(route.folderId)?.takeIf { it.folders.isNotEmpty() }
+    if (shelf != null) {
+        FolderShelfScreen(
+            folder = shelf,
+            onBack = onBack,
+            onFolderClick = { navController.navigate(route.copy(folderId = it.id, title = it.title)) },
+        )
+        return
+    }
     LaunchedEffect(route.collectionId, route.folderId) {
         FolderDetailRepository.initialize(route.collectionId, route.folderId)
     }

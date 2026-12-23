@@ -931,7 +931,7 @@ private fun PosterCardLivePreview(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PosterStyleOptionRow(
+internal fun PosterStyleOptionRow(
     title: String,
     selectedValue: Int,
     options: List<PresetOption>,
@@ -969,7 +969,7 @@ private fun PosterStyleOptionRow(
     }
 }
 
-private data class PresetOption(
+internal data class PresetOption(
     val label: String,
     val value: Int,
 )

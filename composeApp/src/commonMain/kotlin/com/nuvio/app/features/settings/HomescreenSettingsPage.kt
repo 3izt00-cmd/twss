@@ -432,6 +432,7 @@ private fun HomescreenCatalogEntryRow(
         onTitleChange = { HomeCatalogSettingsRepository.setCustomTitle(item.key, it) },
         onEnabledChange = { HomeCatalogSettingsRepository.setEnabled(item.key, it) },
         dragHandleScope = dragHandleScope,
+        onStep = { HomeCatalogSettingsRepository.step(item, it) },
         onPinnedDragAttempt = {
             hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
             NuvioToastController.show(pinToMoveToast)

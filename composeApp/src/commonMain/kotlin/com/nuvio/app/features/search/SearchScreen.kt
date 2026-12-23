@@ -63,6 +63,7 @@ import com.nuvio.app.features.home.components.HomeEmptyStateCard
 import com.nuvio.app.features.home.components.homeSectionHorizontalPaddingForWidth
 import com.nuvio.app.features.home.components.HomeSkeletonRow
 import com.nuvio.app.features.home.components.posterGridColumnCountForWidth
+import com.nuvio.app.features.pick.PickCard
 import com.nuvio.app.features.watched.WatchedRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -307,6 +308,9 @@ fun SearchScreen(
                     )
                 }
             }
+                item(key = "pick_for_me") {
+                    PickCard(onOpen = { onPosterClick?.invoke(it) }, modifier = Modifier.padding(horizontal = 16.dp))
+                }
                 discoverContent(
                     state = discoverUiState,
                     isSourceLoading = addonManifestsLoading,

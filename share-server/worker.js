@@ -1,7 +1,7 @@
 // Lets a friend watch through someone's addons without ever receiving the addons' addresses, which
 // often carry that person's account keys. The friend's app only knows this server and a short code.
 
-import { ARE_SHOWN, SHELVES, WINNERS, askedOf, shelfRow } from "./shelves.js";
+import { SHELVES, WINNERS, askedOf, shelfRow } from "./shelves.js";
 
 const CODE_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I/L
 const LINK_HOURS = 12;
@@ -404,7 +404,8 @@ async function ownAddon(env, url, [language, resource, type, ...rest]) {
   if (resource === "cover") return type === "logo" ? logo(env, rest[0]) : cover(type, rest[0]);
   if (!env.TMDB_KEY) throw new Refusal(503);
   if (resource === "manifest.json") return json(ownManifest(language), 200, "public, max-age=3600");
-  const isWhole = ARE_SHOWN || url.searchParams.has("all");
+  // Older apps cannot open a folder that holds folders.
+  const isWhole = Number(url.searchParams.get("v")) >= 2;
   if (resource === "collections.json") return json(ownFolders(`${url.origin}/addon/${language}`, language, isWhole), 200, "public, max-age=3600");
   if (resource === "look.html") return folderLook(`${url.origin}/addon/${language}`, language, type);
   if (resource === "poster") return shelfPoster(env, type, decodeURIComponent(rest[0] || ""));
@@ -460,23 +461,27 @@ function ownFolders(base, language, isWhole) {
     id: `twss-${group}-${index}`, title: name, coverImageUrl: picture, tileShape: shape, hideTitle: group === "platforms",
     sources: types.map((type) => source(type, group, name)),
   });
-  const row = (group, title, folders) => ({ id: "twss-" + group, title, viewMode: "TABBED_GRID", showAllTab: false, pinToTop: group === "platforms", folders });
+  const row = (group, title, folders) => ({ id: "twss-" + group, title, viewMode: "TABBED_GRID", showAllTab: false, pinToTop: group === "platforms" || group === "shelves", folders });
   const people = (group) => PEOPLE[group].map((name, index) => folder(group, name, index, `${base}/face/${group}/${index}`, "poster", ["movie"]));
   return [
     row("platforms", ["المنصات", "Platforms"][at], Object.keys(PLATFORMS).map((name, index) => folder("platforms", name, index, `${base}/cover/logo/${index}.svg`, "square", ["movie", "series"]))),
     row("directors", ["المخرجين", "Directors"][at], people("directors")),
     row("actors", ["الممثلين", "Actors"][at], people("actors")),
-    ...(isWhole ? Object.entries(SHELVES).map(([group, shelf]) => row(group, shelf[language], shelf.rows.map((it, index) => ({
-      ...folder(group, it[language], index, `${base}/poster/${group}/${encodeURIComponent(it.key)}`, "poster", []),
-      id: `twss-${group}-${it.key}`,
-      sources: it.lists ? it.lists.map(([type, list]) => source(type, list)) : (it.films ? ["movie"] : group === "sagas" ? ["movie"] : ["movie", "series"]).map((type) => source(type, group, it.key)),
-    })))) : []),
+    ...(isWhole ? [row("shelves", ["الكولكشنات", "Collections"][at], Object.entries(SHELVES).map(([group, shelf]) => ({
+      ...folder("shelves", shelf[language], group, `${base}/poster/${group}`, "poster", []),
+      folders: shelf.rows.map((it) => ({
+        ...folder(group, it[language], it.key, `${base}/poster/${group}/${encodeURIComponent(it.key)}`, "poster", []),
+        sources: it.lists ? it.lists.map(([type, list]) => source(type, list)) : (it.films || group === "sagas" ? ["movie"] : ["movie", "series"]).map((type) => source(type, group, it.key)),
+      })),
+    })))] : []),
   ];
 }
 
 /** The folders as they stand in the app, to look at before they are given to anyone. */
 function folderLook(base, language, group) {
-  const rows = ownFolders(base, language, true).filter((it) => !group || it.id === "twss-" + group);
+  const all = ownFolders(base, language, true);
+  const inside = all.at(-1).folders.find((it) => it.id === "twss-shelves-" + group);
+  const rows = inside ? [inside] : all;
   const tile = (it) => `<div class="t"><img src="${it.coverImageUrl}" class="${it.tileShape}"><p>${it.hideTitle ? "" : it.title}</p></div>`;
   return new Response(`<!DOCTYPE html><html lang="${language}" dir="${language === "ar" ? "rtl" : "ltr"}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>TWSS</title>
 <style>body{margin:0;padding:26px;background:#000;color:#f2f2f2;font:600 17px "Noto Sans Arabic","Noto Sans",system-ui,sans-serif}h2{font-size:24px;margin:6px 4px 14px}section{margin-bottom:26px}.r{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px}img{width:100%;border-radius:18px;background:#171717;object-fit:cover;display:block;aspect-ratio:.675}img.square{aspect-ratio:1}p{margin:9px 4px 0;font-size:15px}</style>

@@ -107,6 +107,7 @@ internal object LocalAccountDataCleaner {
         PosterCardStyleRepository.clearLocalState()
         com.nuvio.app.core.poster.PosterChoiceRepository.clearLocalState()
         com.nuvio.app.features.reviews.MyReviewsRepository.clearLocalState()
+        com.nuvio.app.features.pick.PickForMe.clearLocalState()
         com.nuvio.app.features.stremio.StremioAccountRepository.clearLocalState()
         com.nuvio.app.features.addons.AddonsLock.clearLocalState()
         com.nuvio.app.features.streams.StreamArrangementRepository.clearLocalState()

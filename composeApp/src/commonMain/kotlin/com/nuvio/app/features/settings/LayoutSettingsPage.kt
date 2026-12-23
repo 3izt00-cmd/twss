@@ -1,5 +1,18 @@
 package com.nuvio.app.features.settings
 
+import nuvio.composeapp.generated.resources.folder_size_huge
+import nuvio.composeapp.generated.resources.folder_size_large
+import nuvio.composeapp.generated.resources.folder_size_medium
+import nuvio.composeapp.generated.resources.folder_size_small
+import nuvio.composeapp.generated.resources.folder_size_title
+import nuvio.composeapp.generated.resources.row_order_help
+import nuvio.composeapp.generated.resources.row_order_title
+import com.nuvio.app.core.ui.rememberPosterCardStyleUiState
+import com.nuvio.app.core.ui.PosterCardStyleRepository
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Box
 import com.nuvio.app.features.house.PlatformLookPicker
 import com.nuvio.app.features.house.HouseAddon
 import com.nuvio.app.features.collection.CollectionRepository
@@ -38,6 +51,7 @@ internal fun LazyListScope.layoutSettingsContent(
     isTablet: Boolean,
     liquidGlassNativeTabBarSupported: Boolean,
     onHomescreenClick: () -> Unit,
+    onRowOrderClick: () -> Unit,
     onMetaScreenClick: () -> Unit,
     onStreamsClick: () -> Unit,
     onContinueWatchingClick: () -> Unit,
@@ -54,6 +68,13 @@ internal fun LazyListScope.layoutSettingsContent(
                     description = stringResource(Res.string.settings_content_discovery_homescreen_description),
                     isTablet = isTablet,
                     onClick = onHomescreenClick,
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.row_order_title),
+                    description = stringResource(Res.string.row_order_help),
+                    isTablet = isTablet,
+                    onClick = onRowOrderClick,
                 )
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsNavigationRow(
@@ -99,6 +120,26 @@ internal fun LazyListScope.layoutSettingsContent(
                     isTablet = isTablet,
                     onClick = onMetaScreenClick,
                 )
+            }
+        }
+    }
+    item {
+        val size = rememberPosterCardStyleUiState().folderSize
+        SettingsSection(title = stringResource(Res.string.folder_size_title), isTablet = isTablet) {
+            SettingsGroup(isTablet = isTablet) {
+                Box(Modifier.padding(16.dp)) {
+                    PosterStyleOptionRow(
+                        title = stringResource(Res.string.folder_size_title),
+                        selectedValue = size,
+                        options = listOf(
+                            PresetOption(stringResource(Res.string.folder_size_small), 75),
+                            PresetOption(stringResource(Res.string.folder_size_medium), 100),
+                            PresetOption(stringResource(Res.string.folder_size_large), 130),
+                            PresetOption(stringResource(Res.string.folder_size_huge), 165),
+                        ),
+                        onSelected = PosterCardStyleRepository::setFolderSize,
+                    )
+                }
             }
         }
     }

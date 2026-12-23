@@ -10,6 +10,9 @@ import kotlinx.serialization.json.Json
 
 internal const val DefaultPosterCardWidthDp = 126
 internal const val DefaultPosterCardHeightDp = 189
+
+/** How big a collection's tiles are beside the posters, in hundredths. */
+internal const val DefaultFolderSize = 100
 internal const val DefaultPosterCardCornerRadiusDp = 16
 
 /** The corners cards had before they became round; kept by everyone who never chose their own. */
@@ -24,6 +27,7 @@ private data class StoredPosterCardStylePreferences(
     val hideLabelsEnabled: Boolean = false,
     val alwaysShowLandscapeClearlogo: Boolean = false,
     val showLibraryBadge: Boolean = true,
+    val folderSize: Int = DefaultFolderSize,
     /** Written since the cards became round: a sharper corner is then the person's own choice. */
     val knowsRoundCorners: Boolean = false,
 )
@@ -36,6 +40,7 @@ data class PosterCardStyleUiState(
     val hideLabelsEnabled: Boolean = false,
     val alwaysShowLandscapeClearlogo: Boolean = false,
     val showLibraryBadge: Boolean = true,
+    val folderSize: Int = DefaultFolderSize,
 )
 
 object PosterCardStyleRepository {
@@ -103,6 +108,13 @@ object PosterCardStyleRepository {
         persist()
     }
 
+    fun setFolderSize(size: Int) {
+        ensureLoaded()
+        if (_uiState.value.folderSize == size) return
+        _uiState.value = _uiState.value.copy(folderSize = size)
+        persist()
+    }
+
     fun setShowLibraryBadge(enabled: Boolean) {
         ensureLoaded()
         if (_uiState.value.showLibraryBadge == enabled) return
@@ -143,6 +155,7 @@ object PosterCardStyleRepository {
                 hideLabelsEnabled = stored.hideLabelsEnabled,
                 alwaysShowLandscapeClearlogo = stored.alwaysShowLandscapeClearlogo,
                 showLibraryBadge = stored.showLibraryBadge,
+                folderSize = stored.folderSize.coerceIn(50, 250),
             )
         } else {
             PosterCardStyleUiState()
@@ -160,6 +173,7 @@ object PosterCardStyleRepository {
                     hideLabelsEnabled = _uiState.value.hideLabelsEnabled,
                     alwaysShowLandscapeClearlogo = _uiState.value.alwaysShowLandscapeClearlogo,
                     showLibraryBadge = _uiState.value.showLibraryBadge,
+                    folderSize = _uiState.value.folderSize,
                     knowsRoundCorners = true,
                 ),
             ),
