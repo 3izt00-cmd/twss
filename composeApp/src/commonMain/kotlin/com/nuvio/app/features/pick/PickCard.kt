@@ -124,13 +124,14 @@ private fun PickPage(pick: Pick, isBusy: Boolean, onOpen: () -> Unit, onAgain: (
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).safeDrawingPadding(),
         contentAlignment = Alignment.Center,
     ) {
+        val posterWidth = minOf(250.dp, maxHeight * 0.5f)
         if (maxWidth >= 640.dp) {
             Row(
                 modifier = Modifier.widthIn(max = 900.dp).padding(40.dp),
                 horizontalArrangement = Arrangement.spacedBy(40.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                PickPoster(pick.title, Modifier.width(minOf(250.dp, maxHeight * 0.5f)))
+                PickPoster(pick.title, Modifier.width(posterWidth))
                 PickWords(pick, isBusy, isCentred = false, onOpen, onAgain, Modifier.weight(1f))
             }
         } else {
