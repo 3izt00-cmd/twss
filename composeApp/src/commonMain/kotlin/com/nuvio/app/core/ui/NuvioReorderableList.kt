@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListDefaults
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material3.Icon
@@ -156,6 +158,7 @@ fun NuvioReorderableLazyColumn(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     scrollThresholdPadding: PaddingValues = PaddingValues(),
+    cacheWindow: LazyLayoutCacheWindow = LazyListDefaults.cacheWindow(state),
     content: LazyListScope.() -> Unit,
 ) {
     ProvideNuvioReorderableList(
@@ -171,6 +174,7 @@ fun NuvioReorderableLazyColumn(
             modifier = modifier,
             contentPadding = contentPadding,
             verticalArrangement = Arrangement.spacedBy(itemSpacing),
+            cacheWindow = cacheWindow,
         ) {
             content()
             if (tailSpacePx > 0) {

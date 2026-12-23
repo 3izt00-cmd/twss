@@ -136,10 +136,11 @@ internal object ShareRepository {
         if (addons.isEmpty()) return@run ShareProblem.NoAddons
         // This device's own key: whoever holds it can change and stop the codes it made.
         val key = giving.ownerKey ?: newOwnerKey().also { storeGiving(giving.copy(ownerKey = it)) }
+        val here = space()
         val answer = ask("POST", "/shares", key, json.encodeToString(ShareInput(name.trim(), addons)))
         when (answer.status) {
             200 -> {
-                val made = json.decodeFromString<GivenCode>(answer.body).copy(space = space(), sent = digest(addons))
+                val made = json.decodeFromString<GivenCode>(answer.body).copy(space = here, sent = digest(addons))
                 storeGiving(giving.copy(given = giving.given + made))
                 null
             }
