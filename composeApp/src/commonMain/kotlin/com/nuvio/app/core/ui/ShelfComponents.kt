@@ -291,7 +291,7 @@ private fun NuvioShelfSectionHeader(
                 text = title,
                 modifier = Modifier.weight(1f).padding(vertical = 7.dp),
                 style = MaterialTheme.typography.titleLarge,
-                color = tokens.colors.accent,
+                color = if (LocalIsTelevision.current) tokens.colors.accent else tokens.colors.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

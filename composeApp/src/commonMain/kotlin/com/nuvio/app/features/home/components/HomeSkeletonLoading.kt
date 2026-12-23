@@ -44,7 +44,7 @@ fun HomeSkeletonHero(
             maxWidthDp = maxWidth.value,
             viewportHeightDp = viewportHeight?.value,
             mobileBelowSectionHeightHintDp = mobileBelowSectionHeightHint?.value,
-        ).forScreen(maxWidth)
+        ).forScreen()
         val containerWidth = maxWidth
 
         Box(

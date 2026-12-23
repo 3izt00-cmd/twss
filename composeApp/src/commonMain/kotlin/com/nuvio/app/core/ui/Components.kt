@@ -1,5 +1,7 @@
 package com.nuvio.app.core.ui
 
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
@@ -358,6 +360,8 @@ fun NuvioInputField(
     shape: Shape = MaterialTheme.nuvio.shapes.compactCard,
     textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
     trailingContent: (@Composable (() -> Unit))? = null,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
     val tokens = MaterialTheme.nuvio
     val typing = rememberRemoteTyping()
@@ -367,6 +371,8 @@ fun NuvioInputField(
         modifier = modifier.fillMaxWidth().remoteLeavesUpAndDown().then(typing.modifier()),
         readOnly = typing.readOnly,
         singleLine = true,
+        visualTransformation = visualTransformation,
+        keyboardOptions = keyboardOptions,
         shape = shape,
         placeholder = {
             Text(

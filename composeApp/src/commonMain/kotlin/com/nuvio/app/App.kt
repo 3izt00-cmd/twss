@@ -118,7 +118,7 @@ internal fun AppEnvironment(content: @Composable () -> Unit) {
         appTheme = selectedTheme,
         amoled = amoledEnabled,
         customThemeColors = customThemeColors,
-        backdrop = backdrop,
+        backdrop = com.nuvio.app.features.appearance.backdropOrDefault(backdrop, com.nuvio.app.core.ui.LocalIsTelevision.current),
     ) {
         // iOS settles the direction once, when the app starts; the chosen language decides it here.
         val language by ThemeSettingsRepository.selectedAppLanguage.collectAsStateWithLifecycle()

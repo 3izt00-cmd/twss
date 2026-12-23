@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="platform_look_title">شكل المنصات</string>
+    <string name="platform_look_own">الأصلي</string>
+    <string name="platform_look_colour">ملوّن</string>
+    <string name="platform_look_dark">داكن</string>
+    <string name="platform_look_light">فاتح</string>
+    <string name="platform_look_line">إطار</string>
+</resources>

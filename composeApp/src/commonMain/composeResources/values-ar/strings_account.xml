@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_enter_long">سجّل دخول</string>
+    <string name="account_new">سوّ حساب جديد</string>
+    <string name="account_name">الاسم</string>
+    <string name="account_password">كلمة السر</string>
+    <string name="account_show_password">أظهر كلمة السر</string>
+    <string name="account_name_help">من 3 إلى 20 حرف أو رقم، بدون مسافات.</string>
+    <string name="account_name_free">الاسم فاضي، خذه.</string>
+    <string name="account_name_taken">الاسم مأخوذ. اختر غيره:</string>
+    <string name="account_password_help">8 خانات أو أكثر. لا تنساها، ما فيه طريقة ترجع.</string>
+    <string name="account_make">سوّ الحساب</string>
+    <string name="account_enter">ادخل</string>
+    <string name="account_busy">لحظة…</string>
+    <string name="account_back">رجوع</string>
+    <string name="account_without">بدون حساب</string>
+    <string name="account_error_wrong">الاسم أو كلمة السر غلط.</string>
+    <string name="account_error_wait">محاولات كثيرة. انتظر شوي وجرّب.</string>
+    <string name="account_error_full">ما فيه مكان لحسابات جديدة حالياً.</string>
+    <string name="account_error_connection">ما قدرنا نتصل. جرّب مرة ثانية.</string>
+    <string name="account_error_not_saved">ما قدرنا نحفظ بياناتك، فما طلعناك. شيّك على النت وجرّب.</string>
+    <string name="account_error_gone">الحساب انحذف. اللي على هذا الجهاز باقي زي ما هو.</string>
+    <string name="account_keep_title">احفظ بياناتك</string>
+    <string name="account_keep_help">سوّ حساب، وتنحفظ فيه مكتبتك وإضافاتك وإعداداتك. ادخل من أي جهاز وتلقى كل شي.</string>
+    <string name="account_saved_now">انحفظ قبل شوي</string>
+    <string name="account_saved_minutes">انحفظ قبل %1$d دقيقة</string>
+    <string name="account_saved_hours">انحفظ قبل %1$d ساعة</string>
+    <string name="account_saved_days">انحفظ قبل %1$d يوم</string>
+    <string name="account_delete">احذف الحساب</string>
+    <string name="account_delete_message">ينمسح من السيرفر وما يرجع. اللي على هذا الجهاز يبقى.</string>
+    <string name="account_sign_out_message">نحفظ بياناتك أول. ادخل بنفس الاسم وكلمة السر وترجع لك.</string>
+    <string name="account_sign_out_erases">ما عندك حساب، فالخروج يمسح مكتبتك وإضافاتك من الجهاز. سوّ حساب أول عشان تبقى.</string>
+</resources>

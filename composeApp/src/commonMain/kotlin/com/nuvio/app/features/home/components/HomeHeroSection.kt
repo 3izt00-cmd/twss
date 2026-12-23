@@ -30,7 +30,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.pager.HorizontalPager
@@ -84,8 +89,7 @@ private const val HERO_BACKGROUND_SCALE = 1.14f
 private const val HERO_CONTENT_PARALLAX = 0.18f
 private const val HERO_MAX_PAGE_MARKS = 12
 private val HERO_TABLET_MENU_SPACE = 64.dp
-private val HERO_PHONE_GAP = 14.dp
-private val HERO_PHONE_RISE = 40.dp
+private const val HERO_OVERVIEW_LINES = 2
 private val HERO_BUTTON_HEIGHT = 54.dp
 private const val HERO_SWIPE_THRESHOLD_FRACTION = 0.16f
 private const val HERO_SWIPE_VELOCITY_THRESHOLD = 300f
@@ -170,7 +174,7 @@ fun HomeHeroSection(
             maxWidthDp = maxWidth.value,
             viewportHeightDp = viewportHeight?.value,
             mobileBelowSectionHeightHintDp = mobileBelowSectionHeightHint?.value,
-        ).forScreen(maxWidth)
+        ).forScreen()
         val heroWidthPx = with(LocalDensity.current) { maxWidth.toPx() }
         val currentPage = pagerState.currentPage
         // The neighbours stay ready beside the current page. How far each one has moved is read
@@ -214,7 +218,10 @@ fun HomeHeroSection(
                 )
             }
             val words: @Composable (Modifier) -> Unit = { wordsModifier ->
-                Box(modifier = wordsModifier.then(openCurrent), contentAlignment = Alignment.BottomStart) {
+                Box(
+                    modifier = wordsModifier.then(openCurrent),
+                    contentAlignment = if (layout.isTablet) Alignment.BottomStart else Alignment.BottomCenter,
+                ) {
                     layers.forEach { layer ->
                         val item = items[layer.itemIndex]
                         key(layer.page) {
@@ -300,21 +307,22 @@ fun HomeHeroSection(
                 }
             } else {
                 Box(modifier = Modifier.fillMaxSize()) {
-                    picture(
-                        Modifier
-                            .fillMaxSize()
-                            .padding(bottom = phoneHeroBelowPicture(layout))
-                            .meltsInto(page, sideways = false, isRtl = isRtl),
-                    )
+                    picture(Modifier.fillMaxSize().sinksInto(page))
                     Column(
                         modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(bottom = layout.contentVerticalPadding)
-                            .padding(centeredVerticalBarPadding(20.dp)),
+                            .align(Alignment.BottomCenter)
+                            .padding(vertical = layout.contentVerticalPadding)
+                            .padding(centeredVerticalBarPadding(layout.contentHorizontalPadding)),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        words(Modifier.fillMaxWidth().height(heroWordsHeight()))
-                        Spacer(modifier = Modifier.height(HERO_PHONE_GAP))
-                        controls()
+                        words(Modifier.fillMaxWidth().widthIn(max = layout.contentMaxWidth))
+                        if (items.size > 1) {
+                            HeroDots(
+                                itemCount = items.size,
+                                activeIndex = currentPage % items.size,
+                                modifier = Modifier.padding(top = 18.dp),
+                            )
+                        }
                     }
                 }
             }
@@ -431,21 +439,48 @@ private fun HeroPageMarks(
     }
 }
 
+/** Where the page stands among the others; the picture itself is what gets swiped. */
+@Composable
+private fun HeroDots(itemCount: Int, activeIndex: Int, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.clearAndSetSemantics {},
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        repeat(itemCount.coerceAtMost(HERO_MAX_PAGE_MARKS)) { index ->
+            val isActive = index == activeIndex.coerceAtMost(HERO_MAX_PAGE_MARKS - 1)
+            val width by animateDpAsState(if (isActive) 28.dp else 8.dp)
+            Box(
+                modifier = Modifier
+                    .size(width = width, height = 8.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.onBackground.copy(alpha = if (isActive) 1f else 0.45f)),
+            )
+        }
+    }
+}
+
+/** The picture fills the screen from the top and darkens slowly, so the words read on any picture. */
+private fun Modifier.sinksInto(page: Color): Modifier = drawWithContent {
+    drawContent()
+    drawRect(
+        Brush.verticalGradient(
+            0.00f to page.copy(alpha = 0.30f),
+            0.14f to page.copy(alpha = 0f),
+            0.40f to page.copy(alpha = 0.06f),
+            0.62f to page.copy(alpha = 0.62f),
+            0.80f to page.copy(alpha = 0.92f),
+            1.00f to page,
+        ),
+    )
+}
+
 private data class HeroPageLayer(
     val page: Int,
     val itemIndex: Int,
 )
 
 private fun heroPageVisibility(offset: Float): Float = (1f - abs(offset)).coerceIn(0f, 1f)
-
-/** One height for every title, so the picture keeps its size while swiping. */
-@Composable
-private fun heroWordsHeight(): Dp = 172.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.4f)
-
-/** What stands under the picture on a phone; a title's name may rise into the picture's melted foot. */
-@Composable
-private fun phoneHeroBelowPicture(layout: HomeHeroLayout): Dp =
-    heroWordsHeight() - HERO_PHONE_RISE + HERO_PHONE_GAP + HERO_BUTTON_HEIGHT + layout.contentVerticalPadding
 
 private fun heroPageOffset(
     pagerState: PagerState,
@@ -475,7 +510,7 @@ fun HomeHeroReservedSpace(
             maxWidthDp = maxWidth.value,
             viewportHeightDp = viewportHeight?.value,
             mobileBelowSectionHeightHintDp = mobileBelowSectionHeightHint?.value,
-        ).forScreen(maxWidth)
+        ).forScreen()
 
         Spacer(
             modifier = Modifier
@@ -500,7 +535,7 @@ private fun HeroContentBlock(
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.Start,
+        horizontalAlignment = if (layout.isTablet) Alignment.Start else Alignment.CenterHorizontally,
     ) {
         if (logoUrl != null && !logoLoadError) {
             AsyncImage(
@@ -509,7 +544,7 @@ private fun HeroContentBlock(
                 modifier = Modifier
                     .fillMaxWidth(layout.logoWidthFraction)
                     .aspectRatio(2.6f),
-                alignment = Alignment.CenterStart,
+                alignment = if (layout.isTablet) Alignment.CenterStart else Alignment.Center,
                 contentScale = ContentScale.Fit,
                 onError = { logoLoadError = true },
             )
@@ -520,7 +555,7 @@ private fun HeroContentBlock(
                 style = MaterialTheme.typography.displaySmall,
                 color = MaterialTheme.colorScheme.onBackground,
                 fontWeight = FontWeight.Black,
-                textAlign = TextAlign.Start,
+                textAlign = if (layout.isTablet) TextAlign.Start else TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -529,23 +564,28 @@ private fun HeroContentBlock(
         Spacer(modifier = Modifier.height(12.dp))
         HomeHeroMetaRows(
             item = item,
-            isTablet = true,
+            isTablet = layout.isTablet,
             showImdbRating = showImdbRating,
             showMdbListRatings = showMdbListRatings,
             ratingOrder = ratingOrder,
         )
+        item.description?.trim()?.takeIf { !layout.isTablet && it.isNotEmpty() }?.let { overview ->
+            Text(
+                text = overview,
+                modifier = Modifier.padding(top = 12.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.66f),
+                textAlign = TextAlign.Center,
+                maxLines = HERO_OVERVIEW_LINES,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
-/** Leaves the picture its own shape, sixteen by nine, on every screen. */
 @Composable
-internal fun HomeHeroLayout.forScreen(width: Dp): HomeHeroLayout = when {
-    LocalIsTelevision.current -> copy(heroHeight = 470.dp)
-    isTablet -> this
-    else -> copy(
-        heroHeight = width * (9f / 16f) + phoneHeroBelowPicture(this),
-    )
-}
+internal fun HomeHeroLayout.forScreen(): HomeHeroLayout =
+    if (LocalIsTelevision.current) copy(heroHeight = 470.dp) else this
 
 internal fun homeHeroLayout(
     maxWidthDp: Float,

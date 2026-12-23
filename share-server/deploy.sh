@@ -19,7 +19,23 @@ if [ -z "$store" ]; then
 fi
 
 here=$(cd "$(dirname "$0")" && pwd)
-meta=$(jq -nc --arg id "$store" '{main_module:"worker.js", compatibility_date:"2026-09-01", bindings:[{type:"kv_namespace", name:"SHARES", namespace_id:$id}]}')
-r=$(call -X PUT --form-string "metadata=$meta" -F "worker.js=@$here/worker.js;type=application/javascript+module" "$api/accounts/$account/workers/scripts/twss-share"); need "$r" "uploading"
+# Accounts live in the Vault class and the addon's lists in Shelf. Cloudflare wants to be told of new
+# classes exactly once.
+r=$(call "$api/accounts/$account/workers/scripts"); need "$r" "listing servers"
+tag=$(jq -r '[.result[] | select(.id == "twss-share")][0].migration_tag // empty' <<<"$r")
+meta=$(jq -nc --arg id "$store" --arg tag "$tag" --arg tmdb "${TMDB_API_KEY:-}" --arg mdb "${MDBLIST_API_KEY:-}" '{main_module:"worker.js", compatibility_date:"2026-09-01", keep_bindings:["secret_text"],
+  bindings:([{type:"kv_namespace", name:"SHARES", namespace_id:$id},
+    {type:"durable_object_namespace", name:"VAULT", class_name:"Vault"}, {type:"durable_object_namespace", name:"SHELF", class_name:"Shelf"}]
+    + (if $tmdb == "" then [] else [{type:"secret_text", name:"TMDB_KEY", text:$tmdb}] end)
+    + (if $mdb == "" then [] else [{type:"secret_text", name:"MDBLIST_KEY", text:$mdb}] end))}
+  + (if $tag == "" then {migrations:{new_tag:"v1", new_sqlite_classes:["Vault", "Shelf"]}} else {} end)')
+put() { call -X PUT --form-string "metadata=$1" -F "worker.js=@$here/worker.js;type=application/javascript+module" "$api/accounts/$account/workers/scripts/twss-share"; }
+r=$(put "$meta")
+if ! jq -e '.success' >/dev/null <<<"$r"; then
+  # Codes and friends must keep working even when accounts cannot be set up.
+  echo "::warning::share server: accounts are off: $(jq -c '[.errors[]? | {code, message}]' <<<"$r")" >&2
+  if [ -z "$tag" ]; then r=$(put "$(jq -c 'del(.migrations) | .bindings |= map(select(.name != "VAULT" and .name != "SHELF"))' <<<"$meta")"); fi
+fi
+need "$r" "uploading"
 r=$(call -X POST -H 'Content-Type: application/json' -d '{"enabled":true}' "$api/accounts/$account/workers/scripts/twss-share/subdomain"); need "$r" "opening its address"
 echo "https://twss-share.$name.workers.dev"

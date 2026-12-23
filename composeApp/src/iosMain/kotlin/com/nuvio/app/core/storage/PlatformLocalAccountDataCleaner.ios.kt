@@ -19,6 +19,7 @@ internal actual object PlatformLocalAccountDataCleaner {
         "letterboxd_watchlist",
         "share_codes",
         "social_account",
+        "account_record",
         "backdrop_color",
         "member_access_payload",
     )
