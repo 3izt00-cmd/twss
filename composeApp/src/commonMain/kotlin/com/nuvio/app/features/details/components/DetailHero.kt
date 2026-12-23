@@ -1,5 +1,6 @@
 package com.nuvio.app.features.details.components
 
+import com.nuvio.app.core.ui.LocalIsTelevision
 import com.nuvio.app.core.ui.touchOnly
 import androidx.compose.material.icons.rounded.Edit
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -361,7 +362,7 @@ internal fun ChosenPoster(meta: MetaDetails, width: Dp) {
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
             )
-            Icon(
+            if (!LocalIsTelevision.current) Icon(
                 imageVector = Icons.Rounded.Edit,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onPrimary,

@@ -1,5 +1,8 @@
 package com.nuvio.app.features.details.components
 
+import com.nuvio.app.features.reviews.MyReviewButton
+import com.nuvio.app.core.ui.LocalIsTelevision
+import com.nuvio.app.core.ui.meltsInto
 import com.nuvio.app.core.ui.remoteStartsHere
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -169,11 +172,11 @@ private fun BackdropArtwork(
             .align(Alignment.TopEnd)
             .width(pictureWidth)
             .aspectRatio(16f / 9f)
-            .featherArtwork(
-                if (maxWidth > maxHeight) {
-                    { headerStartFade(size.width, isRtl) }
-                } else {
-                    null
+            .then(
+                when {
+                    !cinematic -> Modifier.meltsInto(gradientColor, sideways = maxWidth > maxHeight, isRtl = isRtl)
+                    maxWidth > maxHeight -> Modifier.featherArtwork { headerStartFade(size.width, isRtl) }
+                    else -> Modifier.featherArtwork()
                 },
             ),
       ) {
@@ -365,6 +368,10 @@ fun TabletDetailHero(
             if (actions != null) {
                 Spacer(modifier = Modifier.height(space.s28))
                 Box(Modifier.remoteStartsHere()) { actions() }
+                if (LocalIsTelevision.current) {
+                    Spacer(modifier = Modifier.height(space.s12))
+                    MyReviewButton(meta)
+                }
             }
           }
         }
