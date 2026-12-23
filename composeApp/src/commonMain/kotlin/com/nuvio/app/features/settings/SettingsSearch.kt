@@ -1,5 +1,7 @@
 package com.nuvio.app.features.settings
 
+import com.nuvio.app.core.ui.remoteLeavesUpAndDown
+import com.nuvio.app.core.ui.rememberRemoteTyping
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
@@ -1152,10 +1154,12 @@ private fun SettingsSearchField(
     onQueryChange: (String) -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
+    val typing = rememberRemoteTyping()
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().remoteLeavesUpAndDown().then(typing.modifier()),
+        readOnly = typing.readOnly,
         singleLine = true,
         shape = RoundedCornerShape(NuvioTokens.Radius.xl),
         leadingIcon = {
