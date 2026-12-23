@@ -1,0 +1,60 @@
+name: iPhone simulator check
+
+# Opens the app again and again on a simulated iPhone and prints why it closed, if it did.
+on:
+  push:
+    branches: [android]
+    paths: ['.github/workflows/ios-sim-check.yml', '.github/ios-sim-check.sh']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-sim-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: before, ref: 56dd2ca }
+          - { name: after, ref: 5fb35cc1b7434e0cadf7471212693d044b079edc }
+    runs-on: macos-26
+    timeout-minutes: 150
+    env:
+      TWSS_SWIFT_FLAGS: -D XCODE_26_SDK
+      TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+      MDBLIST_API_KEY: ${{ secrets.MDBLIST_API_KEY }}
+      NUVIO_IOS_DISTRIBUTION: full
+    steps:
+      - uses: actions/checkout@v6
+        with: { path: tools }
+      - uses: actions/checkout@v6
+        with: { ref: '${{ matrix.ref }}', path: app, fetch-depth: 0 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: actions/cache@v5
+        with:
+          path: ~/.konan
+          key: konan-sim-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('app/gradle/libs.versions.toml') }}
+      - name: Fit Gradle to the runner's memory
+        run: |
+          mkdir -p ~/.gradle
+          {
+            echo "org.gradle.jvmargs=-Xmx4096M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=768M"
+            echo "kotlin.daemon.jvmargs=-Xmx1536M"
+            echo "kotlin.native.jvmArgs=-Xmx4096M"
+          } >> ~/.gradle/gradle.properties
+      - name: Build for the simulator
+        working-directory: app
+        run: |
+          chmod +x gradlew scripts/*.sh
+          ./scripts/prepare-ios-dependencies.sh
+          xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath sim ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO "OTHER_SWIFT_FLAGS=\$(inherited) $TWSS_SWIFT_FLAGS" build > build.log 2>&1 || { grep -E "error:|e: |FAILED|went wrong" build.log | head -40; tail -40 build.log; exit 1; }
+      - name: Open it again and again
+        run: bash tools/.github/ios-sim-check.sh "$(find app/sim/Build/Products -maxdepth 2 -name TWSS.app | head -1)"
