@@ -28,7 +28,7 @@ key $D; shot home-down; key $D $D; shot home-row; key $OK; sleep 12; shot title
 key $D; shot title-down; key $U $U $U; shot title-back; key $D; shot title-back-down; key $D $D $D; shot title-more; key $BACK; sleep 3
 key $U $U $U $U $U $U; shot menu; key $D $D; shot menu-down; key $U $U $U $U $U; key $R $R $R $OK; sleep 6; shot me
 tap Settings; sleep 3; shot settings; tap Look; sleep 2; tap Appearance; sleep 3; shot look; key $D $D $D $D $D $D; shot look-down
-tap Font; sleep 3; shot font; key $D $D; shot font-down; tap Cairo; sleep 2; shot font-cairo; key $BACK; sleep 2; shot look-cairo; key $BACK $BACK; sleep 2; shot after-cairo
+tap Font; sleep 3; shot font; key $D $D; shot font-down; key $OK; sleep 2; shot font-cairo; key $BACK; sleep 2; shot look-cairo; key $BACK $BACK; sleep 2; shot after-cairo
 adb shell wm size 1080x2340; adb shell wm density 440; sleep 2
 adb shell am force-stop "$pkg"; open_app; sleep 18; key $OK; sleep 14; shot phone-home
 adb shell input tap 860 2150; sleep 6; shot phone-me; adb shell wm size reset; adb shell wm density reset; sleep 2
