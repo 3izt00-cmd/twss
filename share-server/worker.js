@@ -379,7 +379,7 @@ const PEOPLE = {
 const PLATFORMS = {
   "Netflix": { region: "SA", called: /^netflix$/i, network: "213", colour: "#7A1F24" },
   "Prime Video": { region: "SA", called: /prime video$/i, network: "1024", colour: "#1F4E73" },
-  "Disney+": { region: "SA", called: /^disney/i, network: "2739", colour: "#24336B" },
+  "Disney+": { region: "US", called: /^disney/i, network: "2739", colour: "#24336B" },
   "HBO Max": { region: "US", called: /^(hbo )?max$/i, network: "49|3186", colour: "#46306E" },
   "Apple TV+": { region: "SA", called: /^apple tv( ?plus| ?\+)?$/i, network: "2552", colour: "#3A3F47" },
   "Shahid": { region: "SA", called: /^shahid/i, network: "", colour: "#1E6B57" },
@@ -553,7 +553,13 @@ async function tmdb(env, path, values = {}) {
   for (const [name, value] of Object.entries(values)) if (value !== "") url.searchParams.set(name, value);
   const isToken = env.TMDB_KEY.length > 60;
   if (!isToken) url.searchParams.set("api_key", env.TMDB_KEY);
-  const answer = await fetch(url, { headers: { Accept: "application/json", ...(isToken ? { Authorization: `Bearer ${env.TMDB_KEY}` } : {}) } });
+  const ask = () => fetch(url, { headers: { Accept: "application/json", ...(isToken ? { Authorization: `Bearer ${env.TMDB_KEY}` } : {}) } });
+  let answer = await ask().catch(() => null);
+  if (!answer || answer.status === 429 || answer.status >= 500) {
+    // Asked for too much at once: a title left out here would be missing for a day.
+    await new Promise((done) => setTimeout(done, 700));
+    answer = await ask();
+  }
   if (!answer.ok) throw new Refusal(answer.status === 404 ? 404 : 502);
   return answer.json();
 }
