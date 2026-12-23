@@ -60,6 +60,10 @@ const SAGA_LOOKS = {
   "The Terminator": { tint: "#D5483B", scene: "/z3SpJf8eX8amPOKSJW3KVX3Cj6K.jpg" },
   "Toy Story": { tint: "#4FA3E0", scene: "/hxRtWYzPGlxHk2zXEiw6JiSUuHu.jpg" },
   "The Hunger Games": { tint: "#E0562F", scene: "/jztqXbmgEdcVXpF2W4o78fGksXg.jpg" },
+  "Spider-Man": { tint: "#E23D3D", poster: ["Spider-Man 2", 2004] }, "Rambo": { tint: "#8A8F5C", poster: ["First Blood", 1982] },
+  "The Hangover": { tint: "#D98E4A", poster: ["The Hangover", 2009] }, "Despicable Me": { tint: "#F1C40F", poster: ["Despicable Me", 2010] },
+  "X-Men": { tint: "#F1C40F" }, "Planet of the Apes": { tint: "#B08D57" }, "Dune": { tint: "#E39A2D" }, "Mad Max": { tint: "#E0562F" }, "The Hobbit": { tint: "#D4AF37" }, "Kill Bill": { tint: "#F1C40F" },
+  "Predator": { tint: "#5FAF5B" }, "Saw": { tint: "#A8232B" }, "Scream": { tint: "#D5483B" }, "Shrek": { tint: "#8BD04A" }, "How to Train Your Dragon": { tint: "#5FAF5B" }, "Kung Fu Panda": { tint: "#E39A2D" }, "Ice Age": { tint: "#7DB7E8" }, "Ocean's": { tint: "#E23D3D" },
 };
 const sagas = [
   ["Harry Potter", "هاري بوتر"], ["The Lord of the Rings", "سيد الخواتم"], ["Star Wars", "حرب النجوم"], ["The Avengers", "أفنجرز"],
@@ -117,7 +121,7 @@ const moods = [
   row("family", "مع العائلة", "With the family", { films: true, tint: "#4FA3E0", note: ["للكبار والصغار", "For all ages"], poster: ["The Lion King", 1994], titles: [["Toy Story", 1995], ["Finding Nemo", 2003], ["The Lion King", 1994], ["Coco", 2017], ["Paddington", 2014], ["Home Alone", 1990], ["Harry Potter and the Philosopher's Stone", 2001], ["Back to the Future", 1985], ["E.T. the Extra-Terrestrial", 1982], ["The Incredibles", 2004], ["Shrek", 2001], ["How to Train Your Dragon", 2010], ["Spider-Man: Into the Spider-Verse", 2018], ["Jumanji", 1995], ["Night at the Museum", 2006], ["Zootopia", 2016], ["Inside Out", 2015], ["Moana", 2016], ["Kung Fu Panda", 2008], ["Matilda", 1996], ["Hugo", 2011], ["The Wizard of Oz", 1939], ["Klaus", 2019], ["Puss in Boots: The Last Wish", 2022]] }),
 ];
 const themes = [
-  row("true", "قصص حقيقية", "True stories", { films: true, tint: "#D98E4A", note: ["صارت على أرض الواقع", "They really happened"], words: "based on true story", poster: ["Catch Me If You Can", 2002] }),
+  row("true", "قصص حقيقية", "True stories", { films: true, tint: "#D98E4A", note: ["صارت على أرض الواقع", "They really happened"], words: "based on true story", poster: ["Hacksaw Ridge", 2016] }),
   row("books", "روايات وكتب", "Books", { films: true, tint: "#C9A24B", note: ["من الورق إلى الشاشة", "From page to screen"], words: "based on novel or book", poster: ["The Lord of the Rings: The Return of the King", 2003] }),
   row("comics", "كوميكس", "Comics", { films: true, tint: "#E23D3D", note: ["أبطال وأشرار", "Heroes and villains"], words: "based on comic", poster: ["The Dark Knight", 2008] }),
   row("games", "ألعاب الفيديو", "Video games", { films: true, tint: "#5FAF5B", note: ["من اليد إلى الشاشة", "From the controller"], words: "based on video game", poster: ["The Super Mario Bros. Movie", 2023] }),
@@ -132,7 +136,7 @@ const themes = [
   row("survival", "صراع البقاء", "Survival", { films: true, tint: "#6BA6B8", note: ["أنت والطبيعة", "You against nature"], words: "survival", poster: ["The Revenant", 2015] }),
   row("end", "نهاية العالم", "End of the world", { films: true, tint: "#E0562F", note: ["بعد ما خرب كل شي", "After it all fell apart"], words: "post-apocalyptic future", poster: ["I Am Legend", 2007] }),
   row("sports", "رياضة", "Sports", { films: true, tint: "#E39A2D", note: ["دموع وعرق", "Sweat and tears"], words: "sports", poster: ["Raging Bull", 1980] }),
-  row("music", "موسيقى", "Music", { films: true, tint: "#B45CE0", note: ["قصص على الإيقاع", "Stories to a beat"], words: "musician", poster: ["Whiplash", 2014] }),
+  row("music", "موسيقى", "Music", { films: true, tint: "#B45CE0", note: ["قصص على الإيقاع", "Stories to a beat"], words: "musician", poster: ["Bohemian Rhapsody", 2018] }),
 ];
 const studios = [
   row("Pixar", "بيكسار", "Pixar", { films: true, tint: "#4FA3E0", company: "3", poster: ["WALL·E", 2008] }),
@@ -142,7 +146,7 @@ const studios = [
   row("A24", "A24", "A24", { films: true, tint: "#D9D2C3", company: "41077", poster: ["The Lighthouse", 2019] }),
   row("Disney Animation", "ديزني أنيميشن", "Disney Animation", { films: true, tint: "#8FB8F0", company: "6125", poster: ["Frozen", 2013] }),
   row("DreamWorks Animation", "دريم ووركس", "DreamWorks Animation", { films: true, tint: "#3FA7D6", company: "521", poster: ["How to Train Your Dragon", 2010] }),
-  row("Illumination", "إليومنيشن", "Illumination", { films: true, tint: "#F1C40F", company: "6704", poster: ["Minions", 2015] }),
+  row("Illumination", "إليومنيشن", "Illumination", { films: true, tint: "#F1C40F", company: "6704", poster: ["Despicable Me 2", 2013] }),
   row("Warner Bros.", "وارنر براذرز", "Warner Bros.", { films: true, tint: "#C9A24B", company: "174", poster: ["The Matrix", 1999] }),
   row("Universal", "يونيفرسال", "Universal", { films: true, tint: "#6BA6B8", company: "33", poster: ["Jaws", 1975] }),
   row("Paramount", "باراماونت", "Paramount", { films: true, tint: "#5A7BE0", company: "4", poster: ["Titanic", 1997] }),
