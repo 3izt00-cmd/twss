@@ -56,6 +56,6 @@ jobs:
         run: |
           mv out/TWSS-every-device.apk out/twss.apk
           gh release view tv >/dev/null 2>&1 || gh release create tv --target "$GITHUB_SHA" --title "TWSS TV" --notes "TWSS"
-          gh release edit tv --notes "That's What She Said for Android TV and Google TV. No addons included. Based on Nuvio (GPL-3.0); source: https://github.com/3izt00-cmd/twss/tree/$GITHUB_SHA"
+          gh release edit tv --notes "That's What She Said for Android TV and Google TV. Comes with lists and subtitles; it includes no streaming addons. Based on Nuvio (GPL-3.0); source: https://github.com/3izt00-cmd/twss/tree/$GITHUB_SHA"
           gh release upload tv out/twss.apk --clobber
           echo "::notice::published"

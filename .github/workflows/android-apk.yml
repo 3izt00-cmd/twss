@@ -69,6 +69,10 @@ jobs:
             echo "::notice::share server: ready"
           fi
 
+      - name: Check the lists and the accounts
+        continue-on-error: true
+        run: if [ -n "${SHARE_SERVER_URL:-}" ]; then ./.github/addon-check.sh "$SHARE_SERVER_URL"; fi
+
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
