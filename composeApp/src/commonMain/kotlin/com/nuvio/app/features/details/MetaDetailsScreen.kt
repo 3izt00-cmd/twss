@@ -1,5 +1,6 @@
 package com.nuvio.app.features.details
 
+import com.nuvio.app.features.details.components.showsWholeHeader
 import com.nuvio.app.core.ui.remoteLeadsDownTo
 import com.nuvio.app.core.ui.remotePage
 import androidx.compose.ui.focus.FocusRequester
@@ -1274,6 +1275,7 @@ fun MetaDetailsScreen(
                                 ) {
                                     item(key = "detail-hero") {
                                         if (useTabletLayout) {
+                                          Box(modifier = Modifier.showsWholeHeader(listState) { heroHeightPx.intValue }) {
                                             TabletDetailHero(
                                                 meta = meta,
                                                 showOverview = isSectionEnabled(MetaScreenSectionKey.OVERVIEW),
@@ -1308,6 +1310,7 @@ fun MetaDetailsScreen(
                                                     null
                                                 },
                                             )
+                                          }
                                         } else {
                                             DetailHero(
                                                 meta = meta,
