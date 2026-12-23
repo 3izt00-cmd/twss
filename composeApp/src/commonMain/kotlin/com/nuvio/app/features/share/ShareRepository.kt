@@ -1,5 +1,8 @@
 package com.nuvio.app.features.share
 
+import com.nuvio.app.features.stremio.StremioAccountRepository
+import com.nuvio.app.features.profiles.ProfileRepository
+import com.nuvio.app.features.profiles.ProfilePinCrypto
 import com.nuvio.app.core.ui.NuvioToastController
 import com.nuvio.app.features.addons.AddonRepository
 import com.nuvio.app.features.addons.httpRequestRaw
@@ -27,7 +30,19 @@ import nuvio.composeapp.generated.resources.share_stopped
 import org.jetbrains.compose.resources.getString
 
 @Serializable
-data class GivenCode(val code: String, val name: String = "", val created: Long = 0L)
+data class GivenCode(
+    val code: String,
+    val name: String = "",
+    val created: Long = 0L,
+    /** The account and person it was made from: the code carries their addons and nobody else's. */
+    val space: String = "",
+    /** A digest of the addons it holds now, so they are only sent again after a change. */
+    val sent: String = "",
+)
+
+/** Kept for the device rather than the account, so one phone gives codes from many accounts. */
+@Serializable
+private data class GivingRecord(val ownerKey: String? = null, val given: List<GivenCode> = emptyList())
 
 @Serializable
 private data class GuestPass(
@@ -39,11 +54,12 @@ private data class GuestPass(
 
 @Serializable
 private data class ShareRecord(
+    /** Names this stay in this account; a new one starts whenever an account is left. */
+    val space: String = "",
+    val guest: GuestPass? = null,
+    // Where the codes were kept before they moved to GivingRecord.
     val ownerKey: String? = null,
     val given: List<GivenCode> = emptyList(),
-    /** What the friends' list holds now, so it is only sent again after a change. */
-    val sent: List<String> = emptyList(),
-    val guest: GuestPass? = null,
 )
 
 @Serializable
@@ -52,7 +68,7 @@ private data class ShareInput(val name: String, val addons: List<String>)
 @Serializable
 private data class GuestList(val addons: List<String> = emptyList())
 
-internal enum class ShareProblem { NoAddons, Failed, WrongCode, NoConnection }
+internal enum class ShareProblem { NoAddons, HomeAddons, OtherDevice, Full, Failed, WrongCode, NoConnection }
 
 internal data class ShareState(
     val given: List<GivenCode> = emptyList(),
@@ -76,6 +92,7 @@ internal object ShareRepository {
     val state: StateFlow<ShareState> = _state.asStateFlow()
 
     private var record = ShareRecord()
+    private var giving = GivingRecord()
     private var hasLoaded = false
     private var work: Job? = null
 
@@ -87,13 +104,29 @@ internal object ShareRepository {
             return record.guest?.onlyWatches == true
         }
 
+    @OptIn(ExperimentalUuidApi::class)
     fun ensureLoaded() {
         if (hasLoaded) return
         hasLoaded = true
         record = ShareStorage.load()
             ?.let { payload -> runCatching { json.decodeFromString<ShareRecord>(payload) }.getOrNull() }
             ?: ShareRecord()
+        giving = ShareStorage.loadGiving()
+            ?.let { payload -> runCatching { json.decodeFromString<GivingRecord>(payload) }.getOrNull() }
+            ?: GivingRecord()
+        if (record.space.isEmpty()) store(record.copy(space = Uuid.random().toHexString()))
+        if (record.ownerKey != null) {
+            val here = space()
+            storeGiving(GivingRecord(record.ownerKey, (giving.given + record.given.map { it.copy(space = here) }).distinctBy { it.code }))
+            store(record.copy(ownerKey = null, given = emptyList()))
+        }
         show()
+    }
+
+    private fun space(): String {
+        StremioAccountRepository.ensureLoaded()
+        val account = ProfilePinCrypto.sha256Hex(StremioAccountRepository.state.value.email.orEmpty()).take(12)
+        return "${record.space}:${ProfileRepository.activeProfileId}:$account"
     }
 
     // ---- giving codes out ----
@@ -102,35 +135,46 @@ internal object ShareRepository {
         val addons = shareableAddons()
         if (addons.isEmpty()) return@run ShareProblem.NoAddons
         // This device's own key: whoever holds it can change and stop the codes it made.
-        val key = record.ownerKey ?: newOwnerKey().also { store(record.copy(ownerKey = it)) }
+        val key = giving.ownerKey ?: newOwnerKey().also { storeGiving(giving.copy(ownerKey = it)) }
         val answer = ask("POST", "/shares", key, json.encodeToString(ShareInput(name.trim(), addons)))
-        if (answer.status != 200) return@run ShareProblem.Failed
-        val given = json.decodeFromString<GivenCode>(answer.body)
-        store(record.copy(given = record.given + given, sent = if (record.given.isEmpty()) addons else record.sent))
-        null
+        when (answer.status) {
+            200 -> {
+                val made = json.decodeFromString<GivenCode>(answer.body).copy(space = space(), sent = digest(addons))
+                storeGiving(giving.copy(given = giving.given + made))
+                null
+            }
+            400 -> ShareProblem.HomeAddons
+            403 -> ShareProblem.OtherDevice
+            409 -> ShareProblem.Full
+            else -> ShareProblem.Failed
+        }
     }
 
     fun stop(code: String) = run(ShareProblem.Failed) {
-        val key = record.ownerKey ?: return@run ShareProblem.Failed
+        val key = giving.ownerKey ?: return@run ShareProblem.Failed
         val answer = ask("DELETE", "/shares/$code", key)
         if (answer.status != 200 && answer.status != 404) return@run ShareProblem.Failed
-        store(record.copy(given = record.given.filterNot { it.code == code }))
+        storeGiving(giving.copy(given = giving.given.filterNot { it.code == code }))
         null
     }
 
-    /** Sends the addons again whenever they change; runs for as long as the caller does. */
+    /** Sends this account's addons to its own codes whenever they change; runs for as long as the caller does. */
     suspend fun keepFriendsUpToDate() {
         ensureLoaded()
         if (!isAvailable || isGuest) return
         AddonRepository.uiState.map { shareableAddons() }.distinctUntilChanged().collectLatest { addons ->
             delay(SEND_AFTER_MS)
-            val key = record.ownerKey
-            if (key == null || record.given.isEmpty() || addons.isEmpty() || addons == record.sent) return@collectLatest
-            val allSent = record.given.all { given ->
-                attempt { ask("PUT", "/shares/${given.code}", key, json.encodeToString(ShareInput(given.name, addons))) }
-                    ?.status == 200
+            val key = giving.ownerKey ?: return@collectLatest
+            val here = space()
+            val now = digest(addons)
+            // While someone else is being chosen the list may still be the last person's.
+            if (addons.isEmpty() || addons != shareableAddons()) return@collectLatest
+            giving.given.filter { it.space == here && it.sent != now }.forEach { given ->
+                val answer = attempt { ask("PUT", "/shares/${given.code}", key, json.encodeToString(ShareInput(given.name, addons))) }
+                if (answer?.status == 200) {
+                    storeGiving(giving.copy(given = giving.given.map { if (it.code == given.code) it.copy(sent = now) else it }))
+                }
             }
-            if (allSent) store(record.copy(sent = addons))
         }
     }
 
@@ -140,6 +184,8 @@ internal object ShareRepository {
         return AddonRepository.uiState.value.addons.filter { it.enabled }.map { it.manifestUrl }.filterNot(visiting::contains)
     }
 
+    private fun digest(addons: List<String>): String = ProfilePinCrypto.sha256Hex(addons.joinToString("\n"))
+
     @OptIn(ExperimentalUuidApi::class)
     private fun newOwnerKey(): String = Uuid.random().toHexString() + Uuid.random().toHexString()
 
@@ -148,7 +194,7 @@ internal object ShareRepository {
     /** Adds a friend's addons beside this person's own. */
     fun join(typed: String) = run(ShareProblem.NoConnection) {
         val code = tidyShareCode(typed) ?: return@run ShareProblem.WrongCode
-        if (record.given.any { it.code == code }) return@run ShareProblem.WrongCode
+        if (giving.given.any { it.code == code }) return@run ShareProblem.WrongCode
         val answer = ask("GET", "/g/$code")
         when (answer.status) {
             200 -> {
@@ -173,7 +219,7 @@ internal object ShareRepository {
         val answer = ask("GET", "/g/$code")
         when (answer.status) {
             200 -> {
-                store(ShareRecord(guest = GuestPass(code)))
+                store(record.copy(guest = GuestPass(code)))
                 scope.launch(Dispatchers.Main) { onOpened() }
                 null
             }
@@ -210,6 +256,7 @@ internal object ShareRepository {
         work?.cancel()
         hasLoaded = false
         record = ShareRecord()
+        giving = GivingRecord()
         _state.value = ShareState()
     }
 
@@ -248,6 +295,12 @@ internal object ShareRepository {
             null
         }
 
+    private fun storeGiving(value: GivingRecord) {
+        giving = value
+        ShareStorage.saveGiving(json.encodeToString(value))
+        show()
+    }
+
     private fun store(value: ShareRecord) {
         record = value
         ShareStorage.save(json.encodeToString(value))
@@ -255,7 +308,7 @@ internal object ShareRepository {
     }
 
     private fun show() = _state.update { 
-        it.copy(given = record.given, isGuest = isGuest, enteredCode = record.guest?.code)
+        it.copy(given = giving.given, isGuest = isGuest, enteredCode = record.guest?.code)
      }
 }
 
