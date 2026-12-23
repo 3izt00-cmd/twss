@@ -37,14 +37,9 @@ import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.home.PosterShape
 import com.nuvio.app.features.watching.application.WatchingState
 
-internal fun posterGridColumnCountForWidth(screenWidth: Dp): Int =
-    when {
-        screenWidth >= 1400.dp -> 7
-        screenWidth >= 1200.dp -> 6
-        screenWidth >= 1000.dp -> 5
-        screenWidth >= 840.dp -> 4
-        else -> 3
-    }
+/** As many posters in a line as keep them the size they have in the home page's rows; three on a phone. */
+internal fun posterGridColumnCountForWidth(screenWidth: Dp, posterWidthDp: Int): Int =
+    ((screenWidth.value - 2 * 16 + 10) / (posterWidthDp + 10)).toInt().coerceIn(3, 14)
 
 @Composable
 internal fun PosterGridRow(

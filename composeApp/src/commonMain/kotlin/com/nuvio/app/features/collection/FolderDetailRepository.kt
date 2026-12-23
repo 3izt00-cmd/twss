@@ -204,6 +204,7 @@ object FolderDetailRepository {
                                 typeLabel = typeLabel,
                                 genre = catalogSource.genre,
                                 showCatalogType = showCatalogType,
+                                folderTitle = folder.title,
                                 withType = { name, type ->
                                     runBlocking { getString(Res.string.home_catalog_default_title, name, type) }
                                 },
@@ -520,8 +521,11 @@ internal fun folderCatalogTabLabel(
     typeLabel: String,
     genre: String?,
     showCatalogType: Boolean,
+    folderTitle: String? = null,
     withType: (name: String, type: String) -> String,
 ): String {
+    // Inside "Netflix" the tabs only have to say films or series.
+    if (genre != null && genre == folderTitle && typeLabel.isNotBlank()) return typeLabel
     val name = if (genre != null) "$catalogName · $genre" else catalogName
     return if (showCatalogType && typeLabel.isNotBlank()) withType(name, typeLabel) else name
 }

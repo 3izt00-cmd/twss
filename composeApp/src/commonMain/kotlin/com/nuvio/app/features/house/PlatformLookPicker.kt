@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.nuvio.app.core.ui.LocalIsTelevision
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.StringResource
@@ -44,10 +45,11 @@ internal fun PlatformLookPicker(picked: PlatformLook) {
         modifier = Modifier.fillMaxWidth().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        PlatformLook.entries.chunked(2).forEach { row ->
+        val inRow = if (LocalIsTelevision.current) PlatformLook.entries.size else 2
+        PlatformLook.entries.chunked(inRow).forEach { row ->
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 row.forEach { look -> LookTile(look, isPicked = look == picked, modifier = Modifier.weight(1f)) }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
+                repeat(inRow - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }

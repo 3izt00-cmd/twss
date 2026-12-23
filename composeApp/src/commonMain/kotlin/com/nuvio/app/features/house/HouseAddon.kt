@@ -87,6 +87,8 @@ internal object HouseAddon {
         HouseStorage.save(key, json.encodeToString(record))
     }
 
+    fun isCover(url: String?): Boolean = url != null && lookInAddress.containsMatchIn(url)
+
     fun lookOf(row: Collection): PlatformLook {
         val found = row.folders.firstNotNullOfOrNull { folder -> folder.coverImageUrl?.let(lookInAddress::find)?.groupValues?.get(1) }
         return PlatformLook.entries.firstOrNull { it.key == found } ?: PlatformLook.Own
