@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -1111,7 +1110,6 @@ fun HomeScreen(
             horizontalPadding = 0.dp,
             topPadding = if (showHeroSlot) 0.dp else null,
             listState = homeListState,
-            cacheWindow = HomeCacheWindow,
         ) {
             if (showHeroSlot) {
                 item(key = "home_hero", contentType = "hero") {
@@ -2364,6 +2362,3 @@ private fun List<ManagedAddon>.toHomeAddonSignals(): HomeAddonSignals =
         manifestsLoading = any { it.isRefreshing },
         manifestErrorMessage = firstEnabledManifestError(),
     )
-
-/** The next row is built before it is reached, and the last ones stay built for the way back. */
-private val HomeCacheWindow = LazyLayoutCacheWindow(aheadFraction = 0.6f, behindFraction = 0.5f)
