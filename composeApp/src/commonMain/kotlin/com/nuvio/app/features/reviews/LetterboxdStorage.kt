@@ -4,4 +4,7 @@ package com.nuvio.app.features.reviews
 internal expect object LetterboxdStorage {
     fun load(): String?
     fun save(payload: String?)
+
+    fun loadWatchlist(): String?
+    fun saveWatchlist(payload: String)
 }

@@ -1,5 +1,6 @@
 package com.nuvio.app.features.library
 
+import com.nuvio.app.features.reviews.LetterboxdWatchlistRepository
 import co.touchlab.kermit.Logger
 import com.nuvio.app.core.auth.AuthRepository
 import com.nuvio.app.core.auth.AuthState
@@ -374,6 +375,12 @@ object LibraryRepository {
     }
 
     /** Adds titles from another account, keeping the ones already here. Returns how many were new. */
+    /** Draws the sections anew after something outside the library changed them. */
+    fun showAgain() {
+        ensureLoaded()
+        publish()
+    }
+
     fun importLocal(items: List<LibraryItem>): Int {
         ensureLoaded()
         val known = localState.snapshot().items.mapTo(mutableSetOf()) { it.type to it.id }
@@ -613,7 +620,8 @@ object LibraryRepository {
         listKey: String,
         confirmedRemovalProviders: Set<TrackingProviderId> = emptySet(),
     ): TrackingMembershipApplyResult = withAddonLibraryEvent(item.id, item.type) {
-        removeFromListInternal(item, listKey, confirmedRemovalProviders)
+        val list = if (listKey == LETTERBOXD_WATCHLIST_KEY) localLibraryStatusKey(TrackingListStatus.PLAN_TO_WATCH) else listKey
+        removeFromListInternal(item, list, confirmedRemovalProviders)
     }
 
     private suspend fun removeFromListInternal(
@@ -732,7 +740,7 @@ object LibraryRepository {
 
         val items = localSnapshot.items
             .sortedByDescending { it.savedAtEpochMs }
-        val sections = localLibraryStatusSections(items)
+        val sections = localLibraryStatusSections(items, LetterboxdWatchlistRepository.addedIds)
 
         val newUiState = LibraryUiState(
             sourceMode = LibrarySourceMode.LOCAL,

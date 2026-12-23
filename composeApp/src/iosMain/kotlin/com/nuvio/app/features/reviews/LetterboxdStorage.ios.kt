@@ -5,6 +5,14 @@ import platform.Foundation.NSUserDefaults
 internal actual object LetterboxdStorage {
     private const val payloadKey = "letterboxd_account"
 
+    private const val watchlistKey = "letterboxd_watchlist"
+
+    actual fun loadWatchlist(): String? =
+        NSUserDefaults.standardUserDefaults.stringForKey(watchlistKey)
+
+    actual fun saveWatchlist(payload: String) =
+        NSUserDefaults.standardUserDefaults.setObject(payload, forKey = watchlistKey)
+
     actual fun load(): String? =
         NSUserDefaults.standardUserDefaults.stringForKey(payloadKey)
 
