@@ -764,7 +764,7 @@ private fun AddonIconBadge(
     Box(
         modifier = Modifier
             .size(64.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center,
     ) {

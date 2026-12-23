@@ -179,7 +179,7 @@ private fun FilterChip(
                 scaleY = scale
             }
             .height(36.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(containerColor)
             .clickable(
                 interactionSource = interactionSource,

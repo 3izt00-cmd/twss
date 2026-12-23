@@ -219,14 +219,14 @@ private fun ReviewRow(review: MyReview, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         AsyncImage(
             model = review.poster,
             contentDescription = null,
-            modifier = Modifier.width(64.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(8.dp)),
+            modifier = Modifier.width(64.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(14.dp)),
             contentScale = ContentScale.Crop,
         )
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -345,7 +345,7 @@ private fun MyReviewEditorSheet(meta: MetaDetails, review: MyReview?, onDismiss:
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 4,
                 maxLines = 10,
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(18.dp),
                 placeholder = { Text(stringResource(Res.string.my_review_placeholder)) },
             )
             Row(

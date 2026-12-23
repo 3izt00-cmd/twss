@@ -125,7 +125,7 @@ private fun ProfileBackgroundItem(
     content: @Composable () -> Unit,
 ) {
     val palette = MaterialTheme.themePalette
-    val shape = RoundedCornerShape(4.dp)
+    val shape = RoundedCornerShape(12.dp)
     Column(
         modifier = Modifier
             .width(144.dp)

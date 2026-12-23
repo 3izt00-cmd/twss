@@ -10,7 +10,10 @@ import kotlinx.serialization.json.Json
 
 internal const val DefaultPosterCardWidthDp = 126
 internal const val DefaultPosterCardHeightDp = 189
-internal const val DefaultPosterCardCornerRadiusDp = 4
+internal const val DefaultPosterCardCornerRadiusDp = 16
+
+/** The corners cards had before they became round; kept by everyone who never chose their own. */
+private const val FormerCornerRadiusDp = 4
 
 @Serializable
 private data class StoredPosterCardStylePreferences(
@@ -21,6 +24,8 @@ private data class StoredPosterCardStylePreferences(
     val hideLabelsEnabled: Boolean = false,
     val alwaysShowLandscapeClearlogo: Boolean = false,
     val showLibraryBadge: Boolean = true,
+    /** Written since the cards became round: a sharper corner is then the person's own choice. */
+    val knowsRoundCorners: Boolean = false,
 )
 
 data class PosterCardStyleUiState(
@@ -129,6 +134,7 @@ object PosterCardStyleRepository {
             val widthDp = stored.widthDp.takeIf { it > 0 } ?: DefaultPosterCardWidthDp
             val heightDp = stored.heightDp.takeIf { it > 0 } ?: ((widthDp * 3) / 2)
             val cornerRadiusDp = stored.cornerRadiusDp.coerceAtLeast(0)
+                .let { if (!stored.knowsRoundCorners && it == FormerCornerRadiusDp) DefaultPosterCardCornerRadiusDp else it }
             PosterCardStyleUiState(
                 widthDp = widthDp,
                 heightDp = heightDp,
@@ -154,6 +160,7 @@ object PosterCardStyleRepository {
                     hideLabelsEnabled = _uiState.value.hideLabelsEnabled,
                     alwaysShowLandscapeClearlogo = _uiState.value.alwaysShowLandscapeClearlogo,
                     showLibraryBadge = _uiState.value.showLibraryBadge,
+                    knowsRoundCorners = true,
                 ),
             ),
         )

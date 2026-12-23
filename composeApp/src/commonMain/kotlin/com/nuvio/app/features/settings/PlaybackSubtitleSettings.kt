@@ -372,7 +372,7 @@ internal fun SubtitleColorDialog(
                     leading = {
                         Surface(
                             modifier = Modifier.size(28.dp),
-                            shape = RoundedCornerShape(8.dp),
+                            shape = RoundedCornerShape(14.dp),
                             color = if (color.alpha == 0f) {
                                 MaterialTheme.colorScheme.surface
                             } else {

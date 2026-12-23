@@ -40,6 +40,7 @@ import com.nuvio.app.core.ui.NuvioInputField
 import com.nuvio.app.core.ui.NuvioPrimaryButton
 import com.nuvio.app.core.ui.NuvioStatusModal
 import com.nuvio.app.core.ui.NuvioSurfaceCard
+import com.nuvio.app.core.ui.PlatformBackHandler
 import com.nuvio.app.features.reviews.LineButton
 import com.nuvio.app.features.watched.WatchedClock
 import nuvio.composeapp.generated.resources.Res
@@ -171,6 +172,7 @@ private enum class DoorStep { Choose, New, Enter }
 @Composable
 internal fun AccountDoor(modifier: Modifier = Modifier, more: @Composable () -> Unit) {
     var step by remember { mutableStateOf(DoorStep.Choose) }
+    PlatformBackHandler(enabled = step != DoorStep.Choose) { step = DoorStep.Choose }
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,

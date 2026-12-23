@@ -209,7 +209,7 @@ fun DetailActionButtons(
             if (hasSecondaryActions) {
                 Surface(
                     modifier = Modifier.size(iconButtonSize),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(16.dp),
                     color = if (actionsExpanded) {
                         MaterialTheme.colorScheme.primary
                     } else {
@@ -317,7 +317,7 @@ private fun DetailIconAction(
             scaleX = 0.86f + (0.14f * progress)
             scaleY = 0.86f + (0.14f * progress)
         },
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(16.dp),
         color = if (active) {
             MaterialTheme.colorScheme.primary
         } else {

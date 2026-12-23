@@ -89,7 +89,7 @@ private class TelevisionFocusNode(
 /** White with a line of the page colour inside it, so it shows on dark, light and coloured alike. */
 private fun DrawScope.drawFocusFrame(ground: Color, isPressed: Boolean) {
     val line = 3.dp.toPx()
-    val radius = minOf(12.dp.toPx(), size.minDimension / 2)
+    val radius = minOf(16.dp.toPx(), size.minDimension / 2)
     fun frame(inset: Float, color: Color) = drawRoundRect(
         color = color,
         topLeft = Offset(inset, inset),

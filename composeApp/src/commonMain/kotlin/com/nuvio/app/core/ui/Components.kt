@@ -13,6 +13,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -65,6 +67,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import nuvio.composeapp.generated.resources.Res
@@ -131,7 +134,7 @@ fun NuvioSurfaceCard(
 ) {
     val tokens = MaterialTheme.nuvio
     Surface(
-        modifier = modifier.fillMaxWidth().signFrame(radius = 8.dp),
+        modifier = modifier.fillMaxWidth().signFrame(radius = 18.dp),
         color = Color.Transparent,
         contentColor = tokens.colors.textPrimary,
         shape = tokens.shapes.card,
@@ -207,12 +210,14 @@ fun NuvioScreenHeader(
                     transitionSpec = { fadeIn() togetherWith fadeOut() },
                     label = "screen_header_title",
                 ) { currentTitle ->
-                    Text(
+                    val style = MaterialTheme.typography.displayLarge.copy(color = tokens.colors.textPrimary, textAlign = TextAlign.Start)
+                    // One long word beside many buttons gets smaller instead of breaking in the middle.
+                    BasicText(
                         text = currentTitle,
                         modifier = Modifier.fillMaxWidth(),
-                        style = MaterialTheme.typography.displayLarge,
-                        color = tokens.colors.textPrimary,
-                        textAlign = TextAlign.Start,
+                        style = style,
+                        maxLines = if (' ' in currentTitle.trim()) Int.MAX_VALUE else 1,
+                        autoSize = if (' ' in currentTitle.trim()) null else TextAutoSize.StepBased(minFontSize = 16.sp, maxFontSize = style.fontSize, stepSize = 1.sp),
                     )
                 }
             }

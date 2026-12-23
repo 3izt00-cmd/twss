@@ -499,7 +499,7 @@ private fun MetaEpisodeCardStyleOption(
         } else {
             MaterialTheme.colorScheme.surface
         },
-        shape = RoundedCornerShape(4.dp),
+        shape = RoundedCornerShape(12.dp),
     ) {
         Column(
             modifier = Modifier
@@ -585,7 +585,7 @@ private fun MetaEpisodeCardStylePreview(
 ) {
     Column(
         modifier = Modifier
-            .clip(RoundedCornerShape(4.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = 12.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -597,7 +597,7 @@ private fun MetaEpisodeCardStylePreview(
                     modifier = Modifier
                         .width(128.dp)
                         .height(80.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(14.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f)),
                 ) {
                     Box(
@@ -633,7 +633,7 @@ private fun MetaEpisodeCardStylePreview(
                     modifier = Modifier
                         .width(132.dp)
                         .height(78.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(14.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.78f)),
                 ) {
                     Box(

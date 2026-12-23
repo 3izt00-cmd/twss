@@ -87,7 +87,8 @@ internal fun MainTabsDestination(
     val stremioSignedIn = StremioAccountRepository.state.collectAsStateWithLifecycle().value.isSignedIn
     LaunchedEffect(stremioSignedIn) { StremioAccountRepository.importIfWaiting() }
     val openProfile = ProfileRepository.state.collectAsStateWithLifecycle().value.activeProfile?.profileIndex
-    LaunchedEffect(openProfile) { if (openProfile != null) HouseAddon.settleIn() }
+    val isArabic = ThemeSettingsRepository.selectedAppLanguage.collectAsStateWithLifecycle().value.isRightToLeft()
+    LaunchedEffect(openProfile, isArabic) { if (openProfile != null) HouseAddon.settleIn(isArabic) }
     LaunchedEffect(Unit) {
         ShareRepository.refreshGuest()
         ShareRepository.keepFriendsUpToDate()

@@ -270,7 +270,7 @@ internal fun MessageRow(
                 text = stringResource(Res.string.party_chat_not_sent),
                 modifier = Modifier
                     .padding(top = 4.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .clickable { PartyChat.retry(message.key) }
                     .padding(horizontal = 4.dp, vertical = 2.dp),
                 style = MaterialTheme.typography.labelSmall,
@@ -492,7 +492,7 @@ internal fun PartyTabs(
         modifier = modifier
             .fillMaxWidth()
             .height(40.dp)
-            .clip(RoundedCornerShape(4.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(tokens.colors.surfaceCard)
             .padding(3.dp),
     ) {
@@ -506,7 +506,7 @@ internal fun PartyTabs(
                 .offset { IntOffset(offset.roundToPx(), 0) }
                 .width(segment)
                 .fillMaxHeight()
-                .clip(RoundedCornerShape(9.dp))
+                .clip(RoundedCornerShape(15.dp))
                 .background(tokens.colors.textPrimary.copy(alpha = 0.12f)),
         )
         Row(modifier = Modifier.fillMaxSize()) {
@@ -539,7 +539,7 @@ private fun RowScope.PartyTab(
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight()
-            .clip(RoundedCornerShape(9.dp))
+            .clip(RoundedCornerShape(15.dp))
             .clickable(onClick = onClick),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,

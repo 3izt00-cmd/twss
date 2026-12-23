@@ -27,7 +27,7 @@ internal fun EpisodeAvailabilityBadge(
     Text(
         text = stringResource(Res.string.episodes_unavailable).uppercase(),
         modifier = modifier
-            .background(Color(0xCC5D4037), RoundedCornerShape(4.dp))
+            .background(Color(0xCC5D4037), RoundedCornerShape(12.dp))
             .padding(horizontal = 6.dp, vertical = 3.dp),
         style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.SemiBold,

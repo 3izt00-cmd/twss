@@ -931,7 +931,7 @@ private fun PersonDetailSkeleton(
                             modifier = Modifier
                                 .width(120.dp)
                                 .height(18.dp)
-                                .skeleton(RoundedCornerShape(4.dp)),
+                                .skeleton(RoundedCornerShape(12.dp)),
                         )
                     }
 
@@ -1089,7 +1089,7 @@ private fun WideSkeletonPosterRail(
             modifier = Modifier
                 .width(120.dp)
                 .height(18.dp)
-                .skeleton(RoundedCornerShape(4.dp)),
+                .skeleton(RoundedCornerShape(12.dp)),
         )
 
         SkeletonPosterRow(
@@ -1110,7 +1110,7 @@ private fun SkeletonLine(
         modifier = Modifier
             .fillMaxWidth(widthFraction)
             .height(height)
-            .skeleton(RoundedCornerShape(4.dp)),
+            .skeleton(RoundedCornerShape(12.dp)),
     )
 }
 

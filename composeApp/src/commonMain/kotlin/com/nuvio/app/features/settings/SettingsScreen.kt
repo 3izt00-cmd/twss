@@ -668,6 +668,7 @@ private fun MobileSettingsScreen(
                             onPageClick = { openSearchTarget(SettingsSearchTarget.Page(it)) },
                             onSwitchProfileClick = onSwitchProfile,
                             onWatchPartyClick = watchPartyRowClick,
+                            onCheckForUpdatesClick = onCheckForUpdatesClick,
                         )
                     }
                 }
@@ -1088,6 +1089,7 @@ private fun TabletSettingsScreen(
                                 onPageClick = ::openInlinePage,
                                 onSwitchProfileClick = onSwitchProfile,
                                 onWatchPartyClick = watchPartyRowClick,
+                                onCheckForUpdatesClick = onCheckForUpdatesClick,
                                 category = activeCategory,
                             )
                         }

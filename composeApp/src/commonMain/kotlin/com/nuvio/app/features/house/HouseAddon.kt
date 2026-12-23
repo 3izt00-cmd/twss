@@ -45,11 +45,13 @@ internal object HouseAddon {
         encodeDefaults = true
     }
 
-    private val base: String? get() = ShareConfig.SERVER_URL.trimEnd('/').takeIf { it.startsWith("https://") }?.let { "$it/addon/ar" }
+    private val base: String? get() = ShareConfig.SERVER_URL.trimEnd('/').takeIf { it.startsWith("https://") }?.let { "$it/addon" }
 
-    /** Called once a profile is open. */
-    suspend fun settleIn() {
-        val base = base ?: return
+    /** Called once a profile is open, and again when the app's language changes. */
+    suspend fun settleIn(isArabic: Boolean) {
+        val server = base ?: return
+        val base = "$server/${if (isArabic) "ar" else "en"}"
+        val otherAddress = "$server/${if (isArabic) "en" else "ar"}/manifest.json"
         // A visitor watches with somebody else's addons and has nothing of their own to fill.
         if (ShareRepository.isGuest) return
         AddonRepository.initialize()
@@ -62,6 +64,7 @@ internal object HouseAddon {
             record = record.copy(hasGivenAddons = true)
             HouseStorage.save(key, json.encodeToString(record))
         }
+        AddonRepository.moveTo(otherAddress, address)
         // Without the addon its rows would open on nothing.
         if (AddonRepository.uiState.value.addons.none { it.manifestUrl == address }) return
         val ready = fetchRows("$base/collections.json") ?: return
