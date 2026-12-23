@@ -35,6 +35,7 @@ internal fun LazyListScope.aboutSettingsContent(
     onTestUpdateBannerClick: (() -> Unit)?,
     showSupportersContributorsPage: Boolean,
 ) {
+    appPeopleContent(isTablet)
     item {
         SettingsSection(
             title = stringResource(Res.string.compose_settings_root_about_section),

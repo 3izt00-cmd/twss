@@ -11,6 +11,12 @@ object TmdbSettingsRepository {
     private val _uiState = MutableStateFlow(TmdbSettings())
     val uiState: StateFlow<TmdbSettings> = _uiState.asStateFlow()
 
+    /** The app was built with a TMDB key, so nobody has to type one. */
+    val hasBuiltInKey: Boolean get() = TmdbConfig.API_KEY.isNotBlank()
+
+    /** Settings ask for a key only when the app has none of its own, or to change one already typed. */
+    val asksForKey: Boolean get() = !hasBuiltInKey || snapshot().apiKey.isNotBlank()
+
     private var hasLoaded = false
 
     private var enabled = false
@@ -165,7 +171,8 @@ object TmdbSettingsRepository {
         val wasLoaded = hasLoaded
         val previousApiKey = apiKey
         hasLoaded = true
-        enabled = TmdbSettingsStorage.loadEnabled() ?: false
+        // On from the first start when the app carries its own key; turning it off is remembered.
+        enabled = TmdbSettingsStorage.loadEnabled() ?: hasBuiltInKey
         apiKey = TmdbSettingsStorage.loadApiKey()?.trim().orEmpty()
         val storedLanguage = TmdbSettingsStorage.loadLanguage()
         language = if (storedLanguage == null) "en" else normalizeLanguage(storedLanguage)

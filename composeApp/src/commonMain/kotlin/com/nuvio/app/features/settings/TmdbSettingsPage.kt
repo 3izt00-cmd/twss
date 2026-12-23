@@ -78,12 +78,14 @@ internal fun LazyListScope.tmdbSettingsContent(
                     isTablet = isTablet,
                     onCheckedChange = TmdbSettingsRepository::setEnabled,
                 )
-                SettingsGroupDivider(isTablet = isTablet)
-                TmdbApiKeyRow(
-                    isTablet = isTablet,
-                    value = settings.apiKey,
-                    onApiKeyCommitted = TmdbSettingsRepository::setApiKey,
-                )
+                if (TmdbSettingsRepository.asksForKey) {
+                    SettingsGroupDivider(isTablet = isTablet)
+                    TmdbApiKeyRow(
+                        isTablet = isTablet,
+                        value = settings.apiKey,
+                        onApiKeyCommitted = TmdbSettingsRepository::setApiKey,
+                    )
+                }
             }
         }
     }
