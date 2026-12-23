@@ -83,11 +83,11 @@ jobs:
       # Without the two secrets this build gets a throwaway key.
       - name: Prepare the signing key
         run: |
-          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
-            ./.github/signing-key.sh twss.keystore "$RUNNER_TEMP/pass"
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && ./.github/signing-key.sh twss.keystore "$RUNNER_TEMP/pass"; then
             pass="$(cat "$RUNNER_TEMP/pass")"
             echo "::add-mask::$pass"
           else
+            rm -f twss.keystore
             pass="$(openssl rand -hex 16)"
             echo "::add-mask::$pass"
             keytool -genkeypair -keystore twss.keystore -storetype PKCS12 -alias twss -keyalg RSA -keysize 4096 \
