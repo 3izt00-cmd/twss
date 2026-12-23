@@ -220,7 +220,7 @@ private fun Everyone(state: SocialState, onOpen: ((MyReview) -> Unit)?, onView: 
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(18.dp))
                         .clickable { onView(SocialView.One(friend.name)) }
                         .padding(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -381,7 +381,7 @@ internal fun TopFour(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .aspectRatio(2f / 3f)
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(RoundedCornerShape(16.dp))
                                 .background(MaterialTheme.colorScheme.surfaceVariant)
                                 .clickable(onClick = onEmpty),
                             contentAlignment = Alignment.Center,
@@ -404,7 +404,7 @@ private fun Poster(title: MyReview, modifier: Modifier, isPicked: Boolean = fals
     Box(
         modifier = modifier
             .aspectRatio(2f / 3f)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         contentAlignment = Alignment.Center,
@@ -432,7 +432,7 @@ private fun TitleReview(review: MyReview, by: String?, onOpen: ((MyReview) -> Un
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(18.dp))
             .then(if (onOpen != null) Modifier.clickable { onOpen(review) } else Modifier),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

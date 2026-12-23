@@ -548,7 +548,7 @@ private fun FolderListItem(
             if (folder.coverEmoji != null) {
                 Surface(
                     modifier = Modifier.size(40.dp),
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(14.dp),
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -1871,7 +1871,7 @@ private fun PickerOptionRow(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val rowShape = RoundedCornerShape(4.dp)
+    val rowShape = RoundedCornerShape(12.dp)
     val bgColor = if (selected) {
         MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
     } else {
@@ -2584,9 +2584,9 @@ private fun GenrePickerOptionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(4.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(bgColor)
-            .border(1.dp, borderColor, RoundedCornerShape(4.dp))
+            .border(1.dp, borderColor, RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.SpaceBetween,

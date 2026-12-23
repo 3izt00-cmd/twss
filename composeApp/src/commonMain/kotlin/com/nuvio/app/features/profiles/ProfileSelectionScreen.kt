@@ -263,7 +263,7 @@ fun ProfileSelectionScreen(
             if (profiles.isNotEmpty()) Box(
                 modifier = Modifier
                     .graphicsLayer { alpha = manageAlpha.value }
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(14.dp))
                     .background(
                         if (isEditMode) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
                         else Color.Transparent,
@@ -272,7 +272,7 @@ fun ProfileSelectionScreen(
                         width = 1.dp,
                         color = if (isEditMode) MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
                         else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(14.dp),
                     )
                     .clickable(enabled = interactionEnabled) { isEditMode = !isEditMode }
                     .padding(horizontal = 24.dp, vertical = 10.dp),
@@ -365,7 +365,7 @@ private fun ProfileAvatarCard(
                 scaleY = animScale.value * pressScale
                 translationY = animOffset.value
             }
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(16.dp))
             .clickable(
                 enabled = enabled,
                 interactionSource = interactionSource,
@@ -383,7 +383,7 @@ private fun ProfileAvatarCard(
                 Box(
                     modifier = Modifier
                         .size(110.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(RoundedCornerShape(16.dp))
                         .background(bgColor.copy(alpha = 0.2f)),
                 )
             }
@@ -391,7 +391,7 @@ private fun ProfileAvatarCard(
             Box(
                 modifier = Modifier
                     .size(100.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(
                         if (avatarItem != null) {
                             avatarItem.bgColor?.let { parseHexColor(it) } ?: avatarColor
@@ -400,7 +400,7 @@ private fun ProfileAvatarCard(
                         },
                     )
                     .then(
-                        if (avatarImageUrl == null) Modifier.border(2.dp, avatarColor.copy(alpha = 0.4f), RoundedCornerShape(10.dp))
+                        if (avatarImageUrl == null) Modifier.border(2.dp, avatarColor.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
                         else Modifier,
                     ),
                 contentAlignment = Alignment.Center,
@@ -409,7 +409,7 @@ private fun ProfileAvatarCard(
                     AsyncImage(
                         model = avatarImageUrl,
                         contentDescription = avatarItem?.displayName ?: profile.name,
-                        modifier = Modifier.size(100.dp).clip(RoundedCornerShape(10.dp)),
+                        modifier = Modifier.size(100.dp).clip(RoundedCornerShape(16.dp)),
                         contentScale = ContentScale.Crop,
                     )
                 } else if (profile.name.isNotBlank()) {
@@ -434,9 +434,9 @@ private fun ProfileAvatarCard(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .size(34.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(RoundedCornerShape(16.dp))
                         .background(MaterialTheme.colorScheme.primary)
-                        .border(2.dp, MaterialTheme.colorScheme.background, RoundedCornerShape(10.dp)),
+                        .border(2.dp, MaterialTheme.colorScheme.background, RoundedCornerShape(16.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -453,9 +453,9 @@ private fun ProfileAvatarCard(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .size(30.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(RoundedCornerShape(16.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .border(2.dp, MaterialTheme.colorScheme.background, RoundedCornerShape(10.dp)),
+                        .border(2.dp, MaterialTheme.colorScheme.background, RoundedCornerShape(16.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -515,7 +515,7 @@ private fun AddProfileCard(
                 scaleY = animScale.value * pressScale
                 translationY = animOffset.value
             }
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(16.dp))
             .clickable(
                 enabled = enabled,
                 interactionSource = interactionSource,
@@ -531,7 +531,7 @@ private fun AddProfileCard(
             Box(
                 modifier = Modifier
                     .size(100.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .signFrame(radius = 6.dp),
                 contentAlignment = Alignment.Center,
             ) {

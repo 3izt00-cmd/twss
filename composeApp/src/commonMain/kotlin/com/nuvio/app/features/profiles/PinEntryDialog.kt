@@ -158,7 +158,7 @@ fun PinEntryDialog(
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(14.dp))
                         .clickable(onClick = onForgotPin)
                         .padding(horizontal = 12.dp, vertical = 6.dp),
                 )

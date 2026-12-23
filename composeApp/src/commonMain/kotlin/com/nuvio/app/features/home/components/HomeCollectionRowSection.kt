@@ -98,8 +98,8 @@ private fun CollectionFolderCard(
     onClick: (() -> Unit)? = null,
 ) {
     val posterCardStyle = rememberPosterCardStyleUiState()
-    val isLandscapeMode = posterCardStyle.catalogLandscapeModeEnabled
-    val shape = if (isLandscapeMode) PosterShape.Landscape else folder.posterShape
+    // A folder's picture is made for its own shape: a wide card would cut a face or a platform's logo.
+    val shape = folder.posterShape
     val cardWidth: Dp
     val aspectRatio: Float
 

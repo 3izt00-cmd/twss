@@ -195,7 +195,7 @@ internal fun AuthPrimaryButton(
             .fillMaxWidth()
             .height(height),
         enabled = enabled,
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(16.dp),
         contentPadding = PaddingValues(0.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = AuthPrimaryButtonBackground,
@@ -240,7 +240,7 @@ internal fun AuthSecondaryButton(
             .fillMaxWidth()
             .height(height),
         enabled = enabled,
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(16.dp),
         border = BorderStroke(1.dp, AuthSecondaryButtonBorder),
         contentPadding = PaddingValues(0.dp),
         colors = ButtonDefaults.buttonColors(

@@ -17,6 +17,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.ui.Alignment
@@ -68,6 +69,7 @@ internal fun LazyListScope.settingsRootContent(
     onPageClick: (SettingsPage) -> Unit,
     onSwitchProfileClick: (() -> Unit)? = null,
     onWatchPartyClick: (() -> Unit)? = null,
+    onCheckForUpdatesClick: (() -> Unit)? = null,
     category: SettingsCategory? = null,
 ) {
     fun page(page: SettingsPage, hint: StringResource, icon: ImageVector, tint: Color) =
@@ -104,7 +106,16 @@ internal fun LazyListScope.settingsRootContent(
                 page(SettingsPage.Integrations, Res.string.settings_tile_integrations, Icons.Rounded.Star, Gold),
                 page(SettingsPage.TraktAuthentication, Res.string.settings_tile_tracking, Icons.Default.History, Blue),
             )
-            SettingsCategory.System -> listOf(
+            SettingsCategory.System -> listOfNotNull(
+                onCheckForUpdatesClick?.let {
+                    SettingsTile(
+                        Res.string.compose_settings_root_check_updates_title,
+                        Res.string.compose_settings_root_check_updates_description,
+                        Icons.Rounded.SystemUpdate,
+                        Blue,
+                        it,
+                    )
+                },
                 page(SettingsPage.Notifications, Res.string.settings_tile_notifications, Icons.Rounded.Notifications, Orange),
                 page(SettingsPage.Advanced, Res.string.settings_tile_advanced, Icons.Rounded.Tune, Grey),
                 page(SettingsPage.About, Res.string.about_app_designer, Icons.Rounded.Info, Teal),

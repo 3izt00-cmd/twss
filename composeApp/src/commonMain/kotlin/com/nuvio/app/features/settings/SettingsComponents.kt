@@ -86,7 +86,7 @@ private fun SettingsCard(
 ) {
     val tokens = MaterialTheme.nuvio
     Surface(
-        modifier = modifier.fillMaxWidth().signFrame(radius = 8.dp),
+        modifier = modifier.fillMaxWidth().signFrame(radius = 18.dp),
         color = Color.Transparent,
         contentColor = tokens.colors.textPrimary,
         shape = tokens.shapes.card,
@@ -270,7 +270,7 @@ internal fun SettingsSection(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = NuvioTokens.Radius.card),
+                .padding(horizontal = NuvioTokens.Space.s12),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {

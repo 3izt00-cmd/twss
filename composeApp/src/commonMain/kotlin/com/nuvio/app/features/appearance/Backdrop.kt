@@ -64,9 +64,11 @@ internal object BackdropRepository {
 internal fun ThemeColorPalette.on(rgb: Int?): ThemeColorPalette {
     if (rgb == null) return this
     val page = Color(0xFF000000L or rgb.toLong())
+    // On black a faint step cannot be seen, and the cards look as if they had no edge.
+    val lift = if (rgb == Backdrop.Black.rgb) 0.04f else 0f
     return copy(
         background = page,
-        backgroundElevated = lerp(page, Color.White, 0.045f),
-        backgroundCard = lerp(page, Color.White, 0.09f),
+        backgroundElevated = lerp(page, Color.White, 0.045f + lift),
+        backgroundCard = lerp(page, Color.White, 0.09f + lift),
     )
 }

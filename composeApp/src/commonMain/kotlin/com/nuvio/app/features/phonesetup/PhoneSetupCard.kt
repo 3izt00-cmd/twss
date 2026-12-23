@@ -121,7 +121,7 @@ private fun PhoneSetupDialog(onDismiss: () -> Unit) {
 @Composable
 private fun Barcode(text: String, modifier: Modifier) {
     val rows = remember(text) { PhoneSetupServer.barcode(text) }
-    Canvas(modifier.clip(RoundedCornerShape(12.dp)).background(Color.White)) {
+    Canvas(modifier.clip(RoundedCornerShape(18.dp)).background(Color.White)) {
         if (rows.isEmpty()) return@Canvas
         val square = size.minDimension / rows.size
         rows.forEachIndexed { y, row ->

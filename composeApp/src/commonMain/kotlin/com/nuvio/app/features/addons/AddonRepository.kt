@@ -263,6 +263,22 @@ object AddonRepository {
         fresh.forEach(::refreshAddon)
     }
 
+    /** The same addon at another address, in the same place in the list. */
+    internal fun moveTo(oldUrl: String, newUrl: String) {
+        if (isUsingPrimaryAddonsFromSecondaryProfile()) return
+        val addons = _uiState.value.addons
+        if (addons.none { it.manifestUrl == oldUrl } || addons.any { it.manifestUrl == newUrl }) return
+        _uiState.update { current ->
+            current.copy(
+                addons = current.addons.map {
+                    if (it.manifestUrl == oldUrl) (null as ManagedAddon?).toPendingAddon(manifestUrl = newUrl) else it
+                },
+            )
+        }
+        persist()
+        refreshAddon(newUrl)
+    }
+
     fun removeAddon(manifestUrl: String) {
         if (isUsingPrimaryAddonsFromSecondaryProfile()) return
         log.i { "removeAddon() — $manifestUrl" }

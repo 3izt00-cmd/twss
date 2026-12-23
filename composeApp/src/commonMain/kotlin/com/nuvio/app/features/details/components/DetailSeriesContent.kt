@@ -469,12 +469,12 @@ private fun SeasonViewModeToggle(
     val isPosters = mode == SeasonViewMode.Posters
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
             .border(
                 width = 1.dp,
                 color = Color.Transparent,
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(14.dp),
             )
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 6.dp),
@@ -1524,7 +1524,7 @@ private fun seriesContentSizing(maxWidthDp: Float): SeriesContentSizing =
             seasonChipTextSize = 15.sp,
             seasonPosterWidth = 100.dp,
             seasonPosterHeight = 150.dp,
-            seasonPosterRadius = 8.dp,
+            seasonPosterRadius = 14.dp,
             cardHeight = 120.dp,
             imageWidth = 120.dp,
             cardGap = 16.dp,

@@ -793,7 +793,7 @@ private fun CloudLibrarySearchField(
         onValueChange = onQueryChange,
         modifier = modifier.fillMaxWidth(),
         singleLine = true,
-        shape = RoundedCornerShape(4.dp),
+        shape = RoundedCornerShape(12.dp),
         placeholder = { Text(stringResource(Res.string.cloud_library_search_label)) },
         leadingIcon = {
             Icon(
@@ -958,9 +958,9 @@ private fun LibraryChip(
     val colorScheme = MaterialTheme.colorScheme
     Surface(
         modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(16.dp),
         color = if (selected) colorScheme.surfaceVariant else Color.Transparent,
         border = null,
     ) {
@@ -1142,7 +1142,7 @@ private fun CloudLibraryFileRow(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.58f),
     ) {
         Column(
@@ -1259,8 +1259,8 @@ private fun CloudLibrarySkeletonToolbar(
             modifier = Modifier.weight(1f),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            SkeletonBlock(width = 112.dp, height = 36.dp, cornerRadius = 4.dp)
-            SkeletonBlock(width = 92.dp, height = 36.dp, cornerRadius = 4.dp)
+            SkeletonBlock(width = 112.dp, height = 36.dp, cornerRadius = 12.dp)
+            SkeletonBlock(width = 92.dp, height = 36.dp, cornerRadius = 12.dp)
         }
     }
 }
@@ -1307,7 +1307,7 @@ private fun CloudLibrarySkeletonRow(
                         cornerRadius = 6.dp,
                     )
                 }
-                SkeletonBlock(width = 48.dp, height = 48.dp, cornerRadius = 8.dp)
+                SkeletonBlock(width = 48.dp, height = 48.dp, cornerRadius = 14.dp)
             }
         }
     }

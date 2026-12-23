@@ -80,7 +80,7 @@ private fun SkeletonAnimationConsumer(animation: SkeletonAnimation?) {
 
 @Composable
 internal fun Modifier.skeleton(
-    shape: Shape = RoundedCornerShape(10.dp),
+    shape: Shape = RoundedCornerShape(16.dp),
 ): Modifier {
     val progress = rememberSkeletonProgress()
     val base = MaterialTheme.nuvio.colors.skeleton

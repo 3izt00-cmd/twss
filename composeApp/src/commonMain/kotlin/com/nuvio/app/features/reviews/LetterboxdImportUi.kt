@@ -179,7 +179,7 @@ private fun FilmRow(row: WatchlistRow) {
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(width = 46.dp, height = 69.dp)
-                .clip(RoundedCornerShape(6.dp))
+                .clip(RoundedCornerShape(12.dp))
                 .background(MaterialTheme.colorScheme.background),
         )
         Column(modifier = Modifier.weight(1f)) {

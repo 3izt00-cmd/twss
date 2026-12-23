@@ -360,7 +360,7 @@ private fun BarRow(bar: StatsBar) {
         )
         Spacer(modifier = Modifier.width(10.dp))
         Box(
-            modifier = Modifier.weight(1f).height(10.dp).clip(RoundedCornerShape(10.dp))
+            modifier = Modifier.weight(1f).height(10.dp).clip(RoundedCornerShape(16.dp))
                 .background(colors.textMuted.copy(alpha = 0.25f)),
         ) {
             if (bar.fraction > 0f) Box(modifier = Modifier.fillMaxHeight().fillMaxWidth(bar.fraction).background(colors.accent))

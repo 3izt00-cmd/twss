@@ -348,7 +348,7 @@ private fun EntityIdentitySidebar(
                 modifier = Modifier
                     .width(184.dp)
                     .height(104.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(Color.White)
                     .padding(18.dp),
                 contentAlignment = Alignment.Center,
@@ -368,17 +368,17 @@ private fun EntityIdentitySidebar(
                 Box(
                     modifier = Modifier
                         .matchParentSize()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(14.dp))
                         .background(accentColor.copy(alpha = 0.14f)),
                 )
                 Box(
                     modifier = Modifier
                         .size(120.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(14.dp))
                         .border(
                             width = 1.dp,
                             color = MaterialTheme.colorScheme.outline.copy(alpha = 0.40f),
-                            shape = RoundedCornerShape(8.dp),
+                            shape = RoundedCornerShape(14.dp),
                         )
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center,
@@ -528,7 +528,7 @@ private fun EntityHeroSection(
             Box(
                 modifier = Modifier
                     .height(60.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(14.dp))
                     .background(Color.White)
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center,
@@ -595,21 +595,21 @@ private fun EntityBrowseSkeleton() {
                 modifier = Modifier
                     .width(120.dp)
                     .height(14.dp)
-                    .skeleton(RoundedCornerShape(4.dp)),
+                    .skeleton(RoundedCornerShape(12.dp)),
             )
             Spacer(modifier = Modifier.height(12.dp))
             Box(
                 modifier = Modifier
                     .width(200.dp)
                     .height(28.dp)
-                    .skeleton(RoundedCornerShape(10.dp)),
+                    .skeleton(RoundedCornerShape(16.dp)),
             )
             Spacer(modifier = Modifier.height(10.dp))
             Box(
                 modifier = Modifier
                     .width(140.dp)
                     .height(14.dp)
-                    .skeleton(RoundedCornerShape(4.dp)),
+                    .skeleton(RoundedCornerShape(12.dp)),
             )
         }
 

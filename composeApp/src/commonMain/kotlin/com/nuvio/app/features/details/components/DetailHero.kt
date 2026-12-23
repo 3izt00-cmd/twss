@@ -350,7 +350,7 @@ internal fun ChosenPoster(meta: MetaDetails, width: Dp) {
             modifier = Modifier
                 .width(width)
                 .aspectRatio(2f / 3f)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(18.dp))
                 .clickable(
                     onClickLabel = stringResource(Res.string.poster_picker_title),
                     onClick = { showPosterPicker = true },
@@ -370,7 +370,7 @@ internal fun ChosenPoster(meta: MetaDetails, width: Dp) {
                     .align(Alignment.BottomEnd)
                     .padding(6.dp)
                     .size(24.dp)
-                    .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp))
+                    .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(14.dp))
                     .padding(5.dp),
             )
         }

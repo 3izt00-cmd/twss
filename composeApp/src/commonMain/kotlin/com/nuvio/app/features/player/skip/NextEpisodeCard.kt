@@ -111,7 +111,7 @@ fun NextEpisodeCard(
             fadeOut(animationSpec = tween(160)),
         modifier = modifier,
     ) {
-        val shape = RoundedCornerShape(10.dp)
+        val shape = RoundedCornerShape(16.dp)
         Row(
             modifier = Modifier
                 .widthIn(max = if (stillWatchingCountdownSec != null) 360.dp else 292.dp)
@@ -155,7 +155,7 @@ fun NextEpisodeCard(
             Box(
                 modifier = Modifier
                     .size(width = 78.dp, height = 44.dp)
-                    .clip(RoundedCornerShape(9.dp)),
+                    .clip(RoundedCornerShape(15.dp)),
             ) {
                 AsyncImage(
                     model = nextEpisode.thumbnail,

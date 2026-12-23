@@ -79,7 +79,7 @@ internal fun BackdropPicker() {
 private fun BackdropChip(choice: Backdrop, isPicked: Boolean, modifier: Modifier) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(18.dp))
             .selectable(selected = isPicked, role = Role.RadioButton) { BackdropRepository.set(choice.rgb) }
             .padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

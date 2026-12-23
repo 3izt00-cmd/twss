@@ -248,7 +248,7 @@ private fun PickerTab(label: String, selected: Boolean, onClick: () -> Unit) {
     Text(
         text = label,
         modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
             .clickable(onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 10.dp),
@@ -259,7 +259,7 @@ private fun PickerTab(label: String, selected: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun PosterOption(url: String, wide: Boolean, selected: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(16.dp)
     val context = LocalPlatformContext.current
     val request = remember(url, context) {
         ImageRequest.Builder(context)

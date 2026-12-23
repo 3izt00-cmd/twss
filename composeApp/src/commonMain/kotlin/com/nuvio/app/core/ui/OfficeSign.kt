@@ -83,7 +83,7 @@ internal class SpeechBubbleShape(
 }
 
 /** Squared corners for photos, badges and round-by-default buttons. */
-internal val SignCorner = RoundedCornerShape(10.dp)
+internal val SignCorner = RoundedCornerShape(16.dp)
 
 /** A quiet panel, one shade above the page and without any outline. */
 @Composable

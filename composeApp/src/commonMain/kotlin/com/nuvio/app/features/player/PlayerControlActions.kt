@@ -84,7 +84,7 @@ private fun PlayerGlassButton(icon: ImageVector, description: String, onClick: (
     Box(
         modifier = Modifier
             .size(36.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(playerGlass())
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -201,7 +201,7 @@ private fun PlayerPill(
     Box(
         modifier = Modifier
             .height(32.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(
                 if (isAccent) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
