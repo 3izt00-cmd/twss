@@ -21,7 +21,7 @@ jobs:
       matrix:
         include:
           - { name: before, ref: 56dd2ca }
-          - { name: after, ref: 5fb35cc1b7434e0cadf7471212693d044b079edc }
+          - { name: after, ref: 4a13b12f38cfa22a0ce7bad9b258e512a884d2cc }
     runs-on: macos-26
     timeout-minutes: 150
     env:
