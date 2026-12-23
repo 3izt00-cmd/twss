@@ -1,5 +1,15 @@
 package com.nuvio.app.features.auth
 
+import com.nuvio.app.features.settings.ThemeSettingsRepository
+import com.nuvio.app.features.settings.AppLanguage
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.draw.clip
+import androidx.compose.runtime.key
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -68,6 +78,13 @@ private val AuthSecondaryButtonBorder = Color.White.copy(alpha = 0.09f)
 fun AuthScreen(
     modifier: Modifier = Modifier,
 ) {
+    val language by ThemeSettingsRepository.selectedAppLanguage.collectAsStateWithLifecycle()
+    // Read again in the new language as soon as it is changed here.
+    key(language) { FrontDoor(language, modifier) }
+}
+
+@Composable
+private fun FrontDoor(language: AppLanguage, modifier: Modifier) {
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
@@ -147,6 +164,24 @@ fun AuthScreen(
                 wasSignedIn = stremio.isSignedIn
             }
         }
+        val isArabic = language == AppLanguage.ARABIC ||
+            (language == AppLanguage.DEVICE && LocalLayoutDirection.current == LayoutDirection.Rtl)
+        Text(
+            text = if (isArabic) "English" else "\u0627\u0644\u0639\u0631\u0628\u064a\u0629",
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(16.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surface)
+                .clickable(role = Role.Button) {
+                    ThemeSettingsRepository.setAppLanguage(if (isArabic) AppLanguage.ENGLISH else AppLanguage.ARABIC)
+                }
+                .padding(horizontal = 18.dp, vertical = 10.dp),
+            style = MaterialTheme.typography.labelLarge,
+            color = AuthTextPrimary,
+            fontWeight = FontWeight.Bold,
+        )
     }
 }
 

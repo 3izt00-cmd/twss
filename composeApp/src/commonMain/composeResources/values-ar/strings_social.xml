@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="social_title">أخوياي</string>
-    <string name="social_tile">مراجعاتهم وتوب 4 حقك</string>
+    <string name="social_tile">مراجعاتهم وتوب 4 مفضلات</string>
     <string name="social_intro">اختر اسم، وضيف أخوياك بأسمائهم. ما يشوف أحد الثاني إلا بعد ما يوافق.</string>
     <string name="social_name">اسمك (حروف وأرقام بدون مسافات)</string>
     <string name="social_password">كلمة سر (8 خانات أو أكثر)</string>
@@ -10,7 +10,7 @@
     <string name="social_busy">لحظة…</string>
     <string name="social_leave">اطلع</string>
     <string name="social_give_name">عط أخوياك هالاسم يضيفونك</string>
-    <string name="social_my_top">توب 4 حقي</string>
+    <string name="social_my_top">توب 4 مفضلات</string>
     <string name="social_top">توب 4</string>
     <string name="social_pick_top">اختر توب 4</string>
     <string name="social_pick_help">اكتب اسم أي فيلم أو مسلسل، أو اختر من مكتبتك ومراجعاتك.</string>
