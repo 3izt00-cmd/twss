@@ -139,6 +139,7 @@ open class MainActivity : AppCompatActivity() {
         com.nuvio.app.features.share.ShareStorage.initialize(applicationContext)
         com.nuvio.app.features.social.SocialStorage.initialize(applicationContext)
         com.nuvio.app.features.appearance.BackdropStorage.initialize(applicationContext)
+        com.nuvio.app.features.appearance.AppFontStorage.initialize(applicationContext)
         CardDepthStyleStorage.initialize(applicationContext)
         DebridSettingsStorage.initialize(applicationContext)
         TmdbSettingsStorage.initialize(applicationContext)

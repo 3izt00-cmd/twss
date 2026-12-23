@@ -74,7 +74,14 @@ private fun RoundButton(item: FloatingNavigationItem, onClick: () -> Unit) {
             .clip(CircleShape)
             .background(if (item.selected) MaterialTheme.colorScheme.primary else Color.Transparent)
             .semantics { contentDescription = label }
-            .selectable(selected = item.selected, role = Role.Tab, onClick = onClick),
+            // The profile brings a button of its own; two in one place would hold the remote twice.
+            .then(
+                if (content != null && LocalIsTelevision.current) {
+                    Modifier
+                } else {
+                    Modifier.selectable(selected = item.selected, role = Role.Tab, onClick = onClick)
+                },
+            ),
         contentAlignment = Alignment.Center,
     ) {
         if (content != null) {

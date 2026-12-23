@@ -1,5 +1,6 @@
 package com.nuvio.app
 
+import com.nuvio.app.core.ui.LocalIsTelevision
 import com.nuvio.app.core.ui.LocalTopNavigationOverlayPadding
 import com.nuvio.app.core.ui.remoteLeadsDownTo
 import com.nuvio.app.core.ui.remotePage
@@ -203,7 +204,17 @@ internal fun MainTabsDestination(
                     )
                 }
 
-                if (isTabletLayout && !useNativeBottomTabs) {
+                if (LocalIsTelevision.current) {
+                    // The plain bar: the glass one is redrawn on every frame.
+                    RoundNavigationBar(
+                        items = floatingNavigationItems,
+                        scrollState = remember { NuvioNavBarScrollState() },
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = 8.dp)
+                            .remoteLeadsDownTo(pageFocus),
+                    )
+                } else if (isTabletLayout && !useNativeBottomTabs) {
                     val tabletNavBarScrollState = remember { NuvioNavBarScrollState().apply { collapse() } }
                     FloatingNavigationBar(
                         modifier = Modifier.align(Alignment.TopCenter).widthIn(max = 416.dp).remoteLeadsDownTo(pageFocus),

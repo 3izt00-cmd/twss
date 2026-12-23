@@ -257,7 +257,8 @@ internal enum class SettingsPage(
 internal val SettingsPage.opensInlineOnTablet: Boolean
     get() = parentPage != null
 
-internal fun SettingsPage.previousPage(): SettingsPage? = parentPage
+internal fun SettingsPage.previousPage(): SettingsPage? =
+    if (this == SettingsPage.LicensesAttributions) SettingsPage.Advanced else parentPage
 
 internal fun settingsCategoryForName(name: String): SettingsCategory = when (name) {
     "Account" -> SettingsCategory.You

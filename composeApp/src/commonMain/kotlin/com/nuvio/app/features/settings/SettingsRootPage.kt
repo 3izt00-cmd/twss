@@ -66,7 +66,6 @@ internal fun LazyListScope.settingsRootContent(
             SettingsCategory.System -> listOf(
                 page(SettingsPage.Notifications, Res.string.settings_tile_notifications),
                 page(SettingsPage.Advanced, Res.string.settings_tile_advanced),
-                page(SettingsPage.About, Res.string.settings_tile_about),
             )
         }
         item(key = group.name) {
@@ -84,7 +83,6 @@ internal fun LazyListScope.settingsRootContent(
             }
         }
     }
-    settingsFooterContent(isTablet = category != null)
 }
 
 @Composable

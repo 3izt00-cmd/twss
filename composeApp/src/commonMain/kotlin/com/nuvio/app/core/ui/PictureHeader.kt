@@ -25,8 +25,8 @@ internal fun Modifier.meltsInto(page: Color, sideways: Boolean, isRtl: Boolean):
     }
     drawRect(
         Brush.verticalGradient(
-            0.58f to page.copy(alpha = 0f),
-            0.80f to page.copy(alpha = 0.55f),
+            0.74f to page.copy(alpha = 0f),
+            0.90f to page.copy(alpha = 0.55f),
             1.00f to page,
         ),
     )

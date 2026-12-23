@@ -1,5 +1,9 @@
 package com.nuvio.app.features.settings
 
+import nuvio.composeapp.generated.resources.font_title
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.app.features.appearance.FontPickerSheet
+import com.nuvio.app.features.appearance.AppFontRepository
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -79,6 +83,7 @@ internal fun LazyListScope.appearanceSettingsContent(
     }
     item {
         var showLanguageSheet by remember { mutableStateOf(false) }
+        var showFontSheet by remember { mutableStateOf(false) }
         var showLanguageRestartDialog by remember { mutableStateOf(false) }
         val layoutDirection = LocalLayoutDirection.current
         var showAppIconPicker by remember { mutableStateOf(false) }
@@ -111,8 +116,18 @@ internal fun LazyListScope.appearanceSettingsContent(
                     isTablet = isTablet,
                     onClick = { showLanguageSheet = true },
                 )
+                SettingsGroupDivider(isTablet = isTablet)
+                val chosenFont by AppFontRepository.font.collectAsStateWithLifecycle()
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.font_title),
+                    description = "${chosenFont.arabicName}, ${chosenFont.latinName}",
+                    isTablet = isTablet,
+                    onClick = { showFontSheet = true },
+                )
             }
         }
+
+        if (showFontSheet) FontPickerSheet(onDismiss = { showFontSheet = false })
 
         if (showLanguageSheet) {
             AppearanceLanguageBottomSheet(

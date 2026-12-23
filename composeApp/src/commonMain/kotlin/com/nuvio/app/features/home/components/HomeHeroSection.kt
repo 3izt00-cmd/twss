@@ -84,6 +84,8 @@ private const val HERO_BACKGROUND_SCALE = 1.14f
 private const val HERO_CONTENT_PARALLAX = 0.18f
 private const val HERO_MAX_PAGE_MARKS = 12
 private val HERO_TABLET_MENU_SPACE = 64.dp
+private val HERO_PHONE_GAP = 14.dp
+private val HERO_BUTTON_HEIGHT = 54.dp
 private const val HERO_SWIPE_THRESHOLD_FRACTION = 0.16f
 private const val HERO_SWIPE_VELOCITY_THRESHOLD = 300f
 private const val HERO_AUTO_SCROLL_INTERVAL_MS = 8_000L
@@ -129,6 +131,7 @@ fun HomeHeroSection(
     }
     val coroutineScope = rememberCoroutineScope()
     val autoScrollPage = pagerState.settledPage
+    val isTelevision = LocalIsTelevision.current
 
     LaunchedEffect(pagerState) {
         pagerState.scrollToPage(pagerState.currentPage)
@@ -149,7 +152,7 @@ fun HomeHeroSection(
         }
 
         val nextPage = pagerState.currentPage + 1
-        pagerState.animateScrollToPage(nextPage)
+        if (isTelevision) pagerState.scrollToPage(nextPage) else pagerState.animateScrollToPage(nextPage)
     }
 
     BoxWithConstraints(
@@ -166,7 +169,7 @@ fun HomeHeroSection(
             maxWidthDp = maxWidth.value,
             viewportHeightDp = viewportHeight?.value,
             mobileBelowSectionHeightHintDp = mobileBelowSectionHeightHint?.value,
-        ).forScreen()
+        ).forScreen(maxWidth)
         val heroWidthPx = with(LocalDensity.current) { maxWidth.toPx() }
         val currentPage = pagerState.currentPage
         // The neighbours stay ready beside the current page. How far each one has moved is read
@@ -262,9 +265,10 @@ fun HomeHeroSection(
                 }
             }
 
-            // On a television the whole picture fills the corner, edge to edge, and melts into the page.
-            if (LocalIsTelevision.current) {
-                val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+            // The whole picture goes from edge to edge and melts into the page, where the words are.
+            val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+            val page = MaterialTheme.colorScheme.background
+            if (layout.isTablet) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     HeroPicture(
                         items = items,
@@ -276,15 +280,16 @@ fun HomeHeroSection(
                             .align(Alignment.TopEnd)
                             .fillMaxHeight()
                             .aspectRatio(16f / 9f, matchHeightConstraintsFirst = true)
-                            .meltsInto(MaterialTheme.colorScheme.background, sideways = true, isRtl = isRtl),
-                        corner = 0.dp,
+                            .meltsInto(page, sideways = true, isRtl = isRtl)
+                            .then(openCurrent),
                     )
                     Column(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
                             .fillMaxHeight()
                             .fillMaxWidth(0.46f)
-                            .padding(start = layout.contentHorizontalPadding)
+                            .statusBarsPadding()
+                            .padding(PaddingValues(start = layout.contentHorizontalPadding).withVerticalBar())
                             .padding(top = HERO_TABLET_MENU_SPACE, bottom = layout.contentVerticalPadding),
                     ) {
                         words(Modifier.fillMaxWidth().weight(1f).clipToBounds())
@@ -292,52 +297,15 @@ fun HomeHeroSection(
                         controls()
                     }
                 }
-            // The words sit straight on the page; the picture is a rounded card.
-            } else if (layout.isTablet) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(PaddingValues(horizontal = layout.contentHorizontalPadding).withVerticalBar())
-                        .statusBarsPadding()
-                        .padding(top = HERO_TABLET_MENU_SPACE, bottom = layout.contentVerticalPadding),
-                    horizontalArrangement = Arrangement.spacedBy(28.dp),
-                ) {
-                    Column(modifier = Modifier.weight(0.42f).fillMaxHeight()) {
-                        words(Modifier.fillMaxWidth().weight(1f).clipToBounds())
-                        Spacer(modifier = Modifier.height(12.dp))
+            } else {
+                Column(modifier = Modifier.fillMaxSize().padding(bottom = layout.contentVerticalPadding)) {
+                    picture(Modifier.fillMaxWidth().weight(1f).meltsInto(page, sideways = false, isRtl = isRtl))
+                    Column(modifier = Modifier.padding(centeredVerticalBarPadding(20.dp))) {
+                        Spacer(modifier = Modifier.height(HERO_PHONE_GAP))
+                        words(Modifier.fillMaxWidth().height(heroWordsHeight()))
+                        Spacer(modifier = Modifier.height(HERO_PHONE_GAP))
                         controls()
                     }
-                    picture(Modifier.weight(0.58f).fillMaxHeight())
-                }
-            } else {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(centeredVerticalBarPadding(20.dp))
-                        .statusBarsPadding()
-                        .padding(top = 8.dp, bottom = layout.contentVerticalPadding),
-                ) {
-                    if (layout.heroHeight >= 480.dp) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            SmileSign(size = 40.dp)
-                            Text(
-                                text = "That\u2019s What She Said",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onBackground,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(12.dp))
-                    }
-                    picture(Modifier.fillMaxWidth().weight(1f))
-                    Spacer(modifier = Modifier.height(14.dp))
-                    words(Modifier.fillMaxWidth().height(heroWordsHeight()))
-                    Spacer(modifier = Modifier.height(14.dp))
-                    controls()
                 }
             }
         }
@@ -352,17 +320,18 @@ private fun HeroPicture(
     isTablet: Boolean,
     widthPx: Float,
     modifier: Modifier,
-    corner: Dp = 20.dp,
 ) {
+    // Looking for the best crop costs a television too much, and there the picture is not cropped.
+    val isTelevision = LocalIsTelevision.current
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(corner))
+            .clipToBounds()
             .background(MaterialTheme.colorScheme.surface),
     ) {
         layers.forEach { layer ->
             key(layer.page) {
                 val imageUrl = items[layer.itemIndex].banner ?: items[layer.itemIndex].poster
-                val backdropFocus = rememberBackdropFocusState(imageUrl)
+                val backdropFocus = if (isTelevision) null else rememberBackdropFocusState(imageUrl)
                 AsyncImage(
                     model = imageUrl,
                     contentDescription = null,
@@ -370,17 +339,16 @@ private fun HeroPicture(
                         .fillMaxSize()
                         .graphicsLayer {
                             val offset = heroPageOffset(pagerState, layer.page)
-                            alpha = heroPageVisibility(offset) * backdropFocus.revealAlpha
+                            alpha = heroPageVisibility(offset) * (backdropFocus?.revealAlpha ?: 1f)
                             translationX = -offset * widthPx * HERO_BACKGROUND_PARALLAX
                             scaleX = HERO_BACKGROUND_SCALE
                             scaleY = HERO_BACKGROUND_SCALE
                         },
-                    alignment = backdropFocus.focusedAlignment(
-                        if (isTablet) Alignment.TopCenter else Alignment.Center,
-                    ),
+                    alignment = (if (isTablet) Alignment.TopCenter else Alignment.Center)
+                        .let { backdropFocus?.focusedAlignment(it) ?: it },
                     contentScale = ContentScale.Crop,
-                    onSuccess = { state -> backdropFocus.onImageLoaded(state.result.image) },
-                    onError = { backdropFocus.onImageFailed() },
+                    onSuccess = { state -> backdropFocus?.onImageLoaded(state.result.image) },
+                    onError = { backdropFocus?.onImageFailed() },
                 )
             }
         }
@@ -394,7 +362,7 @@ private fun HeroDetailsButton(onClick: () -> Unit) {
     val content = MaterialTheme.colorScheme.onPrimary
     Row(
         modifier = Modifier
-            .height(54.dp)
+            .height(HERO_BUTTON_HEIGHT)
             .clip(bubble)
             .background(MaterialTheme.colorScheme.primary)
             .clickable(onClick = onClick)
@@ -490,7 +458,7 @@ fun HomeHeroReservedSpace(
             maxWidthDp = maxWidth.value,
             viewportHeightDp = viewportHeight?.value,
             mobileBelowSectionHeightHintDp = mobileBelowSectionHeightHint?.value,
-        ).forScreen()
+        ).forScreen(maxWidth)
 
         Spacer(
             modifier = Modifier
@@ -552,10 +520,15 @@ private fun HeroContentBlock(
     }
 }
 
-/** A television has room for the picture in its own shape. */
+/** Leaves the picture its own shape, sixteen by nine, on every screen. */
 @Composable
-internal fun HomeHeroLayout.forScreen(): HomeHeroLayout =
-    if (LocalIsTelevision.current) copy(heroHeight = 470.dp) else this
+internal fun HomeHeroLayout.forScreen(width: Dp): HomeHeroLayout = when {
+    LocalIsTelevision.current -> copy(heroHeight = 470.dp)
+    isTablet -> this
+    else -> copy(
+        heroHeight = width * (9f / 16f) + HERO_PHONE_GAP * 2 + heroWordsHeight() + HERO_BUTTON_HEIGHT + contentVerticalPadding,
+    )
+}
 
 internal fun homeHeroLayout(
     maxWidthDp: Float,

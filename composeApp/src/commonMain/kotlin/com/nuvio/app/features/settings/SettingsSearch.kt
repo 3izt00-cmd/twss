@@ -223,12 +223,6 @@ internal fun settingsSearchEntries(
         title = layoutPage,
         description = stringResource(Res.string.compose_settings_root_layout_description),
     )
-    addPage(
-        page = SettingsPage.About,
-        key = "about",
-        title = pageTitles.getValue(SettingsPage.About),
-        description = stringResource(Res.string.compose_settings_root_about_description),
-    )
     playbackSections.forEach { section ->
         addRow(
             page = section.page,
@@ -284,15 +278,6 @@ internal fun settingsSearchEntries(
         title = notificationsPage,
         description = stringResource(Res.string.compose_settings_root_notifications_description),
     )
-    if (supportersContributorsPageEnabled) {
-        addPage(
-            page = SettingsPage.SupportersContributors,
-            key = "supporters",
-            title = supportersPage,
-            description = stringResource(Res.string.about_supporters_contributors_subtitle),
-            category = aboutCategory,
-        )
-    }
     addPage(
         page = SettingsPage.LicensesAttributions,
         key = "licenses-attributions",
@@ -339,7 +324,7 @@ internal fun settingsSearchEntries(
             key = "check-updates",
             title = stringResource(Res.string.compose_settings_root_check_updates_title),
             description = stringResource(Res.string.compose_settings_root_check_updates_description),
-            page = if (supportersContributorsPageEnabled) supportersPage else licensesPage,
+            page = licensesPage,
             section = stringResource(Res.string.compose_settings_root_about_section),
             category = aboutCategory,
             target = SettingsSearchTarget.CheckForUpdates,

@@ -267,8 +267,8 @@ fun DetailHero(
                                     } else {
                                         arrayOf(
                                             0.00f to bottomGradientColor.copy(alpha = 0.30f),
-                                            0.28f to Color.Transparent,
-                                            0.62f to Color.Transparent,
+                                            0.22f to Color.Transparent,
+                                            0.80f to Color.Transparent,
                                             1.00f to bottomGradientColor,
                                         )
                                     },
