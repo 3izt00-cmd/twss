@@ -10,7 +10,7 @@
     <string name="addons_lock_remove">اكتب الرمز عشان تشيل القفل</string>
     <string name="addons_lock_install">الإضافات مقفلة. افتحها بالرمز وضيفها مرة ثانية.</string>
     <string name="addons_lock_stremio">الإضافات مقفلة، فما انضافت إضافات ستريميو. افتحها بالرمز وبعدها جيب الجديد.</string>
-    <string name="settings_tile_account">حساب ستريميو والخروج</string>
+    <string name="settings_tile_account">الخروج من الحساب</string>
     <string name="settings_tile_switch_profile">غيّر الشخص</string>
     <string name="settings_tile_party">ادخل مع أصحابك بكود</string>
     <string name="settings_tile_appearance">اللون والأيقونة واللغة</string>

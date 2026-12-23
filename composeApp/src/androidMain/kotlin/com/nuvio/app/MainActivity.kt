@@ -182,6 +182,7 @@ open class MainActivity : AppCompatActivity() {
 
         val isTelevision = packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ||
             resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK == Configuration.UI_MODE_TYPE_TELEVISION
+        if (!isTelevision) useSmoothestDisplayMode()
         var loadingAnimation = false
         val launchIcon = AppIconOption.fromPlatformName(intent?.component?.className?.substringAfterLast('.'))
         splashScreen.setKeepOnScreenCondition { loadingAnimation }
@@ -204,6 +205,17 @@ open class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    /** Many phones keep an app at 60 pictures a second unless it asks for more. */
+    private fun useSmoothestDisplayMode() {
+        @Suppress("DEPRECATION")
+        val screen = windowManager.defaultDisplay ?: return
+        val current = screen.mode
+        val smoothest = screen.supportedModes
+            .filter { it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight }
+            .maxByOrNull { it.refreshRate } ?: return
+        window.attributes = window.attributes.apply { preferredDisplayModeId = smoothest.modeId }
     }
 
     override fun onNewIntent(intent: Intent) {

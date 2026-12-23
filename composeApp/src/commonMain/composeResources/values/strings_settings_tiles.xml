@@ -10,7 +10,7 @@
     <string name="addons_lock_remove">Enter the code to remove the lock</string>
     <string name="addons_lock_install">The addons are locked. Open them, then add it again.</string>
     <string name="addons_lock_stremio">The addons are locked, so Stremio’s addons were left out. Open them, then bring over what’s new.</string>
-    <string name="settings_tile_account">Stremio and sign-out</string>
+    <string name="settings_tile_account">Sign-out</string>
     <string name="settings_tile_switch_profile">Change who watches</string>
     <string name="settings_tile_party">Join friends with a code</string>
     <string name="settings_tile_appearance">Colour, icon, language</string>

@@ -1,20 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="stremio_title">Stremio account</string>
-    <string name="stremio_description">Bring over your addons, your library and what you left unfinished. You sign in on Stremio’s own page, so the app never sees your password.</string>
-    <string name="stremio_sign_in">Sign in with Stremio</string>
-    <string name="stremio_starting">Getting a code…</string>
-    <string name="stremio_code">Code: %1$s</string>
-    <string name="stremio_open_page">Open Stremio’s page</string>
-    <string name="stremio_waiting">Sign in there and accept, then come back here.</string>
     <string name="stremio_connected">Signed in</string>
     <string name="stremio_import_again">Bring over what’s new</string>
     <string name="stremio_importing">Bringing over your things…</string>
     <string name="stremio_import_result">New addons: %1$d · New titles: %2$d</string>
     <string name="stremio_import_skipped">Addons that could not be added: %1$d</string>
     <string name="stremio_sign_out">Sign out of Stremio</string>
-    <string name="stremio_error_sign_in">Could not reach Stremio. Try again.</string>
-    <string name="stremio_error_expired">The code ran out. Try again.</string>
     <string name="stremio_error_import">Could not bring your things over. Try again.</string>
-    <string name="stremio_error_session">Stremio signed you out. Sign in again.</string>
 </resources>

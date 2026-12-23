@@ -11373,3 +11373,10 @@ PLnuvio/composeapp/generated/resources/String9_commonMainKt;->meta_section_overv
 PLnuvio/composeapp/generated/resources/String9_commonMainKt;->meta_section_overview_title_delegate$lambda$0()Lorg/jetbrains/compose/resources/StringResource;
 PLnuvio/composeapp/generated/resources/String9_commonMainKt;->meta_section_production_description_delegate$lambda$0()Lorg/jetbrains/compose/resources/StringResource;
 PLnuvio/composeapp/generated/resources/String9_commonMainKt;->meta_section_production_title_delegate$lambda$0()Lorg/jetbrains/compose/resources/StringResource;
+HSPLcom/nuvio/app/core/ui/**->**(**)**
+HSPLcom/nuvio/app/features/appearance/**->**(**)**
+HSPLcom/nuvio/app/features/details/**->**(**)**
+HSPLcom/nuvio/app/features/home/**->**(**)**
+HSPLcom/nuvio/app/features/library/**->**(**)**
+HSPLcom/nuvio/app/features/profiles/**->**(**)**
+HSPLcom/nuvio/app/features/search/**->**(**)**
