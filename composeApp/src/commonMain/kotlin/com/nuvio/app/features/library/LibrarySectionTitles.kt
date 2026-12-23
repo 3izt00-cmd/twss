@@ -1,5 +1,6 @@
 package com.nuvio.app.features.library
 
+import nuvio.composeapp.generated.resources.letterboxd_watchlist
 import androidx.compose.runtime.Composable
 import com.nuvio.app.features.tracking.TrackingListStatus
 import nuvio.composeapp.generated.resources.Res
@@ -29,6 +30,7 @@ private val librarySectionTitleResources: Map<String, StringResource> = mapOf(
     "simkl:status:completed" to Res.string.library_status_completed,
     "simkl:status:dropped" to Res.string.library_status_dropped,
     LOCAL_LIBRARY_ALL_KEY to Res.string.library_type_all,
+    LETTERBOXD_WATCHLIST_KEY to Res.string.letterboxd_watchlist,
 ) + TrackingListStatus.entries.associate { status -> localLibraryStatusKey(status) to status.titleResource }
 
 @Composable

@@ -13,6 +13,12 @@ internal actual object LetterboxdStorage {
         preferences = context.getSharedPreferences(preferencesName, Context.MODE_PRIVATE)
     }
 
+    actual fun loadWatchlist(): String? = preferences?.getString("letterboxd_watchlist", null)
+
+    actual fun saveWatchlist(payload: String) {
+        preferences?.edit()?.putString("letterboxd_watchlist", payload)?.apply()
+    }
+
     actual fun load(): String? = preferences?.getString(payloadKey, null)
 
     actual fun save(payload: String?) {

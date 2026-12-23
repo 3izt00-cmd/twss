@@ -1,5 +1,6 @@
 package com.nuvio.app.features.library
 
+import nuvio.composeapp.generated.resources.letterboxd_watchlist
 import com.nuvio.app.features.tracking.TrackingLibraryTab
 import com.nuvio.app.features.tracking.TrackingLibraryTabKind
 import com.nuvio.app.features.tracking.TrackingListStatus
@@ -12,6 +13,8 @@ import nuvio.composeapp.generated.resources.library_status_watching
 import org.jetbrains.compose.resources.StringResource
 
 internal const val LOCAL_LIBRARY_ALL_KEY = "local:all"
+/** What came from the Letterboxd watchlist and is still to be watched stands under its own name. */
+internal const val LETTERBOXD_WATCHLIST_KEY = "local:letterboxd-watchlist"
 private const val LOCAL_LIBRARY_STATUS_GROUP = "local:status"
 
 internal val LibrarySeriesTypes = setOf("series", "tv", "show", "tvshow", "anime")
@@ -69,7 +72,25 @@ internal fun localLibraryMembership(status: TrackingListStatus?): Map<String, Bo
 internal fun selectedLocalLibraryStatus(membership: Map<String, Boolean>): TrackingListStatus? =
     TrackingListStatus.entries.firstOrNull { status -> membership[localLibraryStatusKey(status)] == true }
 
-internal fun localLibraryStatusSections(items: List<LibraryItem>): List<LibrarySection> =
+internal fun localLibraryStatusSections(
+    items: List<LibraryItem>,
+    letterboxdIds: Set<String> = emptySet(),
+): List<LibrarySection> {
+    val (letterboxd, others) = items.partition { item ->
+        item.id in letterboxdIds && item.effectiveStatus == TrackingListStatus.PLAN_TO_WATCH
+    }
+    val statusSections = sectionsByStatus(others)
+    if (letterboxd.isEmpty()) return statusSections
+    return listOf(
+        LibrarySection(
+            type = LETTERBOXD_WATCHLIST_KEY,
+            displayTitle = localizedStringOrDefault(Res.string.letterboxd_watchlist, "Letterboxd watchlist"),
+            items = letterboxd,
+        ),
+    ) + statusSections
+}
+
+private fun sectionsByStatus(items: List<LibraryItem>): List<LibrarySection> =
     TrackingListStatus.entries.mapNotNull { status ->
         items.filter { item -> item.effectiveStatus == status }
             .takeIf { statusItems -> statusItems.isNotEmpty() }

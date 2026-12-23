@@ -1,5 +1,6 @@
 package com.nuvio.app.features.library
 
+import com.nuvio.app.features.reviews.LetterboxdWatchlistRow
 import com.nuvio.app.core.ui.LocalIsTelevision
 import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.RateReview
@@ -154,6 +155,7 @@ fun LibraryScreen(
             onDismiss = { showFriends = false },
         )
     }
+    val showsLetterboxd = !LocalIsTelevision.current
     var showMyReviews by remember { mutableStateOf(false) }
     if (showMyReviews) {
         MyReviewsSheet(
@@ -511,6 +513,11 @@ fun LibraryScreen(
                     onRetry = { serverShelvesRequest++ },
                 )
             } else {
+                if (showsLetterboxd) {
+                    item(key = "library-letterboxd-watchlist") {
+                        LetterboxdWatchlistRow(modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 6.dp))
+                    }
+                }
                 when {
                     !uiState.isLoaded || (uiState.isLoading && uiState.sections.isEmpty()) -> {
                         if (displaySettings.layoutMode == LibraryLayoutMode.VERTICAL) {

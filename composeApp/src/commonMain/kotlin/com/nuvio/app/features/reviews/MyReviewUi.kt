@@ -92,9 +92,26 @@ private fun OwnReviewCard(meta: MetaDetails, modifier: Modifier = Modifier) {
     val review = remember(reviews, meta.id, meta.type) { reviews.firstOrNull { it.isFor(meta.id, meta.type) } }
     var editing by remember(meta.id) { mutableStateOf(false) }
 
-    // Films are rated on Letterboxd; it has no place for most series, so those keep a review here.
+    // Films are rated on Letterboxd; series keep their stars here, beside the way to Serializd.
     if (meta.isOnLetterboxd) {
         LetterboxdCard(meta = meta, modifier = modifier)
+        return
+    }
+    if (meta.isOnSerializd) {
+        SerializdCard(
+            meta = meta,
+            review = review,
+            onRate = { stars ->
+                if (stars == 0 && review?.liked != true && review?.text.isNullOrBlank()) {
+                    MyReviewsRepository.delete(meta.id, meta.type)
+                } else {
+                    MyReviewsRepository.save(meta = meta, rating = stars, liked = review?.liked == true, text = review?.text.orEmpty())
+                }
+            },
+            onEdit = { editing = true },
+            modifier = modifier,
+        )
+        if (editing) MyReviewEditorSheet(meta = meta, review = review, onDismiss = { editing = false })
         return
     }
 

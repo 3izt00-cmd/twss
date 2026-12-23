@@ -16,6 +16,7 @@ internal actual object PlatformLocalAccountDataCleaner {
         "addons_lock_code",
         "stream_arrangement",
         "letterboxd_account",
+        "letterboxd_watchlist",
         "share_codes",
         "social_account",
         "backdrop_color",
