@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.currentCompositeKeyHash
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -177,6 +179,57 @@ internal fun Modifier.remoteStartsHere(): Modifier {
         runCatching { requester.requestFocus() }
     }
     return focusRequester(requester).focusGroup()
+}
+
+/** The same for a page whose list comes in later or is come back to: only the first time, which [hasStarted] remembers. */
+@Composable
+internal fun Modifier.remoteStartsHereOnce(hasStarted: MutableState<Boolean>): Modifier {
+    if (!LocalIsTelevision.current) return this
+    val requester = remember { FocusRequester() }
+    LaunchedEffect(requester) {
+        if (hasStarted.value) return@LaunchedEffect
+        delay(350)
+        hasStarted.value = true
+        runCatching { requester.requestFocus() }
+    }
+    return focusRequester(requester).focusGroup()
+}
+
+/** The cards that were opened, the last one last, so that coming back lands on the card and not on the menu. */
+private object OpenedCards {
+    private val ids = ArrayDeque<Int>()
+
+    fun open(id: Int) {
+        ids.remove(id)
+        if (ids.size >= 20) ids.removeFirst()
+        ids.addLast(id)
+    }
+
+    fun isOpen(id: Int): Boolean = id in ids
+
+    fun close(id: Int) {
+        while (ids.isNotEmpty() && ids.removeLast() != id) Unit
+    }
+}
+
+/** For a card on a television: [onClick] with a note of the card, and the remote back on it when its page is back. */
+@Composable
+internal fun rememberRemoteReturn(onClick: () -> Unit): Pair<Modifier, () -> Unit> {
+    val id = currentCompositeKeyHash
+    val isReturning = remember(id) { OpenedCards.isOpen(id) }
+    val click = { OpenedCards.open(id); onClick() }
+    if (!isReturning) return Modifier to click
+    val requester = remember { FocusRequester() }
+    LaunchedEffect(requester) {
+        repeat(8) {
+            delay(120)
+            if (runCatching { requester.requestFocus() }.isSuccess) {
+                OpenedCards.close(id)
+                return@LaunchedEffect
+            }
+        }
+    }
+    return Modifier.focusRequester(requester) to click
 }
 
 /** A panel that opens over the page takes the remote with it, and keeps it until it closes. */

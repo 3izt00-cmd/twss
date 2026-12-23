@@ -12,11 +12,14 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.NuvioScreenHeader
 import com.nuvio.app.core.ui.nuvioSafeBottomPadding
+import com.nuvio.app.core.ui.remoteStartsHereOnce
 import com.nuvio.app.core.ui.rememberPosterCardStyleUiState
 import com.nuvio.app.features.home.components.CollectionFolderCard
 import com.nuvio.app.features.home.components.posterGridColumnCountForWidth
@@ -26,6 +29,7 @@ import com.nuvio.app.navigation.LocalUseNativeNavigation
 @Composable
 internal fun FolderShelfScreen(folder: CollectionFolder, onBack: () -> Unit, onFolderClick: (CollectionFolder) -> Unit) {
     val style = rememberPosterCardStyleUiState()
+    val hasStarted = rememberSaveable { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         if (!LocalUseNativeNavigation.current) {
             NuvioScreenHeader(title = folder.title, modifier = Modifier.padding(horizontal = 16.dp), onBack = onBack)
@@ -35,7 +39,7 @@ internal fun FolderShelfScreen(folder: CollectionFolder, onBack: () -> Unit, onF
             val columns = remember(maxWidth, tileWidth) { posterGridColumnCountForWidth(maxWidth, tileWidth) }
             LazyVerticalGrid(
                 columns = GridCells.Fixed(columns),
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().remoteStartsHereOnce(hasStarted),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = nuvioSafeBottomPadding(18.dp)),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),

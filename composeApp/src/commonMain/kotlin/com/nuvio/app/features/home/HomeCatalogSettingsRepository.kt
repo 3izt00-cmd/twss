@@ -299,11 +299,11 @@ object HomeCatalogSettingsRepository {
         val from = order.indexOf(item.key)
         val to = from + direction
         if (from == -1 || to !in order.indices) return
-        val isBelowPinned = order[to] in pinnedCollectionKeys() && !item.isPinnedToTop
-        if (isBelowPinned) return
-        if (item.isPinnedToTop) {
-            collectionDefinitions = collectionDefinitions.map { if (it.key == item.key) it.copy(isPinnedToTop = false) else it }
-        }
+        // Kept at the top, neither of the two could change places with the other.
+        val loosened = collectionDefinitions.filter { it.isPinnedToTop && (it.key == item.key || it.key == order[to]) }.map { it.key }
+        val below = pinnedCollectionKeys().filter { it !in loosened && order.indexOf(it) > minOf(from, to) }
+        val loose = (loosened + below).toSet()
+        collectionDefinitions = collectionDefinitions.map { if (it.key in loose) it.copy(isPinnedToTop = false) else it }
         order.add(to, order.removeAt(from))
         followAddonsOrder = false
         preferences = preferences.toMutableMap().apply {
@@ -311,8 +311,8 @@ object HomeCatalogSettingsRepository {
         }
         publish()
         persist()
-        if (item.isPinnedToTop) {
-            item.collectionId?.let(CollectionRepository::getCollection)?.let { CollectionRepository.updateCollection(it.copy(pinToTop = false)) }
+        uiState.value.items.filter { it.key in loose }.forEach { one ->
+            one.collectionId?.let(CollectionRepository::getCollection)?.let { CollectionRepository.updateCollection(it.copy(pinToTop = false)) }
         }
         HomeRepository.applyCurrentSettings()
         HomeCatalogSettingsSyncService.triggerPush()

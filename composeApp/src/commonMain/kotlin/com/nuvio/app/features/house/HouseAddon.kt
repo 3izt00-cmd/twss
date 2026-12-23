@@ -87,7 +87,7 @@ internal object HouseAddon {
             when {
                 given == null && here == null -> CollectionRepository.addCollection(row)
                 given != null && given != now && here != null && (digest(here) == given || digestBeforeScenes(here) == given) ->
-                    CollectionRepository.updateCollection(row.drawnAs(lookOf(here)))
+                    CollectionRepository.updateCollection(row.drawnAs(lookOf(here)).copy(pinToTop = here.pinToTop))
                 given == now -> return@forEach
                 // Removed or changed by the person: noted as seen, and left alone.
                 else -> Unit
@@ -129,9 +129,9 @@ internal object HouseAddon {
             },
         )
 
-    /** The tiles' look is the person's choice, not a change to the row. */
+    /** The tiles' look and the row's place are the person's choice, not a change to the row. */
     private fun digest(row: Collection): String =
-        ProfilePinCrypto.sha256Hex(json.encodeToString(row.drawnAs(PlatformLook.Own))).take(16)
+        ProfilePinCrypto.sha256Hex(json.encodeToString(row.drawnAs(PlatformLook.Own).copy(pinToTop = false))).take(16)
 
     /** The same, as 1.1.0-beta.38 and older wrote it down: square signs, and tiles that held no tiles. */
     private fun digestBeforeScenes(row: Collection): String {
