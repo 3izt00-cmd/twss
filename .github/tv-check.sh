@@ -9,17 +9,22 @@ U=19 D=20 L=21 R=22 OK=23 BACK=4
 adb install -r apk/*.apk
 pkg="$(adb shell pm list packages | tr -d '\r' | sed 's/package://' | grep -m1 -E "$APP")"; echo "APP $pkg"
 adb logcat -c
+adb shell cmd locale set-app-locales "$pkg" --user 0 --locales ar-SA
 open_app() { adb shell monkey -p "$pkg" -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null; }
-open_app; sleep 3; shot intro; sleep 12
-key $D $D $OK; sleep 2; shot door
-key $U $U $U $U; shot door-up
-key $OK; sleep 14; shot after-door
-key $OK; sleep 12; shot second
+open_app; sleep 3; shot intro; sleep 12; shot door
+key $U $U $U $OK; sleep 14
+key $OK; sleep 5; key $D; sleep 2; adb shell input text Me; sleep 1; shot profile-typed
+key 66; sleep 2; shot profile-done
+for i in 1 2 3 4; do key $D; done; shot profile-create
+key $OK; sleep 8; shot profile-after; key $OK; sleep 14; shot entered
 adb shell am start -a android.intent.action.VIEW -d "stremio://v3-cinemeta.strem.io/manifest.json" "$pkg"; sleep 10; shot addon
 key $OK; sleep 8; shot addon-2
-adb shell am force-stop "$pkg"; open_app; sleep 22; shot home
-key $D; shot home-down; key $D $D; shot home-row; key $L $L; shot home-left; key $OK; sleep 12; shot title
+adb shell am force-stop "$pkg"; open_app; sleep 18; shot reopened; key $OK; sleep 18; shot home
+key $D; shot home-down; key $D $D; shot home-row; key $OK; sleep 12; shot title
 key $D $D; shot title-down; key $D $D $D; shot title-more; key $BACK; sleep 3
-key $U $U $U $U $U $U; shot menu; key $L $L $L; shot menu-left; key $OK; sleep 6; shot tab
-key $D $D; shot tab-down; key $OK; sleep 4; shot tab-open; key $D $D $D; shot tab-open-down
+key $U $U $U $U $U $U; shot menu; key $L $L $L; shot menu-left; key $OK; sleep 6; shot settings
+key $D $D; shot settings-down; key $OK; sleep 4; shot settings-page; key $BACK; sleep 2
+adb shell wm size 1080x2340; adb shell wm density 440; sleep 2
+adb shell am force-stop "$pkg"; open_app; sleep 18; key $OK; sleep 16; shot phone-home
+adb shell input swipe 540 1700 540 900 400; sleep 3; shot phone-scrolled
 adb logcat -d | grep -E "FATAL|AndroidRuntime|ANR in" | head -40

@@ -1,0 +1,46 @@
+name: TV walk
+
+# Walks through a finished build on the TV emulator; .github/tv-walk names its Build APK run.
+on:
+  push:
+    branches: [android]
+    paths: ['.github/tv-walk', '.github/tv-check.sh']
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: tv-walk
+  cancel-in-progress: true
+
+jobs:
+  tv-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+      - run: echo "RUN=$(head -1 .github/tv-walk)" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v7
+        with:
+          name: emulator-check
+          path: apk
+          run-id: ${{ env.RUN }}
+          github-token: ${{ github.token }}
+      - name: Let the emulator use the processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          command -v convert || sudo apt-get install -y imagemagick
+      - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          APP: twss|nuvio
+        with:
+          api-level: 34
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          disable-animations: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -prop persist.sys.locale=ar-SA
+          script: ./.github/tv-check.sh
