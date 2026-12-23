@@ -65,7 +65,7 @@ jobs:
       - name: Offer it to the apps already installed
         env:
           GH_TOKEN: ${{ github.token }}
-          OWNER_KEY: 97baffce1d32222a839c0f338ae953d619a811906e6a2a0f2dd1f75251c76ce1
+          OWNER_KEY: 395ac65a6f6773db4ae5e3329a799495c268b85ae83dc997db462e575dab691e
         run: |
           tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           version="$("$tools/aapt2" dump badging out/twss.apk | sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p")"

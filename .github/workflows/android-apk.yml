@@ -19,7 +19,6 @@ jobs:
     timeout-minutes: 120
     env:
       KEYSTORE_BASE64: ${{ secrets.TWSS_ANDROID_KEYSTORE_BASE64 }}
-      KEYSTORE_PASSWORD: ${{ secrets.TWSS_ANDROID_KEYSTORE_PASSWORD }}
       TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
       MDBLIST_API_KEY: ${{ secrets.MDBLIST_API_KEY }}
     steps:
@@ -83,7 +82,7 @@ jobs:
       # Without the two secrets this build gets a throwaway key.
       - name: Prepare the signing key
         run: |
-          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && ./.github/signing-key.sh twss.keystore "$RUNNER_TEMP/pass"; then
+          if [ -n "$KEYSTORE_BASE64" ] && ./.github/signing-key.sh twss.keystore "$RUNNER_TEMP/pass"; then
             pass="$(cat "$RUNNER_TEMP/pass")"
             echo "::add-mask::$pass"
           else

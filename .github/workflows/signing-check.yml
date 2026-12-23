@@ -17,5 +17,4 @@ jobs:
       - name: Try the key
         env:
           KEYSTORE_BASE64: ${{ secrets.TWSS_ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.TWSS_ANDROID_KEYSTORE_PASSWORD }}
         run: ./.github/signing-key.sh "$RUNNER_TEMP/key" "$RUNNER_TEMP/pass"
