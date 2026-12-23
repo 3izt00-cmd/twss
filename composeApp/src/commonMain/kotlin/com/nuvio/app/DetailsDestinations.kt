@@ -1,8 +1,6 @@
 package com.nuvio.app
 
-import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -73,8 +71,6 @@ internal fun DetailsDestination(
     navController: NuvioNavigator,
     onPlay: ContentPlayAction,
     onPlayManually: ContentPlayAction,
-    sharedTransitionScope: SharedTransitionScope,
-    animatedVisibilityScope: AnimatedVisibilityScope,
 ) {
     val onBack = rememberGuardedPopBackStack(navController, route)
     val onOpenMeta = rememberOpenMeta(navController)
@@ -123,8 +119,6 @@ internal fun DetailsDestination(
                 )
             }
         },
-        sharedTransitionScope = sharedTransitionScope,
-        animatedVisibilityScope = animatedVisibilityScope,
         modifier = Modifier.fillMaxSize(),
     )
 }
@@ -134,8 +128,6 @@ internal fun DetailsDestination(
 internal fun PersonDestination(
     route: PersonDetailRoute,
     navController: NuvioNavigator,
-    sharedTransitionScope: SharedTransitionScope,
-    animatedVisibilityScope: AnimatedVisibilityScope,
 ) {
     val onBack = rememberGuardedPopBackStack(navController, route)
     PersonDetailScreen(
@@ -146,8 +138,6 @@ internal fun PersonDestination(
         preferCrew = route.preferCrew,
         onBack = onBack,
         onOpenMeta = rememberOpenMeta(navController),
-        sharedTransitionScope = sharedTransitionScope,
-        animatedVisibilityScope = animatedVisibilityScope,
         modifier = Modifier.fillMaxSize(),
     )
 }
