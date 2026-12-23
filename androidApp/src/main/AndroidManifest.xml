@@ -32,6 +32,8 @@
         android:localeConfig="@xml/locale_config"
         android:supportsRtl="true"
         android:theme="@style/Theme.Nuvio">
+        <!-- Lets a computer connected over adb see what the app spends its time on; nothing else reads it. -->
+        <profileable android:shell="true" />
         <meta-data
             android:name="io.sentry.auto-init"
             android:value="false" />

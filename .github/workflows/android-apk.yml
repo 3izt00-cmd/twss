@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [android]
-    paths-ignore: ['.github/tv-build', '.github/tv-release', '.github/workflows/tv-release.yml', '.github/workflows/tv-apk.yml', '.github/workflows/android-apk.yml', '.github/tv-check.sh', '.github/tv-walk', '.github/workflows/tv-walk.yml', 'share-server/**', '.github/smooth-ab', '.github/smooth-ab.sh', '.github/smooth-ab.py', '.github/workflows/smooth-ab.yml', '.github/signing-key.sh', '.github/workflows/signing-check.yml', '.github/phone-walk', '.github/phone-walk.sh', '.github/workflows/phone-walk.yml', '.github/workflows/server.yml', '.github/addon-check.sh']
+    paths-ignore: ['.github/tv-build', '.github/tv-release', '.github/workflows/tv-release.yml', '.github/workflows/tv-apk.yml', '.github/workflows/android-apk.yml', '.github/tv-check.sh', '.github/tv-walk', '.github/workflows/tv-walk.yml', 'share-server/**', '.github/smooth-ab', '.github/profile', '.github/profile.sh', '.github/workflows/profile.yml', '.github/smooth-ab.sh', '.github/smooth-ab.py', '.github/workflows/smooth-ab.yml', '.github/signing-key.sh', '.github/workflows/signing-check.yml', '.github/phone-walk', '.github/phone-walk.sh', '.github/workflows/phone-walk.yml', '.github/workflows/server.yml', '.github/addon-check.sh']
 
 permissions:
   contents: read
@@ -124,6 +124,7 @@ jobs:
           "$tools/aapt2" dump badging out/TWSS-every-device.apk | grep "native-code\|^package"
           sha256sum out/*.apk >> "$GITHUB_STEP_SUMMARY"
           mkdir -p check && cp "$(find androidApp/build/outputs/apk -name '*-x86-*.apk' -print -quit)" check/
+          mkdir -p names && gzip -9c androidApp/build/outputs/mapping/fullRelease/mapping.txt > names/mapping.txt.gz || true
 
       - uses: actions/upload-artifact@v7
         with:
@@ -143,6 +144,12 @@ jobs:
           path: out/TWSS-every-device.apk
           if-no-files-found: error
           retention-days: 14
+      - uses: actions/upload-artifact@v7
+        with:
+          name: names
+          path: names/
+          if-no-files-found: warn
+          retention-days: 3
       - uses: actions/upload-artifact@v7
         with:
           name: emulator-check
