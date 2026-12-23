@@ -79,6 +79,7 @@ try {
 
   assert.equal((await read("/addon/ar/collections.json")).length, 3 + (ARE_SHOWN ? Object.keys(SHELVES).length : 0));
   const whole = await read("/addon/ar/collections.json?all=1");
+  assert.equal(whole.find((it) => it.id === "twss-years").folders[0].title, String(new Date().getUTCFullYear()));
   const offered = new Map(manifest.catalogs.map((it) => [it.type + ":" + it.id, it.extra.find((one) => one.name === "genre")?.options]));
   for (const shelf of whole) for (const one of shelf.folders) for (const from of one.sources) {
     assert.ok(offered.has(from.type + ":" + from.catalogId), from.catalogId);
