@@ -80,7 +80,10 @@ enum class AppLanguage(
     }
 
     companion object {
+        /** Until someone chooses, the app is in English, whatever the phone speaks. */
+        val DEFAULT = ENGLISH
+
         fun fromCode(code: String?): AppLanguage =
-            entries.firstOrNull { it.code.equals(code, ignoreCase = true) } ?: DEVICE
+            entries.firstOrNull { it.code.equals(code, ignoreCase = true) } ?: DEFAULT
     }
 }

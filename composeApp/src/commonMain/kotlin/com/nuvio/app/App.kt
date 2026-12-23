@@ -1,5 +1,9 @@
 package com.nuvio.app
 
+import com.nuvio.app.features.settings.AppLanguage
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
 import com.nuvio.app.core.ui.TelevisionFocusKeeper
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -116,6 +120,15 @@ internal fun AppEnvironment(content: @Composable () -> Unit) {
         customThemeColors = customThemeColors,
         backdrop = backdrop,
     ) {
-        TelevisionFocusKeeper(content)
+        // iOS settles the direction once, when the app starts; the chosen language decides it here.
+        val language by ThemeSettingsRepository.selectedAppLanguage.collectAsStateWithLifecycle()
+        val direction = when {
+            !isIos || language == AppLanguage.DEVICE -> LocalLayoutDirection.current
+            language.isRightToLeft() -> LayoutDirection.Rtl
+            else -> LayoutDirection.Ltr
+        }
+        CompositionLocalProvider(LocalLayoutDirection provides direction) {
+            TelevisionFocusKeeper(content)
+        }
     }
 }
