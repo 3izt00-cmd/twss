@@ -63,7 +63,7 @@ const SAGA_LOOKS = {
   "Spider-Man": { tint: "#E23D3D", poster: ["Spider-Man 2", 2004] }, "Rambo": { tint: "#8A8F5C", poster: ["First Blood", 1982] },
   "The Hangover": { tint: "#D98E4A", poster: ["The Hangover", 2009] }, "Despicable Me": { tint: "#F1C40F", poster: ["Despicable Me", 2010] },
   "X-Men": { tint: "#F1C40F" }, "Planet of the Apes": { tint: "#B08D57" }, "Dune": { tint: "#E39A2D" }, "Mad Max": { tint: "#E0562F" }, "The Hobbit": { tint: "#D4AF37" }, "Kill Bill": { tint: "#F1C40F" },
-  "Predator": { tint: "#5FAF5B" }, "Saw": { tint: "#A8232B" }, "Scream": { tint: "#D5483B" }, "Shrek": { tint: "#8BD04A" }, "How to Train Your Dragon": { tint: "#5FAF5B" }, "Kung Fu Panda": { tint: "#E39A2D" }, "Ice Age": { tint: "#7DB7E8" }, "Ocean's": { tint: "#E23D3D" },
+  "Predator": { tint: "#5FAF5B" }, "Saw": { tint: "#A8232B" }, "Scream": { tint: "#D5483B" }, "Shrek": { tint: "#8BD04A", poster: ["Shrek 2", 2004] }, "Before...": { tint: "#E39A2D", poster: ["Before Sunrise", 1995] }, "How to Train Your Dragon": { tint: "#5FAF5B" }, "Kung Fu Panda": { tint: "#E39A2D" }, "Ice Age": { tint: "#7DB7E8" }, "Ocean's": { tint: "#E23D3D" },
 };
 const sagas = [
   ["Harry Potter", "هاري بوتر"], ["The Lord of the Rings", "سيد الخواتم"], ["Star Wars", "حرب النجوم"], ["The Avengers", "أفنجرز"],
@@ -106,7 +106,7 @@ const world = [
   row("Brazilian", "برازيلي", "Brazilian", { tint: "#F1C40F", note: ["من ريو", "From Rio"], country: "BR", language: "pt" }),
   row("Argentine", "أرجنتيني", "Argentine", { tint: "#7DB7E8", note: ["تانغو وأسرار", "Tango and secrets"], country: "AR", language: "es" }),
   row("Canadian", "كندي", "Canadian", { tint: "#E0562F", note: ["من الشمال", "From up north"], country: "CA" }),
-  row("Australian", "أسترالي", "Australian", { tint: "#5A7BE0", note: ["صحراء ومغامرات", "Outback and adventure"], country: "AU" }),
+  row("Australian", "أسترالي", "Australian", { tint: "#5A7BE0", note: ["صحراء ومغامرات", "Outback adventure"], country: "AU" }),
 ];
 
 /** Chosen one by one: a mood is not something TMDB can be asked for. */
