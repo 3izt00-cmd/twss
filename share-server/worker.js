@@ -407,7 +407,7 @@ async function ownAddon(env, url, [language, resource, type, ...rest]) {
   // Older apps cannot open a folder that holds folders.
   const isWhole = Number(url.searchParams.get("v")) >= 2;
   if (resource === "collections.json") return json(ownFolders(`${url.origin}/addon/${language}`, language, isWhole), 200, "public, max-age=3600");
-  if (resource === "look.html") return folderLook(`${url.origin}/addon/${language}`, language, type);
+  if (resource === "look.html") return url.searchParams.has("all") ? choices(env, language, type) : folderLook(`${url.origin}/addon/${language}`, language, type);
   if (resource === "poster") return shelfPoster(env, type, decodeURIComponent(rest[0] || ""));
   if (resource === "face") return face(env, type, rest[0]);
   if (!LISTS[type] || !rest.length || !rest.at(-1).endsWith(".json")) throw new Refusal(404);
@@ -490,7 +490,9 @@ ${rows.map((it) => `<section><h2>${it.title}</h2><div class="r">${it.folders.map
 
 async function shelfPoster(env, group, key) {
   if (!shelfRow(group, key)) throw new Refusal(404);
-  const answer = await shelved(env, ["front", group, key], 24 * (group === "years" ? 2 : 14));
+  const { scene } = shelfRow(group, key);
+  if (scene) return new Response(null, { status: 302, headers: { Location: picture(scene, "w500"), "Cache-Control": "public, max-age=86400" } });
+  const answer = await shelved(env, ["scene", group, key], 24 * (group === "years" ? 2 : 14));
   const { picture: path } = answer.ok ? await answer.json() : {};
   if (!path) throw new Refusal(404);
   return new Response(null, { status: 302, headers: { Location: picture(path, "w500"), "Cache-Control": "public, max-age=86400" } });
@@ -498,14 +500,24 @@ async function shelfPoster(env, group, key) {
 
 /** The poster on a folder: the film it names, the saga's own, or the best known film of that year. */
 async function readFront(env, group, key) {
+  const { pictures } = await readArts(env, group, key);
+  return { picture: pictures[0] };
+}
+
+/** Pictures that can stand on a folder: scenes with nothing written on them first, since the app writes the name itself. */
+async function readArts(env, group, key) {
   const it = shelfRow(group, key);
-  let found;
+  let found, of = "movie";
   if (it.show) found = await findTitle(env, "tv", ...it.show);
   else if (it.poster) found = await findTitle(env, "movie", ...it.poster);
   else if (group === "sagas") found = await tmdb(env, "/collection/" + (await findSaga(env, key)));
   else found = (await tmdb(env, "/discover/movie", askedOf(group, it, "movie"))).results?.[0];
   if (!found?.poster_path) throw new Refusal(404);
-  return { picture: found.poster_path };
+  if (it.show) of = "tv";
+  if (group === "sagas" && key) of = "collection";
+  const { posters = [] } = await tmdb(env, `/${of}/${found.id}/images`, { include_image_language: "null" }).catch(() => ({}));
+  const plain = posters.filter((one) => !one.iso_639_1).sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0)).map((one) => one.file_path);
+  return { pictures: [...plain.slice(0, 8), found.poster_path] };
 }
 
 /** A year can be one off, because films come out in one country before another. */
@@ -531,6 +543,25 @@ async function byName(env, language, titles) {
     return it?.poster_path && /^tt\d+$/.test(ids?.imdb_id || "") ? { ...preview(language, "movie", ids.imdb_id, it), name } : null;
   }));
   return found.filter(Boolean);
+}
+
+/** Every picture a folder could wear, with its address, to choose from. */
+async function choices(env, language, group) {
+  if (!SHELVES[group] && group !== "wide") throw new Refusal(404);
+  const keys = group === "wide" ? Object.keys(PLATFORMS) : ["", ...SHELVES[group].rows.map((it) => it.key)].slice(0, 45);
+  const found = await Promise.all(keys.map(async (key) => {
+    const answer = await shelved(env, group === "wide" ? ["words", key] : ["arts", group, key], 1);
+    return [key || group, answer.ok ? (await answer.json()).pictures : []];
+  }));
+  const one = (it) => `<div><img src="${picture(it, "w300")}"><small>${it}</small></div>`;
+  return new Response(`<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>TWSS</title><style>body{margin:10px;background:#555;color:#fff;font:13px sans-serif}section{display:flex;gap:6px;align-items:center;margin-bottom:8px}b{width:80px;flex:none}img{width:130px;display:block}small{font-size:8px;display:block;width:130px;overflow-wrap:anywhere}</style>${found.map(([key, all]) => `<section><b>${key}</b>${all.map(one).join("")}</section>`).join("")}`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+}
+
+/** A platform's name as it writes it itself, without a ground behind it. */
+async function readWordmark(env, name) {
+  const networks = (PLATFORMS[name].network || "").split("|").filter(Boolean);
+  const found = await Promise.all(networks.map((id) => tmdb(env, `/network/${id}/images`).catch(() => ({}))));
+  return { pictures: found.flatMap((it) => (it.logos || []).map((one) => one.file_path)).slice(0, 8) };
 }
 
 /** A platform's tile with its name drawn as shapes, so it looks the same on every device. */
@@ -581,7 +612,7 @@ function shelved(env, what, hours) {
   return env.SHELF.get(env.SHELF.idFromName(name)).fetch("https://shelf/", { headers: { "X-What": encodeURIComponent(name), "X-Hours": String(hours) } });
 }
 
-const shelve = (env, [kind, ...rest]) => ({ meta: titlePage, catalog: titleList, person: findPerson, list: readList, sign: readLogo, front: readFront })[kind](env, ...rest);
+const shelve = (env, [kind, ...rest]) => ({ meta: titlePage, catalog: titleList, person: findPerson, list: readList, sign: readLogo, scene: readFront, arts: readArts, words: readWordmark })[kind](env, ...rest);
 
 export class Shelf {
   constructor(state, env) {
