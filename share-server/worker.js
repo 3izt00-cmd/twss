@@ -593,7 +593,7 @@ async function logo(env, file) {
 /** The wide tile: the name as the platform writes it, for the app to stand on its colour; the rest wear their sign. */
 function wideLogo(env, file) {
   const { word, isWhitened } = Object.values(PLATFORMS)[Number((file || "").replace(/\.png$/, ""))] || {};
-  if (!word) return logo(env, file);
+  if (!word) return logo(env, (file || "").replace(".png", ".svg"));
   return new Response(null, { status: 302, headers: { Location: picture(word, isWhitened ? "w500_filter(duotone,ffffff,ffffff)" : "w500"), "Cache-Control": "public, max-age=86400" } });
 }
 

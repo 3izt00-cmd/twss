@@ -10,7 +10,7 @@ const eras = [
   row("2000s", "الألفينات", "The 2000s", { scene: "/sh9BzbZgVRh1BQMBz71Wk8xzu2a.jpg", tint: "#C9A24B", note: ["زمن الملاحم الكبيرة", "The age of epics"], ...years(2000, 2009) }),
   row("1990s", "التسعينات", "The 90s", { scene: "/AmyQTQsNxITitCM0Ya5l5bpYGpn.jpg", tint: "#D5483B", note: ["جيل أشرطة الفيديو", "The video tape years"], ...years(1990, 1999) }),
   row("1980s", "الثمانينات", "The 80s", { scene: "/2aFbFXuzqaBOwiG33S3bqZIn5mn.jpg", tint: "#B45CE0", note: ["نيون ومغامرات", "Neon and adventure"], ...years(1980, 1989) }),
-  row("1970s", "السبعينات", "The 70s", { scene: "/mGFt6HUHF8gYMwMMTCnOnmbMmy1.jpg", tint: "#C7792E", note: ["العصر الذهبي لهوليوود الجديدة", "New Hollywood"], ...years(1970, 1979) }),
+  row("1970s", "السبعينات", "The 70s", { scene: "/mGFt6HUHF8gYMwMMTCnOnmbMmy1.jpg", tint: "#C7792E", note: ["هوليوود الجديدة", "New Hollywood"], ...years(1970, 1979) }),
   row("1960s", "الستينات", "The 60s", { scene: "/lDIxtv4nY7oqpkMd7OPtOEWgf3i.jpg", tint: "#D8A13A", note: ["غرب وفضاء وثورة", "The west, space and revolt"], ...years(1960, 1969) }),
   row("1950s", "الخمسينات", "The 50s", { scene: "/zNbnJD4imaHl6h7nlZqm0Xqx5w1.jpg", tint: "#4DB6A5", note: ["ألوان الشاشة العريضة", "Colour goes wide"], ...years(1950, 1959), films: true }),
   row("1940s", "الأربعينات", "The 40s", { scene: "/jwJlLmNfrsqMfhgCWuEq29RqP1V.jpg", tint: "#9FB0BF", note: ["ظلال النوار", "The shadows of noir"], ...years(1940, 1949), films: true }),
