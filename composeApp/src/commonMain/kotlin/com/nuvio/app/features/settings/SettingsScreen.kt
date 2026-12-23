@@ -721,14 +721,7 @@ private fun MobileSettingsScreen(
                     onContinueWatchingClick = onContinueWatchingClick,
                     onPosterCustomizationClick = { onPageChange(SettingsPage.PosterCustomization) },
                 )
-                SettingsPage.About -> aboutSettingsContent(
-                    isTablet = false,
-                    onSupportersContributorsClick = onSupportersContributorsClick,
-                    onLicensesAttributionsClick = onLicensesAttributionsClick,
-                    onCheckForUpdatesClick = onCheckForUpdatesClick,
-                    onTestUpdateBannerClick = onTestUpdateBannerClick,
-                    showSupportersContributorsPage = AppFeaturePolicy.supportersContributorsPageEnabled,
-                )
+                SettingsPage.About -> appPeopleContent(isTablet = false)
                 SettingsPage.Advanced -> advancedSettingsContent(
                     isTablet = false,
                     rememberLastProfileEnabled = rememberLastProfileEnabled,
@@ -1149,14 +1142,7 @@ private fun TabletSettingsScreen(
                         onContinueWatchingClick = { openInlinePage(SettingsPage.ContinueWatching) },
                         onPosterCustomizationClick = { openInlinePage(SettingsPage.PosterCustomization) },
                     )
-                    SettingsPage.About -> aboutSettingsContent(
-                        isTablet = true,
-                        onSupportersContributorsClick = { openInlinePage(SettingsPage.SupportersContributors) },
-                        onLicensesAttributionsClick = { openInlinePage(SettingsPage.LicensesAttributions) },
-                        onCheckForUpdatesClick = onCheckForUpdatesClick,
-                        onTestUpdateBannerClick = onTestUpdateBannerClick,
-                        showSupportersContributorsPage = AppFeaturePolicy.supportersContributorsPageEnabled,
-                    )
+                    SettingsPage.About -> appPeopleContent(isTablet = true)
                     SettingsPage.Advanced -> advancedSettingsContent(
                         isTablet = true,
                         rememberLastProfileEnabled = rememberLastProfileEnabled,
