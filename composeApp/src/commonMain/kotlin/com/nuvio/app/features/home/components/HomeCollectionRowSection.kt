@@ -157,7 +157,12 @@ internal fun CollectionFolderCard(
             colors = CardDefaults.cardColors(
                 containerColor = if (isWordmark) tint ?: Color.Black else MaterialTheme.colorScheme.surface,
             ),
-            border = if (isScene) BorderStroke(1.5.dp, tint ?: MaterialTheme.colorScheme.primary) else null,
+            border = when {
+                isScene -> BorderStroke(1.5.dp, tint ?: MaterialTheme.colorScheme.primary)
+                // A black tile would be lost on a black page.
+                folder.posterShape == PosterShape.Landscape -> BorderStroke(1.dp, Color.White.copy(alpha = 0.12f))
+                else -> null
+            },
             elevation = CardDefaults.cardElevation(
                 defaultElevation = 0.dp,
             ),
