@@ -19,6 +19,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 18
     continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { build: '11237101', gpu: swiftshader_indirect, api: 34 }
+          - { build: '', gpu: swangle_indirect, api: 34 }
+          - { build: '11237101', gpu: swiftshader_indirect, api: 33 }
     steps:
       - uses: actions/checkout@v6
       - run: echo "RUN=$(head -1 .github/tv-walk)" >> "$GITHUB_ENV"
@@ -37,12 +44,13 @@ jobs:
         env:
           APP: twss|nuvio
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
+          emulator-build: ${{ matrix.build }}
           target: android-tv
           arch: x86
           ram-size: 3072M
           cores: 3
           profile: tv_1080p
           disable-animations: false
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -prop persist.sys.locale=ar-SA
+          emulator-options: -no-snapshot-save -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none -prop persist.sys.locale=ar-SA
           script: ./.github/tv-check.sh
