@@ -110,6 +110,14 @@ jobs:
           find androidApp/build/outputs/apk -name '*.apk' -print
           cp "$(find androidApp/build/outputs/apk -name '*arm64-v8a*.apk' -print -quit)" out/TWSS-arm64.apk
           cp "$(find androidApp/build/outputs/apk -name '*armeabi-v7a*.apk' -print -quit)" out/TWSS-older-phones.apk
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          python3 .github/both-kinds.py out/TWSS-arm64.apk out/TWSS-older-phones.apk both.apk
+          "$tools/zipalign" -P 16 -f 4 both.apk out/TWSS-every-device.apk
+          pass="$(sed -n 's/^NUVIO_RELEASE_STORE_PASSWORD=//p' local.properties)"
+          KEY_PASS="$pass" "$tools/apksigner" sign --ks "$(find . -name twss.keystore -print -quit)" --ks-key-alias twss \
+            --ks-pass env:KEY_PASS --key-pass env:KEY_PASS out/TWSS-every-device.apk
+          "$tools/apksigner" verify --print-certs out/TWSS-every-device.apk | head -2
+          "$tools/aapt2" dump badging out/TWSS-every-device.apk | grep "native-code\|^package"
           sha256sum out/*.apk >> "$GITHUB_STEP_SUMMARY"
           mkdir -p check && cp "$(find androidApp/build/outputs/apk -name '*-x86-*.apk' -print -quit)" check/
 
@@ -123,6 +131,12 @@ jobs:
         with:
           name: TWSS-apk-older-phones
           path: out/TWSS-older-phones.apk
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        with:
+          name: TWSS-apk-every-device
+          path: out/TWSS-every-device.apk
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@v7
