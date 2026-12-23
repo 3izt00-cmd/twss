@@ -11,7 +11,7 @@ pkg="$(adb shell pm list packages | tr -d '\r' | sed 's/package://' | grep -m1 -
 adb logcat -c; (adb logcat -v time > log.txt 2>&1 &)
 adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 18; shot door
 tap "Create an account"; sleep 3; shot create
-back; tap "Without an account"; sleep 12; shot who
+tap "Back"; sleep 2; tap "Without an account"; sleep 12; shot who
 tap "Add Profile"; sleep 4; tap "Profile name"; sleep 2; adb shell input text Me; sleep 1; adb shell input keyevent 111; sleep 2; tap "Create Profile"; sleep 6; shot who-made
 tap "Me"; sleep 40; shot home
 up; shot home-2; up; up; shot home-3; up; up; shot home-4
