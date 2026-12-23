@@ -1,5 +1,7 @@
 package com.nuvio.app.features.settings
 
+import com.nuvio.app.core.ui.remoteLeavesUpAndDown
+import com.nuvio.app.core.ui.rememberRemoteTyping
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -49,10 +51,12 @@ internal fun SettingsSecretTextField(
 ) {
     var visible by rememberSaveable { mutableStateOf(false) }
 
+    val typing = rememberRemoteTyping()
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier,
+        modifier = modifier.remoteLeavesUpAndDown().then(typing.modifier()),
+        readOnly = typing.readOnly,
         enabled = enabled,
         isError = isError,
         singleLine = true,

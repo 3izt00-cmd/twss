@@ -131,6 +131,28 @@ internal fun Modifier.remoteLeavesUpAndDown(): Modifier {
     }
 }
 
+/** Whether a text box is being written in: on a television only after OK, so passing by opens no keyboard. */
+internal class RemoteTyping(private val television: Boolean) {
+    private var typing by mutableStateOf(false)
+
+    val readOnly: Boolean get() = television && !typing
+
+    fun modifier(): Modifier = if (!television) Modifier else Modifier
+        .onFocusChanged { if (!it.hasFocus) typing = false }
+        .onPreviewKeyEvent { event ->
+            val pressed = event.key == Key.DirectionCenter || event.key == Key.Enter || event.key == Key.NumPadEnter
+            if (typing || !pressed) return@onPreviewKeyEvent false
+            if (event.type == KeyEventType.KeyUp) typing = true
+            true
+        }
+}
+
+@Composable
+internal fun rememberRemoteTyping(): RemoteTyping {
+    val television = LocalIsTelevision.current
+    return remember(television) { RemoteTyping(television) }
+}
+
 /** For areas that only a finger needs, such as the shade behind a panel: the remote passes them by. */
 @Composable
 internal fun Modifier.touchOnly(): Modifier =

@@ -355,10 +355,12 @@ fun NuvioInputField(
     trailingContent: (@Composable (() -> Unit))? = null,
 ) {
     val tokens = MaterialTheme.nuvio
+    val typing = rememberRemoteTyping()
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier.fillMaxWidth().remoteLeavesUpAndDown(),
+        modifier = modifier.fillMaxWidth().remoteLeavesUpAndDown().then(typing.modifier()),
+        readOnly = typing.readOnly,
         singleLine = true,
         shape = shape,
         placeholder = {
