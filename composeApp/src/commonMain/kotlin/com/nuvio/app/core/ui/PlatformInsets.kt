@@ -22,6 +22,9 @@ internal expect fun ResizeForKeyboard()
 
 internal val LocalNuvioBottomNavigationOverlayPadding = staticCompositionLocalOf { 0.dp }
 
+/** Room for the menu that stands over the top of the page on wide screens. */
+internal val LocalTopNavigationOverlayPadding = staticCompositionLocalOf { 0.dp }
+
 internal val LocalBottomInsetsConsumed = staticCompositionLocalOf { false }
 
 /** CompositionLocal providing the shared [NuvioNavBarScrollState] so child screens can attach the nestedScrollConnection. */

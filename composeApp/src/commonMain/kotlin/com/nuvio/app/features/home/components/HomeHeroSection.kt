@@ -1,5 +1,6 @@
 package com.nuvio.app.features.home.components
 
+import com.nuvio.app.core.ui.touchOnly
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -188,7 +189,7 @@ fun HomeHeroSection(
                 Box(modifier = Modifier.fillMaxSize())
             }
 
-            val openCurrent = Modifier.clickable(
+            val openCurrent = Modifier.touchOnly().clickable(
                 enabled = onItemClick != null,
                 onClickLabel = stringResource(Res.string.home_view_details),
             ) {

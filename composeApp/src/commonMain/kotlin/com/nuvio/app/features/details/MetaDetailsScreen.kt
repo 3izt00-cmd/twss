@@ -1,5 +1,8 @@
 package com.nuvio.app.features.details
 
+import com.nuvio.app.core.ui.remoteLeadsDownTo
+import com.nuvio.app.core.ui.remotePage
+import androidx.compose.ui.focus.FocusRequester
 import com.nuvio.app.core.ui.LocalIsTelevision
 import androidx.compose.foundation.LocalIndication
 import com.nuvio.app.features.reviews.MyReviewCard
@@ -1227,8 +1230,9 @@ fun MetaDetailsScreen(
                         metaScreenSettingsUiState.items.any { it.key == key && it.enabled }
                     }
 
+                    val pageFocus = remember { FocusRequester() }
                     Box(modifier = Modifier.fillMaxSize()) {
-                        Box(Modifier.fillMaxSize().detailsContentReveal(metaScreenSettingsUiState.posterTransitionEnabled)) {
+                        Box(Modifier.fillMaxSize().remotePage(pageFocus).detailsContentReveal(metaScreenSettingsUiState.posterTransitionEnabled)) {
                             if (useTabletLayout) {
                                 TabletDetailBackdrop(
                                     meta = meta,
@@ -1462,6 +1466,7 @@ fun MetaDetailsScreen(
                         }
 
                         DetailHeaderOverlay(
+                            pageFocus = pageFocus,
                             meta = meta,
                             isSaved = isSaved,
                             isHeroCollapsed = isHeroCollapsed,
@@ -1989,6 +1994,7 @@ private fun MetaDetails.isSeriesLikeForEpisodeRatings(): Boolean {
 
 @Composable
 private fun DetailHeaderOverlay(
+    pageFocus: FocusRequester,
     meta: MetaDetails,
     isSaved: Boolean,
     isHeroCollapsed: State<Boolean>,
@@ -2011,6 +2017,7 @@ private fun DetailHeaderOverlay(
         NuvioBackButton(
             onClick = onBack,
             modifier = Modifier
+                .remoteLeadsDownTo(pageFocus)
                 .padding(LocalVerticalBarPadding.current)
                 .padding(
                     start = 12.dp,
@@ -2031,7 +2038,7 @@ private fun DetailHeaderOverlay(
             background = headerBackground,
             onBack = onBack,
             onToggleSaved = onToggleSaved,
-            modifier = Modifier.zIndex(2f),
+            modifier = Modifier.zIndex(2f).remoteLeadsDownTo(pageFocus),
         )
     }
 }

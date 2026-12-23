@@ -285,45 +285,7 @@ fun DetailHero(
                     horizontalArrangement = Arrangement.spacedBy(if (isTablet) 28.dp else 16.dp),
                     verticalAlignment = Alignment.Bottom,
                 ) {
-                    val posterChoices by remember {
-                        PosterChoiceRepository.ensureLoaded()
-                        PosterChoiceRepository.choices
-                    }.collectAsStateWithLifecycle()
-                    var showPosterPicker by remember(meta.id) { mutableStateOf(false) }
-                    val poster = posterChoices[meta.posterChoiceKey()]?.url ?: meta.poster
-                    poster?.takeIf { it.isNotBlank() }?.let { posterUrl ->
-                        Box(
-                            modifier = Modifier
-                                .width(if (isTablet) 140.dp else 112.dp)
-                                .aspectRatio(2f / 3f)
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable(
-                                    onClickLabel = stringResource(Res.string.poster_picker_title),
-                                    onClick = { showPosterPicker = true },
-                                ),
-                        ) {
-                            AsyncImage(
-                                model = posterUrl,
-                                contentDescription = null,
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop,
-                            )
-                            Icon(
-                                imageVector = Icons.Rounded.Edit,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .padding(6.dp)
-                                    .size(24.dp)
-                                    .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp))
-                                    .padding(5.dp),
-                            )
-                        }
-                    }
-                    if (showPosterPicker) {
-                        PosterPickerSheet(meta = meta, onDismiss = { showPosterPicker = false })
-                    }
+                    ChosenPoster(meta, width = if (isTablet) 140.dp else 112.dp)
                     Column(modifier = Modifier.weight(1f)) {
                         if (logoUrl != null && !logoLoadError) {
                             AsyncImage(
@@ -372,3 +334,47 @@ private fun detailHeroHeight(maxWidth: Dp, isTablet: Boolean): Dp =
 
 /** Backgrounds are drawn wide, sixteen by nine. */
 private fun detailPictureHeight(maxWidth: Dp): Dp = (maxWidth * (9f / 16f)).coerceAtMost(420.dp)
+
+/** The poster the owner chose for this title; a tap opens the other posters. */
+@Composable
+internal fun ChosenPoster(meta: MetaDetails, width: Dp) {
+    val posterChoices by remember {
+        PosterChoiceRepository.ensureLoaded()
+        PosterChoiceRepository.choices
+    }.collectAsStateWithLifecycle()
+    var showPosterPicker by remember(meta.id) { mutableStateOf(false) }
+    val poster = posterChoices[meta.posterChoiceKey()]?.url ?: meta.poster
+    poster?.takeIf { it.isNotBlank() }?.let { posterUrl ->
+        Box(
+            modifier = Modifier
+                .width(width)
+                .aspectRatio(2f / 3f)
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(
+                    onClickLabel = stringResource(Res.string.poster_picker_title),
+                    onClick = { showPosterPicker = true },
+                ),
+        ) {
+            AsyncImage(
+                model = posterUrl,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+            )
+            Icon(
+                imageVector = Icons.Rounded.Edit,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(6.dp)
+                    .size(24.dp)
+                    .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp))
+                    .padding(5.dp),
+            )
+        }
+    }
+    if (showPosterPicker) {
+        PosterPickerSheet(meta = meta, onDismiss = { showPosterPicker = false })
+    }
+}
