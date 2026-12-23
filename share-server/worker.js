@@ -702,7 +702,12 @@ async function titleList(env, language, type, id, page, who) {
     const parts = mine.parts.filter((it) => it.release_date && it.vote_count).sort((a, b) => a.release_date.localeCompare(b.release_date));
     return { metas: await described(env, language, type, parts.slice(0, 40), english.parts) };
   }
-  if (SHELVES[source.of]) return { metas: await inBoth(env, language, type, "/discover/" + kindOf(type), { ...askedOf(source.of, shelfRow(source.of, who), type), page }) };
+  if (SHELVES[source.of]) {
+    const it = shelfRow(source.of, who);
+    if (it.titles) return { metas: await byName(env, language, it.titles.slice((page - 1) * PAGE, page * PAGE)) };
+    const words = it.words ? { with_keywords: await findWord(env, it.words) } : {};
+    return { metas: await inBoth(env, language, type, "/discover/" + kindOf(type), { ...askedOf(source.of, it, type), ...words, page }) };
+  }
   if (source.of === "platforms") return { metas: await onPlatform(env, language, type, PLATFORMS[who], page) };
   const person = await (await shelved(env, ["person", source.of, who], 24 * 14)).json();
   const [mine, english] = await Promise.all([tongue(language), "en-US"].map((it) => tmdb(env, `/person/${person.id}/movie_credits`, { language: it })));
@@ -711,6 +716,13 @@ async function titleList(env, language, type, id, page, who) {
     .filter((it) => it.release_date && it.vote_count >= 30 && !seen.has(it.id) && seen.add(it.id))
     .sort((a, b) => b.vote_count - a.vote_count);
   return { metas: await described(env, language, type, works.slice((page - 1) * PAGE, page * PAGE), [...english.crew, ...english.cast]) };
+}
+
+async function findWord(env, words) {
+  const { results } = await tmdb(env, "/search/keyword", { query: words });
+  const found = results?.find((it) => it.name === words) || results?.[0];
+  if (!found) throw new Refusal(404);
+  return found.id;
 }
 
 async function findPerson(env, group, name) {

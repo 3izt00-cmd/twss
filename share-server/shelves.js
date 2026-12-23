@@ -67,8 +67,15 @@ const sagas = [
   ["The Fast and the Furious", "فاست آند فيوريوس"], ["Jurassic Park", "جوراسيك بارك"], ["The Matrix", "ماتريكس"], ["John Wick", "جون ويك"],
   ["Pirates of the Caribbean", "قراصنة الكاريبي"], ["Indiana Jones", "إنديانا جونز"], ["Back to the Future", "العودة إلى المستقبل"], ["Rocky", "روكي"],
   ["Alien", "إيليان"], ["The Terminator", "المدمر"], ["Toy Story", "حكاية لعبة"], ["The Hunger Games", "ألعاب الجوع"],
-].map(([en, ar]) => row(en, ar, en, { films: true, ...SAGA_LOOKS[en] }));
+  ["Spider-Man", "سبايدرمان"], ["X-Men", "إكس مِن"], ["Planet of the Apes", "كوكب القردة"], ["Dune", "ديون"], ["Mad Max", "ماد ماكس"], ["Transformers", "المتحولون"], ["The Hobbit", "الهوبيت"], ["Bourne", "بورن"], ["Ocean's", "أوشن"], ["Taken", "تيكن"], ["Die Hard", "داي هارد"], ["Rambo", "رامبو"], ["Predator", "بريداتور"], ["Kill Bill", "كيل بيل"], ["The Conjuring", "الشعوذة"], ["Saw", "سو"], ["Scream", "سكريم"], ["Men in Black", "رجال في ملابس سوداء"], ["The Hangover", "هانق أوفر"], ["Twilight", "توايلايت"], ["Shrek", "شريك"], ["How to Train Your Dragon", "كيف تروض تنينك"], ["Kung Fu Panda", "كونغ فو باندا"], ["Despicable Me", "أنا الحقير"], ["Ice Age", "العصر الجليدي"], ["Before...", "قبل الشروق"],
+].map(([en, ar]) => row(en, ar, en, { films: true, tint: "#8FA3B8", ...SAGA_LOOKS[en] }));
 const world = [
+  row("Saudi", "سعودي", "Saudi", { tint: "#2E9E5B", note: ["قصص من عندنا", "Stories from home"], country: "SA" }),
+  row("Egyptian", "مصري", "Egyptian", { tint: "#D4AF37", note: ["هوليوود الشرق", "Hollywood of the East"], country: "EG" }),
+  row("Kuwaiti", "كويتي", "Kuwaiti", { tint: "#2E9E5B", note: ["دراما خليجية", "Drama of the Gulf"], country: "KW" }),
+  row("Emirati", "إماراتي", "Emirati", { tint: "#D5483B", note: ["من الإمارات", "From the Emirates"], country: "AE" }),
+  row("Lebanese", "لبناني", "Lebanese", { tint: "#3FBF6B", note: ["من بيروت", "From Beirut"], country: "LB" }),
+  row("Moroccan", "مغربي", "Moroccan", { tint: "#C8473F", note: ["من المغرب", "From Morocco"], country: "MA" }),
   row("Korean", "كوري", "Korean", { scene: "/4uqTlHRi7yYX9HE8nGPVcNwK8w9.jpg", tint: "#4E9F8A", note: ["سيول وما خلفها", "Seoul and beyond"], language: "ko" }),
   row("Anime", "أنمي", "Anime", { scene: "/12fohRqoWKmgSXqIEpbjZcBp1tj.jpg", tint: "#E23D3D", note: ["عوالم اليابان المرسومة", "Japan, drawn"], language: "ja", genre: 16 }),
   row("Japanese", "ياباني", "Japanese", { scene: "/lhaS44rDx2bLl4SYGYxh01h1wpi.jpg", tint: "#B9B2A3", note: ["ساموراي وصمت", "Samurai and silence"], language: "ja", without: 16 }),
@@ -77,6 +84,73 @@ const world = [
   row("Spanish", "إسباني", "Spanish", { scene: "/e4HrWGsGaTFNlN601WyrMlkwe7b.jpg", tint: "#6F9A6A", note: ["سحر وخيال", "Magic and fable"], language: "es" }),
   row("French", "فرنسي", "French", { scene: "/24zu7LGBBQDNeOMyEHO7OfjlSz6.jpg", tint: "#5E8F52", note: ["باريس والحب", "Paris and love"], language: "fr" }),
   row("Italian", "إيطالي", "Italian", { scene: "/1SfjFmFUEj89uieDerFHBXiR7F7.jpg", tint: "#C59B4E", note: ["سينما الشوارع", "Cinema of the streets"], language: "it" }),
+  row("American", "أمريكي", "American", { tint: "#5A7BE0", note: ["من هوليوود", "From Hollywood"], country: "US" }),
+  row("British", "بريطاني", "British", { tint: "#D5483B", note: ["ضباب وغموض", "Fog and mystery"], country: "GB" }),
+  row("Chinese", "صيني", "Chinese", { tint: "#F1C40F", note: ["فنون القتال والملاحم", "Martial arts and epics"], country: "CN" }),
+  row("Hong Kong", "هونغ كونغ", "Hong Kong", { tint: "#E23D3D", note: ["أكشن ونيون", "Action and neon"], country: "HK" }),
+  row("Thai", "تايلندي", "Thai", { tint: "#8C86C9", note: ["رعب وقتال", "Horror and fists"], country: "TH" }),
+  row("Indonesian", "إندونيسي", "Indonesian", { tint: "#E23D3D", note: ["ضرب بدون توقف", "Fights without a pause"], country: "ID" }),
+  row("Iranian", "إيراني", "Iranian", { tint: "#5FAF5B", note: ["قصص هادية وعميقة", "Quiet and deep"], country: "IR" }),
+  row("German", "ألماني", "German", { tint: "#E8C33A", note: ["من برلين", "From Berlin"], country: "DE" }),
+  row("Russian", "روسي", "Russian", { tint: "#4F7FD9", note: ["ملاحم الشمال", "Epics of the north"], country: "RU" }),
+  row("Swedish", "سويدي", "Swedish", { tint: "#F1C40F", note: ["بيرغمان وما بعده", "Bergman and after"], country: "SE" }),
+  row("Danish", "دنماركي", "Danish", { tint: "#D5483B", note: ["واقعية وجرأة", "Raw and daring"], country: "DK" }),
+  row("Norwegian", "نرويجي", "Norwegian", { tint: "#6C8FBF", note: ["ثلج وتشويق", "Snow and suspense"], country: "NO" }),
+  row("Irish", "إيرلندي", "Irish", { tint: "#3FBF6B", note: ["حكايات الجزيرة", "Tales of the island"], country: "IE" }),
+  row("Polish", "بولندي", "Polish", { tint: "#D9657F", note: ["سينما وارسو", "Cinema of Warsaw"], country: "PL" }),
+  row("Mexican", "مكسيكي", "Mexican", { tint: "#3FBF6B", note: ["من المكسيك", "From Mexico"], country: "MX" }),
+  row("Brazilian", "برازيلي", "Brazilian", { tint: "#F1C40F", note: ["من ريو", "From Rio"], country: "BR" }),
+  row("Argentine", "أرجنتيني", "Argentine", { tint: "#7DB7E8", note: ["تانغو وأسرار", "Tango and secrets"], country: "AR" }),
+  row("Canadian", "كندي", "Canadian", { tint: "#E0562F", note: ["من الشمال", "From up north"], country: "CA" }),
+  row("Australian", "أسترالي", "Australian", { tint: "#5A7BE0", note: ["صحراء ومغامرات", "Outback and adventure"], country: "AU" }),
+];
+
+/** Chosen one by one: a mood is not something TMDB can be asked for. */
+const moods = [
+  row("mind", "يلحس المخ", "Mind-bending", { films: true, tint: "#3FA7D6", note: ["تخلص وأنت تفكر فيها", "You will still be thinking"], poster: ["Inception", 2010], titles: [["Inception", 2010], ["Memento", 2000], ["Shutter Island", 2010], ["The Prestige", 2006], ["Interstellar", 2014], ["Primer", 2004], ["Donnie Darko", 2001], ["Mulholland Drive", 2001], ["Coherence", 2013], ["Predestination", 2014], ["Fight Club", 1999], ["The Matrix", 1999], ["Arrival", 2016], ["Enemy", 2013], ["Tenet", 2020], ["Triangle", 2009], ["Paprika", 2006], ["Perfect Blue", 1997], ["Eternal Sunshine of the Spotless Mind", 2004], ["Synecdoche, New York", 2008], ["Source Code", 2011], ["The Butterfly Effect", 2004], ["Dark City", 1998], ["2001: A Space Odyssey", 1968], ["Annihilation", 2018], ["Looper", 2012], ["Oldboy", 2003], ["The Machinist", 2004], ["Being John Malkovich", 1999], ["Everything Everywhere All at Once", 2022]] }),
+  row("calm", "راحة البال", "Peace of mind", { films: true, tint: "#5FAF5B", note: ["لطيفة وهادية", "Gentle and quiet"], poster: ["My Neighbor Totoro", 1988], titles: [["Amélie", 2001], ["My Neighbor Totoro", 1988], ["Paterson", 2016], ["Little Forest", 2018], ["The Secret Life of Walter Mitty", 2013], ["Midnight in Paris", 2011], ["Chef", 2014], ["Paddington 2", 2017], ["Kiki's Delivery Service", 1989], ["Perfect Days", 2023], ["About Time", 2013], ["Begin Again", 2014], ["Julie & Julia", 2009], ["The Hundred-Foot Journey", 2014], ["Whisper of the Heart", 1995], ["Finding Neverland", 2004], ["The Peanut Butter Falcon", 2019], ["Sing Street", 2016], ["Before Sunrise", 1995], ["Our Little Sister", 2015], ["The Intern", 2015], ["Moonrise Kingdom", 2012], ["Lost in Translation", 2003], ["Ratatouille", 2007]] }),
+  row("tears", "جهّز المناديل", "Bring tissues", { films: true, tint: "#6C8FBF", note: ["تبكّيك غصب", "They will make you cry"], poster: ["Grave of the Fireflies", 1988], titles: [["The Green Mile", 1999], ["Hachi: A Dog's Tale", 2009], ["Life Is Beautiful", 1997], ["Grave of the Fireflies", 1988], ["Miracle in Cell No. 7", 2013], ["Schindler's List", 1993], ["A Star Is Born", 2018], ["Coco", 2017], ["Up", 2009], ["The Pursuit of Happyness", 2006], ["Manchester by the Sea", 2016], ["The Boy in the Striped Pyjamas", 2008], ["Me Before You", 2016], ["The Fault in Our Stars", 2014], ["Marley & Me", 2008], ["Bridge to Terabithia", 2007], ["Room", 2015], ["My Sister's Keeper", 2009], ["Atonement", 2007], ["The Notebook", 2004], ["Lion", 2016], ["Aftersun", 2022], ["Dancer in the Dark", 2000], ["Capernaum", 2018]] }),
+  row("laugh", "ضحك من القلب", "Laugh out loud", { films: true, tint: "#F1C40F", note: ["وسّع صدرك", "For a good mood"], poster: ["The Mask", 1994], titles: [["Superbad", 2007], ["The Hangover", 2009], ["Step Brothers", 2008], ["Dumb and Dumber", 1994], ["Airplane!", 1980], ["Monty Python and the Holy Grail", 1975], ["Hot Fuzz", 2007], ["Shaun of the Dead", 2004], ["Borat", 2006], ["Anchorman: The Legend of Ron Burgundy", 2004], ["Bridesmaids", 2011], ["21 Jump Street", 2012], ["The Mask", 1994], ["Liar Liar", 1997], ["Home Alone", 1990], ["Mrs. Doubtfire", 1993], ["White Chicks", 2004], ["Rush Hour", 1998], ["Tropic Thunder", 2008], ["The Nice Guys", 2016], ["Game Night", 2018], ["What We Do in the Shadows", 2014], ["Palm Springs", 2020], ["Groundhog Day", 1993]] }),
+  row("edge", "على أعصابك", "On the edge", { films: true, tint: "#D5483B", note: ["ما ترمش فيها", "Do not blink"], poster: ["No Country for Old Men", 2007], titles: [["Se7en", 1995], ["Prisoners", 2013], ["No Country for Old Men", 2007], ["Gone Girl", 2014], ["Zodiac", 2007], ["Sicario", 2015], ["The Silence of the Lambs", 1991], ["Nightcrawler", 2014], ["Uncut Gems", 2019], ["Whiplash", 2014], ["Buried", 2010], ["Searching", 2018], ["The Guilty", 2018], ["Phone Booth", 2003], ["Panic Room", 2002], ["Don't Breathe", 2016], ["A Quiet Place", 2018], ["Parasite", 2019], ["Memories of Murder", 2003], ["The Chaser", 2008], ["Wind River", 2017], ["Hell or High Water", 2016], ["Good Time", 2017], ["Rear Window", 1954]] }),
+  row("night", "سهرة لحالك", "Late at night", { films: true, tint: "#B45CE0", note: ["نيون وليل طويل", "Neon and long nights"], poster: ["Drive", 2011], titles: [["Drive", 2011], ["Blade Runner", 1982], ["Blade Runner 2049", 2017], ["Collateral", 2004], ["Taxi Driver", 1976], ["Heat", 1995], ["Nightcrawler", 2014], ["Joker", 2019], ["The Batman", 2022], ["Only God Forgives", 2013], ["Thief", 1981], ["Chungking Express", 1994], ["Fallen Angels", 1995], ["Lost in Translation", 2003], ["Her", 2013], ["Eyes Wide Shut", 1999], ["After Hours", 1985], ["Baby Driver", 2017], ["John Wick", 2014], ["Enter the Void", 2009], ["Under the Skin", 2013], ["Sin City", 2005]] }),
+  row("hope", "ترفع المعنويات", "Lifts you up", { films: true, tint: "#E39A2D", note: ["تطلع منها بطاقة", "You will leave with energy"], poster: ["Rocky", 1976], titles: [["The Shawshank Redemption", 1994], ["Rocky", 1976], ["Forrest Gump", 1994], ["The Pursuit of Happyness", 2006], ["Dead Poets Society", 1989], ["Good Will Hunting", 1997], ["Hidden Figures", 2016], ["Ford v Ferrari", 2019], ["Rush", 2013], ["Remember the Titans", 2000], ["The Blind Side", 2009], ["Slumdog Millionaire", 2008], ["Billy Elliot", 2000], ["Cinderella Man", 2005], ["Hacksaw Ridge", 2016], ["The Intouchables", 2011], ["CODA", 2021], ["Moneyball", 2011], ["Creed", 2015], ["October Sky", 1999], ["Dangal", 2016], ["Soul", 2020], ["The King's Speech", 2010], ["Green Book", 2018]] }),
+  row("family", "مع العائلة", "With the family", { films: true, tint: "#4FA3E0", note: ["للكبار والصغار", "For all ages"], poster: ["The Lion King", 1994], titles: [["Toy Story", 1995], ["Finding Nemo", 2003], ["The Lion King", 1994], ["Coco", 2017], ["Paddington", 2014], ["Home Alone", 1990], ["Harry Potter and the Philosopher's Stone", 2001], ["Back to the Future", 1985], ["E.T. the Extra-Terrestrial", 1982], ["The Incredibles", 2004], ["Shrek", 2001], ["How to Train Your Dragon", 2010], ["Spider-Man: Into the Spider-Verse", 2018], ["Jumanji", 1995], ["Night at the Museum", 2006], ["Zootopia", 2016], ["Inside Out", 2015], ["Moana", 2016], ["Kung Fu Panda", 2008], ["Matilda", 1996], ["Hugo", 2011], ["The Wizard of Oz", 1939], ["Klaus", 2019], ["Puss in Boots: The Last Wish", 2022]] }),
+];
+const themes = [
+  row("true", "قصص حقيقية", "True stories", { films: true, tint: "#D98E4A", note: ["صارت على أرض الواقع", "They really happened"], words: "based on true story", poster: ["Catch Me If You Can", 2002] }),
+  row("books", "روايات وكتب", "Books", { films: true, tint: "#C9A24B", note: ["من الورق إلى الشاشة", "From page to screen"], words: "based on novel or book", poster: ["The Lord of the Rings: The Return of the King", 2003] }),
+  row("comics", "كوميكس", "Comics", { films: true, tint: "#E23D3D", note: ["أبطال وأشرار", "Heroes and villains"], words: "based on comic", poster: ["The Dark Knight", 2008] }),
+  row("games", "ألعاب الفيديو", "Video games", { films: true, tint: "#5FAF5B", note: ["من اليد إلى الشاشة", "From the controller"], words: "based on video game", poster: ["The Super Mario Bros. Movie", 2023] }),
+  row("manga", "مانجا", "Manga", { films: true, tint: "#E0458C", note: ["من صفحات اليابان", "From the pages of Japan"], words: "based on manga", poster: ["Ghost in the Shell", 1995] }),
+  row("plays", "مسرحيات", "The stage", { films: true, tint: "#B45CE0", note: ["من خشبة المسرح", "From the theatre"], words: "based on play or musical", poster: ["Amadeus", 1984] }),
+  row("space", "الفضاء", "Space", { films: true, tint: "#3FA7D6", note: ["بين النجوم", "Among the stars"], words: "space", poster: ["Gravity", 2013] }),
+  row("time", "السفر عبر الزمن", "Time travel", { films: true, tint: "#4DB6A5", note: ["ارجع أو تقدّم", "Back or forward"], words: "time travel", poster: ["Terminator 2: Judgment Day", 1991] }),
+  row("heist", "سرقات", "Heists", { films: true, tint: "#D4AF37", note: ["خطة محكمة", "The perfect plan"], words: "heist", poster: ["Heat", 1995] }),
+  row("spies", "جواسيس", "Spies", { films: true, tint: "#8FA3B8", note: ["لا تثق بأحد", "Trust no one"], words: "spy", poster: ["Tinker Tailor Soldier Spy", 2011] }),
+  row("zombies", "زومبي", "Zombies", { films: true, tint: "#8BD04A", note: ["اركض", "Run"], words: "zombie", poster: ["28 Days Later", 2002] }),
+  row("killers", "قتلة متسلسلين", "Serial killers", { films: true, tint: "#A8232B", note: ["عقول مظلمة", "Dark minds"], words: "serial killer", poster: ["The Silence of the Lambs", 1991] }),
+  row("survival", "صراع البقاء", "Survival", { films: true, tint: "#6BA6B8", note: ["أنت والطبيعة", "You against nature"], words: "survival", poster: ["The Revenant", 2015] }),
+  row("end", "نهاية العالم", "End of the world", { films: true, tint: "#E0562F", note: ["بعد ما خرب كل شي", "After it all fell apart"], words: "post-apocalyptic future", poster: ["I Am Legend", 2007] }),
+  row("sports", "رياضة", "Sports", { films: true, tint: "#E39A2D", note: ["دموع وعرق", "Sweat and tears"], words: "sports", poster: ["Raging Bull", 1980] }),
+  row("music", "موسيقى", "Music", { films: true, tint: "#B45CE0", note: ["قصص على الإيقاع", "Stories to a beat"], words: "musician", poster: ["Whiplash", 2014] }),
+];
+const studios = [
+  row("Pixar", "بيكسار", "Pixar", { films: true, tint: "#4FA3E0", company: "3", poster: ["WALL·E", 2008] }),
+  row("Studio Ghibli", "استوديو جيبلي", "Studio Ghibli", { films: true, tint: "#5FAF5B", company: "10342", poster: ["Howl's Moving Castle", 2004] }),
+  row("Marvel Studios", "مارفل", "Marvel Studios", { films: true, tint: "#E23D3D", company: "420", poster: ["Iron Man", 2008] }),
+  row("DC", "دي سي", "DC", { films: true, tint: "#5A7BE0", company: "429|128064|184898", poster: ["Joker", 2019] }),
+  row("A24", "A24", "A24", { films: true, tint: "#D9D2C3", company: "41077", poster: ["The Lighthouse", 2019] }),
+  row("Disney Animation", "ديزني أنيميشن", "Disney Animation", { films: true, tint: "#8FB8F0", company: "6125", poster: ["Frozen", 2013] }),
+  row("DreamWorks Animation", "دريم ووركس", "DreamWorks Animation", { films: true, tint: "#3FA7D6", company: "521", poster: ["How to Train Your Dragon", 2010] }),
+  row("Illumination", "إليومنيشن", "Illumination", { films: true, tint: "#F1C40F", company: "6704", poster: ["Minions", 2015] }),
+  row("Warner Bros.", "وارنر براذرز", "Warner Bros.", { films: true, tint: "#C9A24B", company: "174", poster: ["The Matrix", 1999] }),
+  row("Universal", "يونيفرسال", "Universal", { films: true, tint: "#6BA6B8", company: "33", poster: ["Jaws", 1975] }),
+  row("Paramount", "باراماونت", "Paramount", { films: true, tint: "#5A7BE0", company: "4", poster: ["Titanic", 1997] }),
+  row("Columbia", "كولومبيا", "Columbia", { films: true, tint: "#D98E4A", company: "5", poster: ["Lawrence of Arabia", 1962] }),
+  row("20th Century", "توينتيث سينتشري", "20th Century", { films: true, tint: "#D4AF37", company: "25|127928", poster: ["Alien", 1979] }),
+  row("Lionsgate", "لايونزقيت", "Lionsgate", { films: true, tint: "#E0562F", company: "1632", poster: ["John Wick: Chapter 4", 2023] }),
+  row("Blumhouse", "بلومهاوس", "Blumhouse", { films: true, tint: "#A8232B", company: "3172", poster: ["Get Out", 2017] }),
+  row("Legendary", "ليجندري", "Legendary", { films: true, tint: "#4DB6A5", company: "923", poster: ["Godzilla", 2014] }),
 ];
 
 /** Films that won Best Picture, newest first, by the year they came out. */
@@ -114,6 +188,9 @@ export const SHELVES = {
   kinds: { scene: "/dJlitHyniEguSN9eZLZOBbPTKuo.jpg", tint: "#E0562F", note: ["على حسب مزاجك", "For every mood"], ar: "الأنواع", en: "Genres", rows: kinds },
   sagas: { scene: "/m287YG5elS0sfuo9eun59l3tp3k.jpg", tint: "#5FAF5B", note: ["عوالم ما تنتهي", "Worlds without end"], ar: "السلاسل", en: "Sagas", rows: sagas },
   world: { scene: "/b1h8uxUY46g8G1k6FmliMZW1ZK0.jpg", tint: "#E23D3D", note: ["سينما بكل لغة", "Cinema in every tongue"], ar: "من كل بلد", en: "Around the world", rows: world },
+  moods: { tint: "#B45CE0", note: ["وش جوّك اليوم؟", "How do you feel today?"], ar: "حسب مزاجك", en: "By mood", poster: ["La La Land", 2016], rows: moods },
+  themes: { tint: "#D98E4A", note: ["قصص حقيقية وألعاب وفضاء", "True stories, games, space"], ar: "مواضيع", en: "Themes", poster: ["The Martian", 2015], rows: themes },
+  studios: { tint: "#4FA3E0", note: ["بيكسار ومارفل وجيبلي", "Pixar, Marvel, Ghibli"], ar: "الاستوديوهات", en: "Studios", poster: ["Up", 2009], rows: studios },
 };
 export const shelfRow = (group, key) => (key === "" ? SHELVES[group] : SHELVES[group]?.rows.find((it) => it.key === key));
 
@@ -124,6 +201,10 @@ export function askedOf(group, it, type) {
   if (it.from) Object.assign(values, { [date + ".gte"]: it.from, [date + ".lte"]: it.to });
   if (group === "kinds") values.with_genres = it[type];
   if (it.language) values.with_original_language = it.language;
+  if (it.country) values.with_origin_country = it.country;
+  // Few people vote on these; the usual bar would leave the folder half empty.
+  if (["SA", "KW", "AE", "LB", "MA"].includes(it.country)) values["vote_average.gte"] = "5";
+  if (it.company) values.with_companies = it.company;
   if (it.genre) values.with_genres = it.genre;
   if (it.without) values.without_genres = it.without;
   return values;
