@@ -5,6 +5,7 @@ import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.profiles.ProfilePinCrypto
 import com.nuvio.app.core.ui.NuvioToastController
 import com.nuvio.app.features.addons.AddonRepository
+import com.nuvio.app.features.house.HouseAddon
 import com.nuvio.app.features.addons.httpRequestRaw
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -183,6 +184,7 @@ internal object ShareRepository {
     private fun shareableAddons(): List<String> {
         val visiting = record.guest?.addons.orEmpty()
         return AddonRepository.uiState.value.addons.filter { it.enabled }.map { it.manifestUrl }.filterNot(visiting::contains)
+            .filterNot(HouseAddon::isOwn)
     }
 
     private fun digest(addons: List<String>): String = ProfilePinCrypto.sha256Hex(addons.joinToString("\n"))

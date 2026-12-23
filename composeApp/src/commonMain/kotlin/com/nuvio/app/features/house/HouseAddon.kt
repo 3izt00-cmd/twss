@@ -52,15 +52,14 @@ internal object HouseAddon {
         val server = base ?: return
         val base = "$server/${if (isArabic) "ar" else "en"}"
         val otherAddress = "$server/${if (isArabic) "en" else "ar"}/manifest.json"
-        // A visitor watches with somebody else's addons and has nothing of their own to fill.
-        if (ShareRepository.isGuest) return
         AddonRepository.initialize()
         CollectionRepository.initialize()
         val key = ProfileScopedKey.of(KEY)
         var record = HouseStorage.load(key)?.let { runCatching { json.decodeFromString<HouseRecord>(it) }.getOrNull() } ?: HouseRecord()
         val address = "$base/manifest.json"
         if (!record.hasGivenAddons) {
-            AddonRepository.addReady(listOf(address, SUBTITLES))
+            // Whoever came in with a code has subtitles from its owner; the lists are everybody's.
+            AddonRepository.addReady(if (ShareRepository.isGuest) listOf(address) else listOf(address, SUBTITLES))
             record = record.copy(hasGivenAddons = true)
             HouseStorage.save(key, json.encodeToString(record))
         }
@@ -86,6 +85,9 @@ internal object HouseAddon {
         }
         HouseStorage.save(key, json.encodeToString(record))
     }
+
+    /** The app gives this one to everybody itself, so it does not travel with a code. */
+    fun isOwn(manifestUrl: String): Boolean = base?.let { manifestUrl == "$it/ar/manifest.json" || manifestUrl == "$it/en/manifest.json" } == true
 
     fun isCover(url: String?): Boolean = url != null && lookInAddress.containsMatchIn(url)
 
