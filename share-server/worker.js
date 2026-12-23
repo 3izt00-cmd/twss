@@ -1,6 +1,8 @@
 // Lets a friend watch through someone's addons without ever receiving the addons' addresses, which
 // often carry that person's account keys. The friend's app only knows this server and a short code.
 
+import { ARE_SHOWN, SHELVES, WINNERS, askedOf, shelfRow } from "./shelves.js";
+
 const CODE_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I/L
 const LINK_HOURS = 12;
 const MAX_ADDONS = 30;
@@ -352,11 +354,14 @@ const LISTS = {
     ["platforms", "الأفلام", "Films", { of: "platforms" }],
     ["directors", "أفلامه", "Films", { of: "directors" }],
     ["actors", "الأفلام", "Films", { of: "actors" }],
+    ["oscars", "أوسكار أفضل فيلم", "Best Picture winners", { titles: WINNERS, isFolderOnly: true }],
+    ...Object.keys(SHELVES).filter((it) => it !== "tops").map((it) => [it, "الأفلام", "Films", { of: it }]),
   ],
   series: [
     ["imdb", "توب 250 مسلسل IMDb", "IMDb top 250 series", { list: "snoak/imdb-top-250-shows" }],
     ["trending", "رائج هالأسبوع", "Trending this week", { path: "/trending/tv/week" }],
     ["platforms", "المسلسلات", "Series", { of: "platforms" }],
+    ...["eras", "years", "kinds", "world"].map((it) => [it, "المسلسلات", "Series", { of: it }]),
   ],
 };
 const PEOPLE = {
@@ -399,7 +404,10 @@ async function ownAddon(env, url, [language, resource, type, ...rest]) {
   if (resource === "cover") return type === "logo" ? logo(env, rest[0]) : cover(type, rest[0]);
   if (!env.TMDB_KEY) throw new Refusal(503);
   if (resource === "manifest.json") return json(ownManifest(language), 200, "public, max-age=3600");
-  if (resource === "collections.json") return json(ownFolders(`${url.origin}/addon/${language}`, language), 200, "public, max-age=3600");
+  const isWhole = ARE_SHOWN || url.searchParams.has("all");
+  if (resource === "collections.json") return json(ownFolders(`${url.origin}/addon/${language}`, language, isWhole), 200, "public, max-age=3600");
+  if (resource === "look.html") return folderLook(`${url.origin}/addon/${language}`, language, type);
+  if (resource === "poster") return shelfPoster(env, type, decodeURIComponent(rest[0] || ""));
   if (resource === "face") return face(env, type, rest[0]);
   if (!LISTS[type] || !rest.length || !rest.at(-1).endsWith(".json")) throw new Refusal(404);
   const id = decodeURIComponent(rest[0].replace(/\.json$/, ""));
@@ -424,7 +432,7 @@ async function ownAddon(env, url, [language, resource, type, ...rest]) {
   throw new Refusal(404);
 }
 
-const namesOf = (group) => (group === "platforms" ? Object.keys(PLATFORMS) : PEOPLE[group]);
+const namesOf = (group) => (group === "platforms" ? Object.keys(PLATFORMS) : PEOPLE[group] || SHELVES[group].rows.map((it) => it.key));
 
 function ownManifest(language) {
   const at = language === "ar" ? 0 : 1;
@@ -432,7 +440,7 @@ function ownManifest(language) {
     ...lists.map(([id, ar, en, source]) => ({
       type, id, name: [ar, en][at],
       extra: [...(source.of ? [{ name: "genre", isRequired: true, options: namesOf(source.of) }] : []), { name: "skip" }],
-      ...(source.of ? { showInHome: false } : {}),
+      ...(source.of || source.isFolderOnly ? { showInHome: false } : {}),
     })),
     { type, id: "search", name: ["بحث", "Search"][at], extra: [{ name: "search", isRequired: true }] },
   ]);
@@ -445,7 +453,7 @@ function ownManifest(language) {
 }
 
 /** The app's folders: a tile for each platform, director and actor, opening on their titles. */
-function ownFolders(base, language) {
+function ownFolders(base, language, isWhole) {
   const at = language === "ar" ? 0 : 1;
   const source = (type, catalogId, genre) => ({ provider: "addon", addonId: "app.twss.titles", type, catalogId, genre });
   const folder = (group, name, index, picture, shape, types) => ({
@@ -458,7 +466,66 @@ function ownFolders(base, language) {
     row("platforms", ["المنصات", "Platforms"][at], Object.keys(PLATFORMS).map((name, index) => folder("platforms", name, index, `${base}/cover/logo/${index}.svg`, "square", ["movie", "series"]))),
     row("directors", ["المخرجين", "Directors"][at], people("directors")),
     row("actors", ["الممثلين", "Actors"][at], people("actors")),
+    ...(isWhole ? Object.entries(SHELVES).map(([group, shelf]) => row(group, shelf[language], shelf.rows.map((it, index) => ({
+      ...folder(group, it[language], index, `${base}/poster/${group}/${encodeURIComponent(it.key)}`, "poster", []),
+      id: `twss-${group}-${it.key}`,
+      sources: it.lists ? it.lists.map(([type, list]) => source(type, list)) : (it.films ? ["movie"] : group === "sagas" ? ["movie"] : ["movie", "series"]).map((type) => source(type, group, it.key)),
+    })))) : []),
   ];
+}
+
+/** The folders as they stand in the app, to look at before they are given to anyone. */
+function folderLook(base, language, group) {
+  const rows = ownFolders(base, language, true).filter((it) => !group || it.id === "twss-" + group);
+  const tile = (it) => `<div class="t"><img src="${it.coverImageUrl}" class="${it.tileShape}"><p>${it.hideTitle ? "" : it.title}</p></div>`;
+  return new Response(`<!DOCTYPE html><html lang="${language}" dir="${language === "ar" ? "rtl" : "ltr"}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>TWSS</title>
+<style>body{margin:0;padding:26px;background:#000;color:#f2f2f2;font:600 17px "Noto Sans Arabic","Noto Sans",system-ui,sans-serif}h2{font-size:24px;margin:6px 4px 14px}section{margin-bottom:26px}.r{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px}img{width:100%;border-radius:18px;background:#171717;object-fit:cover;display:block;aspect-ratio:.675}img.square{aspect-ratio:1}p{margin:9px 4px 0;font-size:15px}</style>
+${rows.map((it) => `<section><h2>${it.title}</h2><div class="r">${it.folders.map(tile).join("")}</div></section>`).join("")}</html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+}
+
+async function shelfPoster(env, group, key) {
+  if (!shelfRow(group, key)) throw new Refusal(404);
+  const answer = await shelved(env, ["front", group, key], 24 * (group === "years" ? 2 : 14));
+  const { picture: path } = answer.ok ? await answer.json() : {};
+  if (!path) throw new Refusal(404);
+  return new Response(null, { status: 302, headers: { Location: picture(path, "w500"), "Cache-Control": "public, max-age=86400" } });
+}
+
+/** The poster on a folder: the film it names, the saga's own, or the best known film of that year. */
+async function readFront(env, group, key) {
+  const it = shelfRow(group, key);
+  let found;
+  if (it.show) found = await findTitle(env, "tv", ...it.show);
+  else if (it.poster) found = await findTitle(env, "movie", ...it.poster);
+  else if (group === "sagas") found = await tmdb(env, "/collection/" + (await findSaga(env, key)));
+  else found = (await tmdb(env, "/discover/movie", askedOf(group, it, "movie"))).results?.[0];
+  if (!found?.poster_path) throw new Refusal(404);
+  return { picture: found.poster_path };
+}
+
+/** A year can be one off, because films come out in one country before another. */
+async function findTitle(env, kind, name, year, language) {
+  const { results } = await tmdb(env, "/search/" + kind, { query: name, include_adult: "false", ...(language ? { language: tongue(language) } : {}) });
+  const yearOf = (it) => Number((it.release_date || it.first_air_date || "").slice(0, 4));
+  const near = (results || []).filter((it) => Math.abs(yearOf(it) - year) <= 1).sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0));
+  return near[0] || results?.[0];
+}
+
+async function findSaga(env, name) {
+  const { results } = await tmdb(env, "/search/collection", { query: name + " Collection" });
+  const found = results?.find((it) => it.name === name + " Collection") || results?.find((it) => it.poster_path);
+  if (!found) throw new Refusal(404);
+  return found.id;
+}
+
+/** Films given by name and year, in the order they are given. */
+async function byName(env, language, titles) {
+  const found = await Promise.all(titles.map(async ([name, year]) => {
+    const it = await findTitle(env, "movie", name, year, language).catch(() => null);
+    const ids = it && (await tmdb(env, `/movie/${it.id}/external_ids`).catch(() => null));
+    return it?.poster_path && /^tt\d+$/.test(ids?.imdb_id || "") ? { ...preview(language, "movie", ids.imdb_id, it), name } : null;
+  }));
+  return found.filter(Boolean);
 }
 
 /** A platform's tile with its name drawn as shapes, so it looks the same on every device. */
@@ -509,7 +576,7 @@ function shelved(env, what, hours) {
   return env.SHELF.get(env.SHELF.idFromName(name)).fetch("https://shelf/", { headers: { "X-What": encodeURIComponent(name), "X-Hours": String(hours) } });
 }
 
-const shelve = (env, [kind, ...rest]) => ({ meta: titlePage, catalog: titleList, person: findPerson, list: readList, sign: readLogo })[kind](env, ...rest);
+const shelve = (env, [kind, ...rest]) => ({ meta: titlePage, catalog: titleList, person: findPerson, list: readList, sign: readLogo, front: readFront })[kind](env, ...rest);
 
 export class Shelf {
   constructor(state, env) {
@@ -576,6 +643,15 @@ async function titleList(env, language, type, id, page, who) {
     const all = (await (await shelved(env, ["list", type, source.list], 24)).json()).ids;
     return { metas: await fromIds(env, language, type, all.slice((page - 1) * PAGE, page * PAGE)) };
   }
+  if (source.titles) return { metas: await byName(env, language, source.titles.slice((page - 1) * PAGE, page * PAGE)) };
+  if (source.of === "sagas") {
+    if (page > 1) return { metas: [] };
+    const path = "/collection/" + (await findSaga(env, who));
+    const [mine, english] = await Promise.all([language, "en"].map((it) => tmdb(env, path, { language: tongue(it) })));
+    const parts = mine.parts.filter((it) => it.release_date && it.vote_count).sort((a, b) => a.release_date.localeCompare(b.release_date));
+    return { metas: await described(env, language, type, parts.slice(0, 40), english.parts) };
+  }
+  if (SHELVES[source.of]) return { metas: await inBoth(env, language, type, "/discover/" + kindOf(type), { ...askedOf(source.of, shelfRow(source.of, who), type), page }) };
   if (source.of === "platforms") return { metas: await onPlatform(env, language, type, PLATFORMS[who], page) };
   const person = await (await shelved(env, ["person", source.of, who], 24 * 14)).json();
   const [mine, english] = await Promise.all([tongue(language), "en-US"].map((it) => tmdb(env, `/person/${person.id}/movie_credits`, { language: it })));
