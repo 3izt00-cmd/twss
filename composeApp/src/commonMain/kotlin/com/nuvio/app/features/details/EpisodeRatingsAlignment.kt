@@ -11,7 +11,7 @@ internal data class AddonEpisodeAirDate(
 )
 
 /** What an episode was given, out of ten. */
-internal data class EpisodeScores(val imdb: Double?, val tmdb: Double?)
+data class EpisodeScores(val imdb: Double?, val tmdb: Double?)
 
 internal data class ExternalEpisodeRating(
     val season: Int,
