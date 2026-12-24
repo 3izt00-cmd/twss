@@ -52,6 +52,12 @@ sleep 1; t0=$(cat t0 2>/dev/null || date +%s); echo "STARTED $(($(date +%s)-t0))
 at 10; pic play-10; at 28; pic play-28; at 34; pic play-34; at 37; pic play-37; at 40; pic play-40
 if [ "$KIND" = tv ]; then adb shell input keyevent $OK; else tap "Skip" || adb shell input tap 260 960; fi
 sleep 1; pic pressed-1; sleep 3; pic pressed-2; sleep 5; pic pressed-3; shot end
+# A scene nobody timed: skip it by hand, let it settle, go back, and it has to be known.
+if [ "$KIND" = tv ]; then key $D; sleep 1; pic mark-focus; key $D $D; on mark; for i in 1 2 3 4; do timeout 15 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | tr '>' '\n' | grep 'focused="true"' -A3 | grep -q 'Skip a scene' && break; key $R; on "mark-$i"; done; pic mark-1; key $OK
+else adb shell input tap 1200 300; sleep 1; pic mark-focus; tap "Skip a scene"; fi
+sleep 2; pic mark-2; for i in 1 2 3 4 5 6; do sleep 2; pic "mark-wait-$i"; done
+if [ "$KIND" = tv ]; then key 4; key 21 21 21 21; else for i in 1 2 3 4; do tap "Seek backward" || { adb shell input tap 1200 300; sleep 1; tap "Seek backward"; }; done; fi
+sleep 1; pic mark-back; sleep 3; pic mark-back-2; adb shell cat /data/data/$pkg/shared_prefs/nuvio_social.xml | grep -oE 'scenes[^}]*}' | head -3
 cat addon.txt | tail -12
 grep -E "FATAL|AndroidRuntime|ANR in|AdultScenes" log.txt | head -30
 pkill -f "adb logcat" || true; pkill -f player-addon || true
