@@ -1,6 +1,6 @@
 name: TV walk
 
-# Walks through a finished build on the TV emulator; .github/tv-walk names its Build APK run.
+# Walks through a finished build on the TV emulator; .github/tv-walk names its Build APK run, then the script to walk with.
 on:
   push:
     branches: [android]
@@ -17,7 +17,7 @@ concurrency:
 jobs:
   tv-check:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 30
     continue-on-error: true
     steps:
       - uses: actions/checkout@v6
@@ -45,4 +45,4 @@ jobs:
           profile: tv_1080p
           disable-animations: false
           emulator-options: -no-snapshot-save -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none -prop persist.sys.locale=ar-SA
-          script: ./.github/tv-remote.sh
+          script: bash .github/$(sed -n 2p .github/tv-walk)
