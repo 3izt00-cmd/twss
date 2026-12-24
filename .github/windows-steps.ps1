@@ -31,3 +31,16 @@ Get-Content "$PWD\shots\addon.txt" -Tail 25
 Keys "{ESC}"; Start-Sleep 4; Keys "{ESC}"; Start-Sleep 5
 [Mouse]::SetCursorPos(1500, 800) | Out-Null; Wheel -480; Start-Sleep 3
 Click 218 790; Start-Sleep 12; Shot "person"; [Mouse]::SetCursorPos(1300, 800) | Out-Null; Wheel -480; Start-Sleep 3; Shot "person-2"
+
+# Switched off: no button in the row, none before the scene, and nothing skips.
+Get-Process | Where-Object { $_.Path -eq $exe.FullName } | Stop-Process -Force; Start-Sleep 3
+$s = "$env:APPDATA\TWSS\nuvio_player_settings.properties"; if (Test-Path $s) { Get-Content $s }
+[System.IO.File]::AppendAllText($s, "`nskip_scenes_enabled_1=false`n")
+$p = Start-Process $exe.FullName -PassThru -RedirectStandardOutput "$PWD\shots\log2.txt" -RedirectStandardError "$PWD\shots\err2.txt"
+Start-Sleep 25; Click 960 540; Start-Sleep 15
+Click 927 66; Start-Sleep 7; Click 900 211; Keys "The Devil Wears Prada"; Start-Sleep 12
+Click 210 430; Start-Sleep 16; Shot "off-film"
+Click 340 712; Start-Sleep 12; Shot "off-sources"
+Click 1300 212; Start-Sleep 10; Shot "off-player"
+1..14 | ForEach-Object { Start-Sleep 4; if ($_ % 2 -eq 0) { [Mouse]::SetCursorPos(900 + $_, 600) | Out-Null }; Shot "off-$_" }
+Get-Content $s
