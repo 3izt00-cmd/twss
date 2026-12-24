@@ -51,13 +51,14 @@ if ! grep -q 'GET /clip' addon.txt; then if [ "$KIND" = tv ]; then for n in 1 2 
 for i in $(seq 60); do grep -q 'GET /clip' addon.txt && break; sleep 0.5; done
 sleep 1; t0=$(cat t0 2>/dev/null || date +%s); echo "STARTED $(($(date +%s)-t0)) ago"; at() { local w=$(($t0+$1-$(date +%s))); [ $w -gt 0 ] && sleep $w; }
 # While a film plays the screen's words cannot be read, so the phone presses where the buttons are.
-show() { adb shell input tap 1200 300; sleep 1; }
+# The controls hide by themselves after a few seconds, so the press comes before any picture.
+show() { sleep 4; adb shell input tap 1200 300; sleep 0.7; }
 at 10; pic play-10; at 50; pic play-50; at 56; pic play-56; at 62; pic play-62
-if [ "$KIND" = tv ]; then adb shell input keyevent $OK; else show; pic play-shown; adb shell input tap 424 690; fi
+if [ "$KIND" = tv ]; then adb shell input keyevent $OK; else show; adb shell input tap 424 690; fi
 sleep 1; pic pressed-1; sleep 3; pic pressed-2; sleep 6; pic pressed-3
 # A scene nobody timed: skip it by hand, let it settle, go back, and it has to be known.
 if [ "$KIND" = tv ]; then key $D; pic mark-focus; key $D; pic mark-0; for i in 1 2 3 4; do key $R; pic "mark-r$i"; done; key 21; pic mark-l1
-else show; pic mark-focus; adb shell input tap 1005 1003; fi
+else show; adb shell input tap 1005 1003; fi
 sleep 2; pic mark-2; for i in 1 2 3 4 5 6 7 8; do sleep 1; pic "mark-wait-$i"; done; sleep 4
 if [ "$KIND" = tv ]; then key 4; key 21 21 21 21; else show; for i in 1 2 3 4; do adb shell input tap 857 534; sleep 1; done; fi
 sleep 1; pic mark-back; sleep 3; pic mark-back-2; adb shell run-as "$pkg" true 2>/dev/null; adb shell cat /data/data/$pkg/shared_prefs/nuvio_social.xml | grep -oE 'scenes.{0,60}' | head -3
