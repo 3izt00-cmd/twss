@@ -51,6 +51,9 @@ internal val LocalIsTelevision = staticCompositionLocalOf { false }
 /** A television is watched from across the room, but its screen counts as a small one. */
 internal const val TELEVISION_SCALE = 0.82f
 
+/** How long one page takes to fade into the next. */
+internal const val TELEVISION_PAGE_MS = 300
+
 /** Frames whatever the remote is on. [ground] is the page colour. */
 internal class TelevisionFocusIndication(private val ground: Color) : IndicationNodeFactory {
     override fun create(interactionSource: InteractionSource): DelegatableNode =

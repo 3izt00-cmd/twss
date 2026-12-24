@@ -47,6 +47,10 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import androidx.navigation3.ui.defaultPopTransitionSpec
+import androidx.navigation3.ui.defaultTransitionSpec
+import com.nuvio.app.core.ui.LocalIsTelevision
+import com.nuvio.app.core.ui.TELEVISION_PAGE_MS
 import com.nuvio.app.features.simkl.SimklSyncRepository
 import com.nuvio.app.features.simkl.SimklMutationRepository
 import com.nuvio.app.features.simkl.activeRewatchSessionId
@@ -1408,6 +1412,7 @@ internal fun MainAppContent(
             ) {
             val verticalBarPadding = LocalVerticalBarPadding.current
             val drawsUnderVerticalBar = currentRoute.drawsUnderVerticalBar(selectedTab)
+            val isTelevision = LocalIsTelevision.current
             // No shared elements around the screens: that would have every one of them measured twice.
             run {
                 CompositionLocalProvider(
@@ -1423,6 +1428,17 @@ internal fun MainAppContent(
                         .fillMaxSize()
                         .padding(if (drawsUnderVerticalBar) PaddingValues() else verticalBarPadding),
                     onBack = { navController.popBackStack() },
+                    // Quicker with a remote: the next page is there almost as soon as OK is pressed.
+                    transitionSpec = if (isTelevision) {
+                        { fadeIn(tween(TELEVISION_PAGE_MS)) togetherWith fadeOut(tween(TELEVISION_PAGE_MS)) }
+                    } else {
+                        defaultTransitionSpec()
+                    },
+                    popTransitionSpec = if (isTelevision) {
+                        { fadeIn(tween(TELEVISION_PAGE_MS)) togetherWith fadeOut(tween(TELEVISION_PAGE_MS)) }
+                    } else {
+                        defaultPopTransitionSpec()
+                    },
                     entryDecorators = listOf(
                         rememberSaveableStateHolderNavEntryDecorator<NavKey>(),
                         routeDisposalDecorator,

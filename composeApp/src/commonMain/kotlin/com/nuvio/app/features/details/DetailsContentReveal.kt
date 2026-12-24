@@ -9,11 +9,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import com.nuvio.app.core.ui.LocalIsTelevision
 import com.nuvio.app.supportsPosterNavigationMotion
 
 @Composable
 internal fun Modifier.detailsContentReveal(enabled: Boolean): Modifier {
-    if (!supportsPosterNavigationMotion || !enabled) return this
+    if (!supportsPosterNavigationMotion || !enabled || LocalIsTelevision.current) return this
     val opacity = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         withFrameNanos { }
