@@ -24,7 +24,7 @@ jobs:
           - { kind: tv, api: 34, target: android-tv, profile: tv_1080p }
           - { kind: phone, api: 30, target: google_apis, profile: pixel_5 }
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v6
       # The clip and its little addon live with the Windows walk.

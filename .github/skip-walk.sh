@@ -46,18 +46,21 @@ fi
 open_app; sleep 18; if [ "$KIND" = tv ]; then key $OK; else tap "Me"; fi; sleep 14; shot home
 adb shell am start -a android.intent.action.VIEW -d "nuvio://movie/tt0458352" "$pkg" >/dev/null; sleep 14; shot film
 if [ "$KIND" = tv ]; then on film; key $D $R; on play; key $OK; else tap "Play"; fi; sleep 9; shot sources; [ "$KIND" = tv ] && on sources
-if ! grep -q 'GET /clip' addon.txt; then if [ "$KIND" = tv ]; then key $OK; sleep 4; on source; grep -q "GET /clip" addon.txt || { key $D; on source-2; key $OK; sleep 4; }; grep -q "GET /clip" addon.txt || tap "Test 720p"; else tap "Test 720p"; fi; fi
+# The remote starts on the way back, above the sources.
+if ! grep -q 'GET /clip' addon.txt; then if [ "$KIND" = tv ]; then for n in 1 2 3; do key $D; pic "source-$n"; key $OK; for w in 1 2 3 4 5 6 7 8 9 10; do grep -q 'GET /clip' addon.txt && break 2; sleep 0.5; done; done; else tap "Test 720p"; fi; fi
 for i in $(seq 60); do grep -q 'GET /clip' addon.txt && break; sleep 0.5; done
 sleep 1; t0=$(cat t0 2>/dev/null || date +%s); echo "STARTED $(($(date +%s)-t0)) ago"; at() { local w=$(($t0+$1-$(date +%s))); [ $w -gt 0 ] && sleep $w; }
-at 10; pic play-10; at 28; pic play-28; at 34; pic play-34; at 37; pic play-37; at 40; pic play-40
-if [ "$KIND" = tv ]; then adb shell input keyevent $OK; else tap "Skip" || adb shell input tap 260 960; fi
-sleep 1; pic pressed-1; sleep 3; pic pressed-2; sleep 5; pic pressed-3; shot end
+# While a film plays the screen's words cannot be read, so the phone presses where the buttons are.
+show() { adb shell input tap 1200 300; sleep 1; }
+at 10; pic play-10; at 50; pic play-50; at 56; pic play-56; at 62; pic play-62
+if [ "$KIND" = tv ]; then adb shell input keyevent $OK; else show; pic play-shown; adb shell input tap 424 690; fi
+sleep 1; pic pressed-1; sleep 3; pic pressed-2; sleep 6; pic pressed-3
 # A scene nobody timed: skip it by hand, let it settle, go back, and it has to be known.
-if [ "$KIND" = tv ]; then key $D; sleep 1; pic mark-focus; key $D $D; on mark; for i in 1 2 3 4; do timeout 15 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | tr '>' '\n' | grep 'focused="true"' -A3 | grep -q 'Skip a scene' && break; key $R; on "mark-$i"; done; pic mark-1; key $OK
-else adb shell input tap 1200 300; sleep 1; pic mark-focus; tap "Skip a scene"; fi
-sleep 2; pic mark-2; for i in 1 2 3 4 5 6; do sleep 2; pic "mark-wait-$i"; done
-if [ "$KIND" = tv ]; then key 4; key 21 21 21 21; else for i in 1 2 3 4; do tap "Seek backward" || { adb shell input tap 1200 300; sleep 1; tap "Seek backward"; }; done; fi
-sleep 1; pic mark-back; sleep 3; pic mark-back-2; adb shell cat /data/data/$pkg/shared_prefs/nuvio_social.xml | grep -oE 'scenes[^}]*}' | head -3
+if [ "$KIND" = tv ]; then key $D; pic mark-focus; key $D; pic mark-0; for i in 1 2 3 4; do key $R; pic "mark-r$i"; done; key 21; pic mark-l1
+else show; pic mark-focus; adb shell input tap 1031 1033; fi
+sleep 2; pic mark-2; for i in 1 2 3 4 5 6 7 8; do sleep 1; pic "mark-wait-$i"; done; sleep 4
+if [ "$KIND" = tv ]; then key 4; key 21 21 21 21; else show; for i in 1 2 3 4; do adb shell input tap 857 534; sleep 1; done; fi
+sleep 1; pic mark-back; sleep 3; pic mark-back-2; adb shell run-as "$pkg" true 2>/dev/null; adb shell cat /data/data/$pkg/shared_prefs/nuvio_social.xml | grep -oE 'scenes.{0,60}' | head -3
 cat addon.txt | tail -12
 grep -E "FATAL|AndroidRuntime|ANR in|AdultScenes" log.txt | head -30
 pkill -f "adb logcat" || true; pkill -f player-addon || true
