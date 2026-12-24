@@ -14,7 +14,11 @@ function Shot($name) {
   $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
   $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
   [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
-  $i.Save("$PWD\shots\$name.png"); "SHOT $name $($b.Width)x$($b.Height)"
+  $w = 1280; $s = New-Object System.Drawing.Bitmap $i, $w, ([int]($b.Height * $w / $b.Width))
+  $e = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq "image/jpeg"
+  $q = New-Object System.Drawing.Imaging.EncoderParameters 1; $q.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), 68L
+  $m = New-Object System.IO.MemoryStream; $s.Save($m, $e, $q)
+  [Console]::Out.WriteLine("PIC $name " + [Convert]::ToBase64String($m.ToArray())); [Console]::Out.WriteLine("SHOT $name $($b.Width)x$($b.Height)")
 }
 function Click($x, $y) { [Mouse]::SetCursorPos($x, $y) | Out-Null; Start-Sleep -m 250; [Mouse]::mouse_event(2,0,0,0,0); Start-Sleep -m 60; [Mouse]::mouse_event(4,0,0,0,0); Start-Sleep -m 400 }
 function Wheel($n) { [Mouse]::mouse_event(0x800,0,0,$n,0); Start-Sleep -m 700 }
