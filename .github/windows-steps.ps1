@@ -17,7 +17,9 @@ Click 210 430; Start-Sleep 16; Shot "film"
 Click 340 712; Start-Sleep 12; Shot "sources"
 Click 1300 212; Start-Sleep 12; Shot "player"
 [Mouse]::SetCursorPos(900, 600) | Out-Null; Start-Sleep 1; [Mouse]::SetCursorPos(960, 640) | Out-Null; Start-Sleep 1; Shot "player-controls"
-1..9 | ForEach-Object { Start-Sleep 5; Shot "play-$_" }
+1..4 | ForEach-Object { Start-Sleep 5; Shot "play-$_" }
+1..6 | ForEach-Object { Start-Sleep 2; Shot "near-$_" }
 Get-Content "$PWD\shots\addon.txt" -Tail 25
-Keys "{ESC}"; Start-Sleep 4; Shot "out"; Keys "{ESC}"; Start-Sleep 5; Shot "out-2"
-[Mouse]::SetCursorPos(1500, 800) | Out-Null; Wheel -480; Start-Sleep 3; Shot "cast"
+Keys "{ESC}"; Start-Sleep 4; Keys "{ESC}"; Start-Sleep 5
+[Mouse]::SetCursorPos(1500, 800) | Out-Null; Wheel -480; Start-Sleep 3
+Click 218 790; Start-Sleep 12; Shot "person"; [Mouse]::SetCursorPos(1300, 800) | Out-Null; Wheel -480; Start-Sleep 3; Shot "person-2"
