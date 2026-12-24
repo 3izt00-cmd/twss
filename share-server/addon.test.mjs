@@ -9,6 +9,10 @@ const film = (id, more = {}) => ({ id, title: "فيلم " + id, original_title: 
 const korean = (ar) => (ar ? { title: "기생충", original_title: "기생충", original_language: "ko" } : { title: "Parasite", original_title: "기생충", original_language: "ko" });
 const answers = (url) => {
   const ar = url.searchParams.get("language") === "ar-SA", path = url.pathname.slice(2);
+  if (url.host === "query.wikidata.org") {
+    const one = (award, en, awardLabel, date, workLabel) => ({ award: { value: award }, en: { value: en }, awardLabel: { value: awardLabel }, date: date && { value: date + "-01-01T00:00:00Z" }, workLabel: workLabel && { value: workLabel } });
+    return { results: { bindings: [one("Q3", "Some Honour", "Q3"), one("Q1", "BAFTA Award for Best Film", "بافتا أفضل فيلم", "2011", "بداية"), one("Q2", "Academy Award for Best Director", "أوسكار أفضل مخرج", "2024", "أوبنهايمر"), one("Q2", "Academy Award for Best Director", "أوسكار أفضل مخرج", "2024", "أوبنهايمر")] } };
+  }
   if (url.host === "api.mdblist.com") return { movies: Array.from({ length: 30 }, (_, i) => ({ rank: 30 - i, imdb_id: "tt00001" + String(30 - i).padStart(2, "0") })), shows: [] };
   if (path.endsWith("/external_ids")) return { imdb_id: path.includes("/3/") ? null : "tt00000" + path.split("/")[2] };
   if (path === "/find/tt0000099") return { tv_results: [{ id: 99 }], movie_results: [] };
@@ -122,6 +126,13 @@ try {
   assert.equal(show.releaseInfo, "2020-2021");
   assert.equal((await get("/addon/ar/meta/movie/tt7777777.json")).status, 404);
   assert.equal((await get("/addon/fr/manifest.json")).status, 404);
+
+  const won = await read("/addon/ar/awards/525.json");
+  assert.deepEqual(won.groups.map((it) => [it.title, it.won.map((one) => [one.name, one.year, one.work])]), [["الأوسكار", [["أوسكار أفضل مخرج", 2024, "أوبنهايمر"]]], ["بافتا", [["بافتا أفضل فيلم", 2011, "بداية"]]], ["جوائز ثانية", [["Some Honour", 0, ""]]]]);
+  assert.equal((await get('/addon/ar/awards/1".json')).status, 404);
+  const scenes = (await read("/addon/en/scenes/tt0068646.json")).scenes;
+  assert.ok(scenes.length >= 2 && scenes.length % 2 === 0 && scenes.every((it, i) => !i || it >= scenes[i - 1]));
+  assert.deepEqual((await read("/addon/en/scenes/tt0000000.json")).scenes, []);
 
   // Through a friend's code: this server asks itself.
   const code = (await (await mf.dispatchFetch("https://s.example/shares", { method: "POST", headers: { "X-Owner-Key": "k".repeat(43) }, body: JSON.stringify({ addons: ["https://s.example/addon/ar/manifest.json"] }) })).json()).code;

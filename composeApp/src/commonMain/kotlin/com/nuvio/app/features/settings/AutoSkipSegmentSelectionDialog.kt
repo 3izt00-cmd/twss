@@ -32,7 +32,7 @@ internal fun AutoSkipSegmentSelectionDialog(
             modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            items(AutoSkipSegmentType.entries, key = { it.storedValue }) { segmentType ->
+            items(AutoSkipSegmentType.entries - AutoSkipSegmentType.ADULT_SCENES, key = { it.storedValue }) { segmentType ->
                 val isSelected = segmentType in selectedTypes
                 DialogOption(
                     text = autoSkipTypeLabel(segmentType),
@@ -54,7 +54,7 @@ internal fun AutoSkipSegmentSelectionDialog(
 
 @Composable
 internal fun autoSkipSelectionSummary(selectedTypes: Set<AutoSkipSegmentType>): String {
-    if (selectedTypes.isEmpty()) return stringResource(Res.string.settings_playback_auto_skip_none)
+    if ((selectedTypes - AutoSkipSegmentType.ADULT_SCENES).isEmpty()) return stringResource(Res.string.settings_playback_auto_skip_none)
     val introLabel = stringResource(Res.string.settings_playback_auto_skip_intro)
     val recapLabel = stringResource(Res.string.settings_playback_auto_skip_recap)
     val outroLabel = stringResource(Res.string.settings_playback_auto_skip_outro)
@@ -73,6 +73,7 @@ private fun autoSkipTypeLabel(segmentType: AutoSkipSegmentType): String = when (
     AutoSkipSegmentType.RECAP -> stringResource(Res.string.settings_playback_auto_skip_recap)
     AutoSkipSegmentType.OUTRO -> stringResource(Res.string.settings_playback_auto_skip_outro)
     AutoSkipSegmentType.MOVIE_CREDITS -> stringResource(Res.string.settings_playback_auto_skip_movie_credits)
+    AutoSkipSegmentType.ADULT_SCENES -> stringResource(Res.string.settings_skip_scenes)
 }
 
 @Composable
@@ -81,4 +82,5 @@ private fun autoSkipTypeDescription(segmentType: AutoSkipSegmentType): String = 
     AutoSkipSegmentType.RECAP -> stringResource(Res.string.settings_playback_auto_skip_recap_description)
     AutoSkipSegmentType.OUTRO -> stringResource(Res.string.settings_playback_auto_skip_outro_description)
     AutoSkipSegmentType.MOVIE_CREDITS -> stringResource(Res.string.settings_playback_auto_skip_movie_credits_description)
+    AutoSkipSegmentType.ADULT_SCENES -> stringResource(Res.string.settings_skip_scenes_description)
 }

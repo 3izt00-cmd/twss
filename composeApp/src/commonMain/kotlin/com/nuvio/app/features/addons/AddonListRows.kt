@@ -54,7 +54,7 @@ internal fun rememberAddonListRows(): List<AddonListRow> {
     } else {
         null
     }
-    return remember(uiState.addons, usenetSources) { buildAddonListRows(uiState.addons, usenetSources) }
+    return remember(uiState.addons, usenetSources) { buildAddonListRows(uiState.addons.shown(), usenetSources) }
 }
 
 internal fun isAddonListRowKey(key: String): Boolean =
@@ -83,7 +83,11 @@ private fun currentUsenetSources(): UsenetSourceConfiguration? {
 }
 
 private fun currentAddonListRows(): List<AddonListRow> =
-    buildAddonListRows(AddonRepository.uiState.value.addons, currentUsenetSources())
+    buildAddonListRows(AddonRepository.uiState.value.addons.shown(), currentUsenetSources())
+
+/** A friend's addons are theirs: they work, but are not there to open, change or copy. */
+internal fun List<ManagedAddon>.shown(): List<ManagedAddon> =
+    filterNot { com.nuvio.app.features.share.ShareRepository.isFriends(it.manifestUrl) }
 
 /** Moves an addon, or built-in Usenet when [url] is null, in the list that shows both. */
 private fun moveAddonListRowStep(url: String?, direction: Int): Boolean {

@@ -130,6 +130,9 @@ internal object ShareRepository {
         return "${record.space}:${ProfileRepository.activeProfileId}:$account"
     }
 
+    /** The codes this account made. The device keeps every account's, but shows nobody another one's. */
+    private fun mine(): List<GivenCode> = giving.given.filter { it.space.substringBefore(':') == record.space }
+
     // ---- giving codes out ----
 
     fun give(name: String) = run(ShareProblem.Failed) {
@@ -187,6 +190,12 @@ internal object ShareRepository {
             .filterNot(HouseAddon::isOwn)
     }
 
+    /** Whether an addon came with a friend's code. It works like any other and stays out of the lists. */
+    fun isFriends(manifestUrl: String): Boolean {
+        ensureLoaded()
+        return record.guest?.addons?.contains(manifestUrl) == true
+    }
+
     private fun digest(addons: List<String>): String = ProfilePinCrypto.sha256Hex(addons.joinToString("\n"))
 
     @OptIn(ExperimentalUuidApi::class)
@@ -197,7 +206,7 @@ internal object ShareRepository {
     /** Adds a friend's addons beside this person's own. */
     fun join(typed: String) = run(ShareProblem.NoConnection) {
         val code = tidyShareCode(typed) ?: return@run ShareProblem.WrongCode
-        if (giving.given.any { it.code == code }) return@run ShareProblem.WrongCode
+        if (mine().any { it.code == code }) return@run ShareProblem.WrongCode
         val answer = ask("GET", "/g/$code")
         when (answer.status) {
             200 -> {
@@ -311,7 +320,7 @@ internal object ShareRepository {
     }
 
     private fun show() = _state.update { 
-        it.copy(given = giving.given, isGuest = isGuest, enteredCode = record.guest?.code)
+        it.copy(given = mine(), isGuest = isGuest, enteredCode = record.guest?.code)
      }
 }
 

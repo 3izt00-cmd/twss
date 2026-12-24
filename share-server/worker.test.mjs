@@ -51,6 +51,12 @@ assert.equal((await call("/g/WRNGCODE")).status, 404);
 const before = g.addons[0];
 await call("/shares/" + made.code, { method: "PUT", headers: me, body: JSON.stringify({ addons: ["https://other.example/manifest.json", `https://addon.example/${SECRET}/manifest.json`] }) });
 assert.equal((await (await call("/g/" + made.code)).json()).addons[1], before);
+// Only an address with nothing private in it goes to the friend as it is.
+const plain = ["https://addon.example/manifest.json", "https://addon.example/providers=one,two|sort=qualitysize|qualityfilter=480p,cam|limit=5/manifest.json"];
+const hidden = ["https://addon.example/sort=size|debridkey=ABCDEF123456/manifest.json", "https://addon.example/language=en|token=x/manifest.json", "https://addon.example/manifest.json?key=1", "https://addon.example/ABCDEF1234567890/manifest.json", "https://addon.example/providers=ABCDEFGHJKMNPQRSTUVWXYZ23456/manifest.json", "https://aaaaaaaaaabbbbbbbbbbccccccccccdd.example/manifest.json"];
+await call("/shares/" + made.code, { method: "PUT", headers: me, body: JSON.stringify({ addons: [...plain, ...hidden] }) });
+const mixed = (await (await call("/g/" + made.code)).json()).addons;
+assert.deepEqual(mixed.map((it) => it.startsWith("https://share.example/a/")), [false, false, true, true, true, true, true, true]);
 await call("/shares/" + made.code, { method: "DELETE", headers: me });
 assert.equal((await call("/g/" + made.code)).status, 404);
 assert.equal((await call(base + "/manifest.json")).status, 404);

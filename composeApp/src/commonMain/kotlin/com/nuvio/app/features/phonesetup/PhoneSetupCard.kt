@@ -35,6 +35,7 @@ import com.nuvio.app.core.ui.NuvioPrimaryButton
 import com.nuvio.app.core.ui.NuvioSurfaceCard
 import com.nuvio.app.features.addons.AddAddonResult
 import com.nuvio.app.features.addons.AddonRepository
+import com.nuvio.app.features.addons.shown
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.getString
@@ -137,7 +138,7 @@ private fun Barcode(text: String, modifier: Modifier) {
 
 private fun addonActions() = PhoneSetupActions(
     addons = {
-        AddonRepository.uiState.value.addons.map { PhoneSetupAddon(it.manifestUrl, it.manifest?.name ?: "…") }
+        AddonRepository.uiState.value.addons.shown().map { PhoneSetupAddon(it.manifestUrl, it.manifest?.name ?: "…") }
     },
     add = { url ->
         when (val result = AddonRepository.addAddon(url)) {

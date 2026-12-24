@@ -2697,4 +2697,10 @@
     </plurals>
     <string name="player_android_libmpv_output_gpu_next_desc">Modern libmpv renderer with higher quality processing.</string>
     <string name="player_android_libmpv_output_gpu_desc">Compatibility renderer for devices that have issues with GPU next.</string>
+    <string name="player_skip_scene">Skip this scene</string>
+    <string name="player_scene_skipped">Scene skipped</string>
+    <string name="settings_skip_scenes">Skip 18+ scenes by itself</string>
+    <string name="settings_skip_scenes_description">When off, a skip button shows up just before the scene. Works for the films whose scenes are known.</string>
+    <string name="person_awards">Awards won</string>
+    <string name="person_awards_more">%1$d more</string>
 </resources>

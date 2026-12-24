@@ -2,6 +2,7 @@
 // often carry that person's account keys. The friend's app only knows this server and a short code.
 
 import { FLAGS } from "./flags.js";
+import { SCENES } from "./scenes.js";
 import { SHELVES, WINNERS, askedOf, shelfRow } from "./shelves.js";
 
 const CODE_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I/L
@@ -403,6 +404,12 @@ const GENRES = {
 async function ownAddon(env, url, [language, resource, type, ...rest]) {
   if (language !== "ar" && language !== "en") throw new Refusal(404);
   if (resource === "cover") return type === "logo" ? logo(env, rest[0]) : type === "wide" ? wideLogo(env, rest[0]) : cover(type, rest[0]);
+  if (resource === "scenes") return json({ scenes: SCENES[(type || "").replace(/\.json$/, "")] || [] }, 200, "public, max-age=86400");
+  if (resource === "awards") {
+    const id = (type || "").replace(/\.json$/, "");
+    if (!/^[1-9]\d{0,9}$/.test(id)) throw new Refusal(404);
+    return shelved(env, ["awards", language, id], 24 * 7);
+  }
   if (!env.TMDB_KEY) throw new Refusal(503);
   if (resource === "manifest.json") return json(ownManifest(language), 200, "public, max-age=3600");
   // Older apps cannot open a folder that holds folders.
@@ -635,7 +642,7 @@ function shelved(env, what, hours) {
   return env.SHELF.get(env.SHELF.idFromName(name)).fetch("https://shelf/", { headers: { "X-What": encodeURIComponent(name), "X-Hours": String(hours) } });
 }
 
-const shelve = (env, [kind, ...rest]) => ({ meta: titlePage, catalog: titleList, person: findPerson, list: readList, sign: readLogo, scene: readFront, arts: readArts, words: readWordmark })[kind](env, ...rest);
+const shelve = (env, [kind, ...rest]) => ({ meta: titlePage, catalog: titleList, person: findPerson, list: readList, sign: readLogo, scene: readFront, arts: readArts, words: readWordmark, awards: readAwards })[kind](env, ...rest);
 
 export class Shelf {
   constructor(state, env) {
@@ -673,6 +680,52 @@ export class Shelf {
   answer(text) {
     return new Response(text, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
   }
+}
+
+// ---- what a person won ----
+
+const PRIZES = [
+  ["الأوسكار", "Oscars", /^Academy (Honorary |Juvenile )?Award|^Honorary Academy/],
+  ["قولدن قلوب", "Golden Globes", /Golden Globe|Cecil B\. DeMille/],
+  ["بافتا", "BAFTA", /BAFTA|British Academy/],
+  ["إيمي", "Emmys", /Emmy/],
+  ["مهرجان كان", "Cannes", /Cannes|Palme d|Grand Prix \(|Camera d.Or/i],
+  ["مهرجان فينيسيا", "Venice", /Venice|Golden Lion|Silver Lion|Volpi/],
+  ["مهرجان برلين", "Berlin", /Berlin|Golden Bear|Silver Bear/],
+  ["نقابات هوليوود", "Hollywood guilds", /Screen Actors Guild|Directors Guild|Writers Guild|Producers Guild|Actor Award/],
+  ["اختيار النقاد", "Critics' Choice", /Critics.? Choice/],
+  ["توني وقرامي", "Tony and Grammy", /Tony Award|Grammy/],
+];
+
+async function readAwards(env, language, id) {
+  const query = `SELECT ?award ?en ?awardLabel ?date ?workLabel ?film WHERE {
+  ?person wdt:P4985 "${id}"; p:P166 ?won. ?won ps:P166 ?award. MINUS { ?won wikibase:rank wikibase:DeprecatedRank }
+  ?award rdfs:label ?en. FILTER(LANG(?en) = "en")
+  OPTIONAL { ?won pq:P585 ?date } OPTIONAL { ?won pq:P1686 ?work. OPTIONAL { ?work wdt:P4947 ?film } }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "${language === "ar" ? "ar,en" : "en"},mul,fr,es" } } LIMIT 400`;
+  const answer = await fetch("https://query.wikidata.org/sparql?format=json&query=" + encodeURIComponent(query), {
+    headers: { Accept: "application/sparql-results+json", "User-Agent": "TWSS/1.1 (https://github.com/3izt00-cmd/twss)" },
+  });
+  if (!answer.ok) throw new Refusal(502);
+  const text = (it) => (it && !/^Q\d+$/.test(it.value) ? it.value : "");
+  const seen = new Set(), won = [];
+  for (const row of (await answer.json()).results.bindings) {
+    const name = text(row.awardLabel) || text(row.en);
+    const year = Number(row.date?.value.slice(0, 4)) || 0, work = text(row.workLabel);
+    const key = [row.award.value, year, work].join("|");
+    if (!name || seen.has(key)) continue;
+    seen.add(key);
+    const place = PRIZES.findIndex(([, , sign]) => sign.test(row.en.value));
+    won.push({ place: place < 0 ? PRIZES.length : place, name, year, work, film: Number(row.film?.value) || 0 });
+  }
+  won.sort((a, b) => a.place - b.place || b.year - a.year || a.name.localeCompare(b.name));
+  const groups = [];
+  for (const { place, ...it } of won) {
+    const title = PRIZES[place]?.[language === "ar" ? 0 : 1] || (language === "ar" ? "جوائز ثانية" : "Other awards");
+    if (groups.at(-1)?.title !== title) groups.push({ title, won: [] });
+    groups.at(-1).won.push(it);
+  }
+  return { groups };
 }
 
 async function tmdb(env, path, values = {}) {
@@ -888,7 +941,31 @@ async function readShare(env, code) {
 
 async function guest(env, origin, code) {
   const share = await readShare(env, code);
-  return json({ name: share.name, addons: share.addons.map((it) => `${origin}/a/${tidy(code)}/${it.id}/manifest.json`) });
+  return json({ name: share.name, addons: share.addons.map((it) => (isKeyless(it.url) ? it.url : `${origin}/a/${tidy(code)}/${it.id}/manifest.json`)) });
+}
+
+/**
+ * An address that carries nobody's key. The friend's app asks such an addon by itself, because some
+ * turn servers away. Anything not plainly a setting counts as a key and stays here.
+ */
+function isKeyless(address) {
+  const url = new URL(address);
+  if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) return false;
+  if (url.hostname.split(".").some((it) => it.length > 24)) return false;
+  let pieces;
+  try {
+    pieces = decodeURIComponent(url.pathname).split("/").filter(Boolean);
+  } catch {
+    return false;
+  }
+  if (pieces.pop() !== "manifest.json") return false;
+  const isWord = (it) => /^[a-z]{1,20}$/i.test(it) || /^v?\d{1,2}(\.\d{1,3}){0,2}$/.test(it);
+  const isSetting = (it) => {
+    const [name, value, more] = it.split("=");
+    return more === undefined && /^(providers|sort|sizefilter|qualityfilter|language|languages|limit|catalogs)$/.test(name)
+      && value.split(",").every((one) => /^[a-z0-9.]{1,20}$/i.test(one));
+  };
+  return pieces.every((it) => isWord(it) || it.split("|").every(isSetting));
 }
 
 async function addon(env, url, code, addonId, rest) {
