@@ -357,7 +357,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
         subtitlesLabel = stringResource(Res.string.compose_player_subs),
         audioLabel = stringResource(Res.string.compose_player_audio),
         sourcesLabel = stringResource(Res.string.compose_player_sources),
-        skipSceneLabel = stringResource(Res.string.player_skip_scene_now),
+        skipSceneLabel = if (playerSettingsUiState.skipScenesEnabled) stringResource(Res.string.player_skip_scene_now) else "",
         episodesLabel = stringResource(Res.string.compose_player_episodes),
         externalPlayerLabel = stringResource(Res.string.streams_open_external_player),
         playLabel = stringResource(Res.string.detail_btn_play),

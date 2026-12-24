@@ -2799,10 +2799,12 @@
     <string name="player_android_libmpv_output_gpu_desc">Compatibility renderer for devices that have issues with GPU next.</string>
     <string name="player_skip_scene">Skip this scene</string>
     <string name="player_skip_scene_now">Skip a scene</string>
-    <string name="player_scene_saved">Scene saved. It will be skipped next time.</string>
+    <string name="player_scene_saved">Scene saved. The skip button will know it next time.</string>
     <string name="player_scene_skipped">Scene skipped</string>
     <string name="settings_skip_scenes">Skip 18+ scenes by itself</string>
-    <string name="settings_skip_scenes_description">When off, a skip button shows a few seconds before the scene. For scenes nobody knows yet, press "Skip a scene" while watching; next time you and your friends have them.</string>
+    <string name="settings_skip_scenes_description">Skips without asking. Off: nothing is skipped unless you press the button.</string>
+    <string name="settings_scenes_button">Skip button for adult scenes</string>
+    <string name="settings_scenes_button_description">A button shows a few seconds before the scene. Press it to skip; leave it and the film goes on. For scenes nobody knows yet, press "Skip a scene" while watching; next time you and your friends have them. Turn it off and none of it shows.</string>
     <string name="person_awards">Awards won</string>
     <string name="person_awards_more">%1$d more</string>
 </resources>

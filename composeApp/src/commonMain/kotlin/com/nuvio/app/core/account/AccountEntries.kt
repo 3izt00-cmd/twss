@@ -67,7 +67,7 @@ internal val accountEntries: List<AccountEntry> = buildList {
         "touch_gestures_enabled", "remember_brightness", "subtitle_outline_enabled",
         "subtitle_bold", "subtitle_strip_sdh", "subtitle_use_forced_subtitles",
         "subtitle_show_only_preferred_languages", "stream_reuse_last_link_enabled", "stream_auto_play_fallback_on_failure",
-        "chapter_title_enabled", "skip_intro_enabled", "auto_skip_movie_credits",
+        "chapter_title_enabled", "skip_intro_enabled", "skip_scenes_enabled", "auto_skip_movie_credits",
         "auto_skip_post_credits", "animeskip_enabled", "intro_submit_enabled",
         "stream_auto_play_next_episode_enabled", "stream_auto_play_next_episode_fallback_enabled", "stream_auto_play_prefer_binge_group",
         "stream_auto_play_reuse_binge_group", "preload_next_episode_sources", "still_watching_enabled",

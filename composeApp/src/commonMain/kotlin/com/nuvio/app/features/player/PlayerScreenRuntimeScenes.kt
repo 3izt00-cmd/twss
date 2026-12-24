@@ -34,6 +34,7 @@ internal suspend fun PlayerScreenRuntime.adultTitleId(): String? {
 }
 
 internal suspend fun PlayerScreenRuntime.loadAdultScenes() {
+    if (!playerSettingsUiState.skipScenesEnabled) return
     val titleId = adultTitleId() ?: return
     adultScenes = AdultScenes.of(titleId)
     Logger.withTag("AdultScenes").i { "$titleId has ${adultScenes.size}" }

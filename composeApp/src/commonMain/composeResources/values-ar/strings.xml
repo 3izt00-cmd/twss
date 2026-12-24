@@ -2534,7 +2534,9 @@
     <string name="player_scene_saved">انحفظت اللقطة، والمرة الجاية بتعرفها</string>
     <string name="player_scene_skipped">تم تخطي اللقطة</string>
     <string name="settings_skip_scenes">تخطي اللقطات المخلة تلقائيا</string>
-    <string name="settings_skip_scenes_description">إذا كان مقفل يطلع لك زر تخطي قبل اللقطة بثواني. اللقطات اللي ما هي معروفة اضغط لها "تخطي لقطة" وأنت تتفرج، وبتنعرف المرة الجاية لك ولربعك.</string>
+    <string name="settings_skip_scenes_description">يتخطاها لحاله بدون ما تضغط. إذا كان مقفل ما يتخطى شي إلا إذا ضغطت الزر.</string>
+    <string name="settings_scenes_button">زر تخطي اللقطات المخلة</string>
+    <string name="settings_scenes_button_description">يطلع لك زر قبل اللقطة بثواني: إذا ضغطته يتخطاها، وإذا ما ضغطته يكمل عادي. اللقطات اللي ما هي معروفة اضغط لها "تخطي لقطة" وأنت تتفرج، وبتنعرف المرة الجاية لك ولربعك. اطفه وما يطلع لك شي منها.</string>
     <string name="person_awards">الجوائز اللي فاز فيها</string>
     <string name="person_awards_more">%1$d زيادة</string>
 </resources>

@@ -150,11 +150,13 @@ internal expect object PlayerSettingsStorage {
     fun loadStreamAutoPlayTimeoutSeconds(): Int?
     fun saveStreamAutoPlayTimeoutSeconds(seconds: Int)
     fun loadSkipIntroEnabled(): Boolean?
+    fun loadSkipScenesEnabled(): Boolean?
     fun loadAutoSkipMovieCredits(): Boolean?
     fun saveAutoSkipMovieCredits(enabled: Boolean)
     fun loadAutoSkipPostCredits(): Boolean?
     fun saveAutoSkipPostCredits(enabled: Boolean)
     fun saveSkipIntroEnabled(enabled: Boolean)
+    fun saveSkipScenesEnabled(enabled: Boolean)
     fun loadAutoSkipSegmentTypes(): Set<String>?
     fun saveAutoSkipSegmentTypes(segmentTypes: Set<String>)
     fun loadAnimeSkipEnabled(): Boolean?

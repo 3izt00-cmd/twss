@@ -695,6 +695,7 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         parentMetaType,
         contentType,
         playerSettingsUiState.skipIntroEnabled,
+        playerSettingsUiState.skipScenesEnabled,
         networkCondition,
     ) {
         skipIntervals = emptyList()
@@ -724,16 +725,14 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
             contentEndIntervals = resolveCreditsMarkerIntervals(isMovie = isMovie, vid = vid)
         }
 
+        launch { loadAdultScenes() }
         if (!playerSettingsUiState.skipIntroEnabled) return@LaunchedEffect
         if (isMovie) {
-            launch { loadAdultScenes() }
             val api = SkipIntroRepository.getMovieSkipIntervals(parentMetaId, vid)
             apiSkipIntervals = api
             recomputeMergedSkipIntervals()
             return@LaunchedEffect
         }
-
-        launch { loadAdultScenes() }
 
         val lookup = resolveSkipIntervalLookup(
             videoId = activeVideoId,
@@ -850,7 +849,7 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
             val controller = playerController
             if (
                 playerControllerSourceUrl == activeSourceUrl &&
-                playerSettingsUiState.skipIntroEnabled &&
+                (playerSettingsUiState.skipIntroEnabled || AdultScenes.isOne(current)) &&
                 playbackSnapshot.isPlaying &&
                 !isScrubbingTimeline && initialSeekApplied && !isPartyControlLocked &&
                 current.shouldAutoSkip(playerSettingsUiState.autoSkipSegmentTypes) &&

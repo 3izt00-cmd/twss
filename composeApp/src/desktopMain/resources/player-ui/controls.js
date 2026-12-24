@@ -2840,7 +2840,8 @@ const renderChrome = () => {
   setTextContent(subtitlesLabel, state.subtitlesLabel || "Subs");
   setTextContent(audioLabel, state.audioLabel || "Audio");
   setTextContent(sourcesLabel, state.sourcesLabel || "Sources");
-  setTextContent(skipSceneLabel, state.skipSceneLabel || "Skip a scene");
+  setTextContent(skipSceneLabel, state.skipSceneLabel);
+  setVisible(skipSceneLabel.parentElement, Boolean(state.skipSceneLabel));
   setTextContent(episodesLabel, state.episodesLabel || "Episodes");
   setAttr(timeLabel, "aria-label", timeLabelAria);
   setAttr(timeLabel, "title", timeLabelAria);
@@ -2849,7 +2850,7 @@ const renderChrome = () => {
   setActionButtonLabel("subtitles", state.subtitlesLabel || "Subs");
   setActionButtonLabel("audio", state.audioLabel || "Audio");
   setActionButtonLabel("sources", state.sourcesLabel || "Sources");
-  setActionButtonLabel("skipScene", state.skipSceneLabel || "Skip a scene");
+  setActionButtonLabel("skipScene", state.skipSceneLabel);
   setActionButtonLabel("episodes", state.episodesLabel || "Episodes");
   if (pipButton) {
     const pipLabel = String(state.pipLabel || "").trim();
