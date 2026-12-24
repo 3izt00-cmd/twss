@@ -626,6 +626,16 @@ private fun PlayerScreenRuntime.BindPlayerUiVisibilityEffects() {
     }
 }
 
+private suspend fun PlayerScreenRuntime.loadEpisodeScenes(videoId: String?, season: Int?, episode: Int?) {
+    if (season == null || episode == null) return
+    val showImdbId = (metaUiState.meta ?: playerMeta)
+        ?.takeIf { it.id == parentMetaId }
+        ?.imdbId
+        ?.takeIf { it.startsWith("tt") }
+    adultScenes = AdultScenes.of(parentMetaId, videoId, season, episode, showImdbId)
+    if (adultScenes.isNotEmpty()) recomputeMergedSkipIntervals()
+}
+
 @Composable
 private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
     val networkCondition = rememberNetworkCondition()
@@ -715,6 +725,8 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         if (season == null || episode == null || vid == null) return@LaunchedEffect
         // Skip intervals come from remote providers: pointless to look them up without a network.
         if (isNetworkOffline()) return@LaunchedEffect
+
+        launch { loadEpisodeScenes(vid, season, episode) }
 
         launch {
             // Bounded so a slow provider never stalls the player.

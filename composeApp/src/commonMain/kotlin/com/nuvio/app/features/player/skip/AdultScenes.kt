@@ -24,14 +24,23 @@ internal object AdultScenes {
     private val json = Json { ignoreUnknownKeys = true }
     private val known = HashMap<String, List<SkipInterval>>()
 
-    suspend fun of(contentId: String?, videoId: String?): List<SkipInterval> {
+    /** A film's scenes, or an episode's when [season] and [episode] say which; [showImdbId] is the show's, when it is known. */
+    suspend fun of(
+        contentId: String?,
+        videoId: String?,
+        season: Int? = null,
+        episode: Int? = null,
+        showImdbId: String? = null,
+    ): List<SkipInterval> {
+        val isEpisode = season != null && episode != null
         if (!ShareConfig.SERVER_URL.startsWith("https://")) return emptyList()
         return try {
-            val imdbId = resolveMovieSkipImdbId(
+            val titleId = showImdbId ?: resolveMovieSkipImdbId(
                 contentId, videoId,
-                resolveTmdb = { TmdbService.tmdbToImdb(it, "movie") },
+                resolveTmdb = { TmdbService.tmdbToImdb(it, if (isEpisode) "tv" else "movie") },
                 resolveAnime = { _, _ -> null },
             ) ?: return emptyList()
+            val imdbId = if (isEpisode) "$titleId:$season:$episode" else titleId
             known[imdbId]?.let { return it }
             val answer = httpRequestRaw(
                 method = "GET",
