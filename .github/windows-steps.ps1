@@ -24,8 +24,8 @@ Click 90 860; Start-Sleep 2; Shot "skipped"; Start-Sleep 5; Shot "skipped-2"
 # A scene nobody timed: skip it by hand, let it settle, go back, and it has to be known.
 [Mouse]::SetCursorPos(900, 600) | Out-Null; Start-Sleep 1; [Mouse]::SetCursorPos(960, 640) | Out-Null; Start-Sleep 1; Shot "mark-1"
 Click 372 988; Start-Sleep 3; Shot "mark-2"
-1..5 | ForEach-Object { Start-Sleep 2; Shot "mark-wait-$_" }
-1..4 | ForEach-Object { Keys "{LEFT}"; Start-Sleep 1 }; Start-Sleep 2; Shot "mark-back"; Start-Sleep 3; Shot "mark-back-2"
+1..12 | ForEach-Object { Start-Sleep 1; Shot "mark-wait-$_" }
+1..5 | ForEach-Object { Click 771 507; Start-Sleep 1 }; Start-Sleep 1; Shot "mark-back"; Start-Sleep 3; Shot "mark-back-2"
 Get-Content "$env:APPDATA\TWSS\nuvio_social.properties"
 Get-Content "$PWD\shots\addon.txt" -Tail 25
 Keys "{ESC}"; Start-Sleep 4; Keys "{ESC}"; Start-Sleep 5
