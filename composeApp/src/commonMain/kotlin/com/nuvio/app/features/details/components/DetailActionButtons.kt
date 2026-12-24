@@ -1,5 +1,6 @@
 package com.nuvio.app.features.details.components
 
+import com.nuvio.app.core.ui.remoteStartsOn
 import androidx.compose.foundation.layout.padding
 import com.nuvio.app.core.ui.BubbleTail
 import com.nuvio.app.core.ui.SpeechBubbleShape
@@ -119,6 +120,7 @@ fun DetailActionButtons(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .remoteStartsOn(ready = playEnabled)
                         .combinedClickable(
                             enabled = playEnabled,
                             onClick = {

@@ -43,6 +43,7 @@ import com.nuvio.app.core.ui.OfficePlayIcon
 import com.nuvio.app.core.ui.SpeechBubbleShape
 import com.nuvio.app.core.ui.dismissNuvioBottomSheet
 import com.nuvio.app.core.ui.nuvioSafeBottomPadding
+import com.nuvio.app.core.ui.remoteStartsOn
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -101,6 +102,7 @@ internal fun StreamArrangementBar(arranged: ArrangedStreams, onPlayBest: (Stream
                     .fillMaxWidth()
                     .clip(bubble)
                     .background(MaterialTheme.colorScheme.primary)
+                    .remoteStartsOn()
                     .clickable(role = Role.Button) { onPlayBest(best) }
                     .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 18.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),

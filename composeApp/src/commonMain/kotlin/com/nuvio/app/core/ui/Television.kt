@@ -22,6 +22,7 @@ import androidx.compose.runtime.currentCompositeKeyHash
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -169,16 +170,39 @@ internal fun Modifier.remotePage(page: FocusRequester): Modifier =
 internal fun Modifier.remoteLeadsDownTo(page: FocusRequester): Modifier =
     if (LocalIsTelevision.current) focusProperties { down = page } else this
 
-/** The remote starts on this when the page opens, rather than on the back button. */
+/**
+ * The remote starts on this very button as soon as it can be pressed. [ready] is whether it can: it
+ * asks until it has the remote, since something else on the page may have taken it first.
+ */
 @Composable
-internal fun Modifier.remoteStartsHere(): Modifier {
+internal fun Modifier.remoteStartsOn(ready: Boolean = true): Modifier {
     if (!LocalIsTelevision.current) return this
     val requester = remember { FocusRequester() }
-    LaunchedEffect(requester) {
-        delay(600)
-        runCatching { requester.requestFocus() }
+    var hasStarted by rememberSaveable { mutableStateOf(false) }
+    var isFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(requester, ready) {
+        if (!ready) return@LaunchedEffect
+        if (hasStarted) {
+            // Back from the film.
+            delay(600)
+            runCatching { requester.requestFocus() }
+            return@LaunchedEffect
+        }
+        var held = 0
+        var asked = 0
+        while (held < 3 && asked < 50) {
+            if (isFocused) {
+                held++
+            } else {
+                held = 0
+                asked++
+                runCatching { requester.requestFocus() }
+            }
+            delay(80)
+        }
+        hasStarted = true
     }
-    return focusRequester(requester).focusGroup()
+    return onFocusChanged { isFocused = it.hasFocus }.focusRequester(requester)
 }
 
 /** The same for a page whose list comes in later or is come back to: only the first time, which [hasStarted] remembers. */

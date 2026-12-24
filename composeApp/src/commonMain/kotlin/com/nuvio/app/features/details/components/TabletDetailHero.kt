@@ -1,7 +1,10 @@
 package com.nuvio.app.features.details.components
 
 import com.nuvio.app.core.ui.meltsInto
-import com.nuvio.app.core.ui.remoteStartsHere
+import com.nuvio.app.core.ui.LocalIsTelevision
+import androidx.compose.foundation.layout.absolutePadding
+import androidx.compose.ui.AbsoluteAlignment
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.animation.AnimatedVisibility
@@ -150,6 +153,7 @@ private fun BackdropArtwork(
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val fillsScreen = LocalIsTelevision.current
     val trailerAlpha by animateFloatAsState(
         targetValue = if (heroTrailerReady) 1f else 0f,
         animationSpec = tween(durationMillis = NuvioTokens.Motion.sheetEnterMillis),
@@ -159,6 +163,7 @@ private fun BackdropArtwork(
         .fillMaxSize()
 
     // A header in the picture's own shape, sixteen by nine; it melts into the page towards the words.
+    // On a television the picture is the whole screen, only darker under the words.
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
@@ -168,10 +173,10 @@ private fun BackdropArtwork(
       Box(
         modifier = Modifier
             .align(Alignment.TopEnd)
-            .width(pictureWidth)
-            .aspectRatio(16f / 9f)
+            .then(if (fillsScreen) Modifier.fillMaxSize() else Modifier.width(pictureWidth).aspectRatio(16f / 9f))
             .then(
                 when {
+                    fillsScreen -> Modifier.shadedForWords(gradientColor, isRtl)
                     !cinematic -> Modifier.meltsInto(gradientColor, sideways = maxWidth > maxHeight, isRtl = isRtl)
                     maxWidth > maxHeight -> Modifier.featherArtwork { headerStartFade(size.width, isRtl) }
                     else -> Modifier.featherArtwork()
@@ -224,6 +229,27 @@ private fun BackdropArtwork(
     }
 }
 
+/** The page's colour under the words, at their side and at the bottom; the rest of the picture stays clear. */
+private fun Modifier.shadedForWords(page: Color, isRtl: Boolean): Modifier = drawWithContent {
+    drawContent()
+    drawRect(
+        Brush.horizontalGradient(
+            0.00f to page.copy(alpha = 0.72f),
+            0.35f to page.copy(alpha = 0.50f),
+            0.70f to page.copy(alpha = 0f),
+            startX = if (isRtl) size.width else 0f,
+            endX = if (isRtl) 0f else size.width,
+        ),
+    )
+    drawRect(
+        Brush.verticalGradient(
+            0.35f to page.copy(alpha = 0f),
+            0.70f to page.copy(alpha = 0.45f),
+            1.00f to page.copy(alpha = 0.88f),
+        ),
+    )
+}
+
 private fun headerStartFade(width: Float, isRtl: Boolean): Brush = Brush.horizontalGradient(
     colorStops = arrayOf(
         0.00f to Color.Transparent,
@@ -260,6 +286,7 @@ fun TabletDetailHero(
     )
     var logoLoadError by remember(meta.id, meta.logo) { mutableStateOf(false) }
     val logoUrl = meta.logo?.takeIf { it.isNotBlank() }
+    val isTelevision = LocalIsTelevision.current
 
     Box(
         modifier = Modifier
@@ -267,6 +294,25 @@ fun TabletDetailHero(
             .heightIn(min = TabletHeroHeight)
             .onSizeChanged { onHeightChanged(it.height) },
     ) {
+        if (isTelevision) {
+            // The name in the left corner whatever the language, clear of the words.
+            Box(
+                modifier = Modifier
+                    .align(AbsoluteAlignment.TopLeft)
+                    .padding(LocalVerticalBarPadding.current)
+                    .absolutePadding(left = horizontalPadding, top = space.s28),
+            ) {
+                HeroName(
+                    meta = meta,
+                    logoUrl = logoUrl.takeIf { !logoLoadError },
+                    onLogoError = { logoLoadError = true },
+                    logoModifier = Modifier.widthIn(max = 280.dp).height(96.dp),
+                    alignment = AbsoluteAlignment.TopLeft,
+                    maxLines = 2,
+                    modifier = Modifier.widthIn(max = 420.dp),
+                )
+            }
+        }
         Row(
             modifier = Modifier
                 .align(Alignment.BottomStart)
@@ -283,29 +329,14 @@ fun TabletDetailHero(
         ) {
           ChosenPoster(meta, width = 170.dp)
           Column(modifier = Modifier.weight(1f)) {
-            if (logoUrl != null && !logoLoadError) {
-                AsyncImage(
-                    model = logoUrl,
-                    contentDescription = stringResource(Res.string.detail_logo_content_description, meta.name),
-                    modifier = Modifier
-                        .widthIn(max = 560.dp)
-                        .height(120.dp),
+            if (!isTelevision) {
+                HeroName(
+                    meta = meta,
+                    logoUrl = logoUrl.takeIf { !logoLoadError },
+                    onLogoError = { logoLoadError = true },
+                    logoModifier = Modifier.widthIn(max = 560.dp).height(120.dp),
                     alignment = Alignment.CenterStart,
-                    contentScale = ContentScale.Fit,
-                    onError = { logoLoadError = true },
-                )
-            } else {
-                Text(
-                    text = meta.name,
-                    style = MaterialTheme.typography.displayLarge.copy(
-                        fontSize = NuvioTokens.Type.displayMd,
-                        lineHeight = NuvioTokens.LineHeight.displayMd,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = NuvioTokens.LetterSpacing.none,
-                    ),
-                    color = colorScheme.onBackground,
                     maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
             if (showOverview) {
@@ -365,7 +396,7 @@ fun TabletDetailHero(
             }
             if (actions != null) {
                 Spacer(modifier = Modifier.height(space.s28))
-                Box(Modifier.remoteStartsHere()) { actions() }
+                actions()
             }
           }
         }
@@ -375,7 +406,7 @@ fun TabletDetailHero(
                 onClick = onHeroTrailerMuteToggle,
                 enabled = heroTrailerReady,
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
+                    .align(if (isTelevision) AbsoluteAlignment.TopRight else Alignment.TopEnd)
                     .padding(LocalVerticalBarPadding.current)
                     .padding(
                         top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + space.s8,
@@ -397,6 +428,43 @@ fun TabletDetailHero(
             }
         }
     }
+}
+
+/** The title's own lettering, or its name in words when it has none. */
+@Composable
+private fun HeroName(
+    meta: MetaDetails,
+    logoUrl: String?,
+    onLogoError: () -> Unit,
+    logoModifier: Modifier,
+    alignment: Alignment,
+    maxLines: Int,
+    modifier: Modifier = Modifier,
+) {
+    if (logoUrl != null) {
+        AsyncImage(
+            model = logoUrl,
+            contentDescription = stringResource(Res.string.detail_logo_content_description, meta.name),
+            modifier = logoModifier,
+            alignment = alignment,
+            contentScale = ContentScale.Fit,
+            onError = { onLogoError() },
+        )
+        return
+    }
+    Text(
+        text = meta.name,
+        modifier = modifier,
+        style = MaterialTheme.typography.displayLarge.copy(
+            fontSize = NuvioTokens.Type.displayMd,
+            lineHeight = NuvioTokens.LineHeight.displayMd,
+            fontWeight = FontWeight.ExtraBold,
+            letterSpacing = NuvioTokens.LetterSpacing.none,
+        ),
+        color = MaterialTheme.colorScheme.onBackground,
+        maxLines = maxLines,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable

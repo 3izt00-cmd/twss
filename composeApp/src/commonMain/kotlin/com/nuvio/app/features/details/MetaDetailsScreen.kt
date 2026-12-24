@@ -1766,7 +1766,7 @@ fun MetaDetailsScreen(
             }
         }
 
-        if (displayedMeta == null) {
+        if (displayedMeta == null && !LocalIsTelevision.current) {
             NuvioBackButton(
                 onClick = onBack,
                 modifier = Modifier.padding(
@@ -2016,7 +2016,8 @@ private fun DetailHeaderOverlay(
         label = "detail_floating_header_progress",
     )
 
-    if (headerProgress <= 0.05f) {
+    // The remote has a back button of its own.
+    if (headerProgress <= 0.05f && !LocalIsTelevision.current) {
         NuvioBackButton(
             onClick = onBack,
             modifier = Modifier
