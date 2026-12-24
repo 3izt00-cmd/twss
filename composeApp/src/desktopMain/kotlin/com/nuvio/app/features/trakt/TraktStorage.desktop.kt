@@ -32,6 +32,8 @@ internal actual object TraktAuthStorage {
 internal actual object TraktLibraryStorage {
     private val store = DesktopStorage.store("nuvio_trakt_library")
 
+    actual fun removeProfile(profileId: Int) = store.remove(ProfileScopedKey.of("trakt_library", profileId))
+
     actual fun loadPayload(): String? =
         store.getString(ProfileScopedKey.of("trakt_library"))
 

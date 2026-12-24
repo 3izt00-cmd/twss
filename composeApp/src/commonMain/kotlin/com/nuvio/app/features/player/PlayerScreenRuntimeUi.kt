@@ -1864,6 +1864,7 @@ private fun autoSyncStatusLabel(state: AutoSyncState): StringResource = when (st
     AutoSyncState.NO_FIT -> Res.string.autosync_status_no_fit
     AutoSyncState.NO_REFERENCE -> Res.string.autosync_status_no_reference
     AutoSyncState.FAILED -> Res.string.autosync_status_failed
+    AutoSyncState.DISABLED -> Res.string.autosync_status_not_needed
 }
 
 @Composable

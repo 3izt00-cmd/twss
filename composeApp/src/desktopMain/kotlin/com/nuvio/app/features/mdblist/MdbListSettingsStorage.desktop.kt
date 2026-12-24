@@ -37,6 +37,8 @@ internal actual object MdbListSettingsStorage {
     )
     private val store = DesktopStorage.store("nuvio_mdblist_settings")
 
+    actual fun loadRatingOrder(): String? = loadString("mdblist_rating_order")
+    actual fun saveRatingOrder(order: String) = saveString("mdblist_rating_order", order)
     actual fun loadEnabled(): Boolean? = loadBoolean(enabledKey)
     actual fun saveEnabled(enabled: Boolean) = saveBoolean(enabledKey, enabled)
     actual fun loadApiKey(): String? = loadString(apiKey)

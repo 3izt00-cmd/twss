@@ -1577,7 +1577,6 @@ internal fun MainAppContent(
                         useNativeTabBar = useNativeTabBar,
                         liquidGlassNativeTabBarSupported = liquidGlassNativeTabBarSupported,
                         liquidGlassNativeTabBarEnabled = liquidGlassNativeTabBarEnabled,
-                        desktopNavigationLayout = desktopNavigationLayout,
                         requests = remember(
                             homeScrollToTopRequests,
                             searchScrollToTopRequests,

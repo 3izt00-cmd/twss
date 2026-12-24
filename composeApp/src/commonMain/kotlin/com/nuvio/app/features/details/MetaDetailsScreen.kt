@@ -2036,7 +2036,8 @@ private fun DetailHeaderOverlay(
         DetailFloatingHeader(
             meta = meta,
             isSaved = isSaved,
-            progress = headerProgress,
+            progressProvider = { headerProgress },
+            interactive = headerProgress > 0.05f,
             backgroundColor = backgroundColor,
             background = headerBackground,
             onBack = onBack,

@@ -2,7 +2,6 @@ package com.nuvio.app.features.profiles
 
 import com.nuvio.app.core.ui.LocalIsTelevision
 import androidx.compose.foundation.LocalIndication
-import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing

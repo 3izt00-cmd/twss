@@ -66,7 +66,6 @@ import com.nuvio.app.features.home.components.HomeBackdrop
 import com.nuvio.app.features.home.components.rememberHomeBackdrop
 import com.nuvio.app.features.home.components.HomeHeroReservedSpace
 import com.nuvio.app.features.home.components.HomeHeroSection
-import com.nuvio.app.features.home.components.HomeHeroTransition
 import com.nuvio.app.features.home.components.HomeSkeletonHero
 import com.nuvio.app.features.home.components.HomeSkeletonRow
 import com.nuvio.app.features.home.components.ContinueWatchingLayout
@@ -1194,25 +1193,24 @@ fun HomeScreen(
             if (showHeroSlot) {
                 item(key = "home_hero", contentType = "hero") {
                     val homeHeroState = rememberHomeHeroState(homeUiState.heroItems)
-                    HomeHeroTransition(
-                        loading = showHeroSkeleton,
+                    Crossfade(
+                        targetState = showHeroSkeleton,
                         modifier = Modifier.nuvioHorizontalScrollBleed(LocalVerticalBarPadding.current),
+                        animationSpec = tween(320),
+                        label = "HomeHeroLoading",
                     ) { isLoading ->
                         when {
                             isLoading -> HomeSkeletonHero(
                                 modifier = Modifier,
                                 viewportHeight = maxHeight,
                                 mobileBelowSectionHeightHint = mobileHeroBelowSectionHeightHint,
-                                sectionPadding = if (isDesktop) homeSectionPadding else null,
                             )
 
                             homeUiState.heroItems.isNotEmpty() -> HomeHeroSection(
                                 items = homeHeroState.items,
-                                backdrop = backdrop,
                                 modifier = Modifier,
                                 viewportHeight = maxHeight,
                                 mobileBelowSectionHeightHint = mobileHeroBelowSectionHeightHint,
-                                sectionPadding = if (isDesktop) homeSectionPadding else null,
                                 listState = homeListState,
                                 stretchPx = { heroStretchState.stretchPx },
                                 showImdbRating = homeHeroState.showImdbRating,

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
-import androidx.compose.foundation.lazy.LazyListDefaults
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListDefaults
 import androidx.compose.foundation.lazy.LazyListState
@@ -174,11 +173,10 @@ fun NuvioReorderableLazyColumn(
         val density = LocalDensity.current
         LazyColumn(
             state = state,
-            cacheWindow = LocalListCacheWindow.current ?: LazyListDefaults.cacheWindow(state),
             modifier = modifier,
             contentPadding = contentPadding,
             verticalArrangement = Arrangement.spacedBy(itemSpacing),
-            cacheWindow = cacheWindow,
+            cacheWindow = LocalListCacheWindow.current ?: cacheWindow,
         ) {
             content()
             if (tailSpacePx > 0) {

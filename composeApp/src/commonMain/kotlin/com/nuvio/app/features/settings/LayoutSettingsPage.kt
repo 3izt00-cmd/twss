@@ -10,7 +10,7 @@ import nuvio.composeapp.generated.resources.row_order_title
 import com.nuvio.app.core.ui.rememberPosterCardStyleUiState
 import com.nuvio.app.core.ui.PosterCardStyleRepository
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.Modifier
+import com.nuvio.app.isIos
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Box
 import com.nuvio.app.features.house.PlatformLookPicker

@@ -300,7 +300,6 @@ internal fun AppTabHost(
             AppScreenTab.Settings -> {
                 SettingsScreen(
                     modifier = contentModifier,
-                    topChromePadding = state.topChromePadding,
                     rootActionRequests = requests.settingsRootActionRequests,
                     requestedPageName = state.requestedSettingsPageName,
                     onRequestedPageConsumed = actions.onRequestedSettingsPageConsumed,

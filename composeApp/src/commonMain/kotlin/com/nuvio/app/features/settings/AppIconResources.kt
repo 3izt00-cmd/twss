@@ -51,6 +51,7 @@ internal val AppIconOption.transparentPreviewResource: DrawableResource
         AppIconOption.ROSE_GOLD -> Res.drawable.app_icon_rose_gold_transparent
         AppIconOption.COPPER -> Res.drawable.app_icon_copper_transparent
         AppIconOption.GRAPHITE -> Res.drawable.app_icon_graphite_transparent
+        AppIconOption.WHITE -> Res.drawable.app_icon_original_transparent
     }
 
 internal fun AppTheme.wordmarkResource(fallback: AppIconOption): DrawableResource =

@@ -103,41 +103,14 @@ internal suspend fun sendExternalPlaybackEvent(
         episodeNumber = session.episodeNumber,
         episodeTitle = session.episodeTitle,
     )
-    if (media.hasResolvableIdentity) {
-        val completed = !result.endedByUser
-        val knownDurationMs = durationMs ?: 0L
-        // A result the user ended without a duration has no percentage to report, and a completion
-        // without one is the end by definition. A start is not sent: this result arrives after the
-        // external player closed, so a watching-now report would be stale by the time it lands.
-        val startedAboveCompletionBar = knownDurationMs > 0L &&
-            startPositionMs > 0L &&
-            startPositionMs.toDouble() / knownDurationMs.toDouble() * 100.0 >= TRACKING_COMPLETION_BAR_PERCENT
-        val startProgressPercent = if (knownDurationMs > 0L && startPositionMs > 0L) {
-            startPositionMs.toDouble() / knownDurationMs.toDouble() * 100.0
-        } else {
-            null
-        }
-        if (knownDurationMs > 0L || completed) {
-            val progressPercent = if (completed || knownDurationMs <= 0L) {
-                100.0
-            } else {
-                (result.positionMs.toDouble() / knownDurationMs.toDouble() * 100).coerceIn(0.0, 100.0)
-            }
-            runCatching {
-                TrackingScrobbleCoordinator.scrobble(
-                    profileId = session.profileId,
-                    action = TrackingScrobbleAction.STOP,
-                    event = TrackingScrobbleEvent(
-                        media = media,
-                        progressPercent = progressPercent,
-                        contentEndPercent = contentEndPercent,
-                        sessionless = startedAboveCompletionBar,
-                        hasPlaybackSession = !startedAboveCompletionBar,
-                        startProgressPercent = startProgressPercent,
-                        playbackId = nextScrobblePlaybackId(),
-                    ),
-                )
-            }
-        }
+    if (!media.hasResolvableIdentity) return
+    val event = TrackingScrobbleEvent(
+        media = media,
+        progressPercent = (positionMs.toDouble() / durationMs * 100).coerceIn(0.0, 100.0),
+    )
+    if (seek) {
+        TrackingScrobbleCoordinator.scrobbleSeek(session.profileId, action, event)
+    } else {
+        TrackingScrobbleCoordinator.scrobble(session.profileId, action, event)
     }
 }

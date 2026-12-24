@@ -301,7 +301,7 @@ fun DetailActions(
 }
 
 @Composable
-private fun DetailIconAction(
+internal fun DetailIconAction(
     label: String,
     icon: ImageVector,
     active: Boolean,

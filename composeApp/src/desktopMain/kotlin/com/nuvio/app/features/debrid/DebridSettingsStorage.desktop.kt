@@ -31,6 +31,8 @@ internal actual object DebridSettingsStorage {
     private const val pendingDeviceAuthorizationPrefix = "debrid_pending_device_authorization_"
     private val store = DesktopStorage.store("nuvio_debrid_settings")
 
+    actual fun loadFormatServerResults(): Boolean? = loadBoolean("debrid_format_server_results")
+    actual fun saveFormatServerResults(enabled: Boolean) = saveBoolean("debrid_format_server_results", enabled)
     actual fun loadEnabled(): Boolean? = loadBoolean(enabledKey)
     actual fun saveEnabled(enabled: Boolean) = saveBoolean(enabledKey, enabled)
     actual fun loadCloudLibraryEnabled(): Boolean? = loadBoolean(cloudLibraryEnabledKey)
