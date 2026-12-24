@@ -483,6 +483,7 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
             onSeekBack = { seekBy(-10_000L) },
             onSeekForward = { seekBy(10_000L) },
             onResizeModeClick = { cycleResizeMode() },
+            onSkipSceneClick = { skipSceneNow() },
             onSpeedClick = { cyclePlaybackSpeed() },
             onSubtitleClick = {
                 refreshTracks()
@@ -679,7 +680,7 @@ private fun BoxScope.RenderPlaybackOverlays(
     }
 }
 
-private fun PlayerScreenRuntime.skipOver(interval: SkipInterval) {
+internal fun PlayerScreenRuntime.skipOver(interval: SkipInterval) {
     interval.internalSkipAction(skipIntervals, playbackSnapshot.durationMs)?.let { action ->
         val durationMs = playbackSnapshot.durationMs
         val requestedMs = if (durationMs > 0L) action.targetMs.coerceAtMost(durationMs - 1) else action.targetMs

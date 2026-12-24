@@ -12,6 +12,8 @@ const MAX_SHARES = 200;
 const MAX_PEOPLE = 300;
 const MAX_FRIENDS = 50;
 const MAX_REVIEWS = 300;
+const MAX_SCENES = 60;
+const MAX_MARKED = 1000;
 
 export default {
   async fetch(request, env) {
@@ -108,6 +110,39 @@ function withIds(urls, before) {
 // "person:NAME" holds the sign-in and who is a friend of whom; "page:NAME" what friends may see.
 // Only the two of them see each other, and only after the other one said yes.
 
+// Scenes that nobody timed yet, marked while watching: "scenes:NAME" holds { title: [start, end, ...] }.
+async function markedScenes(request, env, name, me, title) {
+  if (!/^tt\d{5,10}(:\d{1,3}:\d{1,4})?$/.test(title)) throw new Refusal(404);
+  const of = async (who) => (await env.SHARES.get("scenes:" + who, "json")) || {};
+  if (request.method === "GET") {
+    const all = await Promise.all([name, ...me.friends].map(of));
+    return json({ scenes: joinScenes(all.flatMap((it) => it[title] || [])) });
+  }
+  if (request.method !== "POST") throw new Refusal(405);
+  const sent = (await request.json().catch(() => null))?.scenes;
+  const isRight = Array.isArray(sent) && sent.length >= 2 && sent.length <= MAX_SCENES * 2 && sent.length % 2 === 0 &&
+    sent.every((it, i) => Number.isInteger(it) && it >= 0 && it <= 86400 && (i % 2 === 0 || (it > sent[i - 1] && it - sent[i - 1] <= 1800)));
+  if (!isRight) throw new Refusal(400);
+  const mine = await of(name);
+  if (!mine[title] && Object.keys(mine).length >= MAX_MARKED) throw new Refusal(409);
+  mine[title] = joinScenes([...(mine[title] || []), ...sent]).slice(0, MAX_SCENES * 2);
+  await env.SHARES.put("scenes:" + name, JSON.stringify(mine));
+  return json({ scenes: mine[title] });
+}
+
+/** In order, with the ones that overlap made one. */
+function joinScenes(times) {
+  const pairs = [];
+  for (let i = 0; i + 1 < times.length; i += 2) pairs.push([times[i], times[i + 1]]);
+  const joined = [];
+  for (const [start, end] of pairs.sort((a, b) => a[0] - b[0])) {
+    const last = joined.at(-1);
+    if (last && start <= last[1]) last[1] = Math.max(last[1], end);
+    else joined.push([start, end]);
+  }
+  return joined.flat();
+}
+
 async function social(request, env, [action, target]) {
   const name = cleanName(decodeURIComponent(request.headers.get("X-Name") || ""));
   const key = request.headers.get("X-Key") || "";
@@ -137,6 +172,8 @@ async function social(request, env, [action, target]) {
     await env.SHARES.put("page:" + name, JSON.stringify(cleanPage(await request.json().catch(() => null))));
     return json({ ok: true });
   }
+
+  if (action === "scenes") return markedScenes(request, env, name, me, decodeURIComponent(target || ""));
 
   const other = cleanName(decodeURIComponent(target || ""));
   if (action !== "friends" || !other || other === name) throw new Refusal(404);

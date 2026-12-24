@@ -1,6 +1,7 @@
 package com.nuvio.app.features.player
 
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -25,9 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContent
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import com.nuvio.app.core.ui.BubbleTail
 import com.nuvio.app.core.ui.SignCorner
-import com.nuvio.app.core.ui.SpeechBubbleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Speed
@@ -117,6 +116,7 @@ internal fun PlayerControlsShell(
     onSeekBack: () -> Unit,
     onSeekForward: () -> Unit,
     onResizeModeClick: () -> Unit,
+    onSkipSceneClick: () -> Unit = {},
     onSpeedClick: () -> Unit,
     onSubtitleClick: () -> Unit,
     onSubtitleLongClick: () -> Unit = {},
@@ -171,6 +171,7 @@ internal fun PlayerControlsShell(
             onEpisodesClick = onEpisodesClick,
             onChaptersClick = onChaptersClick,
             chapters = chapters,
+            onSkipSceneClick = onSkipSceneClick,
             onSpeedClick = onSpeedClick,
             onResizeModeClick = onResizeModeClick,
             onVideoSettingsClick = onVideoSettingsClick,
@@ -189,7 +190,7 @@ internal fun PlayerControlsShell(
     val density = LocalDensity.current
     var timelineHeight by remember { mutableStateOf(0.dp) }
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val centerControlHeight = metrics.playIconSize * 1.5f + PlayBubbleTail
+        val centerControlHeight = metrics.playIconSize * 1.5f
         val centerBottomPadding = if (useLegacyLayout) metrics.centerLift else maxOf(
             metrics.centerLift,
             timelineHeight * 2 + centerControlHeight + 16.dp - maxHeight,
@@ -383,6 +384,7 @@ internal fun PlayerControlsShell(
                         onEpisodesClick = onEpisodesClick,
                         onChaptersClick = onChaptersClick,
                         onNextEpisodeClick = onNextEpisodeClick,
+                        onSkipSceneClick = onSkipSceneClick,
                         onSpeedClick = onSpeedClick,
                         onResizeModeClick = onResizeModeClick,
                         onVideoSettingsClick = onVideoSettingsClick,
@@ -643,26 +645,31 @@ private fun SideControlButton(
     Box(
         modifier = Modifier
             .size(metrics.sideIconSize + 12.dp)
-            .clip(RoundedCornerShape(11.dp))
-            .background(playerGlass())
-            .clickable(onClick = onClick),
+            .bareButton(RoundedCornerShape(11.dp), onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = Color.White,
-            modifier = Modifier.size(metrics.sideIconSize - 4.dp),
+            modifier = Modifier.size(metrics.sideIconSize),
         )
     }
 }
 
-private val PlayBubbleTail = 7.dp
+/** Only the sign itself over the picture; a remote still has to see where it stands. */
+@Composable
+private fun Modifier.bareButton(shape: RoundedCornerShape, onClick: () -> Unit): Modifier {
+    var isFocused by remember { mutableStateOf(false) }
+    return clip(shape)
+        .background(if (isFocused) Color.White.copy(alpha = 0.22f) else Color.Transparent)
+        .onFocusChanged { isFocused = it.isFocused }
+        .clickable(onClick = onClick)
+}
 
 /** Where the remote lands when the controls appear; there is one player at a time. */
 internal val PlayerPlayFocus = FocusRequester()
 
-/** The speech bubble from the sign, holding play and pause. */
 @Composable
 internal fun PlayPauseControlButton(
     isPlaying: Boolean,
@@ -673,23 +680,18 @@ internal fun PlayPauseControlButton(
     val playPausePainter = appIconPainter(
         if (isPlaying) AppIconResource.PlayerPause else AppIconResource.PlayerPlay,
     )
-    val bubble = remember { SpeechBubbleShape(BubbleTail.BottomCenter, tail = PlayBubbleTail, radius = 14.dp) }
-    val content = MaterialTheme.colorScheme.onPrimary
 
     Box(
         modifier = Modifier
-            .size(width = metrics.playIconSize * 1.5f, height = metrics.playIconSize * 1.5f + PlayBubbleTail)
-            .clip(bubble)
-            .background(MaterialTheme.colorScheme.primary)
+            .size(metrics.playIconSize * 1.5f)
             .focusRequester(PlayerPlayFocus)
-            .clickable(onClick = onClick)
-            .padding(bottom = PlayBubbleTail),
+            .bareButton(RoundedCornerShape(14.dp), onClick),
         contentAlignment = Alignment.Center,
     ) {
         if (isBuffering) {
             NuvioLoadingIndicator(
                 modifier = Modifier.size(metrics.playIconSize * 0.7f),
-                color = content,
+                color = Color.White,
             )
         } else {
             Icon(
@@ -699,8 +701,8 @@ internal fun PlayPauseControlButton(
                 } else {
                     stringResource(Res.string.detail_btn_play)
                 },
-                tint = content,
-                modifier = Modifier.size(metrics.playIconSize * 0.7f),
+                tint = Color.White,
+                modifier = Modifier.size(metrics.playIconSize),
             )
         }
     }

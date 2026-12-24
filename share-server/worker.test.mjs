@@ -70,11 +70,21 @@ const mine = { top: Array(6).fill({ id: "tt1", type: "movie", name: "One", poste
 assert.equal((await call("/social/page", { method: "PUT", headers: sara, body: JSON.stringify(mine) })).status, 200);
 const all = async (who) => (await call("/social", { headers: who })).json();
 const to = (who, name, method = "POST") => call("/social/friends/" + encodeURIComponent(name), { method, headers: who });
+
+const scenes = async (who, title, sent) => (await call("/social/scenes/" + encodeURIComponent(title), { headers: who, ...(sent ? { method: "POST", body: JSON.stringify({ scenes: sent }) } : {}) }));
+assert.deepEqual(await (await scenes(ali, "tt0000001", [100, 130])).json(), { scenes: [100, 130] });
+assert.deepEqual(await (await scenes(ali, "tt0000001", [120, 150, 10, 20])).json(), { scenes: [10, 20, 100, 150] });
+assert.deepEqual(await (await scenes(sara, "tt0000001")).json(), { scenes: [] }); // not friends yet
+for (const wrong of [[5], [30, 20], [0, 4000], ["1", 2]]) assert.equal((await scenes(ali, "tt0000001", wrong)).status, 400);
+assert.equal((await scenes(ali, "nope", [1, 9])).status, 404);
+assert.equal((await scenes(bad, "tt0000001")).status, 403);
+await scenes(ali, "tt0000002:1:3", [5, 25]);
 assert.equal((await to(ali, "nobody")).status, 404);
 assert.deepEqual(await (await to(ali, "sara")).json(), { state: "asked" });
 assert.deepEqual(await all(ali), { friends: [], asked: [] }); // nothing shows before the yes
 assert.deepEqual((await all(sara)).asked, ["علي"]);
 assert.deepEqual(await (await to(sara, "علي")).json(), { state: "friends" });
+assert.deepEqual(await (await scenes(sara, "tt0000002:1:3")).json(), { scenes: [5, 25] });
 const page = (await all(ali)).friends[0].page;
 assert.equal(page.top.length, 4); assert.equal(page.top[0].poster, null); assert.equal(page.reviews[0].rating, 10);
 assert.ok(!JSON.stringify(await all(ali)).includes("key"));

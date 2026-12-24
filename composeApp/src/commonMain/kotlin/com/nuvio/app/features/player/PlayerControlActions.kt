@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.automirrored.rounded.Toc
 import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Info
@@ -105,6 +106,7 @@ internal fun PlayerControlActions(
     onEpisodesClick: (() -> Unit)?,
     onChaptersClick: (() -> Unit)?,
     onNextEpisodeClick: (() -> Unit)?,
+    onSkipSceneClick: () -> Unit,
     onSpeedClick: () -> Unit,
     onResizeModeClick: () -> Unit,
     onVideoSettingsClick: (() -> Unit)?,
@@ -125,6 +127,7 @@ internal fun PlayerControlActions(
         onEpisodesClick = onEpisodesClick,
         onChaptersClick = onChaptersClick,
         onNextEpisodeClick = null,
+        onSkipSceneClick = onSkipSceneClick,
         onSpeedClick = onSpeedClick,
         onResizeModeClick = onResizeModeClick,
         onVideoSettingsClick = onVideoSettingsClick,
@@ -229,6 +232,7 @@ internal fun playerControlActions(
     onEpisodesClick: (() -> Unit)?,
     onChaptersClick: (() -> Unit)?,
     onNextEpisodeClick: (() -> Unit)?,
+    onSkipSceneClick: () -> Unit,
     onSpeedClick: () -> Unit,
     onResizeModeClick: () -> Unit,
     onVideoSettingsClick: (() -> Unit)?,
@@ -275,6 +279,11 @@ internal fun playerControlActions(
                 isMain = true,
             )
         },
+        PlayerControlAction(
+            stringResource(Res.string.player_skip_scene_now), onSkipSceneClick,
+            icon = Icons.Rounded.FastForward,
+            isMain = true,
+        ),
         PlayerControlAction(
             "${stringResource(Res.string.compose_player_speed)} ${formatPlaybackSpeedLabel(playbackSnapshot.playbackSpeed)}",
             onSpeedClick, icon = Icons.Rounded.Speed,
