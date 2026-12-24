@@ -30,6 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -74,6 +75,7 @@ fun SkipIntroButton(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     skipsToPostCredits: Boolean = false,
+    onShownChange: (Boolean) -> Unit = {},
 ) {
     var lastType by remember { mutableStateOf(interval?.type) }
     var lastSkipsToPostCredits by remember { mutableStateOf(skipsToPostCredits) }
@@ -124,6 +126,11 @@ fun SkipIntroButton(
     }
 
     val isVisible = shouldShow && (!autoHidden || controlsVisible)
+    val currentOnShownChange by rememberUpdatedState(onShownChange)
+    DisposableEffect(isVisible) {
+        currentOnShownChange(isVisible)
+        onDispose { currentOnShownChange(false) }
+    }
 
     var dragOffsetX by remember { mutableFloatStateOf(0f) }
     var dragging by remember { mutableStateOf(false) }
