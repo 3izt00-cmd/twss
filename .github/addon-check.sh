@@ -24,6 +24,9 @@ echo "::notice::$line"
 echo "::notice::film page: $(curl -s "$base/meta/movie/tt0816692.json" | jq -c '.meta | {name, runtime, cast: (.cast|length), story: (.description // "" | length)}')"
 echo "::notice::series page: $(curl -s "$base/meta/series/tt0903747.json" | jq -c '.meta | {name, releaseInfo, videos: (.videos|length)}')"
 
+for id in 525 6193 5064 578 138; do echo "::notice::awards $id: $(curl -s "$base/awards/$id.json" | jq -c '[.groups[]? | {(.title): [.won[:6][] | "\(.name) / \(.work) / \(.year)"]}]' | cut -c1-2500)"; done
+echo "::notice::scenes: $(curl -s "$base/scenes/tt0068646.json")"
+
 # An account from its making to its end, under a name nobody uses.
 name="check_$RANDOM$RANDOM"; key="$(openssl rand -hex 32)"; parcel="$(openssl rand -base64 60 | tr -d '\n')"
 vault() { curl -s -o /tmp/vault -w '%{http_code}' -H "X-Name: $name" -H "X-Key: $key" "$@"; }
