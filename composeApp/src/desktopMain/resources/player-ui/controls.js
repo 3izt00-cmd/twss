@@ -343,6 +343,7 @@ let state = {
   skipPromptLabel: "Skip",
   skipPromptStartMs: 0,
   skipPromptEndMs: 0,
+  skipPromptShownForMs: 10000,
   skipPromptDismissed: false,
   nextEpisodeVisible: false,
   nextEpisodeHeaderLabel: "Next episode",
@@ -2617,11 +2618,12 @@ const resetSkipPromptAutoHide = () => {
 const startSkipPromptAutoHide = () => {
   if (skipPromptAutoHideActive || skipPromptAutoHidden) return;
   skipPromptAutoHideActive = true;
+  const shownForMs = state.skipPromptShownForMs || 10000;
   skipPromptProgress.style.transition = "none";
   skipPromptProgress.style.width = "0%";
   window.requestAnimationFrame(() => {
     window.requestAnimationFrame(() => {
-      skipPromptProgress.style.transition = `width ${prefersReducedMotion ? 1 : 10000}ms linear`;
+      skipPromptProgress.style.transition = `width ${prefersReducedMotion ? 1 : shownForMs}ms linear`;
       skipPromptProgress.style.width = "100%";
     });
   });
@@ -2629,7 +2631,7 @@ const startSkipPromptAutoHide = () => {
     skipPromptAutoHideActive = false;
     skipPromptAutoHidden = true;
     renderNativePlaybackPrompts();
-  }, 10000); // Time to reach the button, not an animation: it stays with animations off too.
+  }, shownForMs); // Time to reach the button, not an animation: it stays with animations off too.
 };
 
 const syncSkipPromptPlacement = showSkip => {

@@ -108,13 +108,15 @@ fun SkipIntroButton(
         }
     }
 
+    // A scene is warned of ahead, so its button has to last well into it.
+    val shownForMs = if (AdultScenes.isOne(interval)) 25_000 else 10_000
     LaunchedEffect(shouldShow, autoHidden, controlsVisible) {
         if (shouldShow && !autoHidden && !controlsVisible) {
             withContext(FixedMotionDurationScale) {
                 progress.animateTo(
                     1f,
                     animationSpec = tween(
-                        durationMillis = ((1f - progress.value) * 10000).toInt().coerceAtLeast(1),
+                        durationMillis = ((1f - progress.value) * shownForMs).toInt().coerceAtLeast(1),
                         easing = LinearEasing,
                     ),
                 )

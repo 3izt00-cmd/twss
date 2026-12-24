@@ -275,6 +275,7 @@ data class PlayerControlsState(
     val skipPromptLabel: String = "Skip",
     val skipPromptStartMs: Long = 0L,
     val skipPromptEndMs: Long = 0L,
+    val skipPromptShownForMs: Long = 10_000L,
     val skipPromptDismissed: Boolean = false,
     val nextEpisodeVisible: Boolean = false,
     val nextEpisodeHeaderLabel: String = "Next episode",
