@@ -32,6 +32,7 @@ import com.nuvio.app.features.p2p.P2pStreamingState
 import com.nuvio.app.features.player.skip.AutoSkipSegmentType
 import com.nuvio.app.features.player.skip.NextEpisodeInfo
 import com.nuvio.app.features.player.skip.PlayerNextEpisodeRules
+import com.nuvio.app.features.player.skip.AdultScenes
 import com.nuvio.app.features.player.skip.SkipInterval
 import com.nuvio.app.features.player.skip.SkipIntroRepository
 import com.nuvio.app.features.player.skip.SkipIntervalLookup
@@ -698,6 +699,7 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         skipIntervals = emptyList()
         contentEndIntervals = emptyList()
         apiSkipIntervals = emptyList()
+        adultScenes = emptyList()
         clearChapterSkipState()
         autoSkippedIntervals.clear()
         lastManualSkipSeekPositions = null
@@ -723,6 +725,10 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
 
         if (!playerSettingsUiState.skipIntroEnabled) return@LaunchedEffect
         if (isMovie) {
+            launch {
+                adultScenes = AdultScenes.of(parentMetaId, vid)
+                if (adultScenes.isNotEmpty()) recomputeMergedSkipIntervals()
+            }
             val api = SkipIntroRepository.getMovieSkipIntervals(parentMetaId, vid)
             apiSkipIntervals = api
             recomputeMergedSkipIntervals()
@@ -814,7 +820,7 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         if (current != activeSkipInterval) {
             if (current != null) {
                 // Keep dismissed state when replacing same segment type (e.g. API recap -> chapter recap)
-                val keepDismissed = activeSkipInterval != null &&
+                val keepDismissed = activeSkipInterval != null && !AdultScenes.isOne(current) &&
                     segmentCategory(activeSkipInterval?.type ?: "") == segmentCategory(current.type)
                 activeSkipInterval = current
                 if (!keepDismissed) skipIntervalDismissed = false
@@ -835,6 +841,8 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
                 }
             }
         }
+        // Going back to a scene hides it again, unless the jump over it has only just landed inside.
+        autoSkippedIntervals.removeAll { AdultScenes.isOne(it) && it != current }
         if (current != null) {
             val segmentType = AutoSkipSegmentType.fromSkipIntervalType(current.type)
             val intervalKey = current.autoSkipKey()
@@ -851,7 +859,7 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
                 controller != null &&
                 segmentType != null &&
                 segmentType in playerSettingsUiState.autoSkipSegmentTypes &&
-                intervalKey !in autoSkippedIntervalKeys
+                (if (AdultScenes.isOne(current)) AdultScenes.isAbout(current, positionSec) else intervalKey !in autoSkippedIntervalKeys)
             ) {
                 val durationMs = playbackSnapshot.durationMs
                 val rawMs = current.internalSkipAction(skipIntervals, durationMs)?.targetMs ?: return@LaunchedEffect

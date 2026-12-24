@@ -115,7 +115,7 @@ private fun AddonsPageHeader(
     val enterAddonUrlMessage = stringResource(Res.string.addons_error_enter_url)
     val usePersonalMediaCopy = AppFeaturePolicy.personalMediaAddonCopyEnabled
 
-    val overview = remember(uiState.addons) { uiState.addons.toOverview() }
+    val overview = remember(uiState.addons) { uiState.addons.shown().toOverview() }
 
     Column(
         modifier = modifier,
@@ -164,7 +164,7 @@ private fun AddonsPageHeader(
         )
 
         SectionHeader(stringResource(Res.string.addons_section_installed))
-        if (uiState.addons.isEmpty()) {
+        if (uiState.addons.shown().isEmpty()) {
             EmptyStateCard(usePersonalMediaCopy = usePersonalMediaCopy)
         }
     }
