@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Plays a test clip as a film whose first scene is early, and presses the skip button when it comes.
+# KIND is tv (the remote alone) or phone (a finger).
+set -u
+words() { timeout 15 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -oE '(text|content-desc)="[^"]+"' | head -40 | tr '\n' ' '; echo; }
+pic() { adb exec-out screencap -p > s.png; convert s.png -resize 640x -quality 60 s.jpg; echo "PIC $1 $(base64 -w0 s.jpg)"; }
+shot() { pic "$1"; echo "WORDS $1 $(words)"; }
+key() { for k in "$@"; do adb shell input keyevent "$k"; sleep 0.8; done; }
+tap() { local b; for i in 1 2 3; do timeout 15 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; b=$(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep -E "(text|content-desc)=\"$1" | tail -1 | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr -c '0-9\n' ' '); set -- "$1" $b; [ $# -ge 5 ] && { adb shell input tap $((($2+$4)/2)) $((($3+$5)/2)); return 0; }; sleep 1; done; echo "NOTAP $1"; return 1; }
+D=20 OK=23
+node win/.github/player-addon.js > addon.txt 2>&1 &
+adb install -r apk/*.apk
+pkg="$(adb shell pm list packages | tr -d '\r' | sed 's/package://' | grep -m1 -E "$APP")"; echo "APP $pkg $KIND"
+echo "ROOT $(adb root 2>&1)"; sleep 4; adb wait-for-device; adb reverse tcp:7011 tcp:7011
+adb logcat -c; (adb logcat -v time > log.txt 2>&1 &)
+if [ "$KIND" = tv ]; then home=LEANBACK_LAUNCHER; else home=LAUNCHER; fi
+open_app() { adb shell monkey -p "$pkg" -c android.intent.category.$home 1 >/dev/null; }
+open_app; sleep 18
+if [ "$KIND" = tv ]; then
+  key $D $D $D $OK; sleep 14; key $OK; sleep 5; key $D $OK; sleep 2; adb shell input text Me; sleep 1; key 66; sleep 2; key $D $D $D $D $OK; sleep 8; key $OK; sleep 14
+else
+  tap "Without an account"; sleep 12; tap "Add Profile"; sleep 4; tap "Profile name"; sleep 2; adb shell input text Me; sleep 1; key 111; sleep 2; tap "Create Profile"; sleep 36
+fi
+shot entered
+# The clip's addon, put in as if it had been added by hand.
+adb shell am force-stop "$pkg"
+f="/data/data/$pkg/shared_prefs/nuvio_addons.xml"; o=$(adb shell stat -c %u:%g "$f" | tr -d '\r')
+adb shell cat "$f" > a.xml; grep -c installed_manifest_urls_1 a.xml
+python3 - <<'P'
+import re
+t=open('a.xml').read(); u='http://127.0.0.1:7011/manifest.json'
+n=re.sub(r'(<string name="installed_manifest_urls_1">)', lambda m: m[1]+u+'&#10;', t)
+if n==t: n=t.replace('</map>','<string name="installed_manifest_urls_1">'+u+'</string></map>') if '</map>' in t else '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="installed_manifest_urls_1">'+u+'</string></map>'
+open('a.xml','w').write(n)
+P
+adb push a.xml /data/local/tmp/a.xml >/dev/null; adb shell "cat /data/local/tmp/a.xml > $f"; [ -n "$o" ] && adb shell chown "$o" "$f"
+open_app; sleep 18; if [ "$KIND" = tv ]; then key $OK; else tap "Me"; fi; sleep 14; shot home
+adb shell am start -a android.intent.action.VIEW -d "nuvio://movie/tt0458352" "$pkg" >/dev/null; sleep 14; shot film
+if [ "$KIND" = tv ]; then key $OK; else tap "Play"; fi; sleep 9; shot sources
+if ! grep -q 'GET /clip' addon.txt; then if [ "$KIND" = tv ]; then key $OK; else tap "Test 720p"; fi; fi
+for i in $(seq 60); do grep -q 'GET /clip' addon.txt && break; sleep 0.5; done
+t0=$(date +%s); at() { local w=$(($t0+$1-$(date +%s))); [ $w -gt 0 ] && sleep $w; }
+at 10; pic play-10; at 28; pic play-28; at 34; pic play-34; at 37; pic play-37; at 40; pic play-40
+if [ "$KIND" = tv ]; then adb shell input keyevent $OK; else tap "Skip" || adb shell input tap 260 960; fi
+sleep 1; pic pressed-1; sleep 3; pic pressed-2; sleep 5; pic pressed-3; shot end
+cat addon.txt | tail -12
+grep -E "FATAL|AndroidRuntime|ANR in|AdultScenes" log.txt | head -30
+pkill -f "adb logcat" || true; pkill -f player-addon || true
