@@ -46,6 +46,21 @@ class AndroidDownloadTransferTest {
     }
 
     @Test
+    fun goesOnByItselfWhileEachTryBringsSomething(): Unit = runBlocking {
+        val partial = temporary.newFile()
+        var tries = 0
+        val length = keepGoing(partial, waitMs = 1L) {
+            tries += 1
+            partial.appendText("more")
+            if (tries < 9) throw IOException("dropped")
+            partial.length()
+        }
+        assertEquals(36L, length)
+        assertFailsWith<IOException> { keepGoing(partial, waitMs = 1L) { throw IOException("nothing came") } }
+        assertFailsWith<DownloadHttpException> { keepGoing(partial, waitMs = 1L) { partial.appendText("x"); throw DownloadHttpException(403) } }
+    }
+
+    @Test
     fun ignoredRangeRestartsInsteadOfAppending(): Unit = runBlocking {
         MockWebServer().use { server ->
             server.enqueue(MockResponse().setBody("new file"))

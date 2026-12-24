@@ -27,6 +27,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -179,14 +180,16 @@ internal class AndroidDownloadScheduler(val context: Context) {
                     onHeaders = onHeaders,
                     onProgress = onTransferProgress,
                 )
-                else -> transferAndroidDownload(
-                    item = transfer.item,
-                    directory = directory,
-                    validator = transfer.validator,
-                    client = client,
-                    onHeaders = onHeaders,
-                    onProgress = onTransferProgress,
-                )
+                else -> keepGoing(File(directory, "$fileName.part")) {
+                    transferAndroidDownload(
+                        item = transfer.item,
+                        directory = directory,
+                        validator = store.get(fileName)?.validator ?: transfer.validator,
+                        client = client,
+                        onHeaders = onHeaders,
+                        onProgress = onTransferProgress,
+                    )
+                }
             }
             currentCoroutineContext().ensureActive()
             updateActive(transfer) { current ->
@@ -247,6 +250,19 @@ internal class AndroidDownloadScheduler(val context: Context) {
         const val FILE_NAME = "download_file_name"
         const val GENERATION = "download_generation"
         const val JOB_NAMESPACE = "nuvio-downloads"
+    }
+}
+
+/** A big film drops its connection many times; as long as each go brings something, it goes on from there at once. */
+internal suspend fun <T> keepGoing(partial: File, waitMs: Long = 2_000L, transfer: suspend () -> T): T {
+    while (true) {
+        val before = partial.length()
+        try {
+            return transfer()
+        } catch (error: IOException) {
+            if (error is DownloadHttpException || partial.length() <= before) throw error
+        }
+        delay(waitMs)
     }
 }
 

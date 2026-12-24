@@ -61,6 +61,10 @@ fun handleDownloadsBackgroundEvents(
     identifier: String,
     completionHandler: () -> Unit,
 ) {
+    if (identifier == IosBackgroundDownloads.SESSION) {
+        IosBackgroundDownloads.woken(completionHandler)
+        return
+    }
     backgroundSessionCompletionHandlers[identifier] = completionHandler
 }
 
@@ -69,8 +73,8 @@ private val backgroundPausedTorrentIds = mutableSetOf<String>()
 
 fun pauseDownloadsForAppBackground() {
     val active = DownloadsRepository.uiState.value.items.filter { it.status == DownloadStatus.Downloading }
-    active.filter { it.torrentSource == null }.forEach { DownloadsRepository.pauseDownload(it.id) }
-    if (active.none { it.torrentSource != null } || torrentBackgroundTask != UIBackgroundTaskInvalid) return
+    // iOS carries on with files from a server; a torrent, and subtitles still being fetched, get the moment it gives.
+    if (active.isEmpty() || torrentBackgroundTask != UIBackgroundTaskInvalid) return
     torrentBackgroundTask = UIApplication.sharedApplication.beginBackgroundTaskWithName(
         taskName = "nuvio-torrent-downloads",
         expirationHandler = ::pauseTorrentDownloadsForBackground,
@@ -122,7 +126,12 @@ internal actual object DownloadsPlatformDownloader {
             try {
                 DownloadSubtitles.prepare(request.item, NSURL.fileURLWithPath(destinationPath).absoluteString!!)
                 val torrentSource = request.item.torrentSource
-                val totalBytes = if (torrentSource == null) {
+                val totalBytes = if (torrentSource == null && !request.sourceUrl.isOnThisPhone()) {
+                    // What an older version of the app had begun cannot be handed over to iOS.
+                    removePathIfExists(tempPath)
+                    IosBackgroundDownloads.transfer(request.sourceUrl, request.sourceHeaders, request.destinationFileName, onProgress)
+                    null
+                } else if (torrentSource == null) {
                     downloadToDestination(request, tempPath, destinationPath, handle, onProgress)
                 } else {
                     transferFromTorrentStream(
@@ -156,7 +165,7 @@ internal actual object DownloadsPlatformDownloader {
     }
 
     actual fun restoreItem(item: DownloadItem): DownloadItem =
-        if (item.status == DownloadStatus.Downloading) {
+        if (item.status == DownloadStatus.Downloading && (item.torrentSource != null || item.sourceUrl.isOnThisPhone())) {
             item.copy(status = DownloadStatus.Paused, errorMessage = null)
         } else {
             item
@@ -175,6 +184,7 @@ internal actual object DownloadsPlatformDownloader {
 
     actual fun removePartialFile(destinationFileName: String): Boolean {
         val destinationPath = "${downloadsDirectoryPath()}/$destinationFileName"
+        IosBackgroundDownloads.discard(destinationFileName)
         DownloadSubtitleStorage(NSURL.fileURLWithPath(destinationPath).absoluteString!!).remove()
         return removePathIfExists("$destinationPath.part")
     }
@@ -415,7 +425,7 @@ private fun NSURLResponse?.toDownloadResult(): IosDownloadResult {
 }
 
 @OptIn(ExperimentalForeignApi::class)
-private fun downloadsDirectoryPath(): String {
+internal fun downloadsDirectoryPath(): String {
     val root = NSHomeDirectory().trimEnd('/')
     val path = "$root/Documents/nuvio_downloads"
     NSFileManager.defaultManager.createDirectoryAtPath(
@@ -583,6 +593,10 @@ private fun fileSizeOrNull(path: String): Long? {
         else -> null
     }
 }
+
+/** Served by the app itself, which iOS cannot ask while the app sleeps. */
+internal fun String.isOnThisPhone(): Boolean =
+    NSURL.URLWithString(this)?.host?.lowercase() in setOf("127.0.0.1", "localhost", "::1")
 
 private fun String.toLocalPath(): String? {
     val value = trim()
