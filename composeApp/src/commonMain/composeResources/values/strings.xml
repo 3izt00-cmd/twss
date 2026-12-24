@@ -1861,6 +1861,7 @@
     <string name="updates_title_status">Update status</string>
     <string name="addon_already_installed">That addon is already installed.</string>
     <string name="addon_invalid_url">Enter a valid addon URL</string>
+    <string name="addon_not_answering">The addon is not answering. We’ll keep trying.</string>
     <string name="addon_load_manifest_failed">Unable to load manifest</string>
     <string name="app_brand_name">That’s What She Said</string>
     <string name="auth_account_deletion_failed">Account deletion failed</string>

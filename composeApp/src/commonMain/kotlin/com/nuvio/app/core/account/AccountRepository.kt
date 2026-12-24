@@ -47,6 +47,8 @@ private data class AccountRecord(
     val saved: Map<String, String> = emptyMap(),
     /** Entries a newer version of the app put there: kept and sent back, never dropped. */
     val others: Map<String, String> = emptyMap(),
+    /** What the server counts this device by; an account is open on six at most. */
+    val device: String = "",
 )
 
 /** What the server keeps, locked. [user] ties the profiles to the account on every device. */
@@ -54,7 +56,7 @@ private data class AccountRecord(
 private data class AccountParcel(val name: String, val user: String, val entries: Map<String, String> = emptyMap())
 
 @Serializable
-private data class VersionAnswer(val version: Int = 0, val savedAt: Long = 0L)
+private data class VersionAnswer(val version: Int = 0, val savedAt: Long = 0L, val devices: Int = 0)
 
 @Serializable
 private data class OpenAnswer(val version: Int, val savedAt: Long, val parcel: String)
@@ -62,13 +64,15 @@ private data class OpenAnswer(val version: Int, val savedAt: Long, val parcel: S
 @Serializable
 private data class TakenAnswer(val taken: Boolean)
 
-internal enum class AccountProblem { NameTaken, WrongPassword, TooManyTries, Full, NoConnection, NotSaved, Gone }
+internal enum class AccountProblem { NameTaken, WrongPassword, TooManyTries, Full, NoConnection, NotSaved, Gone, TooManyDevices, SentAway }
 
 internal enum class NameCheck { Unknown, Checking, Free, Taken }
 
 internal data class AccountState(
     val name: String? = null,
     val savedAtEpochMs: Long = 0L,
+    /** How many devices the account is open on; 0 until the server said. */
+    val devices: Int = 0,
     val isBusy: Boolean = false,
     val problem: AccountProblem? = null,
     val nameCheck: NameCheck = NameCheck.Unknown,
@@ -112,6 +116,7 @@ internal object AccountRepository {
         if (hasLoaded) return
         hasLoaded = true
         record = AccountStorage.load()?.let { payload -> runCatching { json.decodeFromString<AccountRecord>(payload) }.getOrNull() }
+        record?.takeIf { it.device.isEmpty() }?.let { store(it.copy(device = newDevice())) }
         show()
     }
 
@@ -157,10 +162,11 @@ internal object AccountRepository {
         val (key, seal) = keysOf(folded, typedPassword)
         val name = typedName.trim()
         val entries = AccountEntries.read()
-        val answer = ask("POST", "/vault", folded, key, lock(seal, AccountParcel(name, user, entries)))
+        val device = newDevice()
+        val answer = ask("POST", "/vault", folded, key, lock(seal, AccountParcel(name, user, entries)), device = device)
         if (answer.status != 200) return@run problemOf(answer.status)
         val made = json.decodeFromString<VersionAnswer>(answer.body)
-        store(AccountRecord(name, folded, key, seal, made.version, made.savedAt, entries.digests()))
+        store(AccountRecord(name, folded, key, seal, made.version, made.savedAt, entries.digests(), device = device))
         if (here == null) AuthRepository.signInWithLocalId(user)
         keepSaved()
         null
@@ -169,12 +175,13 @@ internal object AccountRepository {
     fun enter(typedName: String, typedPassword: String) = run {
         val folded = foldAccountName(typedName) ?: return@run AccountProblem.WrongPassword
         val (key, seal) = keysOf(folded, typedPassword)
-        val (version, parcel) = when (val opened = open(folded, key, seal)) {
+        val device = newDevice()
+        val (version, parcel) = when (val opened = open(folded, key, seal, enteringDevice = device)) {
             is Opened.Here -> opened.version to opened.parcel
             is Opened.Not -> return@run opened.problem
         }
         LocalAccountDataCleaner.replaceWith(parcel.entries)
-        store(recordOf(parcel.name, folded, key, seal, version, parcel.entries))
+        store(recordOf(parcel.name, folded, key, seal, version, parcel.entries, device))
         checkedAt = WatchedClock.nowEpochMs()
         AuthRepository.signInWithLocalId(parcel.user)
         keepSaved()
@@ -241,13 +248,15 @@ internal object AccountRepository {
             val outcome = save()
             when (outcome) {
                 null -> {
+                    // Gives its place to another device; the server takes it back by itself if this fails.
+                    record?.let { me -> attempt { ask("DELETE", "/vault/device", me.folded, me.key) } }
                     keeping?.cancel()
                     keeping = null
                     AuthRepository.signOut()
                     null
                 }
                 // Removed from another device: nothing was saved, so nothing here is erased either.
-                AccountProblem.Gone -> AccountProblem.Gone
+                AccountProblem.Gone, AccountProblem.SentAway -> outcome
                 else -> AccountProblem.NotSaved
             }
         }
@@ -264,6 +273,15 @@ internal object AccountRepository {
             store(null)
             null
         }
+    }
+
+    /** Signs every other device out; what is on them stays there. */
+    fun leaveOthers() = run {
+        val me = record ?: return@run null
+        val answer = ask("DELETE", "/vault/others", me.folded, me.key)
+        if (answer.status != 200) return@run problemOf(answer.status)
+        _state.update { it.copy(devices = json.decodeFromString<VersionAnswer>(answer.body).devices) }
+        null
     }
 
     /** Null when everything here is on the server. */
@@ -304,6 +322,10 @@ internal object AccountRepository {
                     store(null)
                     return AccountProblem.Gone
                 }
+                423 -> {
+                    store(null)
+                    return AccountProblem.SentAway
+                }
                 else -> return problemOf(answer.status)
             }
         }
@@ -315,15 +337,17 @@ internal object AccountRepository {
         val look: suspend () -> Opened.Here? = {
             val answer = ask("GET", "/vault/version", me.folded, me.key)
             when {
-                answer.status == 403 -> {
+                answer.status == 403 || answer.status == 423 -> {
                     store(null)
-                    _state.update { it.copy(problem = AccountProblem.Gone) }
+                    _state.update { it.copy(problem = if (answer.status == 423) AccountProblem.SentAway else AccountProblem.Gone) }
                     null
                 }
                 answer.status != 200 -> null
                 else -> {
                     checkedAt = WatchedClock.nowEpochMs()
-                    if (json.decodeFromString<VersionAnswer>(answer.body).version == me.version) null else open(me.folded, me.key, me.seal) as? Opened.Here
+                    val there = json.decodeFromString<VersionAnswer>(answer.body)
+                    _state.update { it.copy(devices = there.devices) }
+                    if (there.version == me.version) null else open(me.folded, me.key, me.seal) as? Opened.Here
                 }
             }
         }
@@ -339,7 +363,7 @@ internal object AccountRepository {
         val isDifferent = both != here
         if (isDifferent) LocalAccountDataCleaner.replaceWith(both)
         sentBeside = null
-        store(recordOf(newer.parcel.name, me.folded, me.key, me.seal, newer.version, newer.parcel.entries, newer.savedAt))
+        store(recordOf(newer.parcel.name, me.folded, me.key, me.seal, newer.version, newer.parcel.entries, me.device, newer.savedAt))
         return isDifferent
     }
 
@@ -350,8 +374,9 @@ internal object AccountRepository {
         seal: String,
         version: Int,
         entries: Map<String, String>,
+        device: String,
         savedAt: Long = WatchedClock.nowEpochMs(),
-    ) = AccountRecord(name, folded, key, seal, version, savedAt, entries.known().digests(), entries.unknown())
+    ) = AccountRecord(name, folded, key, seal, version, savedAt, entries.known().digests(), entries.unknown(), device)
 
     private fun Map<String, String>.known() = filterKeys { accountEntryOf(it) != null }
 
@@ -365,8 +390,8 @@ internal object AccountRepository {
     }
 
     @OptIn(ExperimentalEncodingApi::class, ExperimentalStdlibApi::class)
-    private suspend fun open(folded: String, key: String, seal: String): Opened {
-        val answer = ask("GET", "/vault", folded, key)
+    private suspend fun open(folded: String, key: String, seal: String, enteringDevice: String? = null): Opened {
+        val answer = ask("GET", "/vault", folded, key, device = enteringDevice ?: record?.device, isEntering = enteringDevice != null)
         if (answer.status != 200) return Opened.Not(problemOf(answer.status))
         val found = json.decodeFromString<OpenAnswer>(answer.body)
         val plain = AccountCipher.open(seal.hexToByteArray(), Base64.decode(found.parcel)) ?: return Opened.Not(AccountProblem.WrongPassword)
@@ -404,9 +429,13 @@ internal object AccountRepository {
         _state.update { AccountState(isBusy = it.isBusy) }
     }
 
+    @OptIn(ExperimentalUuidApi::class)
+    private fun newDevice(): String = Uuid.random().toString()
+
     private fun problemOf(status: Int) = when (status) {
         403 -> AccountProblem.WrongPassword
         409 -> AccountProblem.NameTaken
+        423 -> AccountProblem.TooManyDevices
         429 -> AccountProblem.TooManyTries
         507 -> AccountProblem.Full
         else -> AccountProblem.NoConnection
@@ -434,6 +463,8 @@ internal object AccountRepository {
         key: String? = null,
         body: String = "",
         version: Int? = null,
+        device: String? = record?.device,
+        isEntering: Boolean = false,
     ) = httpRequestRaw(
         method = method,
         url = ShareConfig.SERVER_URL.trimEnd('/') + path,
@@ -443,6 +474,8 @@ internal object AccountRepository {
             folded?.let { put("X-Name", it.percentEncoded()) }
             key?.let { put("X-Key", it) }
             version?.let { put("X-Version", it.toString()) }
+            if (key != null && !device.isNullOrEmpty()) put("X-Device", device)
+            if (isEntering) put("X-Enter", "1")
         },
         body = body,
         maxResponseBodyBytes = MAX_ANSWER_BYTES,

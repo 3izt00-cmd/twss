@@ -62,6 +62,18 @@ actual object AddonStorage {
             forKey = "${addonEnabledStatesKey}_$profileId",
         )
     }
+
+    actual fun loadManifestCopy(manifestUrl: String): String? =
+        NSUserDefaults.standardUserDefaults.stringForKey("$MANIFEST_COPY_PREFIX$manifestUrl")
+
+    actual fun saveManifestCopy(manifestUrl: String, payload: String?) {
+        val key = "$MANIFEST_COPY_PREFIX$manifestUrl"
+        if (payload == null) {
+            NSUserDefaults.standardUserDefaults.removeObjectForKey(key)
+        } else {
+            NSUserDefaults.standardUserDefaults.setObject(payload, forKey = key)
+        }
+    }
 }
 
 private fun parseEnabledStateLine(line: String): Pair<String, Boolean>? {

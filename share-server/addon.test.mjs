@@ -14,6 +14,7 @@ const answers = (url) => {
     return { results: { bindings: [one("Q3", "Some Honour", "Q3"), one("Q1", "BAFTA Award for Best Film", "بافتا أفضل فيلم", "2011", "بداية"), one("Q2", "Academy Award for Best Director", "أوسكار أفضل مخرج", "2024", "أوبنهايمر"), one("Q2", "Academy Award for Best Director", "أوسكار أفضل مخرج", "2024", "أوبنهايمر")] } };
   }
   if (url.host === "api.mdblist.com") return { movies: Array.from({ length: 30 }, (_, i) => ({ rank: 30 - i, imdb_id: "tt00001" + String(30 - i).padStart(2, "0") })), shows: [] };
+  if (url.host === "www.omdbapi.com") return url.searchParams.get("Season") === "1" ? { Episodes: [{ Episode: "1", imdbRating: "9.1" }, { Episode: "2", imdbRating: "N/A" }, { Episode: "3", imdbRating: "7" }] } : { Response: "False" };
   if (path.endsWith("/external_ids")) return { imdb_id: path.includes("/3/") ? null : "tt00000" + path.split("/")[2] };
   if (path === "/find/tt0000099") return { tv_results: [{ id: 99 }], movie_results: [] };
   if (path === "/find/tt0000001") return { movie_results: [{ id: 1 }] };
@@ -25,14 +26,14 @@ const answers = (url) => {
   if (path === "/person/8/movie_credits") return { crew: [{ ...film(5), job: "Director" }, { ...film(6), job: "Director" }, { ...film(9), job: "Producer" }, { ...film(5), job: "Director" }], cast: [] };
   if (path.startsWith("/watch/providers/")) return { results: [{ provider_id: 8, provider_name: "Netflix", logo_path: "/netflix.jpg" }, { provider_id: 1796, provider_name: "Netflix basic with Ads" }, { provider_id: 337, provider_name: "Disney Plus" }] };
   if (path === "/tv/99") {
-    const season = { episodes: [{ season_number: 1, episode_number: 1, name: ar ? "الحلقة 1" : "Pilot", air_date: "2020-01-01" }, { season_number: 1, episode_number: 2, name: ar ? "الوداع" : "Bye" }] };
+    const season = { episodes: [{ season_number: 1, episode_number: 1, name: ar ? "الحلقة 1" : "Pilot", air_date: "2020-01-01", vote_average: 8.456, vote_count: 12 }, { season_number: 1, episode_number: 2, name: ar ? "الوداع" : "Bye" }] };
     return { id: 99, name: "مسلسل", original_name: "Show", original_language: "en", first_air_date: "2020-01-01", last_air_date: "2021-01-01", status: "Ended", seasons: [{ season_number: 1 }], ...(url.searchParams.get("append_to_response").includes("season/1") ? { "season/1": season } : {}) };
   }
   return { results: [film(1), film(2, korean(ar)), film(3), film(4, { poster_path: null })] };
 };
 const mf = new Miniflare({
   modules: true, scriptPath: fileURLToPath(new URL("./worker.js", import.meta.url)), modulesRules: [{ type: "ESModule", include: ["**/*.js"] }],
-  compatibilityDate: "2025-09-01", kvNamespaces: ["SHARES"], bindings: { TMDB_KEY: "0123456789abcdef", MDBLIST_KEY: "mdb-secret-key" },
+  compatibilityDate: "2025-09-01", kvNamespaces: ["SHARES"], bindings: { TMDB_KEY: "0123456789abcdef", MDBLIST_KEY: "mdb-secret-key", OMDB_KEY: "omdb-secret-key" },
   durableObjects: { VAULT: { className: "Vault", useSQLite: true }, SHELF: { className: "Shelf", useSQLite: true } },
   outboundService: (request) => {
     const url = new URL(request.url);
@@ -55,6 +56,14 @@ try {
   const home = manifest.catalogs.filter((it) => it.showInHome !== false && !it.extra.some((one) => one.isRequired)).map((it) => it.type + ":" + it.id);
   assert.deepEqual(home, ["movie:imdb", "movie:letterboxd", "movie:trending", "series:imdb", "series:trending"]);
   assert.ok(!manifest.resources.includes("stream"));
+
+  assert.equal((await get("/addon/ar/manifest.json")).headers.get("Access-Control-Allow-Origin"), "*");
+  assert.equal((await mf.dispatchFetch("https://s.example/addon/ar/manifest.json", { method: "OPTIONS" })).headers.get("Access-Control-Allow-Origin"), "*");
+  const marks = await read("/addon/en/ratings/tt0000099.json");
+  seen.push(marks);
+  assert.deepEqual(marks.episodes, [[1, 1, "2020-01-01", 9.1, 8.5], [1, 2, null, null, null], [1, 3, null, 7, null]]);
+  assert.equal((await get("/addon/en/ratings/nope.json")).status, 404);
+  assert.equal((await get("/addon/en/ratings/tt0000098.json")).status, 404);
 
   const top = (await read("/addon/ar/catalog/movie/imdb.json")).metas;
   assert.equal(top.length, 20);

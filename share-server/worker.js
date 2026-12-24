@@ -12,17 +12,43 @@ const MAX_SHARES = 200;
 const MAX_PEOPLE = 300;
 const MAX_FRIENDS = 50;
 const MAX_REVIEWS = 300;
+const MAX_WATCHED = 12;
+const MAX_NOTES = 300; // from one person
+const MAX_TALK = 400; // sent at once
 const MAX_SCENES = 60;
 const MAX_MARKED = 1000;
 
+/**
+ * The oldest versions this server still answers; 0 answers all. Raise these only once the people who
+ * should keep the app have the newer one. The TVs that run web pages have no old version.
+ */
+const OLDEST = { beta: 0, pc: 0 };
+
+/** Phones and Android TVs say "Nuvio/1.1.0-beta.44"; the PC says X-App, and said nothing before 199. */
+export function isTooOld(request, oldest = OLDEST) {
+  const agent = request.headers.get("User-Agent") || "";
+  const beta = /^Nuvio\/1\.1\.0-beta\.(\d+)$/.exec(agent);
+  if (beta) return Number(beta[1]) < oldest.beta;
+  if (!oldest.pc) return false;
+  const pc = /^pc-(\d+)$/.exec(request.headers.get("X-App") || "");
+  if (pc) return Number(pc[1]) < oldest.pc;
+  // Pictures and films are fetched by other parts of every app, which say no version either.
+  const { pathname } = new URL(request.url);
+  return /^okhttp\//.test(agent) && (/^\/(vault|social|shares|g)(\/|$)/.test(pathname) || pathname.endsWith(".json"));
+}
+
 export default {
   async fetch(request, env) {
+    const isOpen = OPEN_TO_PAGES.has(new URL(request.url).pathname.split("/").filter(Boolean)[0]);
+    if (isOpen && request.method === "OPTIONS") return new Response(null, { status: 204, headers: OPEN });
+    let answer;
     try {
-      return await route(request, env);
+      answer = await route(request, env);
     } catch (error) {
       // Never echo the cause: it can hold an addon's address.
-      return json({ error: "failed" }, error instanceof Refusal ? error.status : 502);
+      answer = json({ error: "failed" }, error instanceof Refusal ? error.status : 502);
     }
+    return isOpen ? opened(answer) : answer;
   },
 };
 
@@ -33,7 +59,26 @@ class Refusal extends Error {
   }
 }
 
+// The TVs' apps are web pages, which may only read what says that anyone may. Nothing here goes by
+// cookies: a page can do no more than whoever knows the code or the password. Old TVs do not take "*"
+// for the headers, so each one is named.
+const OPEN = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, HEAD, POST, PUT, DELETE, OPTIONS",
+  "Access-Control-Allow-Headers": "Accept, Content-Type, Range, X-Device, X-Enter, X-Key, X-Name, X-Version",
+  "Access-Control-Expose-Headers": "Accept-Ranges, Content-Length, Content-Range",
+  "Access-Control-Max-Age": "86400",
+};
+const OPEN_TO_PAGES = new Set(["addon", "vault", "g", "a", "p"]);
+
+function opened(answer) {
+  const open = new Response(answer.body, answer);
+  for (const [name, value] of Object.entries(OPEN)) open.headers.set(name, value);
+  return open;
+}
+
 async function route(request, env) {
+  if (isTooOld(request)) throw new Refusal(426);
   const url = new URL(request.url);
   const parts = url.pathname.split("/").filter(Boolean);
   const [head, code, addonId, ...rest] = parts;
@@ -143,6 +188,36 @@ function joinScenes(times) {
   return joined.flat();
 }
 
+// What friends say to each other about a title. "talk:NAME" holds only what that person wrote, so two
+// people writing at once never overwrite each other; whoever reads gets their own and their friends'.
+async function notesOf(env, who) {
+  return ((await env.SHARES.get("talk:" + who, "json")) || []).map((it) => ({ ...it, by: who }));
+}
+
+async function talk(request, env, name, me, target) {
+  const mine = (await env.SHARES.get("talk:" + name, "json")) || [];
+  if (request.method === "DELETE" && target) {
+    const left = mine.filter((it) => it.id !== target);
+    if (left.length !== mine.length) await env.SHARES.put("talk:" + name, JSON.stringify(left));
+    return json({ ok: true });
+  }
+  if (request.method !== "POST" || target) throw new Refusal(405);
+  const input = await request.json().catch(() => null);
+  const about = cleanTitle(input?.about);
+  const text = cut(input?.text, 1000).trim();
+  if (!about.id || !about.name || !text) throw new Refusal(400);
+  const note = { id: randomText(12), about, text, at: Date.now(), to: null };
+  if (input.to) {
+    const seen = (await Promise.all([name, ...me.friends].map((who) => notesOf(env, who)))).flat();
+    const answered = seen.find((it) => it.id === input.to);
+    if (!answered) throw new Refusal(404);
+    note.to = answered.id;
+    note.about = answered.about;
+  }
+  await env.SHARES.put("talk:" + name, JSON.stringify([...mine, note].slice(-MAX_NOTES)));
+  return json({ ...note, by: name });
+}
+
 async function social(request, env, [action, target]) {
   const name = cleanName(decodeURIComponent(request.headers.get("X-Name") || ""));
   const key = request.headers.get("X-Key") || "";
@@ -166,13 +241,15 @@ async function social(request, env, [action, target]) {
 
   if (request.method === "GET" && !action) {
     const friends = await Promise.all(me.friends.map(async (it) => ({ name: it, page: await env.SHARES.get("page:" + it, "json") })));
-    return json({ friends, asked: me.asked });
+    const notes = (await Promise.all([name, ...me.friends].map((who) => notesOf(env, who)))).flat();
+    return json({ friends, asked: me.asked, talk: notes.sort((a, b) => a.at - b.at).slice(-MAX_TALK) });
   }
   if (request.method === "PUT" && action === "page") {
     await env.SHARES.put("page:" + name, JSON.stringify(cleanPage(await request.json().catch(() => null))));
     return json({ ok: true });
   }
 
+  if (action === "talk") return talk(request, env, name, me, target);
   if (action === "scenes") return markedScenes(request, env, name, me, decodeURIComponent(target || ""));
 
   const other = cleanName(decodeURIComponent(target || ""));
@@ -216,6 +293,8 @@ function cleanTitle(it) {
   return { id: cut(it?.id, 120), type: cut(it?.type, 20), name: cut(it?.name, 200), poster: poster.startsWith("https://") ? poster : null, releaseInfo: cut(it?.releaseInfo, 20) || null };
 }
 
+const count = (value) => (Number.isInteger(value) && value >= 0 && value < 100_000 ? value : null);
+
 function cleanPage(input) {
   if (!input || !Array.isArray(input.top) || !Array.isArray(input.reviews)) throw new Refusal(400);
   const named = (it) => it && it.id && it.name;
@@ -226,6 +305,13 @@ function cleanPage(input) {
       rating: Math.min(10, Math.max(0, Math.trunc(Number(it.rating)) || 0)),
       liked: it.liked === true,
       text: cut(it.text, 2000),
+      date: cut(it.date, 10),
+    })),
+    // Absent until that person says friends may see it.
+    watched: (Array.isArray(input.watched) ? input.watched : []).filter(named).slice(0, MAX_WATCHED).map((it) => ({
+      ...cleanTitle(it),
+      season: count(it.season),
+      episode: count(it.episode),
       date: cut(it.date, 10),
     })),
   };
@@ -243,6 +329,9 @@ const MAX_NEW_A_DAY = 10; // from one address
 const MAX_WRONG = 10; // from one address, for one name
 const MAX_WRONG_ALL = 300;
 const HOUR = 3600e3;
+const MAX_DEVICES = 6; // signed in to one account at once
+const DEVICE_IDLE = 14 * 24 * HOUR; // after this, one that never came back gives its place up
+const MAX_SENT_AWAY = 60;
 
 async function vault(request, env, [action, target]) {
   if (!env.VAULT) throw new Refusal(503);
@@ -259,11 +348,15 @@ async function vault(request, env, [action, target]) {
   const name = accountName(request.headers.get("X-Name"));
   const key = request.headers.get("X-Key") || "";
   if (!name || !/^[a-f0-9]{64}$/.test(key)) throw new Refusal(401);
-  const values = { "X-Digest": await sha256("vault:" + key), "X-Version": request.headers.get("X-Version") || "" };
+  const values = { "X-Digest": await sha256("vault:" + key), "X-Version": request.headers.get("X-Version") || "",
+    "X-Device": /^[A-Za-z0-9-]{8,64}$/.test(request.headers.get("X-Device") || "") ? request.headers.get("X-Device") : "",
+    "X-Enter": request.headers.get("X-Enter") === "1" ? "1" : "" };
   const mine = "name:" + name;
 
   if (request.method === "GET" && !action) return ask(mine, "open", values);
   if (request.method === "GET" && action === "version") return ask(mine, "version", values);
+  if (request.method === "DELETE" && action === "device") return ask(mine, "depart", values);
+  if (request.method === "DELETE" && action === "others") return ask(mine, "alone", values);
   if (request.method === "DELETE" && !action) {
     const answer = await ask(mine, "remove", values);
     if (answer.ok) await ask("all", "leave");
@@ -313,6 +406,7 @@ export class Vault {
     if (what === "make") {
       const parcel = await request.text();
       if (await this.store.get("head")) return json({ error: "taken" }, 409);
+      if (request.headers.get("X-Device")) await this.store.put("devices", { in: { [request.headers.get("X-Device")]: Date.now() }, out: [] });
       return this.write({ digest, version: 0 }, parcel);
     }
 
@@ -327,7 +421,20 @@ export class Vault {
       return json({ error: "wrong" }, 403);
     }
 
-    if (what === "version") return json({ version: head.version, savedAt: head.savedAt });
+    const device = request.headers.get("X-Device");
+    if (what === "depart" || what === "alone") {
+      const devices = await this.store.get("devices") || { in: {}, out: [] };
+      const isStaying = (id) => (what === "alone") === (id === device);
+      const gone = Object.keys(devices.in).filter((id) => !isStaying(id));
+      const left = Object.fromEntries(Object.entries(devices.in).filter(([id]) => isStaying(id)));
+      await this.store.put("devices", { in: left, out: [...devices.out, ...(what === "alone" ? gone : [])].slice(-MAX_SENT_AWAY) });
+      return json({ ok: true, devices: Object.keys(left).length });
+    }
+    // An app from before there was a limit says nothing of itself, and is let through.
+    const count = device && what !== "remove" ? await this.seat(device, request.headers.get("X-Enter") === "1") : null;
+    if (count === 0) return json({ error: "devices", most: MAX_DEVICES }, 423);
+
+    if (what === "version") return json({ version: head.version, savedAt: head.savedAt, devices: count ?? undefined, most: MAX_DEVICES });
     if (what === "open") {
       const pieces = await this.store.get(pieceNames(head.pieces));
       return json({ version: head.version, savedAt: head.savedAt, parcel: pieceNames(head.pieces).map((it) => pieces.get(it)).join("") });
@@ -344,6 +451,28 @@ export class Vault {
       return this.write(now, parcel);
     }
     return json({ error: "failed" }, 404);
+  }
+
+  /** How many devices are in with this one, or 0 when there is no place for it. */
+  async seat(device, isEntering) {
+    const devices = await this.store.get("devices") || { in: {}, out: [] };
+    const now = Date.now();
+    const seen = devices.in[device];
+    if (!seen) {
+      // Sent away from another device: only the password brings it back.
+      if (!isEntering && devices.out.includes(device)) return 0;
+      const ids = Object.keys(devices.in).sort((a, b) => devices.in[a] - devices.in[b]);
+      if (ids.length >= MAX_DEVICES) {
+        if (now - devices.in[ids[0]] < DEVICE_IDLE) return 0;
+        delete devices.in[ids[0]];
+      }
+    }
+    if (!seen || now - seen > 6 * HOUR) {
+      devices.in[device] = now;
+      devices.out = devices.out.filter((id) => id !== device);
+      await this.store.put("devices", devices);
+    }
+    return Object.keys(devices.in).length;
   }
 
   async write(head, parcel) {
@@ -448,6 +577,12 @@ async function ownAddon(env, url, [language, resource, type, ...rest]) {
     return shelved(env, ["awards", language, id], 24 * 7);
   }
   if (!env.TMDB_KEY) throw new Refusal(503);
+  if (resource === "ratings") {
+    const id = (type || "").replace(/\.json$/, "");
+    if (!/^(tt\d{5,10}|[1-9]\d{0,8})$/.test(id)) throw new Refusal(404);
+    // Named after whether there are IMDb's too, so that they come at once when the key does.
+    return shelved(env, ["ratings", id, env.OMDB_KEY ? "both" : "tmdb"], 24);
+  }
   if (resource === "manifest.json") return json(ownManifest(language), 200, "public, max-age=3600");
   // Older apps cannot open a folder that holds folders.
   const isWhole = Number(url.searchParams.get("v")) >= 2;
@@ -679,7 +814,7 @@ function shelved(env, what, hours) {
   return env.SHELF.get(env.SHELF.idFromName(name)).fetch("https://shelf/", { headers: { "X-What": encodeURIComponent(name), "X-Hours": String(hours) } });
 }
 
-const shelve = (env, [kind, ...rest]) => ({ meta: titlePage, catalog: titleList, person: findPerson, list: readList, sign: readLogo, scene: readFront, arts: readArts, words: readWordmark, awards: readAwards })[kind](env, ...rest);
+const shelve = (env, [kind, ...rest]) => ({ meta: titlePage, catalog: titleList, person: findPerson, list: readList, sign: readLogo, scene: readFront, arts: readArts, words: readWordmark, awards: readAwards, ratings: readRatings })[kind](env, ...rest);
 
 export class Shelf {
   constructor(state, env) {
@@ -936,13 +1071,10 @@ async function titlePage(env, language, type, imdb) {
 
 async function episodes(env, language, id, imdb, seasons) {
   const numbers = seasons.map((it) => it.season_number);
-  const groups = [];
-  for (let at = 0; at < Math.min(numbers.length, 200); at += 20) groups.push(numbers.slice(at, at + 20));
-  const read = (tongues) => Promise.all(groups.map((group) => tmdb(env, "/tv/" + id, { language: tongues, append_to_response: group.map((it) => "season/" + it).join(",") })));
+  const read = (tongues) => seasonsOf(env, id, numbers, tongues);
   const [mine, english] = await Promise.all([read(tongue(language)), language === "en" ? [] : read("en-US")]);
-  const all = (answers) => answers.flatMap((it) => numbers.flatMap((number) => it["season/" + number]?.episodes || []));
-  const other = new Map(all(english).map((it) => [it.season_number + ":" + it.episode_number, it]));
-  return all(mine).map((it) => {
+  const other = new Map(english.map((it) => [it.season_number + ":" + it.episode_number, it]));
+  return mine.map((it) => {
     const en = other.get(it.season_number + ":" + it.episode_number);
     return {
       id: `${imdb}:${it.season_number}:${it.episode_number}`, season: it.season_number, episode: it.episode_number,
@@ -952,6 +1084,50 @@ async function episodes(env, language, id, imdb, seasons) {
       thumbnail: picture(it.still_path, "w500"), released: day(it.air_date),
     };
   });
+}
+
+/** What every episode was given: [season, episode, the day it aired, IMDb, TMDB], with null for none. */
+async function readRatings(env, id) {
+  const isImdb = id.startsWith("tt");
+  const found = isImdb ? (await tmdb(env, "/find/" + id, { external_source: "imdb_id" })).tv_results?.[0]?.id : id;
+  if (!found) throw new Refusal(404);
+  const it = await tmdb(env, "/tv/" + found, { append_to_response: "external_ids" });
+  const imdb = isImdb ? id : it.external_ids?.imdb_id;
+  const numbers = (it.seasons || []).map((one) => one.season_number);
+  const [here, there] = await Promise.all([
+    seasonsOf(env, found, numbers, "en-US"),
+    env.OMDB_KEY && imdb ? imdbRatings(env, imdb, numbers.filter((one) => one > 0)) : new Map(),
+  ]);
+  const score = (value) => (Number(value) > 0 ? Math.round(Number(value) * 10) / 10 : null);
+  const rows = here.map((one) => {
+    const key = one.season_number + ":" + one.episode_number;
+    const mark = score(there.get(key));
+    there.delete(key);
+    return [one.season_number, one.episode_number, one.air_date || null, mark, one.vote_count > 0 ? score(one.vote_average) : null];
+  });
+  // IMDb may count more episodes than TMDB does.
+  for (const [key, value] of there) if (score(value)) rows.push([...key.split(":").map(Number), null, score(value), null]);
+  return { episodes: rows };
+}
+
+/** IMDb's own numbers, a season at a time, through OMDb. A season that fails is left out. */
+async function imdbRatings(env, imdb, numbers) {
+  const marks = new Map();
+  for (let at = 0; at < Math.min(numbers.length, 40); at += 6) {
+    await Promise.all(numbers.slice(at, at + 6).map(async (season) => {
+      const url = `https://www.omdbapi.com/?i=${imdb}&Season=${season}&apikey=${encodeURIComponent(env.OMDB_KEY)}`;
+      const answer = await fetch(url).then((it) => (it.ok ? it.json() : null)).catch(() => null);
+      for (const one of answer?.Episodes || []) marks.set(season + ":" + Number(one.Episode), one.imdbRating);
+    }));
+  }
+  return marks;
+}
+
+async function seasonsOf(env, id, numbers, tongues) {
+  const groups = [];
+  for (let at = 0; at < Math.min(numbers.length, 200); at += 20) groups.push(numbers.slice(at, at + 20));
+  const answers = await Promise.all(groups.map((group) => tmdb(env, "/tv/" + id, { language: tongues, append_to_response: group.map((it) => "season/" + it).join(",") })));
+  return answers.flatMap((it) => numbers.flatMap((number) => it["season/" + number]?.episodes || []));
 }
 
 // The platforms' names in the app's own letters, made by tools outside the server.

@@ -74,6 +74,13 @@ actual object AddonStorage {
             ?.putString("${addonEnabledStatesKey}_$profileId", payload)
             ?.apply()
     }
+
+    actual fun loadManifestCopy(manifestUrl: String): String? =
+        preferences?.getString("$MANIFEST_COPY_PREFIX$manifestUrl", null)
+
+    actual fun saveManifestCopy(manifestUrl: String, payload: String?) {
+        preferences?.edit()?.putString("$MANIFEST_COPY_PREFIX$manifestUrl", payload)?.apply()
+    }
 }
 
 private fun parseEnabledStateLine(line: String): Pair<String, Boolean>? {
@@ -109,6 +116,8 @@ private fun buildAddonHttpClient(cache: Cache? = null): OkHttpClient =
         .connectTimeout(60, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
         .writeTimeout(60, TimeUnit.SECONDS)
+        // A connection that died while the device slept is noticed and left, not waited on.
+        .pingInterval(20, TimeUnit.SECONDS)
         .followRedirects(true)
         .followSslRedirects(true)
         .addInterceptor { chain ->

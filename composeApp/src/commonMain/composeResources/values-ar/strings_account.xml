@@ -30,4 +30,8 @@
     <string name="account_delete_message">ينمسح من السيرفر وما يرجع. اللي على هذا الجهاز يبقى.</string>
     <string name="account_sign_out_message">نحفظ بياناتك أول. ادخل بنفس الاسم وكلمة السر وترجع لك.</string>
     <string name="account_sign_out_erases">ما عندك حساب، فالخروج يمسح مكتبتك وإضافاتك من الجهاز. سوّ حساب أول عشان تبقى.</string>
+    <string name="account_error_devices">الحساب مفتوح على 6 أجهزة، وهذا أقصى حد. اطلع من واحد منها وجرّب.</string>
+    <string name="account_error_sent_away">طلعت من الحساب على هذا الجهاز. اللي عليه باقي زي ما هو.</string>
+    <string name="account_devices">الأجهزة: %1$d من 6</string>
+    <string name="account_leave_others">اطلع من الأجهزة الثانية</string>
 </resources>

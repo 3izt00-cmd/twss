@@ -55,6 +55,32 @@ private data class AddonPushItem(
 
 private const val ADDON_PUSH_DEBOUNCE_MS = 500L
 
+internal const val MANIFEST_COPY_PREFIX = "manifest_copy_"
+private const val MANIFEST_COPY_MAX_CHARS = 400_000
+
+/** How long to wait before asking an addon that failed again: soon at first, then every ten minutes. */
+internal fun addonRetryDelayMs(failures: Int): Long = when (failures) {
+    1 -> 3_000L
+    2 -> 15_000L
+    3 -> 60_000L
+    4 -> 180_000L
+    else -> 600_000L
+}
+
+/** An addon that is slow or away for a moment keeps working from what it said last time. */
+private object ManifestCopies {
+    fun of(manifestUrl: String): AddonManifest? =
+        AddonStorage.loadManifestCopy(manifestUrl)?.let { payload ->
+            runCatching { AddonManifestParser.parse(manifestUrl = manifestUrl, payload = payload) }.getOrNull()
+        }
+
+    fun keep(manifestUrl: String, payload: String) {
+        if (payload.length <= MANIFEST_COPY_MAX_CHARS && AddonStorage.loadManifestCopy(manifestUrl) != payload) {
+            AddonStorage.saveManifestCopy(manifestUrl, payload)
+        }
+    }
+}
+
 internal fun shouldPushAddonsToServer(authState: AuthState): Boolean =
     authState is AuthState.Authenticated && !authState.isAnonymous
 
@@ -68,6 +94,7 @@ object AddonRepository {
     private var initialized = false
     private var currentProfileId: Int = 1
     private val activeRefreshJobs = AddonRefreshJobs()
+    private val retryJobs = MutableStateFlow<Map<String, Job>>(emptyMap())
     private val pushJobsByProfile = mutableMapOf<Int, Job>()
 
     fun initialize() {
@@ -105,6 +132,7 @@ object AddonRepository {
         val effectiveProfileId = resolveEffectiveProfileId(profileId)
         if (effectiveProfileId == currentProfileId && initialized) return
         activeRefreshJobs.cancelAll()
+        cancelRetries()
         currentProfileId = effectiveProfileId
         initialized = false
         _uiState.value = AddonsUiState()
@@ -112,6 +140,7 @@ object AddonRepository {
 
     fun clearLocalState() {
         activeRefreshJobs.cancelAll()
+        cancelRetries()
         pushJobsByProfile.values.forEach(Job::cancel)
         pushJobsByProfile.clear()
         currentProfileId = 1
@@ -221,7 +250,7 @@ object AddonRepository {
                 AddonManifestParser.parse(
                     manifestUrl = manifestUrl,
                     payload = payload,
-                )
+                ).also { ManifestCopies.keep(manifestUrl, payload) }
             }
         } catch (error: Throwable) {
             return AddAddonResult.Error(error.message ?: getString(Res.string.addon_load_manifest_failed))
@@ -289,6 +318,7 @@ object AddonRepository {
             if (changed) current.copy(addons = updatedAddons) else current
         }
         if (!changed) return
+        AddonStorage.saveManifestCopy(manifestUrl, null)
         persist()
         pushToServer()
     }
@@ -356,10 +386,19 @@ object AddonRepository {
         manifestUrl: String,
         forceRefresh: Boolean = false,
     ) {
+        askAddon(manifestUrl, forceRefresh, failuresBefore = 0)
+    }
+
+    private fun askAddon(
+        manifestUrl: String,
+        forceRefresh: Boolean,
+        failuresBefore: Int,
+    ) {
         val refreshJob = scope.launch(start = CoroutineStart.LAZY) {
             val context = currentCoroutineContext()
             val job = context.job
-            markRefreshing(manifestUrl, job)
+            // Only what the person asked for, or has nothing to show yet, is seen loading.
+            if (failuresBefore == 0) markRefreshing(manifestUrl, job, evenIfKnown = forceRefresh)
             val result = runCatching {
                 val payload = fetchAddonResponseText(
                     url = manifestUrl,
@@ -368,10 +407,12 @@ object AddonRepository {
                 AddonManifestParser.parse(
                     manifestUrl = manifestUrl,
                     payload = payload,
-                )
+                ).also { ManifestCopies.keep(manifestUrl, payload) }
             }
 
             context.ensureActive()
+            val problem = result.exceptionOrNull()?.let { addonProblemText(it) }
+            if (problem != null) retryLater(manifestUrl, failures = failuresBefore + 1)
             _uiState.update { current ->
                 if (!activeRefreshJobs.isCurrent(manifestUrl, job)) return@update current
                 current.copy(
@@ -387,10 +428,10 @@ object AddonRepository {
                                         errorMessage = null,
                                     )
                                 },
-                                onFailure = { error ->
+                                onFailure = {
                                     addon.copy(
                                         isRefreshing = false,
-                                        errorMessage = error.message ?: getString(Res.string.addon_load_manifest_failed),
+                                        errorMessage = problem.takeIf { forceRefresh || addon.manifest == null },
                                     )
                                 },
                             )
@@ -400,6 +441,30 @@ object AddonRepository {
             }
         }
         activeRefreshJobs.start(manifestUrl, refreshJob)
+    }
+
+    private suspend fun addonProblemText(error: Throwable): String {
+        val message = error.message
+        val isSilence = message != null && listOf("timeout", "timed out").any { message.contains(it, ignoreCase = true) }
+        return when {
+            isSilence -> getString(Res.string.addon_not_answering)
+            else -> message ?: getString(Res.string.addon_load_manifest_failed)
+        }
+    }
+
+    /** One slow moment must not leave an addon switched off until the app is opened again. */
+    private fun retryLater(manifestUrl: String, failures: Int) {
+        val retry = scope.launch(start = CoroutineStart.LAZY) {
+            delay(addonRetryDelayMs(failures))
+            val isWanted = _uiState.value.addons.any { it.manifestUrl == manifestUrl && it.enabled }
+            if (isWanted) askAddon(manifestUrl, forceRefresh = false, failuresBefore = failures)
+        }
+        retryJobs.getAndUpdate { it + (manifestUrl to retry) }[manifestUrl]?.cancel()
+        retry.start()
+    }
+
+    private fun cancelRetries() {
+        retryJobs.getAndUpdate { emptyMap() }.values.forEach(Job::cancel)
     }
 
     private fun pushToServer() {
@@ -449,12 +514,12 @@ object AddonRepository {
         pushJobsByProfile[profileId] = pushJob
     }
 
-    private fun markRefreshing(manifestUrl: String, job: Job) {
+    private fun markRefreshing(manifestUrl: String, job: Job, evenIfKnown: Boolean) {
         _uiState.update { current ->
             if (!activeRefreshJobs.isCurrent(manifestUrl, job)) return@update current
             current.copy(
                 addons = current.addons.map { addon ->
-                    if (addon.manifestUrl == manifestUrl) {
+                    if (addon.manifestUrl == manifestUrl && (evenIfKnown || addon.manifest == null)) {
                         addon.copy(
                             isRefreshing = true,
                             errorMessage = null,
@@ -524,11 +589,13 @@ private fun ManagedAddon?.toPendingAddon(
     manifestUrl: String,
     userSetName: String? = null,
     enabled: Boolean? = null,
+    rememberedManifest: AddonManifest? = if (this == null) ManifestCopies.of(manifestUrl) else null,
 ): ManagedAddon =
     when {
         this == null -> ManagedAddon(
             manifestUrl = manifestUrl,
-            isRefreshing = enabled ?: true,
+            manifest = rememberedManifest,
+            isRefreshing = rememberedManifest == null && (enabled ?: true),
             userSetName = userSetName,
             enabled = enabled ?: true,
         )

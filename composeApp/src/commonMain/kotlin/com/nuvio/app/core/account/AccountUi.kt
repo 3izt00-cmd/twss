@@ -157,6 +157,8 @@ private fun AccountProblemText(problem: AccountProblem?) {
         AccountProblem.NoConnection -> Res.string.account_error_connection
         AccountProblem.NotSaved -> Res.string.account_error_not_saved
         AccountProblem.Gone -> Res.string.account_error_gone
+        AccountProblem.TooManyDevices -> Res.string.account_error_devices
+        AccountProblem.SentAway -> Res.string.account_error_sent_away
     }
     Text(
         text = stringResource(message),
@@ -215,7 +217,13 @@ internal fun AccountCard() {
             when {
                 name != null -> {
                     Hint(savedText(state.savedAtEpochMs))
+                    if (state.devices > 0) Hint(stringResource(Res.string.account_devices, state.devices))
                     AccountProblemText(state.problem)
+                    if (state.devices > 1) {
+                        TextButton(enabled = !state.isBusy, onClick = AccountRepository::leaveOthers) {
+                            Text(text = stringResource(Res.string.account_leave_others))
+                        }
+                    }
                     TextButton(enabled = !state.isBusy, onClick = { isAsking = true }) {
                         Text(text = stringResource(Res.string.account_delete), color = MaterialTheme.colorScheme.error)
                     }

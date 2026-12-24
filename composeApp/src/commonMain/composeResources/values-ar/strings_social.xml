@@ -40,4 +40,18 @@
     <string name="social_error_connection">ما قدرنا نتصل. جرّب مرة ثانية.</string>
     <string name="my_page_edit">عدّل</string>
     <string name="my_page_add_friend">ضيف خويك</string>
+    <string name="social_talks">آخر سوالفكم</string>
+    <string name="social_comment">علّق</string>
+    <string name="social_comments">التعليقات: %1$d</string>
+    <string name="social_write">اكتب تعليق</string>
+    <string name="social_send">أرسل</string>
+    <string name="social_answer">رد</string>
+    <string name="social_answering">ترد على @%1$s</string>
+    <string name="social_answer_cancel">إلغاء</string>
+    <string name="social_unsay">احذف</string>
+    <string name="social_watched">آخر ما تابع</string>
+    <string name="social_watched_hidden">ما فعّل مشاركة اللي يتابعه.</string>
+    <string name="social_ratings">تقييماته ومراجعاته</string>
+    <string name="social_share_watched">أخوياي يشوفون آخر ما تابعت</string>
+    <string name="social_share_watched_help">آخر 12 فيلم ومسلسل، والحلقة اللي وصلت لها.</string>
 </resources>

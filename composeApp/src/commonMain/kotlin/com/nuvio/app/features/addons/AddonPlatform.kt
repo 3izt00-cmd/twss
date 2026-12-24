@@ -5,6 +5,10 @@ internal expect object AddonStorage {
     fun saveInstalledAddonUrls(profileId: Int, urls: List<String>)
     fun loadAddonEnabledStates(profileId: Int): Map<String, Boolean>
     fun saveAddonEnabledStates(profileId: Int, states: Map<String, Boolean>)
+
+    /** What an addon said about itself last time, for when it does not answer; null forgets it. */
+    fun loadManifestCopy(manifestUrl: String): String?
+    fun saveManifestCopy(manifestUrl: String, payload: String?)
 }
 
 data class RawHttpResponse(

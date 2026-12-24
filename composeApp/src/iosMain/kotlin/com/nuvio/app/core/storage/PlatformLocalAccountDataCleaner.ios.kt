@@ -5,6 +5,7 @@ package com.nuvio.app.core.storage
 import platform.Foundation.NSUserDefaults
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSHomeDirectory
+import com.nuvio.app.features.addons.MANIFEST_COPY_PREFIX
 import com.nuvio.app.features.profiles.MAX_PROFILES
 
 internal actual object PlatformLocalAccountDataCleaner {
@@ -105,6 +106,7 @@ internal actual object PlatformLocalAccountDataCleaner {
             val keyString = key as? String ?: continue
             if (
                 keyString.startsWith("stream_link_") ||
+                keyString.startsWith(MANIFEST_COPY_PREFIX) ||
                 keyString.startsWith("cw_enrichment_cache_")
             ) {
                 defaults.removeObjectForKey(keyString)

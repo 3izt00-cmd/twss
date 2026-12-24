@@ -14,6 +14,14 @@ import kotlin.test.assertTrue
 
 class AddonRefreshJobsTest {
     @Test
+    fun anAddonThatFailedIsAskedAgainSoonAndThenLessOften() {
+        val delays = (1..8).map(::addonRetryDelayMs)
+        assertTrue(delays.first() <= 5_000L)
+        assertTrue(delays.zipWithNext().all { (before, after) -> after >= before })
+        assertTrue(delays.last() <= 600_000L)
+    }
+
+    @Test
     fun cancellingOneRefreshDoesNotInterruptCancellationOfTheRest() = runBlocking {
         val refreshes = AddonRefreshJobs()
         val first = launch(Dispatchers.Unconfined, start = CoroutineStart.LAZY) { awaitCancellation() }

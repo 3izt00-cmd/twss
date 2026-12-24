@@ -23,11 +23,12 @@ here=$(cd "$(dirname "$0")" && pwd)
 # classes exactly once.
 r=$(call "$api/accounts/$account/workers/scripts"); need "$r" "listing servers"
 tag=$(jq -r '[.result[] | select(.id == "twss-share")][0].migration_tag // empty' <<<"$r")
-meta=$(jq -nc --arg id "$store" --arg tag "$tag" --arg tmdb "${TMDB_API_KEY:-}" --arg mdb "${MDBLIST_API_KEY:-}" '{main_module:"worker.js", compatibility_date:"2026-09-01", keep_bindings:["secret_text"],
+meta=$(jq -nc --arg id "$store" --arg tag "$tag" --arg tmdb "${TMDB_API_KEY:-}" --arg mdb "${MDBLIST_API_KEY:-}" --arg omdb "${OMDB_API_KEY:-}" '{main_module:"worker.js", compatibility_date:"2026-09-01", keep_bindings:["secret_text"],
   bindings:([{type:"kv_namespace", name:"SHARES", namespace_id:$id},
     {type:"durable_object_namespace", name:"VAULT", class_name:"Vault"}, {type:"durable_object_namespace", name:"SHELF", class_name:"Shelf"}]
     + (if $tmdb == "" then [] else [{type:"secret_text", name:"TMDB_KEY", text:$tmdb}] end)
-    + (if $mdb == "" then [] else [{type:"secret_text", name:"MDBLIST_KEY", text:$mdb}] end))}
+    + (if $mdb == "" then [] else [{type:"secret_text", name:"MDBLIST_KEY", text:$mdb}] end)
+    + (if $omdb == "" then [] else [{type:"secret_text", name:"OMDB_KEY", text:$omdb}] end))}
   + (if $tag == "" then {migrations:{new_tag:"v1", new_sqlite_classes:["Vault", "Shelf"]}} else {} end)')
 put() { call -X PUT --form-string "metadata=$1" -F "worker.js=@$here/worker.js;type=application/javascript+module" -F "shelves.js=@$here/shelves.js;type=application/javascript+module" -F "flags.js=@$here/flags.js;type=application/javascript+module" -F "scenes.js=@$here/scenes.js;type=application/javascript+module" "$api/accounts/$account/workers/scripts/twss-share"; }
 r=$(put "$meta")

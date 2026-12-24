@@ -81,13 +81,38 @@ assert.equal((await scenes(bad, "tt0000001")).status, 403);
 await scenes(ali, "tt0000002:1:3", [5, 25]);
 assert.equal((await to(ali, "nobody")).status, 404);
 assert.deepEqual(await (await to(ali, "sara")).json(), { state: "asked" });
-assert.deepEqual(await all(ali), { friends: [], asked: [] }); // nothing shows before the yes
+assert.deepEqual(await all(ali), { friends: [], asked: [], talk: [] }); // nothing shows before the yes
 assert.deepEqual((await all(sara)).asked, ["علي"]);
 assert.deepEqual(await (await to(sara, "علي")).json(), { state: "friends" });
 assert.deepEqual(await (await scenes(sara, "tt0000002:1:3")).json(), { scenes: [5, 25] });
 const page = (await all(ali)).friends[0].page;
 assert.equal(page.top.length, 4); assert.equal(page.top[0].poster, null); assert.equal(page.reviews[0].rating, 10);
 assert.ok(!JSON.stringify(await all(ali)).includes("key"));
+assert.deepEqual(page.watched, []);
+await call("/social/page", { method: "PUT", headers: sara, body: JSON.stringify({ ...mine, watched: Array(20).fill({ id: "tt3", type: "series", name: "Three", season: 1, episode: "x", date: "2026-12-24" }) }) });
+const watched = (await all(ali)).friends[0].page.watched;
+assert.equal(watched.length, 12); assert.equal(watched[0].season, 1); assert.equal(watched[0].episode, null);
+
+// Friends talk about a title and answer each other; a stranger sees none of it.
+const say = (who, it) => call("/social/talk", { method: "POST", headers: who, body: JSON.stringify(it) });
+const film = { id: "tt2", type: "movie", name: "Two" };
+const first = await (await say(ali, { about: film, text: "  وش رايك؟ " })).json();
+assert.equal(first.text, "وش رايك؟"); assert.equal(first.by, "علي");
+const reply = await (await say(sara, { about: { id: "other", name: "Other" }, text: "عجبني", to: first.id })).json();
+assert.equal(reply.to, first.id); assert.equal(reply.about.id, "tt2");
+for (const who of [ali, sara]) assert.deepEqual((await all(who)).talk.map((it) => it.by).sort(), ["sara", "علي"]);
+assert.equal((await say(ali, { about: film, text: " " })).status, 400);
+assert.equal((await say(ali, { about: film, text: "x", to: "nope" })).status, 404);
+assert.equal((await say(bad, { about: film, text: "x" })).status, 403);
+const omar = as("omar", "d");
+await call("/social/enter", { method: "POST", headers: omar });
+assert.deepEqual((await all(omar)).talk, []);
+assert.equal((await say(omar, { about: film, text: "x", to: first.id })).status, 404);
+await call("/social/talk/" + first.id, { method: "DELETE", headers: sara }); // not hers
+assert.equal((await all(ali)).talk.length, 2);
+await call("/social/talk/" + first.id, { method: "DELETE", headers: ali });
+assert.deepEqual((await all(ali)).talk.map((it) => it.id), [reply.id]);
 await to(sara, "علي", "DELETE");
+assert.deepEqual((await all(ali)).talk, []);
 assert.deepEqual((await all(ali)).friends, []);
 console.log("all good");

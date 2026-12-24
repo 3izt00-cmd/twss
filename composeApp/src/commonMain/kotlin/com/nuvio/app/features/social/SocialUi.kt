@@ -67,6 +67,8 @@ import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 
 private const val NEWEST_SHOWN = 60
+private const val TALKS_SHOWN = 8
+private const val LOOK_AGAIN_MS = 61_000L
 
 internal sealed interface SocialView {
     data object Everyone : SocialView
@@ -123,7 +125,7 @@ internal fun SocialSheet(
                     if (friend == null) {
                         LaunchedEffect(Unit) { view = SocialView.Everyone }
                     } else {
-                        FriendPage(friend, open, onBack = { view = SocialView.Everyone })
+                        FriendPage(state, friend, open, onBack = { view = SocialView.Everyone })
                     }
                 }
                 else -> Everyone(state, open, onView = { view = it })
@@ -138,7 +140,13 @@ internal fun rememberSocialState(): SocialState {
         SocialRepository.ensureLoaded()
         SocialRepository.state
     }.collectAsStateWithLifecycle()
-    LaunchedEffect(state.name) { SocialRepository.refresh() }
+    // Whoever keeps the page open sees the answers come in.
+    LaunchedEffect(state.name) {
+        while (true) {
+            SocialRepository.refresh()
+            delay(LOOK_AGAIN_MS)
+        }
+    }
     return state
 }
 
@@ -149,6 +157,7 @@ private fun Everyone(state: SocialState, onOpen: ((MyReview) -> Unit)?, onView: 
             .sortedByDescending { it.second.date }
             .take(NEWEST_SHOWN)
     }
+    val talks = remember(state.talk) { state.talk.titles(TALKS_SHOWN) }
     var typed by remember { mutableStateOf("") }
     LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 620.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item(key = "me") {
@@ -238,27 +247,44 @@ private fun Everyone(state: SocialState, onOpen: ((MyReview) -> Unit)?, onView: 
                 }
             }
         }
+        item(key = "watched") { WatchedSwitch(state) }
+        if (talks.isNotEmpty()) {
+            item(key = "talks") { Heading(stringResource(Res.string.social_talks)) }
+            items(talks, key = { "talk:${it.type}:${it.id}" }) { title ->
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    TitleReview(title, by = null, onOpen = onOpen)
+                    Talk(state, title)
+                }
+            }
+        }
         if (newest.isNotEmpty()) {
             item(key = "newest") { Heading(stringResource(Res.string.social_newest)) }
             items(newest, key = { "new:${it.first}:${it.second.type}:${it.second.id}" }) { (name, review) ->
-                TitleReview(review, by = name, onOpen = onOpen)
+                TalkedReview(state, review, by = name, onOpen = onOpen)
             }
         }
     }
 }
 
 @Composable
-private fun FriendPage(friend: Friend, onOpen: ((MyReview) -> Unit)?, onBack: () -> Unit) {
+private fun FriendPage(state: SocialState, friend: Friend, onOpen: ((MyReview) -> Unit)?, onBack: () -> Unit) {
     Heading("@${friend.name}", onBack = onBack)
     LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 620.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         val page = friend.page ?: SocialPage()
         if (page.top.isNotEmpty()) {
             item(key = "top") { TopFour(page.top, stringResource(Res.string.social_top), onTitle = onOpen) }
         }
+        item(key = "watched") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Heading(stringResource(Res.string.social_watched))
+                if (page.watched.isEmpty()) Note(stringResource(Res.string.social_watched_hidden)) else WatchedRow(page.watched, onOpen)
+            }
+        }
+        item(key = "ratings") { Heading(stringResource(Res.string.social_ratings)) }
         if (page.reviews.isEmpty()) {
             item(key = "none") { Note(stringResource(Res.string.social_no_reviews)) }
         }
-        items(page.reviews, key = { "${it.type}:${it.id}" }) { TitleReview(it, by = null, onOpen = onOpen) }
+        items(page.reviews, key = { "${it.type}:${it.id}" }) { TalkedReview(state, it, by = null, onOpen = onOpen) }
         item(key = "remove") {
             TextButton(
                 onClick = {
@@ -400,7 +426,7 @@ internal fun TopFour(
 }
 
 @Composable
-private fun Poster(title: MyReview, modifier: Modifier, isPicked: Boolean = false, onClick: (() -> Unit)?) {
+internal fun Poster(title: MyReview, modifier: Modifier, isPicked: Boolean = false, onClick: (() -> Unit)?) {
     Box(
         modifier = modifier
             .aspectRatio(2f / 3f)
@@ -424,6 +450,20 @@ private fun Poster(title: MyReview, modifier: Modifier, isPicked: Boolean = fals
             contentScale = ContentScale.Crop,
         )
         if (isPicked) Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)))
+    }
+}
+
+/** A friend's review, and under it the way to answer. */
+@Composable
+private fun TalkedReview(state: SocialState, review: MyReview, by: String?, onOpen: ((MyReview) -> Unit)?) {
+    val said = remember(state.talk, review.id, review.name) { state.talk.about(review).size }
+    var isOpen by remember(review.id) { mutableStateOf(false) }
+    Column {
+        TitleReview(review, by = by, onOpen = onOpen)
+        TextButton(onClick = { isOpen = !isOpen }) {
+            Text(if (said == 0) stringResource(Res.string.social_comment) else stringResource(Res.string.social_comments, said))
+        }
+        if (isOpen) Talk(state, review)
     }
 }
 
@@ -510,6 +550,10 @@ internal fun SocialTitleCard(meta: MetaDetails, modifier: Modifier = Modifier) {
                     }
                 }
             }
+            Talk(
+                state = state,
+                title = MyReview(id = meta.id, type = meta.type, name = meta.name, poster = meta.poster, releaseInfo = meta.releaseInfo),
+            )
         }
     }
 }

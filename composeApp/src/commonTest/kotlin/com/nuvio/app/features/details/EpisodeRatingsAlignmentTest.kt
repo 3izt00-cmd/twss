@@ -17,7 +17,7 @@ class EpisodeRatingsAlignmentTest {
 
         val result = alignEpisodeRatings(videos, external)
 
-        assertEquals(mapOf((1 to 1) to 7.0, (1 to 2) to 7.5, (1 to 3) to 8.0, (2 to 1) to 8.5), result)
+        assertEquals(mapOf((1 to 1) to 7.0, (1 to 2) to 7.5, (1 to 3) to 8.0, (2 to 1) to 8.5), result.imdb())
     }
 
     @Test
@@ -50,7 +50,7 @@ class EpisodeRatingsAlignmentTest {
                 (2 to 1) to 8.0,
                 (2 to 2) to 8.1,
             ),
-            result,
+            result.imdb(),
         )
     }
 
@@ -68,7 +68,7 @@ class EpisodeRatingsAlignmentTest {
 
         val result = alignEpisodeRatings(videos, external)
 
-        assertEquals(mapOf((1 to 1) to 9.0, (1 to 2) to 9.1, (1 to 3) to 9.2), result)
+        assertEquals(mapOf((1 to 1) to 9.0, (1 to 2) to 9.1, (1 to 3) to 9.2), result.imdb())
     }
 
     @Test
@@ -83,7 +83,7 @@ class EpisodeRatingsAlignmentTest {
 
         val result = alignEpisodeRatings(videos, external)
 
-        assertEquals(mapOf((1 to 1) to 7.0, (1 to 2) to 7.1, (1 to 3) to 7.2, (1 to 4) to 7.3), result)
+        assertEquals(mapOf((1 to 1) to 7.0, (1 to 2) to 7.1, (1 to 3) to 7.2, (1 to 4) to 7.3), result.imdb())
     }
 
     @Test
@@ -98,7 +98,7 @@ class EpisodeRatingsAlignmentTest {
 
         val result = alignEpisodeRatings(videos, external)
 
-        assertEquals(mapOf((1 to 1) to 7.0, (1 to 2) to 7.1, (2 to 1) to 7.2, (2 to 2) to 7.3), result)
+        assertEquals(mapOf((1 to 1) to 7.0, (1 to 2) to 7.1, (2 to 1) to 7.2, (2 to 2) to 7.3), result.imdb())
     }
 
     @Test
@@ -119,7 +119,7 @@ class EpisodeRatingsAlignmentTest {
 
         val result = alignEpisodeRatings(videos, external, today = isoEpochDay("2020-01-23"))
 
-        assertEquals(mapOf((1 to 1) to 7.0, (1 to 2) to 7.1, (1 to 3) to 7.2, (2 to 1) to 7.3), result)
+        assertEquals(mapOf((1 to 1) to 7.0, (1 to 2) to 7.1, (1 to 3) to 7.2, (2 to 1) to 7.3), result.imdb())
     }
 
     @Test
@@ -134,7 +134,7 @@ class EpisodeRatingsAlignmentTest {
 
         val result = alignEpisodeRatings(videos, external)
 
-        assertEquals(mapOf((1 to 1) to 7.0, (1 to 2) to 7.1, (1 to 3) to 7.2), result)
+        assertEquals(mapOf((1 to 1) to 7.0, (1 to 2) to 7.1, (1 to 3) to 7.2), result.imdb())
     }
 
     @Test
@@ -148,14 +148,28 @@ class EpisodeRatingsAlignmentTest {
 
         val result = alignEpisodeRatings(videos, external)
 
-        assertEquals(mapOf((0 to 1) to 6.5, (1 to 1) to 7.0, (1 to 2) to 7.5), result)
+        assertEquals(mapOf((0 to 1) to 6.5, (1 to 1) to 7.0, (1 to 2) to 7.5), result.imdb())
     }
 
     @Test
     fun `missing videos keep external numbering`() {
         val external = listOf(external(1, 1, "2020-01-01", 7.0), external(2, 1, "2020-06-01", 8.0))
 
-        assertEquals(mapOf((1 to 1) to 7.0, (2 to 1) to 8.0), alignEpisodeRatings(emptyList(), external))
+        assertEquals(mapOf((1 to 1) to 7.0, (2 to 1) to 8.0), alignEpisodeRatings(emptyList(), external).imdb())
+    }
+
+    @Test
+    fun `both scores are read and an episode with neither has none`() {
+        val body = """{"episodes":[[1,1,"2020-01-01",9.1,8.5],[1,2,null,null,7],[1,3,null,null,null]]}"""
+
+        assertEquals(
+            listOf(
+                ExternalEpisodeRating(1, 1, "2020-01-01", EpisodeScores(9.1, 8.5)),
+                ExternalEpisodeRating(1, 2, null, EpisodeScores(null, 7.0)),
+                ExternalEpisodeRating(1, 3, null, null),
+            ),
+            parseEpisodeRatings(body),
+        )
     }
 
     private fun video(season: Int, episode: Int, released: String?) = AddonEpisodeAirDate(
@@ -165,5 +179,7 @@ class EpisodeRatingsAlignmentTest {
     )
 
     private fun external(season: Int, episode: Int, airDate: String?, rating: Double?) =
-        ExternalEpisodeRating(season = season, episode = episode, airDate = airDate, rating = rating)
+        ExternalEpisodeRating(season = season, episode = episode, airDate = airDate, scores = rating?.let { EpisodeScores(imdb = it, tmdb = null) })
+
+    private fun Map<Pair<Int, Int>, EpisodeScores>.imdb() = mapValues { it.value.imdb }
 }

@@ -30,4 +30,8 @@
     <string name="account_delete_message">It is erased from the server and cannot come back. What is on this device stays.</string>
     <string name="account_sign_out_message">We save your data first. Sign in with the same name and password to get it back.</string>
     <string name="account_sign_out_erases">You have no account, so signing out erases your library and addons from this device. Create an account first to keep them.</string>
+    <string name="account_error_devices">This account is already on 6 devices. Sign out on one of them, then try again.</string>
+    <string name="account_error_sent_away">You were signed out on this device. What is on it is still here.</string>
+    <string name="account_devices">Devices: %1$d of 6</string>
+    <string name="account_leave_others">Sign out on the other devices</string>
 </resources>

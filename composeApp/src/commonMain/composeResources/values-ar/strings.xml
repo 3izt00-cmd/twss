@@ -1759,6 +1759,7 @@
     <string name="updates_title_status">حالة التحديث</string>
     <string name="addon_already_installed">هذه الإضافة مثبتة بالفعل.</string>
     <string name="addon_invalid_url">أدخل رابط إضافة صالحًا</string>
+    <string name="addon_not_answering">الإضافة ما ترد الحين، وبنكمل المحاولة.</string>
     <string name="addon_load_manifest_failed">تعذر تحميل Manifest</string>
     <string name="app_brand_name">That’s What She Said</string>
     <string name="auth_account_deletion_failed">فشل حذف الحساب</string>

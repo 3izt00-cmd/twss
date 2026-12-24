@@ -40,4 +40,18 @@
     <string name="social_error_connection">Could not connect. Try again.</string>
     <string name="my_page_edit">Edit</string>
     <string name="my_page_add_friend">Add a friend</string>
+    <string name="social_talks">What you are talking about</string>
+    <string name="social_comment">Comment</string>
+    <string name="social_comments">Comments: %1$d</string>
+    <string name="social_write">Write a comment</string>
+    <string name="social_send">Send</string>
+    <string name="social_answer">Reply</string>
+    <string name="social_answering">Replying to @%1$s</string>
+    <string name="social_answer_cancel">Cancel</string>
+    <string name="social_unsay">Delete</string>
+    <string name="social_watched">Watched lately</string>
+    <string name="social_watched_hidden">They have not turned on sharing what they watch.</string>
+    <string name="social_ratings">Ratings and reviews</string>
+    <string name="social_share_watched">Friends see what I watched lately</string>
+    <string name="social_share_watched_help">The last 12 films and series, with the episode you reached.</string>
 </resources>

@@ -24,6 +24,7 @@ import com.nuvio.app.core.ui.NuvioInputField
 import com.nuvio.app.core.ui.NuvioPrimaryButton
 import com.nuvio.app.core.ui.NuvioSurfaceCard
 import com.nuvio.app.features.details.MetaDetails
+import com.nuvio.app.features.details.components.RatingStars
 import com.nuvio.app.features.details.imdbIdOrNull
 import com.nuvio.app.features.tmdb.TmdbService
 import kotlinx.coroutines.CancellationException
@@ -36,7 +37,12 @@ internal val MetaDetails.isOnLetterboxd: Boolean
 
 /** The film's own place on Letterboxd: rate it there, see that rating here. */
 @Composable
-internal fun LetterboxdCard(meta: MetaDetails, modifier: Modifier = Modifier) {
+internal fun LetterboxdCard(
+    meta: MetaDetails,
+    review: MyReview?,
+    onRate: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val imdbId = meta.imdbIdOrNull() ?: return
     val state by remember {
         LetterboxdRepository.ensureLoaded()
@@ -91,6 +97,8 @@ internal fun LetterboxdCard(meta: MetaDetails, modifier: Modifier = Modifier) {
                     ),
                 )
             } else {
+                // The app's own stars, for whoever is not on Letterboxd; friends see these too.
+                RatingStars(value = review?.rating ?: 0, onValueChange = onRate, starSize = 36.dp)
                 Text(
                     text = stringResource(
                         when {

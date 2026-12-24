@@ -24,7 +24,7 @@ object ImdbEpisodeRatingsRepository {
         imdbId: String?,
         tmdbId: Int?,
         addonEpisodes: List<AddonEpisodeAirDate>,
-    ): Map<Pair<Int, Int>, Double> =
+    ): Map<Pair<Int, Int>, EpisodeScores> =
         alignEpisodeRatings(addonEpisodes, getExternalEpisodes(imdbId, tmdbId))
 
     private suspend fun getExternalEpisodes(
@@ -47,8 +47,9 @@ object ImdbEpisodeRatingsRepository {
         val deferred = mutex.withLock {
             inFlight[cacheKey] ?: scope.async {
                 try {
-                    fetchEpisodeRatings(tmdbId = normalizedTmdbId).also { episodes ->
-                        mutex.withLock {
+                    SeriesGraphApi.getEpisodeRatings(normalizedImdbId ?: normalizedTmdbId.toString()).also { episodes ->
+                        // What did not come is asked for again next time.
+                        if (episodes.isNotEmpty()) mutex.withLock {
                             cache[cacheKey] = CacheEntry(
                                 episodes = episodes,
                                 expiresAtMs = currentTimeMs() + CACHE_TTL_MS,
@@ -72,26 +73,6 @@ object ImdbEpisodeRatingsRepository {
         cache.clear()
         inFlight.clear()
     }
-
-    private suspend fun fetchEpisodeRatings(tmdbId: Int?): List<ExternalEpisodeRating> {
-        if (tmdbId != null) {
-            return toEpisodeRatings(SeriesGraphApi.getSeasonRatings(tmdbId))
-        }
-
-        return emptyList()
-    }
-
-    private fun toEpisodeRatings(payload: List<SeriesGraphSeasonRatingsDto>): List<ExternalEpisodeRating> =
-        payload.flatMap { season ->
-            season.episodes.orEmpty().mapNotNull { episode ->
-                ExternalEpisodeRating(
-                    season = episode.seasonNumber ?: return@mapNotNull null,
-                    episode = episode.episodeNumber ?: return@mapNotNull null,
-                    airDate = episode.airDate,
-                    rating = episode.voteAverage?.takeIf { it > 0.0 },
-                )
-            }
-        }
 
     private fun normalizeImdbId(value: String?): String? =
         value

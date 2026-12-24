@@ -10,18 +10,21 @@ internal data class AddonEpisodeAirDate(
     val released: String?,
 )
 
+/** What an episode was given, out of ten. */
+internal data class EpisodeScores(val imdb: Double?, val tmdb: Double?)
+
 internal data class ExternalEpisodeRating(
     val season: Int,
     val episode: Int,
     val airDate: String?,
-    val rating: Double?,
+    val scores: EpisodeScores?,
 )
 
 private data class DatedEpisode(
     val season: Int,
     val episode: Int,
     val day: Long?,
-    val rating: Double? = null,
+    val scores: EpisodeScores? = null,
 )
 
 private const val MILLIS_PER_DAY = 86_400_000L
@@ -30,9 +33,9 @@ internal fun alignEpisodeRatings(
     addonEpisodes: List<AddonEpisodeAirDate>,
     externalEpisodes: List<ExternalEpisodeRating>,
     today: Long = LibraryClock.nowEpochMs() / MILLIS_PER_DAY,
-): Map<Pair<Int, Int>, Double> {
+): Map<Pair<Int, Int>, EpisodeScores> {
     val byNumber = externalEpisodes
-        .mapNotNull { episode -> episode.rating?.let { (episode.season to episode.episode) to it } }
+        .mapNotNull { episode -> episode.scores?.let { (episode.season to episode.episode) to it } }
         .toMap()
 
     val addonRegular = addonEpisodes
@@ -47,7 +50,7 @@ internal fun alignEpisodeRatings(
         .filter { it.season > 0 }
         .distinctBy { it.season to it.episode }
         .sortedWith(compareBy(ExternalEpisodeRating::season, ExternalEpisodeRating::episode))
-        .map { DatedEpisode(it.season, it.episode, parseAirDay(it.airDate), it.rating) }
+        .map { DatedEpisode(it.season, it.episode, parseAirDay(it.airDate), it.scores) }
 
     if (addonRegular.isEmpty() || externalRegular.isEmpty()) return byNumber
     if (addonRegular.map { it.season }.toSet() == externalRegular.map { it.season }.toSet()) return byNumber
@@ -72,12 +75,12 @@ internal fun alignEpisodeRatings(
 }
 
 private fun buildAlignedRatings(
-    byNumber: Map<Pair<Int, Int>, Double>,
+    byNumber: Map<Pair<Int, Int>, EpisodeScores>,
     matches: List<Pair<DatedEpisode, DatedEpisode>>,
-): Map<Pair<Int, Int>, Double> = buildMap {
-    byNumber.forEach { (key, rating) -> if (key.first == 0) put(key, rating) }
+): Map<Pair<Int, Int>, EpisodeScores> = buildMap {
+    byNumber.forEach { (key, scores) -> if (key.first == 0) put(key, scores) }
     matches.forEach { (addon, external) ->
-        external.rating?.let { put(addon.season to addon.episode, it) }
+        external.scores?.let { put(addon.season to addon.episode, it) }
     }
 }
 

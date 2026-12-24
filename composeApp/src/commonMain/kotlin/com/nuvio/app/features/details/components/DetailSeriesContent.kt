@@ -75,6 +75,7 @@ import com.nuvio.app.core.ui.nuvioHorizontalScrollBleed
 import com.nuvio.app.core.ui.posterCardClickable
 import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.features.details.EpisodeRatingsVisibility
+import com.nuvio.app.features.details.EpisodeScores
 import com.nuvio.app.features.details.MetaEpisodeCardStyle
 import com.nuvio.app.features.details.MetaVideo
 import com.nuvio.app.features.details.SeasonViewMode
@@ -90,6 +91,7 @@ import com.nuvio.app.features.watching.application.WatchingState
 import kotlinx.coroutines.runBlocking
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.absoluteValue
@@ -110,7 +112,7 @@ fun DetailSeriesContent(
     episodeCardStyle: MetaEpisodeCardStyle = MetaEpisodeCardStyle.Horizontal,
     progressByVideoId: Map<String, WatchProgressEntry> = emptyMap(),
     watchedKeys: Set<String> = emptySet(),
-    episodeRatings: Map<Pair<Int, Int>, Double> = emptyMap(),
+    episodeRatings: Map<Pair<Int, Int>, EpisodeScores> = emptyMap(),
     episodeRatingsVisibility: EpisodeRatingsVisibility = EpisodeRatingsVisibility.SHOW_ALL,
     blurUnwatchedEpisodes: Boolean = false,
     rewatchedEpisodes: Set<Pair<Int, Int>> = emptySet(),
@@ -260,7 +262,7 @@ fun DetailSeriesContent(
                                     video = episode,
                                     fallbackImage = meta.background ?: meta.poster,
                                     progressEntry = progressByVideoId[episodeVideoId],
-                                    imdbRating = episode.seasonEpisodeKey()?.let { episodeRatings[it] } ?: episode.rating,
+                                    scores = episode.seasonEpisodeKey()?.let { episodeRatings[it] },
                                     isWatched = progressByVideoId[episodeVideoId]?.isEffectivelyCompleted == true ||
                                         WatchingState.isEpisodeWatched(
                                             watchedKeys = watchedKeys,
@@ -328,7 +330,7 @@ internal fun DetailSeriesListEpisode(
     episode: MetaVideo,
     progressByVideoId: Map<String, WatchProgressEntry>,
     watchedKeys: Set<String>,
-    episodeRatings: Map<Pair<Int, Int>, Double>,
+    episodeRatings: Map<Pair<Int, Int>, EpisodeScores>,
     episodeRatingsVisibility: EpisodeRatingsVisibility,
     blurUnwatchedEpisodes: Boolean,
     rewatchedEpisodes: Set<Pair<Int, Int>> = emptySet(),
@@ -348,7 +350,7 @@ internal fun DetailSeriesListEpisode(
             video = episode,
             fallbackImage = meta.background ?: meta.poster,
             progressEntry = progressByVideoId[episodeVideoId],
-            imdbRating = episode.seasonEpisodeKey()?.let { episodeRatings[it] } ?: episode.rating,
+            scores = episode.seasonEpisodeKey()?.let { episodeRatings[it] },
             isWatched = progressByVideoId[episodeVideoId]?.isEffectivelyCompleted == true ||
                 WatchingState.isEpisodeWatched(
                     watchedKeys = watchedKeys,
@@ -720,7 +722,7 @@ private fun EpisodeHorizontalRow(
     watchedKeys: Set<String>,
     fallbackImage: String?,
     progressByVideoId: Map<String, WatchProgressEntry>,
-    episodeRatings: Map<Pair<Int, Int>, Double>,
+    episodeRatings: Map<Pair<Int, Int>, EpisodeScores>,
     episodeRatingsVisibility: EpisodeRatingsVisibility,
     blurUnwatchedEpisodes: Boolean,
     rewatchedEpisodes: Set<Pair<Int, Int>> = emptySet(),
@@ -774,7 +776,7 @@ private fun EpisodeHorizontalRow(
                 video = episode,
                 fallbackImage = fallbackImage,
                 progressEntry = progressByVideoId[episodeVideoId],
-                imdbRating = episode.seasonEpisodeKey()?.let { episodeRatings[it] } ?: episode.rating,
+                scores = episode.seasonEpisodeKey()?.let { episodeRatings[it] },
                 isWatched = progressByVideoId[episodeVideoId]?.isEffectivelyCompleted == true ||
                     WatchingState.isEpisodeWatched(
                         watchedKeys = watchedKeys,
@@ -800,7 +802,7 @@ private fun EpisodeHorizontalCard(
     video: MetaVideo,
     fallbackImage: String?,
     progressEntry: WatchProgressEntry?,
-    imdbRating: Double?,
+    scores: EpisodeScores?,
     isWatched: Boolean,
     episodeRatingsVisibility: EpisodeRatingsVisibility,
     blurUnwatchedEpisodes: Boolean,
@@ -811,10 +813,7 @@ private fun EpisodeHorizontalCard(
     onLongPress: (() -> Unit)? = null,
 ) {
     val cardShape = RoundedCornerShape(metrics.cornerRadius)
-    val ratingLabel = remember(imdbRating, episodeRatingsVisibility, isWatched) {
-        imdbRating?.takeIf { it > 0.0 && episodeRatingsVisibility.showRating(isWatched) }
-            ?.let(::formatEpisodeRating)
-    }
+    val shownScores = scores?.takeIf { episodeRatingsVisibility.showRating(isWatched) }
     val formattedDate = remember(video.released) { video.released?.let { formatCompactReleaseDate(it) } }
     val runtimeLabel = remember(video.runtime) { video.runtime?.takeIf { it > 0 }?.let(::formatEpisodeRuntime) }
     val imageUrl = video.thumbnail ?: fallbackImage
@@ -904,15 +903,32 @@ private fun EpisodeHorizontalCard(
                 ),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            if (isEpisodic) {
-                EpisodeCodeBadge(
-                    text = video.episodeBadge(),
-                    textSize = metrics.badgeTextSize,
-                    radius = metrics.badgeRadius,
-                    horizontalPadding = metrics.badgeHorizontalPadding,
-                    verticalPadding = metrics.badgeVerticalPadding,
-                    backgroundAlpha = 0.42f,
-                )
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (isEpisodic) {
+                    EpisodeCodeBadge(
+                        text = video.episodeBadge(),
+                        textSize = metrics.badgeTextSize,
+                        radius = metrics.badgeRadius,
+                        horizontalPadding = metrics.badgeHorizontalPadding,
+                        verticalPadding = metrics.badgeVerticalPadding,
+                        backgroundAlpha = 0.42f,
+                    )
+                }
+                shownScores?.let {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(metrics.badgeRadius))
+                            .background(Color.Black.copy(alpha = 0.42f))
+                            .padding(horizontal = metrics.badgeHorizontalPadding, vertical = metrics.badgeVerticalPadding),
+                    ) {
+                        EpisodeRatingBadges(
+                            scores = it,
+                            logoWidth = metrics.imdbLogoWidth,
+                            logoHeight = metrics.imdbLogoHeight,
+                            textSize = metrics.metaTextSize,
+                        )
+                    }
+                }
             }
 
             Text(
@@ -940,7 +956,7 @@ private fun EpisodeHorizontalCard(
                 )
             }
 
-            if (runtimeLabel != null || ratingLabel != null || formattedDate != null) {
+            if (runtimeLabel != null || formattedDate != null) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -952,14 +968,6 @@ private fun EpisodeHorizontalCard(
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = metrics.metaTextSize),
                             color = Color.White.copy(alpha = 0.78f),
                             maxLines = 1,
-                        )
-                    }
-                    ratingLabel?.let { rating ->
-                        ImdbEpisodeRatingBadge(
-                            rating = rating,
-                            logoWidth = metrics.imdbLogoWidth,
-                            logoHeight = metrics.imdbLogoHeight,
-                            textSize = metrics.metaTextSize,
                         )
                     }
                     Spacer(modifier = Modifier.weight(1f))
@@ -1153,47 +1161,52 @@ private fun EpisodeCodeBadge(
     }
 }
 
+/** IMDb's and TMDB's, side by side; the one that has none is left out. */
 @Composable
-private fun ImdbEpisodeRatingBadge(
-    rating: String,
+private fun EpisodeRatingBadges(
+    scores: EpisodeScores,
     logoWidth: Dp,
     logoHeight: Dp,
     textSize: androidx.compose.ui.unit.TextUnit,
 ) {
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        scores.imdb?.let {
+            EpisodeRatingBadge(it, stringResource(Res.string.source_imdb), Res.drawable.rating_imdb, Color(0xFFF5C518), logoWidth, logoHeight, textSize)
+        }
+        scores.tmdb?.let {
+            EpisodeRatingBadge(it, stringResource(Res.string.source_tmdb), Res.drawable.rating_tmdb_small, Color(0xFF01B4E4), logoWidth, logoHeight, textSize)
+        }
+    }
+}
+
+@Composable
+private fun EpisodeRatingBadge(
+    rating: Double,
+    source: String,
+    logo: DrawableResource,
+    color: Color,
+    logoWidth: Dp,
+    logoHeight: Dp,
+    textSize: androidx.compose.ui.unit.TextUnit,
+) {
+    val style = MaterialTheme.typography.labelSmall.copy(fontSize = textSize, fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp)
     Row(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (AppFeaturePolicy.imdbRatingLogoEnabled) {
             Image(
-                painter = painterResource(Res.drawable.rating_imdb),
-                contentDescription = stringResource(Res.string.source_imdb),
+                painter = painterResource(logo),
+                contentDescription = source,
                 modifier = Modifier
                     .width(logoWidth)
                     .height(logoHeight),
                 contentScale = ContentScale.Fit,
             )
         } else {
-            Text(
-                text = stringResource(Res.string.source_imdb),
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontSize = textSize,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 0.sp,
-                ),
-                color = Color.White.copy(alpha = 0.78f),
-                maxLines = 1,
-            )
+            Text(text = source, style = style, color = Color.White.copy(alpha = 0.78f), maxLines = 1)
         }
-        Text(
-            text = rating,
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontSize = textSize,
-                fontWeight = FontWeight.SemiBold,
-            ),
-            color = Color(0xFFF5C518),
-            maxLines = 1,
-        )
+        Text(text = formatEpisodeRating(rating), style = style, color = color, maxLines = 1)
     }
 }
 
@@ -1203,7 +1216,7 @@ private fun EpisodeListCard(
     video: MetaVideo,
     fallbackImage: String?,
     progressEntry: WatchProgressEntry?,
-    imdbRating: Double?,
+    scores: EpisodeScores?,
     isWatched: Boolean,
     episodeRatingsVisibility: EpisodeRatingsVisibility,
     blurUnwatchedEpisodes: Boolean,
@@ -1216,10 +1229,7 @@ private fun EpisodeListCard(
 ) {
     val cornerRadius = rememberPosterCardStyleUiState().cornerRadiusDp.dp
     val cardShape = RoundedCornerShape(cornerRadius)
-    val ratingLabel = remember(imdbRating, episodeRatingsVisibility, isWatched) {
-        imdbRating?.takeIf { it > 0.0 && episodeRatingsVisibility.showRating(isWatched) }
-            ?.let(::formatEpisodeRating)
-    }
+    val shownScores = scores?.takeIf { episodeRatingsVisibility.showRating(isWatched) }
     val formattedDate = remember(video.released) { video.released?.let { formatReleaseDateForDisplay(it) } }
     Box(
         modifier = modifier
@@ -1335,7 +1345,7 @@ private fun EpisodeListCard(
                     overflow = TextOverflow.Ellipsis,
                 )
 
-                if (formattedDate != null || ratingLabel != null) {
+                if (formattedDate != null || shownScores != null) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -1352,9 +1362,9 @@ private fun EpisodeListCard(
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        ratingLabel?.let { rating ->
-                            ImdbEpisodeRatingBadge(
-                                rating = rating,
+                        shownScores?.let {
+                            EpisodeRatingBadges(
+                                scores = it,
                                 logoWidth = 24.dp,
                                 logoHeight = 12.dp,
                                 textSize = sizing.metaTextSize,
