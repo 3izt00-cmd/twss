@@ -1,2 +1,5 @@
 Click 960 833; Start-Sleep 9; Shot "who"
 Click 960 655; Start-Sleep 4; Shot "add"
+Click 960 362; Keys "Me"; Start-Sleep 1; Click 960 753; Start-Sleep 5; Shot "made"
+Click 960 655; Start-Sleep 25; Shot "home"
+[Mouse]::SetCursorPos(960, 700) | Out-Null; Wheel -240; Wheel -240; Start-Sleep 3; Shot "home-2"; Wheel -480; Wheel -480; Start-Sleep 4; Shot "home-3"
