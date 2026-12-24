@@ -46,8 +46,8 @@ fi
 open_app; sleep 18; if [ "$KIND" = tv ]; then key $OK; else tap "Me"; fi; sleep 14; shot home
 adb shell am start -a android.intent.action.VIEW -d "nuvio://movie/tt0458352" "$pkg" >/dev/null; sleep 14; shot film
 if [ "$KIND" = tv ]; then on film; key $D $R; on play; key $OK; else tap "Play"; fi; sleep 9; shot sources; [ "$KIND" = tv ] && on sources
-# The remote starts on the way back, above the sources.
-if ! grep -q 'GET /clip' addon.txt; then if [ "$KIND" = tv ]; then for n in 1 2 3; do key $D; pic "source-$n"; key $OK; for w in 1 2 3 4 5 6 7 8 9 10; do grep -q 'GET /clip' addon.txt && break 2; sleep 0.5; done; done; else tap "Test 720p"; fi; fi
+# Where the remote goes from the way back, then the source itself is touched so the film surely plays.
+if [ "$KIND" = tv ]; then for n in 1 2 3 4; do key $D; pic "source-$n"; done; adb shell input tap 1100 430; else grep -q 'GET /clip' addon.txt || tap "Test 720p"; fi
 for i in $(seq 60); do grep -q 'GET /clip' addon.txt && break; sleep 0.5; done
 sleep 1; t0=$(cat t0 2>/dev/null || date +%s); echo "STARTED $(($(date +%s)-t0)) ago"; at() { local w=$(($t0+$1-$(date +%s))); [ $w -gt 0 ] && sleep $w; }
 # While a film plays the screen's words cannot be read, so the phone presses where the buttons are.
@@ -64,4 +64,4 @@ if [ "$KIND" = tv ]; then key 4; key 21 21 21 21; else show; for i in 1 2 3 4; d
 sleep 1; pic mark-back; sleep 3; pic mark-back-2; adb shell run-as "$pkg" true 2>/dev/null; adb shell cat /data/data/$pkg/shared_prefs/nuvio_social.xml | grep -oE 'scenes.{0,60}' | head -3
 cat addon.txt | tail -12
 grep -E "FATAL|AndroidRuntime|ANR in|AdultScenes" log.txt | head -30
-pkill -f "adb logcat" || true; pkill -f player-addon || true
+kill $(jobs -p) 2>/dev/null || true; pkill -f "adb logcat" || true; pkill -f player-addon || true
