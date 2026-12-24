@@ -626,6 +626,7 @@
     <string name="detail_trailer_category_count">%1$s (%2$d)</string>
     <string name="detail_trailers_title">الإعلانات</string>
     <string name="downloads_empty_episodes">لا توجد حلقات مكتملة التنزيل</string>
+    <string name="downloads_empty_message">افتح فيلم أو حلقة واضغط تحميل، والترجمة تنزل معه.</string>
     <string name="downloads_empty_title">لا توجد تنزيلات بعد</string>
     <string name="downloads_episode_count">%1$d حلقة منزّلة</string>
     <string name="downloads_open_directory">فتح مجلد التنزيلات</string>
@@ -2537,4 +2538,18 @@
     <string name="settings_scenes_button_description">يطلع لك زر قبل اللقطة بثواني: إذا ضغطته يتخطاها، وإذا ما ضغطته يكمل عادي. اللقطات اللي ما هي معروفة اضغط لها "تخطي لقطة" وأنت تتفرج، وبتنعرف المرة الجاية لك ولربعك. اطفه وما يطلع لك شي منها.</string>
     <string name="person_awards">الجوائز اللي فاز فيها</string>
     <string name="person_awards_more">%1$d زيادة</string>
+    <string name="downloads_no_subtitles">ما لقينا ترجمة عربية</string>
+    <string name="downloads_without_subtitles">حمّل بدون ترجمة</string>
+    <string name="details_download">تحميل</string>
+    <string name="episode_download">حمّل الحلقة</string>
+    <string name="streams_download_pick">اختر النسخة اللي تبي تحمّلها، والترجمة تنزل معها</string>
+    <string name="downloads_section_downloaded">نزلت</string>
+    <plurals name="downloads_titles">
+        <item quantity="zero">ولا عمل</item>
+        <item quantity="one">عمل واحد</item>
+        <item quantity="two">عملين</item>
+        <item quantity="few">%1$d أعمال</item>
+        <item quantity="many">%1$d عمل</item>
+        <item quantity="other">%1$d عمل</item>
+    </plurals>
 </resources>

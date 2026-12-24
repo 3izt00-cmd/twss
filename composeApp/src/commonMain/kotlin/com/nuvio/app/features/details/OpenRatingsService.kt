@@ -3,6 +3,8 @@ package com.nuvio.app.features.details
 import com.nuvio.app.features.addons.httpGetText
 import com.nuvio.app.features.addons.httpGetTextWithHeaders
 import com.nuvio.app.features.mdblist.MdbListMetadataService
+import com.nuvio.app.features.mdblist.parseMdbListRatings
+import com.nuvio.app.features.share.ShareConfig
 import io.ktor.http.encodeURLParameter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
@@ -18,12 +20,14 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
- * Ratings that need no account or key: IMDb from the Cinemeta catalogue, Rotten Tomatoes and
- * Metacritic from Wikidata. Wikidata is kept by volunteers, so newer titles may have none yet.
+ * Ratings that need no account or key: every source from the app's own server, and when it has none,
+ * IMDb from the Cinemeta catalogue, Rotten Tomatoes and Metacritic from Wikidata. Wikidata is kept by volunteers, so newer titles may have none yet.
  */
 internal object OpenRatingsService {
     private const val TIMEOUT_MS = 4_000L
+    private const val SERVER_TIMEOUT_MS = 6_000L
     private const val MAX_CACHED = 300
+    private val criticSources = setOf(MdbListMetadataService.PROVIDER_TOMATOES, MdbListMetadataService.PROVIDER_METACRITIC)
     private val json = Json { ignoreUnknownKeys = true }
     private val headers = mapOf(
         "Accept" to "application/sparql-results+json",
@@ -36,7 +40,7 @@ internal object OpenRatingsService {
 
     suspend fun enrich(meta: MetaDetails): MetaDetails {
         val ratings = ratingsFor(meta)
-        if (ratings.isEmpty()) return meta
+        if (ratings.isEmpty()) return meta.copy(externalRatings = emptyList())
         val imdb = ratings.firstOrNull { it.source == MdbListMetadataService.PROVIDER_IMDB }
         return meta.copy(
             // With IMDb alone the page already has a place for it beside the year.
@@ -48,7 +52,11 @@ internal object OpenRatingsService {
     suspend fun ratingsFor(meta: MetaDetails): List<MetaExternalRating> {
         val imdbId = meta.imdbIdOrNull() ?: return emptyList()
         cacheLock.withLock { cache[imdbId] }?.let { return it }
-        val ratings = coroutineScope {
+        val ratings = serverRatings(imdbId, meta.type)?.let { listed ->
+            // MDBList had no more to give today: the critics come from Wikidata.
+            if (listed.any { it.source in criticSources }) listed
+            else listed + attempt { criticRatings(imdbId) }.orEmpty()
+        } ?: coroutineScope {
             val critics = async { attempt { criticRatings(imdbId) } }
             val known = meta.imdbRating?.toDoubleOrNull()?.takeIf { it > 0.0 }
             val imdb = known ?: attempt { imdbRating(imdbId, meta.type) }
@@ -64,9 +72,18 @@ internal object OpenRatingsService {
         return ratings
     }
 
-    private suspend fun <T> attempt(block: suspend () -> T): T? =
+    private suspend fun serverRatings(imdbId: String, type: String): List<MetaExternalRating>? {
+        val server = ShareConfig.SERVER_URL.trimEnd('/')
+        if (!server.startsWith("https://")) return null
+        val kind = if (type.equals("movie", ignoreCase = true)) "movie" else "series"
+        return attempt(SERVER_TIMEOUT_MS) {
+            parseMdbListRatings(httpGetText("$server/addon/en/scores/$kind/$imdbId.json"))
+        }?.takeIf { it.isNotEmpty() }
+    }
+
+    private suspend fun <T> attempt(timeoutMs: Long = TIMEOUT_MS, block: suspend () -> T): T? =
         try {
-            withTimeoutOrNull(TIMEOUT_MS) { block() }
+            withTimeoutOrNull(timeoutMs) { block() }
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
             null

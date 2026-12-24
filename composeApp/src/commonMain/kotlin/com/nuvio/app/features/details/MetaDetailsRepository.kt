@@ -420,17 +420,31 @@ object MetaDetailsRepository {
         settings: com.nuvio.app.features.mdblist.MdbListSettings,
         settingsFingerprint: String,
     ): MetaDetails {
-        val mdbListEnrichedMeta = withTimeoutOrNull(MDBLIST_ENRICH_TIMEOUT_MS) {
+        suspend fun fromMdbList(): MetaDetails = withTimeoutOrNull(MDBLIST_ENRICH_TIMEOUT_MS) {
             MdbListMetadataService.enrichMeta(
                 meta = meta,
                 fallbackItemId = fallbackItemId,
                 settings = settings,
             )
         } ?: meta
+
+        fun MetaDetails.onlyChosenRatings(): MetaDetails {
+            if (!settings.isActive) return this
+            val chosen = settings.enabledProvidersInPriorityOrder()
+            return copy(externalRatings = externalRatings.filter { it.source in chosen })
+        }
+
+        val asksServerFirst = settings.isActive && settings.usesBuiltInKey
+        val mdbListEnrichedMeta = if (asksServerFirst) meta.copy(externalRatings = emptyList()) else fromMdbList()
         val enrichedMeta = coroutineScope {
             val rated = async {
-                if (settings.isActive && mdbListEnrichedMeta.externalRatings.isNotEmpty()) mdbListEnrichedMeta
-                else OpenRatingsService.enrich(mdbListEnrichedMeta)
+                if (settings.isActive && mdbListEnrichedMeta.externalRatings.isNotEmpty()) {
+                    mdbListEnrichedMeta
+                } else {
+                    val open = OpenRatingsService.enrich(mdbListEnrichedMeta)
+                    val listed = if (asksServerFirst && open.externalRatings.isEmpty()) fromMdbList().externalRatings else emptyList()
+                    (if (listed.isEmpty()) open else open.copy(externalRatings = listed)).onlyChosenRatings()
+                }
             }
             val related = applyMoreLikeThisSource(
                 meta = mdbListEnrichedMeta,

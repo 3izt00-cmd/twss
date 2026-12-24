@@ -25,6 +25,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CheckCircleOutline
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.Icon
@@ -52,6 +54,7 @@ import com.nuvio.app.core.ui.backdropControlColor
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_play
 import nuvio.composeapp.generated.resources.details_actions_menu_label
+import nuvio.composeapp.generated.resources.details_download
 import nuvio.composeapp.generated.resources.hero_add_to_library
 import nuvio.composeapp.generated.resources.hero_mark_unwatched
 import nuvio.composeapp.generated.resources.hero_mark_watched
@@ -75,7 +78,7 @@ fun DetailActionButtons(
     modifier: Modifier = Modifier,
     playLabel: String = stringResource(Res.string.action_play),
     playEnabled: Boolean = true,
-    pinnedAction: DetailSecondaryAction? = null,
+    pinnedActions: List<DetailSecondaryAction> = emptyList(),
     secondaryActions: List<DetailSecondaryAction> = emptyList(),
     actionsMenuLabel: String = stringResource(Res.string.details_actions_menu_label),
     isTablet: Boolean = false,
@@ -153,7 +156,7 @@ fun DetailActionButtons(
                 }
             }
 
-            if (pinnedAction != null) {
+            pinnedActions.forEach { pinnedAction ->
                 Spacer(modifier = Modifier.width(12.dp))
                 DetailIconAction(
                     label = pinnedAction.label,
@@ -263,6 +266,8 @@ fun DetailActions(
     onWatchedClick: () -> Unit,
     onSaveClick: () -> Unit,
     onSaveLongClick: (() -> Unit)?,
+    isDownloaded: Boolean = false,
+    onDownloadClick: (() -> Unit)? = null,
 ) {
     val shuffleAction = onShuffleClick?.let { onClick ->
         DetailSecondaryAction(
@@ -275,7 +280,16 @@ fun DetailActions(
     DetailActionButtons(
         playLabel = if (playEnabled) playLabel else stringResource(Res.string.playback_unavailable),
         playEnabled = playEnabled,
-        pinnedAction = shuffleAction?.takeIf { shuffleEnabled },
+        pinnedActions = listOfNotNull(
+            shuffleAction?.takeIf { shuffleEnabled },
+            onDownloadClick?.let { onClick ->
+                DetailSecondaryAction(
+                    label = stringResource(Res.string.details_download),
+                    icon = if (isDownloaded) Icons.Default.DownloadDone else Icons.Default.Download,
+                    onClick = onClick,
+                )
+            },
+        ),
         secondaryActions = buildList {
             if (!shuffleEnabled) shuffleAction?.let(::add)
             add(

@@ -42,6 +42,10 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.app.features.watched.WatchedClock
+import com.nuvio.app.core.account.AccountRepository
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.Lifecycle
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -763,6 +767,15 @@ internal fun MainAppContent(
         }
     }
 
+    // Here the app itself comes and goes, whatever page is open; the main pages also stop under another page.
+    var putAwayAtEpochMs by remember { mutableStateOf<Long?>(null) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (ownsAppRuntime) putAwayAtEpochMs = WatchedClock.nowEpochMs() }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        val since = putAwayAtEpochMs ?: return@LifecycleEventEffect
+        putAwayAtEpochMs = null
+        AccountRepository.comeBack(WatchedClock.nowEpochMs() - since) { navController.currentRoute is TabsRoute }
+    }
+
         LaunchedEffect(navController) {
             if (!ownsAppRuntime) return@LaunchedEffect
             AppDeepLinkRepository.pendingDeepLink.collectLatest { deepLink ->
@@ -1009,6 +1022,7 @@ internal fun MainAppContent(
             resumeProgressFraction: Float?,
             manualSelection: Boolean,
             startFromBeginning: Boolean,
+            downloadOnly: Boolean = false,
         ) {
             val targetResumePositionMs = if (startFromBeginning) 0L else (resumePositionMs ?: 0L)
             val targetResumeProgressFraction = if (startFromBeginning) null else resumeProgressFraction
@@ -1083,6 +1097,7 @@ internal fun MainAppContent(
                     resumeProgressFraction = targetResumeProgressFraction,
                     manualSelection = manualSelection,
                     startFromBeginning = startFromBeginning,
+                    downloadOnly = downloadOnly,
                 ),
             )
             navController.navigate(
@@ -1159,6 +1174,30 @@ internal fun MainAppContent(
                     resumeProgressFraction = null,
                     manualSelection = true,
                     startFromBeginning = false,
+                )
+            }
+
+        val onDownload: ContentPlayAction =
+            { type, videoId, parentMetaId, parentMetaType, title, logo, poster, background, seasonNumber, episodeNumber, episodeTitle, episodeThumbnail, pauseDescription, resumePositionMs ->
+                launchPlaybackWithDownloadPreference(
+                    type = type,
+                    videoId = videoId,
+                    parentMetaId = parentMetaId,
+                    parentMetaType = parentMetaType,
+                    title = title,
+                    logo = logo,
+                    poster = poster,
+                    background = background,
+                    seasonNumber = seasonNumber,
+                    episodeNumber = episodeNumber,
+                    episodeTitle = episodeTitle,
+                    episodeThumbnail = episodeThumbnail,
+                    pauseDescription = pauseDescription,
+                    resumePositionMs = resumePositionMs,
+                    resumeProgressFraction = null,
+                    manualSelection = true,
+                    startFromBeginning = false,
+                    downloadOnly = true,
                 )
             }
 
@@ -1643,6 +1682,7 @@ internal fun MainAppContent(
                         navController = navController,
                         onPlay = onPlay,
                         onPlayManually = onPlayManually,
+                        onDownload = onDownload,
                     )
                 }
                 entry<PersonDetailRoute> { route ->

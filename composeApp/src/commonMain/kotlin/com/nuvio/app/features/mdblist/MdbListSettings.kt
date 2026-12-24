@@ -25,6 +25,10 @@ data class MdbListSettings(
     val hasCredentials: Boolean
         get() = hasApiKey || accountScope != null || builtInKey.isNotBlank()
 
+    /** Nobody entered a key or signed in: the app's server asks once a day for everybody, the shared key is spared. */
+    val usesBuiltInKey: Boolean
+        get() = !hasApiKey && accountScope == null && builtInKey.isNotBlank()
+
     val isActive: Boolean
         get() = enabled && hasCredentials
 

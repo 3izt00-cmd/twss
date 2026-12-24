@@ -651,8 +651,12 @@ async function ownAddon(env, url, [language, resource, type, ...rest]) {
   if (resource === "ratings") {
     const id = (type || "").replace(/\.json$/, "");
     if (!/^(tt\d{5,10}|[1-9]\d{0,8})$/.test(id)) throw new Refusal(404);
-    // Named after whether there are IMDb's too, so that they come at once when the key does.
-    return shelved(env, ["ratings", id, env.OMDB_KEY ? "both" : "tmdb"], 24);
+    return shelved(env, ["ratings", id, env.OMDB_KEY ? "omdb+ids" : "ids"], 24);
+  }
+  if (resource === "scores") {
+    const id = (rest[0] || "").replace(/\.json$/, "");
+    if (!["movie", "series"].includes(type) || !/^tt\d{5,10}$/.test(id)) throw new Refusal(404);
+    return shelved(env, ["scores", type, id], 24 * 4); // MDBList allows a thousand questions a day.
   }
   if (resource === "manifest.json") return json(ownManifest(language), 200, "public, max-age=3600");
   // Older apps cannot open a folder that holds folders.
@@ -880,12 +884,12 @@ async function face(env, group, index) {
 
 /** Each answer is kept for a few hours, so TMDB is asked once for everybody. */
 function shelved(env, what, hours) {
-  if (!env.SHELF) return shelve(env, what).then((it) => json(it, 200, "public, max-age=3600"));
+  if (!env.SHELF) return shelve(env, what).then(({ isPartial, ...it }) => json(it, 200, "public, max-age=3600"));
   const name = JSON.stringify(what);
   return env.SHELF.get(env.SHELF.idFromName(name)).fetch("https://shelf/", { headers: { "X-What": encodeURIComponent(name), "X-Hours": String(hours) } });
 }
 
-const shelve = (env, [kind, ...rest]) => ({ meta: titlePage, catalog: titleList, person: findPerson, list: readList, sign: readLogo, scene: readFront, arts: readArts, words: readWordmark, awards: readAwards, ratings: readRatings })[kind](env, ...rest);
+const shelve = (env, [kind, ...rest]) => ({ meta: titlePage, catalog: titleList, person: findPerson, list: readList, sign: readLogo, scene: readFront, arts: readArts, words: readWordmark, awards: readAwards, ratings: readRatings, scores: readScores })[kind](env, ...rest);
 
 export class Shelf {
   constructor(state, env) {
@@ -899,7 +903,7 @@ export class Shelf {
     const kept = await this.store.get("kept");
     if (kept && Date.now() - kept.at < life) return this.answer(kept.text);
     try {
-      this.working ??= this.fill(what).finally(() => (this.working = null));
+      this.working ??= this.fill(what, kept).finally(() => (this.working = null));
       return this.answer(await this.working);
     } catch (error) {
       if (kept) return this.answer(kept.text); // Yesterday's list is better than none.
@@ -907,10 +911,13 @@ export class Shelf {
     }
   }
 
-  async fill(what) {
-    const text = JSON.stringify(await shelve(this.env, JSON.parse(decodeURIComponent(what))));
+  async fill(what, kept) {
+    const { isPartial, ...found } = await shelve(this.env, JSON.parse(decodeURIComponent(what)));
+    if (isPartial && kept?.at) return kept.text; // An older whole answer says more than a new half one.
+    const text = JSON.stringify(found);
     if (text.length < 900_000) {
-      await this.store.put("kept", { at: Date.now(), text });
+      // What came only in part is asked for again by the next one.
+      await this.store.put("kept", { at: isPartial ? 0 : Date.now(), text });
       await this.store.setAlarm(Date.now() + 30 * 24 * HOUR);
     }
     return text;
@@ -1169,6 +1176,10 @@ async function readRatings(env, id) {
     seasonsOf(env, found, numbers, "en-US"),
     env.OMDB_KEY && imdb ? imdbRatings(env, imdb, numbers.filter((one) => one > 0)) : new Map(),
   ]);
+  let isPartial = false;
+  const today = new Date().toISOString().slice(0, 10);
+  const without = here.filter((one) => one.season_number > 0 && one.air_date && one.air_date <= today && !(Number(there.get(one.season_number + ":" + one.episode_number)) > 0));
+  await byEpisodeIds(env, found, without, there).catch(() => (isPartial = true));
   const score = (value) => (Number(value) > 0 ? Math.round(Number(value) * 10) / 10 : null);
   const rows = here.map((one) => {
     const key = one.season_number + ":" + one.episode_number;
@@ -1178,7 +1189,56 @@ async function readRatings(env, id) {
   });
   // IMDb may count more episodes than TMDB does.
   for (const [key, value] of there) if (score(value)) rows.push([...key.split(":").map(Number), null, score(value), null]);
-  return { episodes: rows };
+  return { episodes: rows, isPartial };
+}
+
+/** IMDb's numbers for the episodes OMDb did not have: TMDB knows each one's IMDb id. */
+async function byEpisodeIds(env, show, episodes, marks) {
+  const groups = [];
+  for (let at = 0; at < Math.min(episodes.length, 640); at += 20) groups.push(episodes.slice(at, at + 20));
+  const keys = new Map();
+  for (let at = 0; at < groups.length; at += 5) {
+    await Promise.all(groups.slice(at, at + 5).map(async (group) => {
+      const place = (it) => `season/${it.season_number}/episode/${it.episode_number}/external_ids`;
+      const answer = await tmdb(env, "/tv/" + show, { append_to_response: group.map(place).join(",") });
+      for (const it of group) if (/^tt\d+$/.test(answer[place(it)]?.imdb_id || "")) keys.set(answer[place(it)].imdb_id, it.season_number + ":" + it.episode_number);
+    }));
+  }
+  for (const [id, value] of await openImdb([...keys.keys()])) marks.set(keys.get(id), value);
+}
+
+/** IMDb's daily public numbers, through Agregarr's open service, a hundred at a time. */
+async function openImdb(ids) {
+  const marks = new Map();
+  for (let at = 0; at < ids.length; at += 100) {
+    const answer = await fetch("https://api.agregarr.org/api/ratings?" + ids.slice(at, at + 100).map((id) => "id=" + id).join("&"), { headers: { Accept: "application/json", "User-Agent": "TWSS/1.1 (https://github.com/3izt00-cmd/twss)" } });
+    if (!answer.ok) throw new Refusal(502);
+    for (const it of await answer.json()) if (Number(it.rating) > 0) marks.set(it.imdbId, Number(it.rating));
+  }
+  return marks;
+}
+
+/** What a film or a series was given everywhere, in MDBList's own shape; the holes are filled from the others. */
+async function readScores(env, type, id) {
+  const quiet = (work) => work.catch(() => null);
+  const list = env.MDBLIST_KEY ? await quiet(fetch(`https://api.mdblist.com/imdb/${type === "movie" ? "movie" : "show"}/${id}/?apikey=${encodeURIComponent(env.MDBLIST_KEY)}&append_to_response=keyword`).then((it) => (it.ok ? it.json() : null))) : null;
+  const ratings = (list?.ratings || []).filter((it) => Number(it.value) > 0).map(({ source, value, score }) => ({ source, value, score }));
+  const lacks = (source) => !ratings.some((it) => it.source === source);
+  const [imdb, found, omdb] = await Promise.all([
+    lacks("imdb") ? quiet(openImdb([id])) : null,
+    lacks("tmdb") ? quiet(tmdb(env, "/find/" + id, { external_source: "imdb_id" })) : null,
+    env.OMDB_KEY && (lacks("tomatoes") || lacks("metacritic")) ? quiet(fetch(`https://www.omdbapi.com/?i=${id}&apikey=${encodeURIComponent(env.OMDB_KEY)}`).then((it) => (it.ok ? it.json() : null))) : null,
+  ]);
+  const add = (source, value) => { if (value > 0 && lacks(source)) ratings.push({ source, value }); };
+  add("imdb", imdb?.get(id));
+  const one = found?.[kindOf(type) + "_results"]?.[0];
+  if (one?.vote_count > 0) add("tmdb", Math.round(one.vote_average * 10));
+  const critics = (name) => parseInt(omdb?.Ratings?.find((it) => it.Source === name)?.Value, 10);
+  add("tomatoes", critics("Rotten Tomatoes"));
+  add("metacritic", critics("Metacritic"));
+  if (!ratings.length) throw new Refusal(404);
+  const names = (list?.keywords || []).map((it) => ({ name: it?.name || it })).filter((it) => /certified-(fresh|hot)$/.test(it.name));
+  return { ratings, keywords: names, isPartial: !list };
 }
 
 /** IMDb's own numbers, a season at a time, through OMDb. A season that fails is left out. */

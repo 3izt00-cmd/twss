@@ -148,8 +148,8 @@ internal fun HomeHeroMetaLoadEffect(items: List<MetaPreview>) {
         delay(LOAD_DEBOUNCE_MS)
         HomeHeroMetaRepository.load(
             items = items,
-            ratingSettings = mdbListSettings.takeIf { showMdbListRatings },
-            useOpenRatings = !mdbListSettings.isActive,
+            ratingSettings = mdbListSettings.takeIf { showMdbListRatings && !it.usesBuiltInKey },
+            useOpenRatings = !mdbListSettings.isActive || (showMdbListRatings && mdbListSettings.usesBuiltInKey),
         )
     }
 }
@@ -167,8 +167,12 @@ internal fun rememberHomeHeroState(items: List<MetaPreview>): HomeHeroState {
     val metas by HomeHeroMetaRepository.metas.collectAsStateWithLifecycle()
     val showMdbListRatings = mdbListSettings.isActive && mdbListSettings.showOnHero
 
-    val heroItems = remember(items, metas) {
-        items.map { item -> metas[item.stableKey()]?.let(item::withHeroMeta) ?: item }
+    val heroItems = remember(items, metas, mdbListSettings) {
+        val chosen = mdbListSettings.takeIf { it.isActive }?.enabledProvidersInPriorityOrder()
+        items.map { item ->
+            val full = metas[item.stableKey()]?.let(item::withHeroMeta) ?: return@map item
+            if (chosen == null) full else full.copy(externalRatings = full.externalRatings.filter { it.source in chosen })
+        }
     }
     return HomeHeroState(
         items = heroItems,

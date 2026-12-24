@@ -138,6 +138,69 @@ class DownloadSubtitlesTest {
     }
 
     @Test
+    fun aDownloadThatNeedsSubtitlesNeverFetchesTheVideoWithoutThem(): Unit = runBlocking {
+        val paths = Collections.synchronizedList(mutableListOf<String>())
+        MockWebServer().use { server ->
+            server.dispatcher = object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    paths += request.path.orEmpty()
+                    return if (request.path == "/video") MockResponse().setBody("video") else MockResponse().setResponseCode(404)
+                }
+            }
+            val scheduler = AndroidDownloadScheduler(RuntimeEnvironment.getApplication())
+            val item = downloadItem(server.url("/video").toString()).copy(
+                fileName = "needs-subtitles.mkv",
+                requiresSubtitles = true,
+                sourceSubtitles = listOf(StreamSubtitle(server.url("/gone.srt").toString(), "ar")),
+            )
+            assertFalse(scheduler.execute(scheduler.store.begin(item)) { })
+            assertEquals(DownloadStatus.Failed, assertNotNull(scheduler.store.get(item.fileName)).item.status)
+            assertFalse("/video" in paths)
+
+            assertFalse(scheduler.execute(scheduler.store.begin(item.copy(requiresSubtitles = false))) { })
+            assertEquals(DownloadStatus.Completed, assertNotNull(scheduler.store.get(item.fileName)).item.status)
+        }
+    }
+
+    @Test
+    fun everySubtitleAddonGivesItsArabicOnesAndNothingElse(): Unit = runBlocking {
+        MockWebServer().use { server ->
+            server.dispatcher = object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    val path = request.path.orEmpty()
+                    val addon = path.substringAfter("/list/", "").takeIf { it.isNotEmpty() }
+                    if (path == "/list/broken") return MockResponse().setResponseCode(500)
+                    if (addon == null) return MockResponse().setBody(if (path == "/video") "video" else srt)
+                    val listed = (1..9).joinToString(",") { """{"id":"$addon$it","url":"${server.url("/$addon/ar$it.srt")}","lang":"ara"}""" }
+                    return MockResponse().setBody("""{"subtitles":[{"id":"e","url":"${server.url("/$addon/en.srt")}","lang":"eng"},$listed]}""")
+                }
+            }
+            val scheduler = AndroidDownloadScheduler(RuntimeEnvironment.getApplication())
+            val item = downloadItem(server.url("/video").toString()).copy(
+                fileName = "many-sources.mkv",
+                requiresSubtitles = true,
+                subtitleRequests = listOf("one", "broken", "two", "three").map { SubtitleAddonRequest(server.url("/list/$it").toString(), it, it) },
+            )
+            assertFalse(scheduler.execute(scheduler.store.begin(item)) { })
+            val done = assertNotNull(scheduler.store.get(item.fileName)).item
+            assertEquals(DownloadStatus.Completed, done.status)
+            val tracks = DownloadSubtitles.localSubtitles(done.localFileUri!!)
+            assertEquals(setOf("ar"), tracks.map { it.language }.toSet())
+            assertEquals(9, tracks.size)
+            listOf("one", "two", "three").forEach { addon -> assertEquals(3, tracks.count { addon in it.name.orEmpty() }) }
+        }
+    }
+
+    @Test
+    fun theChosenLanguageDecidesWhetherSubtitlesAreEnough() {
+        assertFalse(hasWantedSubtitle(emptyList(), emptyList()))
+        assertTrue(hasWantedSubtitle(listOf("en"), emptyList()))
+        assertFalse(hasWantedSubtitle(listOf("en", "fr"), listOf("ar")))
+        assertTrue(hasWantedSubtitle(listOf("en", "ara"), listOf("ar")))
+        listOf("ar", "Arabic", "العربية", "[SubDL] Arabic", "ar-SA").forEach { assertTrue(hasWantedSubtitle(listOf(it), listOf("ar")), it) }
+    }
+
+    @Test
     fun savedSubtitlesFollowVideoDirectoryMovesAndIgnoreMissingFiles(): Unit = runBlocking {
         val oldDirectory = temporary.newFolder("old")
         val video = File(oldDirectory, "movie.mkv")

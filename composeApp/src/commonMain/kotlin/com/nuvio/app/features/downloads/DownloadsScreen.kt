@@ -178,6 +178,7 @@ fun DownloadsScreen(
         onToggleTransfer = { actionsItem?.toggleTransfer() },
         onOpenDetails = { actionsItem?.let(onOpenDetails) },
         onDelete = { deleteItemId = actionsItem?.id },
+        onDownloadWithoutSubtitles = { actionsItem?.let { DownloadsRepository.downloadWithoutSubtitles(it.id) } },
     )
 
     val deleteItem = deleteItemId?.let { id -> uiState.items.firstOrNull { it.id == id } }

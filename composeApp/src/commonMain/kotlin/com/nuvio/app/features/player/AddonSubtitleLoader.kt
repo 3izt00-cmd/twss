@@ -110,12 +110,13 @@ internal fun addonSubtitleRequests(
 
 internal suspend fun loadAddonSubtitles(
     requests: List<SubtitleAddonRequest>,
+    timeoutMs: Long = 10_000L,
     onLoaded: (SubtitleAddonRequest, List<AddonSubtitle>) -> Unit = { _, _ -> },
 ): List<AddonSubtitle> = supervisorScope {
     requests.map { request ->
         async {
             val subtitles = try {
-                withTimeoutOrNull(10_000L) {
+                withTimeoutOrNull(timeoutMs) {
                     parseAddonSubtitles(fetchAddonResponseText(request.url), request)
                 }.orEmpty()
             } catch (error: Exception) {
