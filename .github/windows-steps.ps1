@@ -13,9 +13,11 @@ $p = Start-Process $exe.FullName -PassThru -RedirectStandardOutput $log -Redirec
 Start-Sleep 25; Shot "again"
 Click 960 540; Start-Sleep 15; Shot "again-2"
 Click 927 66; Start-Sleep 7; Click 900 211; Keys "The Devil Wears Prada"; Start-Sleep 12; Shot "found"
-Click 110 560; Start-Sleep 16; Shot "film"
+Click 210 430; Start-Sleep 16; Shot "film"
 Click 340 712; Start-Sleep 12; Shot "sources"
 Click 1300 212; Start-Sleep 12; Shot "player"
 [Mouse]::SetCursorPos(900, 600) | Out-Null; Start-Sleep 1; [Mouse]::SetCursorPos(960, 640) | Out-Null; Start-Sleep 1; Shot "player-controls"
 1..9 | ForEach-Object { Start-Sleep 5; Shot "play-$_" }
 Get-Content "$PWD\shots\addon.txt" -Tail 25
+Keys "{ESC}"; Start-Sleep 4; Shot "out"; Keys "{ESC}"; Start-Sleep 5; Shot "out-2"
+[Mouse]::SetCursorPos(1500, 800) | Out-Null; Wheel -480; Start-Sleep 3; Shot "cast"
