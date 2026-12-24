@@ -34,6 +34,7 @@ internal suspend fun PlayerScreenRuntime.adultTitleId(): String? {
 }
 
 internal suspend fun PlayerScreenRuntime.loadAdultScenes() {
+    if (!playerSettingsUiState.skipScenesEnabled) return
     adultScenes = AdultScenes.of(adultTitleId() ?: return)
     if (adultScenes.isNotEmpty()) recomputeMergedSkipIntervals()
 }

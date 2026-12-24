@@ -116,7 +116,7 @@ internal fun PlayerControlsShell(
     onSeekBack: () -> Unit,
     onSeekForward: () -> Unit,
     onResizeModeClick: () -> Unit,
-    onSkipSceneClick: () -> Unit = {},
+    onSkipSceneClick: (() -> Unit)? = null,
     onSpeedClick: () -> Unit,
     onSubtitleClick: () -> Unit,
     onSubtitleLongClick: () -> Unit = {},

@@ -483,7 +483,7 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
             onSeekBack = { seekBy(-10_000L) },
             onSeekForward = { seekBy(10_000L) },
             onResizeModeClick = { cycleResizeMode() },
-            onSkipSceneClick = { skipSceneNow() },
+            onSkipSceneClick = if (playerSettingsUiState.skipScenesEnabled) { { skipSceneNow() } } else null,
             onSpeedClick = { cyclePlaybackSpeed() },
             onSubtitleClick = {
                 refreshTracks()

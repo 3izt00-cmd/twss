@@ -674,7 +674,7 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
 
     LaunchedEffect(
         activeVideoId, parentMetaId, parentMetaType, contentType, activeSeasonNumber, activeEpisodeNumber,
-        playerSettingsUiState.skipIntroEnabled, networkCondition,
+        playerSettingsUiState.skipIntroEnabled, playerSettingsUiState.skipScenesEnabled, networkCondition,
     ) {
         skipIntervals = emptyList()
         contentEndIntervals = emptyList()
@@ -701,9 +701,9 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
             contentEndIntervals = resolveCreditsMarkerIntervals(isMovie = isMovie, vid = vid)
         }
 
+        launch { loadAdultScenes() }
         if (!playerSettingsUiState.skipIntroEnabled) return@LaunchedEffect
         if (isMovie) {
-            launch { loadAdultScenes() }
             val api = SkipIntroRepository.getMovieSkipIntervals(parentMetaId, vid)
             apiSkipIntervals = api
             recomputeMergedSkipIntervals()
@@ -712,8 +712,6 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         if (season == null || episode == null || vid == null) return@LaunchedEffect
         // Skip intervals come from remote providers: pointless to look them up without a network.
         if (isNetworkOffline()) return@LaunchedEffect
-
-        launch { loadAdultScenes() }
 
         launch {
             // Bounded so a slow provider never stalls the player.
@@ -792,7 +790,7 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         val controller = playerController
         if (current != null && controller != null &&
             playerControllerSourceUrl == activeSourceUrl &&
-            playerSettingsUiState.skipIntroEnabled && playbackSnapshot.isPlaying &&
+            (playerSettingsUiState.skipIntroEnabled || AdultScenes.isOne(current)) && playbackSnapshot.isPlaying &&
             !isScrubbingTimeline && initialSeekApplied && !isPartyControlLocked &&
             current.shouldAutoSkip(playerSettingsUiState.autoSkipSegmentTypes) &&
             current !in autoSkippedIntervals &&

@@ -62,10 +62,19 @@ internal fun PlaybackSkipSettings(
                 )
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
+                    title = stringResource(Res.string.settings_scenes_button),
+                    description = stringResource(Res.string.settings_scenes_button_description),
+                    checked = settings.skipScenesEnabled,
+                    enabled = !settings.externalPlayerEnabled,
+                    isTablet = isTablet,
+                    onCheckedChange = PlayerSettingsRepository::setSkipScenesEnabled,
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsSwitchRow(
                     title = stringResource(Res.string.settings_skip_scenes),
                     description = stringResource(Res.string.settings_skip_scenes_description),
                     checked = AutoSkipSegmentType.ADULT_SCENES in settings.autoSkipSegmentTypes,
-                    enabled = settings.skipIntroEnabled && !settings.externalPlayerEnabled,
+                    enabled = settings.skipScenesEnabled && !settings.externalPlayerEnabled,
                     isTablet = isTablet,
                     onCheckedChange = { PlayerSettingsRepository.setAutoSkipSegmentTypeEnabled(AutoSkipSegmentType.ADULT_SCENES, it) },
                 )

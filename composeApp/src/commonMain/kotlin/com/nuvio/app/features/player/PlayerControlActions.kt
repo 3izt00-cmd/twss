@@ -106,7 +106,7 @@ internal fun PlayerControlActions(
     onEpisodesClick: (() -> Unit)?,
     onChaptersClick: (() -> Unit)?,
     onNextEpisodeClick: (() -> Unit)?,
-    onSkipSceneClick: () -> Unit,
+    onSkipSceneClick: (() -> Unit)?,
     onSpeedClick: () -> Unit,
     onResizeModeClick: () -> Unit,
     onVideoSettingsClick: (() -> Unit)?,
@@ -232,7 +232,7 @@ internal fun playerControlActions(
     onEpisodesClick: (() -> Unit)?,
     onChaptersClick: (() -> Unit)?,
     onNextEpisodeClick: (() -> Unit)?,
-    onSkipSceneClick: () -> Unit,
+    onSkipSceneClick: (() -> Unit)?,
     onSpeedClick: () -> Unit,
     onResizeModeClick: () -> Unit,
     onVideoSettingsClick: (() -> Unit)?,
@@ -279,11 +279,13 @@ internal fun playerControlActions(
                 isMain = true,
             )
         },
-        PlayerControlAction(
-            stringResource(Res.string.player_skip_scene_now), onSkipSceneClick,
-            icon = Icons.Rounded.FastForward,
-            isMain = true,
-        ),
+        onSkipSceneClick?.let {
+            PlayerControlAction(
+                stringResource(Res.string.player_skip_scene_now), it,
+                icon = Icons.Rounded.FastForward,
+                isMain = true,
+            )
+        },
         PlayerControlAction(
             "${stringResource(Res.string.compose_player_speed)} ${formatPlaybackSpeedLabel(playbackSnapshot.playbackSpeed)}",
             onSpeedClick, icon = Icons.Rounded.Speed,
