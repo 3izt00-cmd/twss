@@ -21,5 +21,9 @@ jobs:
           distribution: temurin
           java-version: 25
       - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew :composeApp:compileKotlinDesktop --no-configuration-cache --no-daemon -q 2>&1 | grep -vE "^w: " | tee out.txt; grep -c "^e: " out.txt || true; ! grep -q "^e: \|FAILED\|went wrong" out.txt
-        shell: bash
+      - shell: bash
+        run: |
+          ./gradlew :composeApp:compileKotlinDesktop --no-configuration-cache --no-daemon -q > out.txt 2>&1 && ok=1 || ok=0
+          grep -vE "^w: " out.txt | sort -u | head -900
+          echo "ERRORS $(grep -c '^e: ' out.txt)"
+          [ "$ok" = 1 ]
