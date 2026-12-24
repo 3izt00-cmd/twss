@@ -11,6 +11,8 @@ import com.nuvio.app.features.reviews.MyReviewsRepository
 import com.nuvio.app.features.reviews.isFor
 import com.nuvio.app.features.share.ShareConfig
 import com.nuvio.app.features.watched.WatchedClock
+import com.nuvio.app.features.watched.WatchedRepository
+import com.nuvio.app.features.watchprogress.WatchProgressRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -34,9 +36,13 @@ import nuvio.composeapp.generated.resources.social_now_friends
 import nuvio.composeapp.generated.resources.social_top_full
 import org.jetbrains.compose.resources.getString
 
-/** What friends may see: four favourites and the reviews. */
+/** What friends may see: four favourites, the reviews, and what was watched if that person agreed. */
 @Serializable
-data class SocialPage(val top: List<MyReview> = emptyList(), val reviews: List<MyReview> = emptyList())
+data class SocialPage(
+    val top: List<MyReview> = emptyList(),
+    val reviews: List<MyReview> = emptyList(),
+    val watched: List<WatchedLately> = emptyList(),
+)
 
 @Serializable
 data class Friend(val name: String, val page: SocialPage? = null)
@@ -53,13 +59,18 @@ private data class SocialRecord(
     val sent: SocialPage? = null,
     /** Scenes this person marked, by title: start, end, start, end... in seconds. */
     val scenes: Map<String, List<Int>> = emptyMap(),
+    val talk: List<TalkNote> = emptyList(),
+    val sharesWatched: Boolean = false,
 )
 
 @Serializable
 private data class EnterAnswer(val name: String, val page: SocialPage? = null)
 
 @Serializable
-private data class FriendsAnswer(val friends: List<Friend> = emptyList(), val asked: List<String> = emptyList())
+private data class FriendsAnswer(val friends: List<Friend> = emptyList(), val asked: List<String> = emptyList(), val talk: List<TalkNote> = emptyList())
+
+@Serializable
+private data class SayBody(val about: MyReview, val text: String, val to: String? = null)
 
 @Serializable
 private data class ScenesBody(val scenes: List<Int> = emptyList())
@@ -74,6 +85,8 @@ internal data class SocialState(
     val top: List<MyReview> = emptyList(),
     val friends: List<Friend> = emptyList(),
     val asked: List<String> = emptyList(),
+    val talk: List<TalkNote> = emptyList(),
+    val sharesWatched: Boolean = false,
     val isBusy: Boolean = false,
     val problem: SocialProblem? = null,
 )
@@ -85,6 +98,8 @@ internal object SocialRepository {
     private const val PASSWORD_ROUNDS = 5_000
     private const val SEND_AFTER_MS = 4_000L
     private const val FRESH_MS = 60_000L
+    /** The server's copies agree within a minute; until then a new note is kept from here. */
+    private const val SETTLES_MS = 120_000L
     private const val MAX_SENT = 300
     private const val MAX_MARKS = 120
 
@@ -104,6 +119,7 @@ internal object SocialRepository {
     private var readAtEpochMs = 0L
     private var work: Job? = null
     private var reading: Job? = null
+    private val unsaid = mutableSetOf<String>()
 
     val isAvailable: Boolean get() = ShareConfig.SERVER_URL.startsWith("https://")
 
@@ -128,7 +144,7 @@ internal object SocialRepository {
         val page = entered.page ?: SocialPage()
         // Films come from Letterboxd by themselves; the rest was written in this app on another device.
         MyReviewsRepository.addMissing(page.reviews.filterNot { it.isFromLetterboxd })
-        store(SocialRecord(name = entered.name, key = key, profile = ProfileRepository.activeProfileId, top = page.top.ifEmpty { record?.top.orEmpty() }, scenes = record?.scenes.orEmpty()))
+        store(SocialRecord(name = entered.name, key = key, profile = ProfileRepository.activeProfileId, top = page.top.ifEmpty { record?.top.orEmpty() }, scenes = record?.scenes.orEmpty(), sharesWatched = page.watched.isNotEmpty()))
         read()
         null
     }
@@ -193,6 +209,28 @@ internal object SocialRepository {
         }
     }
 
+    /** Writes about a title, or answers the note [to]. False when it did not get through. */
+    suspend fun say(about: MyReview, text: String, to: String?): Boolean {
+        val me = signedIn?.takeIf { isAvailable } ?: return false
+        val body = json.encodeToString(SayBody(about.copy(rating = 0, liked = false, text = "", date = ""), text, to))
+        val answer = attempt { ask("POST", "/social/talk", me.name, me.key, body) }?.takeIf { it.status == 200 } ?: return false
+        val note = runCatching { json.decodeFromString<TalkNote>(answer.body) }.getOrNull() ?: return false
+        record?.let { now -> store(now.copy(talk = now.talk + note)) }
+        return true
+    }
+
+    suspend fun unsay(id: String) {
+        val me = signedIn?.takeIf { isAvailable } ?: return
+        val answer = attempt { ask("DELETE", "/social/talk/$id", me.name, me.key) }
+        if (answer?.status != 200) return
+        unsaid += id
+        record?.let { now -> store(now.copy(talk = now.talk.filterNot { it.id == id })) }
+    }
+
+    fun shareWatched(isShared: Boolean) {
+        record?.let { now -> store(now.copy(sharesWatched = isShared)) }
+    }
+
     fun toggleTop(title: MyReview) {
         val me = record ?: SocialRecord(name = "", key = "")
         val isThere = me.top.any { it.isFor(title.id, title.type) }
@@ -229,8 +267,21 @@ internal object SocialRepository {
         if (!isAvailable) return
         MyReviewsRepository.ensureLoaded()
         LetterboxdRepository.ensureLoaded()
-        combine(state, MyReviewsRepository.reviews, LetterboxdRepository.state) { social, written, films ->
-            if (social.name == null) null else SocialPage(top = social.top, reviews = allReviews(written, films.entries))
+        WatchProgressRepository.ensureLoaded()
+        WatchedRepository.ensureLoaded()
+        val watched = combine(WatchProgressRepository.uiState, WatchedRepository.uiState) { progress, done ->
+            watchedLately(progress.entries, done.items)
+        }.distinctUntilChanged()
+        combine(state, MyReviewsRepository.reviews, LetterboxdRepository.state, watched) { social, written, films, lately ->
+            if (social.name == null) {
+                null
+            } else {
+                SocialPage(
+                    top = social.top,
+                    reviews = allReviews(written, films.entries),
+                    watched = if (social.sharesWatched) lately else emptyList(),
+                )
+            }
         }.distinctUntilChanged().collectLatest { page ->
             delay(SEND_AFTER_MS)
             val me = signedIn ?: return@collectLatest
@@ -241,7 +292,8 @@ internal object SocialRepository {
     }
 
     private fun allReviews(written: List<MyReview>, films: List<LetterboxdEntry>): List<MyReview> =
-        (written + films.map { it.asReview() }).sortedByDescending { it.date }.take(MAX_SENT)
+        (films.map { it.asReview() }.let { rated -> rated + written.filterNot { mine -> rated.any { it.isAbout(mine.id, mine.type, mine.name, mine.releaseInfo?.take(4)) } } })
+            .distinctBy { it.type to it.id }.sortedByDescending { it.date }.take(MAX_SENT)
 
     private suspend fun read() {
         val me = signedIn ?: return
@@ -249,7 +301,11 @@ internal object SocialRepository {
         if (answer.status != 200) return
         val all = json.decodeFromString<FriendsAnswer>(answer.body)
         readAtEpochMs = WatchedClock.nowEpochMs()
-        record?.let { now -> store(now.copy(friends = all.friends, asked = all.asked)) }
+        record?.let { now ->
+            val known = all.talk.mapTo(mutableSetOf()) { it.id }
+            val fresh = now.talk.filter { it.by == now.name && it.id !in known && readAtEpochMs - it.at < SETTLES_MS }
+            store(now.copy(friends = all.friends, asked = all.asked, talk = all.talk.filterNot { it.id in unsaid } + fresh))
+        }
     }
 
     private fun run(block: suspend () -> SocialProblem?) {
@@ -299,6 +355,8 @@ internal object SocialRepository {
             top = record?.top.orEmpty(),
             friends = record?.friends.orEmpty(),
             asked = record?.asked.orEmpty(),
+            talk = record?.talk.orEmpty(),
+            sharesWatched = record?.sharesWatched == true,
         )
     }
 }

@@ -1,7 +1,9 @@
 package com.nuvio.app.features.addons
 
+import com.nuvio.app.core.build.AppVersionConfig
 import com.nuvio.app.core.storage.DesktopStorage
 import com.nuvio.app.core.network.DesktopIPv4FirstDns
+import com.nuvio.app.features.share.ShareConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -40,6 +42,13 @@ internal actual object AddonStorage {
     actual fun saveAddonEnabledStates(profileId: Int, states: Map<String, Boolean>) {
         store.putString("installed_manifest_enabled_states_$profileId", states.entries.joinToString("\n") { "${it.key}\t${it.value}" })
     }
+
+    actual fun loadManifestCopy(manifestUrl: String): String? = store.getString("$MANIFEST_COPY_PREFIX$manifestUrl")
+
+    actual fun saveManifestCopy(manifestUrl: String, payload: String?) {
+        val key = "$MANIFEST_COPY_PREFIX$manifestUrl"
+        if (payload == null) store.remove(key) else store.putString(key, payload)
+    }
 }
 
 internal val desktopHttpClient = OkHttpClient.Builder()
@@ -47,6 +56,8 @@ internal val desktopHttpClient = OkHttpClient.Builder()
     .connectTimeout(60, TimeUnit.SECONDS)
     .readTimeout(60, TimeUnit.SECONDS)
     .writeTimeout(60, TimeUnit.SECONDS)
+    // A connection that died while the computer slept is noticed and left, not waited on.
+    .pingInterval(20, TimeUnit.SECONDS)
     .followRedirects(true)
     .followSslRedirects(true)
     .build()
@@ -163,6 +174,12 @@ private fun buildDesktopRequest(
         if (key.isNotBlank() && value.isNotBlank()) {
             builder.header(key, value)
         }
+    }
+
+    // Lets the app's own server tell this version from the old ones.
+    val server = ShareConfig.SERVER_URL.trimEnd('/')
+    if (server.startsWith("https://") && url.startsWith("$server/")) {
+        builder.header("X-App", "pc-${AppVersionConfig.DESKTOP_VERSION_CODE}")
     }
 
     return if (requestAllowsBody(normalizedMethod)) {
