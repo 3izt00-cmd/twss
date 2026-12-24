@@ -1,0 +1,44 @@
+name: Windows walk
+on:
+  push:
+    branches: [windows]
+    paths: ['.github/windows-walk', '.github/windows-walk.ps1', '.github/windows-steps.ps1']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: windows-walk
+  cancel-in-progress: true
+jobs:
+  walk:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: .github
+      - id: run
+        shell: bash
+        run: echo "run=$(cat .github/windows-walk)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v6
+        with:
+          name: TWSS-windows
+          run-id: ${{ steps.run.outputs.run }}
+          github-token: ${{ github.token }}
+          path: msi
+      - name: Install
+        shell: pwsh
+        run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction SilentlyContinue
+          $m = Get-ChildItem msi -Filter *.msi | Select-Object -First 1; "$($m.Name) $($m.Length)"
+          $p = Start-Process msiexec -ArgumentList "/i `"$($m.FullName)`" /qn /l*v install.log" -Wait -PassThru; "INSTALL $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { Get-Content install.log -Tail 40 }
+      - name: Walk
+        shell: powershell
+        run: .\.github\windows-walk.ps1
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows-shots
+          path: shots
+          retention-days: 5
