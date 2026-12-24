@@ -22,6 +22,13 @@ else
   tap "Without an account"; sleep 12; tap "Add Profile"; sleep 4; tap "Profile name"; sleep 2; adb shell input text Me; sleep 1; key 111; sleep 2; tap "Create Profile"; sleep 36
 fi
 shot entered
+on() { timeout 15 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; echo "ON $1 $(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep 'focused="true"' | grep -oE '(text|content-desc|bounds)="[^"]*"' | tr '\n' ' ')"; }
+if [ "$KIND" = tv ]; then
+# This emulator gives no root, so the addon comes from a link; its film still comes from here.
+adb shell am start -a android.intent.action.VIEW -d "stremio://raw.githubusercontent.com/3izt00-cmd/twss/$GITHUB_SHA/.github/test-addon/manifest.json" "$pkg" >/dev/null; sleep 10; shot addon; on addon
+key $OK; sleep 8; shot addon-2
+adb shell am force-stop "$pkg"
+else
 # The clip's addon, put in as if it had been added by hand.
 adb shell am force-stop "$pkg"
 f="/data/data/$pkg/shared_prefs/nuvio_addons.xml"; o=$(adb shell stat -c %u:%g "$f" | tr -d '\r')
@@ -34,10 +41,11 @@ if n==t: n=t.replace('</map>','<string name="installed_manifest_urls_1">'+u+'</s
 open('a.xml','w').write(n)
 P
 adb push a.xml /data/local/tmp/a.xml >/dev/null; adb shell "cat /data/local/tmp/a.xml > $f"; [ -n "$o" ] && adb shell chown "$o" "$f"
+fi
 open_app; sleep 18; if [ "$KIND" = tv ]; then key $OK; else tap "Me"; fi; sleep 14; shot home
 adb shell am start -a android.intent.action.VIEW -d "nuvio://movie/tt0458352" "$pkg" >/dev/null; sleep 14; shot film
-if [ "$KIND" = tv ]; then key $OK; else tap "Play"; fi; sleep 9; shot sources
-if ! grep -q 'GET /clip' addon.txt; then if [ "$KIND" = tv ]; then key $OK; else tap "Test 720p"; fi; fi
+if [ "$KIND" = tv ]; then on film; key $D; on play; key $OK; else tap "Play"; fi; sleep 9; shot sources; [ "$KIND" = tv ] && on sources
+if ! grep -q 'GET /clip' addon.txt; then if [ "$KIND" = tv ]; then key $D; on source; key $OK; else tap "Test 720p"; fi; fi
 for i in $(seq 60); do grep -q 'GET /clip' addon.txt && break; sleep 0.5; done
 t0=$(date +%s); at() { local w=$(($t0+$1-$(date +%s))); [ $w -gt 0 ] && sleep $w; }
 at 10; pic play-10; at 28; pic play-28; at 34; pic play-34; at 37; pic play-37; at 40; pic play-40
