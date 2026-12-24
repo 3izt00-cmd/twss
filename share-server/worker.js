@@ -404,7 +404,7 @@ const GENRES = {
 async function ownAddon(env, url, [language, resource, type, ...rest]) {
   if (language !== "ar" && language !== "en") throw new Refusal(404);
   if (resource === "cover") return type === "logo" ? logo(env, rest[0]) : type === "wide" ? wideLogo(env, rest[0]) : cover(type, rest[0]);
-  if (resource === "scenes") return json({ scenes: SCENES[(type || "").replace(/\.json$/, "")] || [] }, 200, "public, max-age=86400");
+  if (resource === "scenes") return json({ scenes: SCENES[decodeURIComponent(type || "").replace(/\.json$/, "")] || [] }, 200, "public, max-age=86400");
   if (resource === "awards") {
     const id = (type || "").replace(/\.json$/, "");
     if (!/^[1-9]\d{0,9}$/.test(id)) throw new Refusal(404);

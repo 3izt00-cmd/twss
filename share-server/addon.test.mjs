@@ -133,6 +133,8 @@ try {
   const scenes = (await read("/addon/en/scenes/tt0068646.json")).scenes;
   assert.ok(scenes.length >= 2 && scenes.length % 2 === 0 && scenes.every((it, i) => !i || it >= scenes[i - 1]));
   assert.deepEqual((await read("/addon/en/scenes/tt0000000.json")).scenes, []);
+  assert.equal((await read("/addon/en/scenes/tt0944947:1:1.json")).scenes[0], 1823);
+  assert.deepEqual((await read("/addon/en/scenes/tt0944947%3A1%3A1.json")), await read("/addon/en/scenes/tt0944947:1:1.json"));
 
   // Through a friend's code: this server asks itself.
   const code = (await (await mf.dispatchFetch("https://s.example/shares", { method: "POST", headers: { "X-Owner-Key": "k".repeat(43) }, body: JSON.stringify({ addons: ["https://s.example/addon/ar/manifest.json"] }) })).json()).code;
