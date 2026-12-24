@@ -41,6 +41,9 @@ Start-Sleep 25; Click 960 540; Start-Sleep 15
 Click 927 66; Start-Sleep 7; Click 900 211; Keys "The Devil Wears Prada"; Start-Sleep 12
 Click 210 430; Start-Sleep 16; Shot "off-film"
 Click 340 712; Start-Sleep 12; Shot "off-sources"
-Click 1300 212; Start-Sleep 10; Shot "off-player"
+# A row to resume from is above the sources now, so they are lower; it resumes inside the scene marked before.
+Click 1300 264; Start-Sleep 10; Shot "off-player"
+[Mouse]::SetCursorPos(900, 600) | Out-Null; Start-Sleep 1; [Mouse]::SetCursorPos(960, 640) | Out-Null; Start-Sleep 1; Shot "off-controls"
+1..6 | ForEach-Object { Click 771 507; Start-Sleep 1 }; Shot "off-back"
 1..14 | ForEach-Object { Start-Sleep 4; if ($_ % 2 -eq 0) { [Mouse]::SetCursorPos(900 + $_, 600) | Out-Null }; Shot "off-$_" }
 Get-Content $s
