@@ -5,7 +5,7 @@ set -u
 mkdir -p shots
 words() { timeout 40 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -oE '(text|content-desc)="[^"]+"' | head -45 | tr '\n' ' '; echo; }
 shot() { adb exec-out screencap -p > "shots/$1.png"; convert "shots/$1.png" -resize 540x -quality 80 "shots/$1.jpg"; rm "shots/$1.png"; echo "WORDS $1 $(words)"; }
-tap() { local b; for i in 1 2 3; do timeout 40 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; b=$(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep -E "(text|content-desc)=\"$1\"" | tail -1 | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr -c '0-9\n' ' '); set -- "$1" $b; [ $# -ge 5 ] && { adb shell input tap $((($2+$4)/2)) $((($3+$5)/2)); return; }; sleep 2; done; echo "NOTAP $1"; }
+tap() { local b; for i in 1 2 3; do timeout 40 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; b=$(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep -F -e "text=\"$1\"" -e "content-desc=\"$1\"" | tail -1 | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr -c '0-9\n' ' '); set -- "$1" $b; [ $# -ge 5 ] && { adb shell input tap $((($2+$4)/2)) $((($3+$5)/2)); return; }; sleep 2; done; echo "NOTAP $1"; }
 type() { adb shell input text "$1"; sleep 1; }
 back() { adb shell input keyevent 4; sleep 2; }
 
