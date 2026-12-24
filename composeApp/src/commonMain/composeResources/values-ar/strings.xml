@@ -2526,4 +2526,10 @@
     <string name="subtitle_reset_appearance">إعادة ضبط المظهر</string>
     <string name="player_android_libmpv_output_gpu_next_desc">عارض libmpv حديث بمعالجة ذات جودة أعلى.</string>
     <string name="player_android_libmpv_output_gpu_desc">عارض توافق للأجهزة التي تواجه مشكلات مع GPU next.</string>
+    <string name="player_skip_scene">تخطي اللقطة</string>
+    <string name="player_scene_skipped">تم تخطي اللقطة</string>
+    <string name="settings_skip_scenes">تخطي اللقطات المخلة تلقائيا</string>
+    <string name="settings_skip_scenes_description">إذا كان مقفل يطلع لك زر تخطي قبل اللقطة بثواني. يشتغل مع الأفلام المعروفة لقطاتها.</string>
+    <string name="person_awards">الجوائز اللي فاز فيها</string>
+    <string name="person_awards_more">%1$d زيادة</string>
 </resources>

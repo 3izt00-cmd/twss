@@ -55,6 +55,7 @@ import nuvio.composeapp.generated.resources.player_skip
 import nuvio.composeapp.generated.resources.player_skip_intro
 import nuvio.composeapp.generated.resources.player_skip_outro
 import nuvio.composeapp.generated.resources.player_skip_recap
+import nuvio.composeapp.generated.resources.player_skip_scene
 import nuvio.composeapp.generated.resources.player_skip_movie_credits
 import nuvio.composeapp.generated.resources.player_skip_to_post_credits
 import org.jetbrains.compose.resources.stringResource
@@ -89,7 +90,7 @@ fun SkipIntroButton(
 
     // Reset auto-hide and progress when interval category changes (opening/ending/recap),
     // but not when the same category switches provider (e.g. op[aniskip] -> intro[chapters]).
-    val intervalCategory = interval?.type?.let { segmentCategory(it) }
+    val intervalCategory = interval?.takeIf(AdultScenes::isOne) ?: interval?.type?.let { segmentCategory(it) }
     LaunchedEffect(intervalCategory) {
         autoHidden = false
         manuallyDismissed = false
@@ -252,5 +253,6 @@ private fun skipLabel(type: String?, skipsToPostCredits: Boolean): String =
         "movie-credits" -> stringResource(
             if (skipsToPostCredits) Res.string.player_skip_to_post_credits else Res.string.player_skip_movie_credits,
         )
+        AdultScenes.TYPE -> stringResource(Res.string.player_skip_scene)
         else -> stringResource(Res.string.player_skip)
     }

@@ -316,6 +316,8 @@ private fun PersonDetailContent(
                             animatedVisibilityScope = animatedVisibilityScope,
                         )
 
+                        PersonAwardsSection(person.tmdbId, Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp))
+
                         if (popularCredits.isNotEmpty()) {
                             Spacer(modifier = Modifier.height(24.dp))
                             DetailPosterRailSection(
@@ -412,6 +414,7 @@ private fun WidePersonDetailContent(
                 .padding(start = 40.dp, bottom = 40.dp),
             verticalArrangement = Arrangement.spacedBy(34.dp),
         ) {
+            PersonAwardsSection(person.tmdbId, Modifier.padding(end = 40.dp))
             if (popularCredits.isNotEmpty()) {
                 DetailPosterRailSection(
                     title = stringResource(Res.string.person_popular),

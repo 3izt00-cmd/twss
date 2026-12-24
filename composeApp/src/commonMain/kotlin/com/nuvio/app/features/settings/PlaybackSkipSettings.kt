@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.features.player.PlayerSettingsRepository
+import com.nuvio.app.features.player.skip.AutoSkipSegmentType
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
@@ -58,6 +59,15 @@ internal fun PlaybackSkipSettings(
                     enabled = settings.skipIntroEnabled && !settings.externalPlayerEnabled,
                     isTablet = isTablet,
                     onClick = { showAutoSkipSegmentDialog = true },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.settings_skip_scenes),
+                    description = stringResource(Res.string.settings_skip_scenes_description),
+                    checked = AutoSkipSegmentType.ADULT_SCENES in settings.autoSkipSegmentTypes,
+                    enabled = settings.skipIntroEnabled && !settings.externalPlayerEnabled,
+                    isTablet = isTablet,
+                    onCheckedChange = { PlayerSettingsRepository.setAutoSkipSegmentTypeEnabled(AutoSkipSegmentType.ADULT_SCENES, it) },
                 )
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
