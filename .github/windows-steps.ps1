@@ -13,7 +13,7 @@ Start-Sleep 25; Shot "again"
 Click 960 540; Start-Sleep 15; Shot "again-2"
 Click 757 930; Start-Sleep 7; Click 280 330; Start-Sleep 9; Click 110 330; Start-Sleep 14; Shot "film"
 Click 340 712; Start-Sleep 12; Shot "sources"
-Click 960 420; Start-Sleep 15; Shot "player"
+Click 1300 212; Start-Sleep 18; Shot "player"
 [Mouse]::SetCursorPos(900, 600) | Out-Null; Start-Sleep 1; [Mouse]::SetCursorPos(960, 640) | Out-Null; Start-Sleep 1; Shot "player-controls"
 Keys " "; Start-Sleep 3; Shot "player-paused"; Keys " "; Keys "{RIGHT}"; Start-Sleep 5; Shot "player-ahead"
 Get-Content "$PWD\shots\addon.txt" -Tail 25
