@@ -1989,15 +1989,6 @@ button:disabled {
   font-weight: 500;
 }
 
-.action.playback-action {
-  background: var(--theme-accent);
-  color: var(--theme-on-accent);
-}
-
-.action.playback-action:hover {
-  background: var(--theme-accent-strong);
-}
-
 @media (min-width: 761px) {
   .action-row {
     justify-content: space-between;
@@ -2082,19 +2073,6 @@ button:disabled {
 
   .action.focused svg {
     color: currentColor;
-  }
-
-  .action.playback-action,
-  .action.playback-action.focused {
-    background: var(--theme-accent);
-    color: var(--theme-on-accent);
-  }
-
-  .action.playback-action:hover,
-  .action.playback-action.focused:hover {
-    background: var(--theme-accent-strong);
-    color: var(--theme-on-accent);
-    transform: translateZ(0) scale(1.04);
   }
 
   .action:active,

@@ -641,16 +641,6 @@ private fun PlayerScreenRuntime.BindPlayerUiVisibilityEffects() {
     }
 }
 
-private suspend fun PlayerScreenRuntime.loadEpisodeScenes(videoId: String?, season: Int?, episode: Int?) {
-    if (season == null || episode == null) return
-    val showImdbId = (metaUiState.meta ?: playerMeta)
-        ?.takeIf { it.id == parentMetaId }
-        ?.imdbId
-        ?.takeIf { it.startsWith("tt") }
-    adultScenes = AdultScenes.of(parentMetaId, videoId, season, episode, showImdbId)
-    if (adultScenes.isNotEmpty()) recomputeMergedSkipIntervals()
-}
-
 @Composable
 private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
     val networkCondition = rememberNetworkCondition()
@@ -736,18 +726,14 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
 
         if (!playerSettingsUiState.skipIntroEnabled) return@LaunchedEffect
         if (isMovie) {
-            launch {
-                adultScenes = AdultScenes.of(parentMetaId, vid)
-                Logger.withTag("AdultScenes").i { "$parentMetaId $vid has ${adultScenes.size}" }
-                if (adultScenes.isNotEmpty()) recomputeMergedSkipIntervals()
-            }
+            launch { loadAdultScenes() }
             val api = SkipIntroRepository.getMovieSkipIntervals(parentMetaId, vid)
             apiSkipIntervals = api
             recomputeMergedSkipIntervals()
             return@LaunchedEffect
         }
 
-        launch { loadEpisodeScenes(vid, season, episode) }
+        launch { loadAdultScenes() }
 
         val lookup = resolveSkipIntervalLookup(
             videoId = activeVideoId,

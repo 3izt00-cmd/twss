@@ -288,6 +288,8 @@ internal class PlayerScreenRuntime(
     var chapterSkipIntervals: List<SkipInterval> = emptyList()
     var apiSkipIntervals: List<SkipInterval> = emptyList()
     var adultScenes: List<SkipInterval> = emptyList()
+    var sceneMark: SceneMark? = null
+    var sceneMarkJob: Job? = null
     var skipDetectionChapters: List<PlayerChapter> = emptyList()
     var skipChaptersComputedForDuration: Long = 0L
     val autoSkippedIntervals = mutableSetOf<SkipInterval>()

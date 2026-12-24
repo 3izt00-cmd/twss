@@ -51,6 +51,8 @@ private data class SocialRecord(
     val friends: List<Friend> = emptyList(),
     val asked: List<String> = emptyList(),
     val sent: SocialPage? = null,
+    /** Scenes this person marked, by title: start, end, start, end... in seconds. */
+    val scenes: Map<String, List<Int>> = emptyMap(),
 )
 
 @Serializable
@@ -58,6 +60,9 @@ private data class EnterAnswer(val name: String, val page: SocialPage? = null)
 
 @Serializable
 private data class FriendsAnswer(val friends: List<Friend> = emptyList(), val asked: List<String> = emptyList())
+
+@Serializable
+private data class ScenesBody(val scenes: List<Int> = emptyList())
 
 @Serializable
 private data class AskAnswer(val state: String = "")
@@ -81,6 +86,7 @@ internal object SocialRepository {
     private const val SEND_AFTER_MS = 4_000L
     private const val FRESH_MS = 60_000L
     private const val MAX_SENT = 300
+    private const val MAX_MARKS = 120
 
     /** The four are kept here even before there is an account; nothing goes to the server without one. */
     private val signedIn: SocialRecord? get() = record?.takeIf { it.name.isNotEmpty() }
@@ -122,7 +128,7 @@ internal object SocialRepository {
         val page = entered.page ?: SocialPage()
         // Films come from Letterboxd by themselves; the rest was written in this app on another device.
         MyReviewsRepository.addMissing(page.reviews.filterNot { it.isFromLetterboxd })
-        store(SocialRecord(name = entered.name, key = key, profile = ProfileRepository.activeProfileId, top = page.top.ifEmpty { record?.top.orEmpty() }))
+        store(SocialRecord(name = entered.name, key = key, profile = ProfileRepository.activeProfileId, top = page.top.ifEmpty { record?.top.orEmpty() }, scenes = record?.scenes.orEmpty()))
         read()
         null
     }
@@ -164,6 +170,29 @@ internal object SocialRepository {
         reading = scope.launch { attempt { read() } }
     }
 
+    /** What this person and the friends marked in a film or an episode. */
+    suspend fun scenesOf(titleId: String): List<Int> {
+        ensureLoaded()
+        val mine = record?.scenes?.get(titleId).orEmpty()
+        val me = signedIn?.takeIf { isAvailable } ?: return mine
+        val answer = attempt { ask("GET", "/social/scenes/" + titleId.percentEncoded(), me.name, me.key) }
+        val all = answer?.takeIf { it.status == 200 }
+            ?.let { runCatching { json.decodeFromString<ScenesBody>(it.body).scenes }.getOrNull() }
+        return mine + all.orEmpty()
+    }
+
+    /** Kept on this device at once; friends get it too when there is an account. */
+    suspend fun markScene(titleId: String, startSec: Int, endSec: Int) {
+        ensureLoaded()
+        val now = record ?: SocialRecord(name = "", key = "")
+        val mine = now.scenes[titleId].orEmpty() + listOf(startSec, endSec)
+        store(now.copy(scenes = now.scenes + (titleId to mine)))
+        val me = signedIn?.takeIf { isAvailable } ?: return
+        attempt {
+            ask("POST", "/social/scenes/" + titleId.percentEncoded(), me.name, me.key, json.encodeToString(ScenesBody(mine.takeLast(MAX_MARKS))))
+        }
+    }
+
     fun toggleTop(title: MyReview) {
         val me = record ?: SocialRecord(name = "", key = "")
         val isThere = me.top.any { it.isFor(title.id, title.type) }
@@ -177,9 +206,10 @@ internal object SocialRepository {
     /** Leaves on this device only; the account and the friends stay. */
     fun leave() {
         val top = record?.top.orEmpty()
+        val scenes = record?.scenes.orEmpty()
         clearLocalState()
         hasLoaded = true
-        store(SocialRecord(name = "", key = "", top = top))
+        store(SocialRecord(name = "", key = "", top = top, scenes = scenes))
     }
 
     fun forgetProblem() = _state.update { it.copy(problem = null) }

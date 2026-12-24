@@ -1502,6 +1502,7 @@ private fun String.toPlayerControlsAction(): PlayerControlsAction? =
         "pictureInPicture", "pip" -> PlayerControlsAction.PictureInPicture
         "resize" -> PlayerControlsAction.ResizeMode
         "speed" -> PlayerControlsAction.Speed
+        "skipScene" -> PlayerControlsAction.SkipScene
         "subtitles" -> PlayerControlsAction.Subtitles
         "audio" -> PlayerControlsAction.Audio
         "sources" -> PlayerControlsAction.Sources
@@ -1558,6 +1559,8 @@ private fun PlayerControlsState.toControlsJson(isFullscreen: Boolean, onImageRea
         appendJsonField("audioLabel", audioLabel)
         append(',')
         appendJsonField("sourcesLabel", sourcesLabel)
+        append(',')
+        appendJsonField("skipSceneLabel", skipSceneLabel)
         append(',')
         appendJsonField("episodesLabel", episodesLabel)
         append(',')
