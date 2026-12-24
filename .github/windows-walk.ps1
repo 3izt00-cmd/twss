@@ -32,3 +32,6 @@ Start-Sleep 12; Shot "start"; Start-Sleep 10; Shot "door"
 "ALIVE $(-not $p.HasExited)"
 Get-Process | Where-Object { $_.MainWindowTitle } | Select-Object ProcessName, MainWindowTitle, WorkingSet64 | Format-Table
 Get-Content "$PWD\shots\err.txt" -Tail 60
+
+Get-Content $log | Select-String "AdultScenes" | Select-Object -Last 20
+Get-Content "$PWD\shots\err.txt" | Select-String "AdultScenes" | Select-Object -Last 20

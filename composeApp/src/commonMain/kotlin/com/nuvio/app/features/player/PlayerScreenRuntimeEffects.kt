@@ -1,5 +1,6 @@
 package com.nuvio.app.features.player
 
+import co.touchlab.kermit.Logger
 import com.nuvio.app.isIos
 import com.nuvio.app.core.i18n.localizedSeasonEpisodeCode
 import com.nuvio.app.core.network.NetworkCondition
@@ -727,6 +728,7 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         if (isMovie) {
             launch {
                 adultScenes = AdultScenes.of(parentMetaId, vid)
+                Logger.withTag("AdultScenes").i { "$parentMetaId $vid has ${adultScenes.size}" }
                 if (adultScenes.isNotEmpty()) recomputeMergedSkipIntervals()
             }
             val api = SkipIntroRepository.getMovieSkipIntervals(parentMetaId, vid)
@@ -823,6 +825,7 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
                 val keepDismissed = activeSkipInterval != null && !AdultScenes.isOne(current) &&
                     segmentCategory(activeSkipInterval?.type ?: "") == segmentCategory(current.type)
                 activeSkipInterval = current
+                Logger.withTag("AdultScenes").i { "now in $current at $positionSec, loaded=$initialLoadCompleted paused=$pausedOverlayVisible dismissed=$skipIntervalDismissed" }
                 if (!keepDismissed) skipIntervalDismissed = false
             } else if (activeSkipInterval != null) {
                 // Position is outside all intervals. Keep the button only if the same type

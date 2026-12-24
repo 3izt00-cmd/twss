@@ -1,5 +1,6 @@
 package com.nuvio.app.features.player.skip
 
+import co.touchlab.kermit.Logger
 import com.nuvio.app.features.addons.httpRequestRaw
 import com.nuvio.app.features.share.ShareConfig
 import com.nuvio.app.features.tmdb.TmdbService
@@ -22,6 +23,7 @@ internal object AdultScenes {
     private data class Answer(val scenes: List<Int> = emptyList())
 
     private val json = Json { ignoreUnknownKeys = true }
+    private val log = Logger.withTag("AdultScenes")
     private val known = HashMap<String, List<SkipInterval>>()
 
     suspend fun of(contentId: String?, videoId: String?): List<SkipInterval> {
@@ -39,10 +41,12 @@ internal object AdultScenes {
                 headers = mapOf("Accept" to "application/json"),
                 body = "",
             )
+            log.i { "$imdbId: ${answer.status}, ${answer.body.take(120)}" }
             if (answer.status != 200) return emptyList()
             adultScenesFrom(json.decodeFromString<Answer>(answer.body).scenes).also { known[imdbId] = it }
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
+            log.w(error) { "The scenes of $contentId could not be read" }
             emptyList()
         }
     }
