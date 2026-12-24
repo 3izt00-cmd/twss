@@ -641,6 +641,16 @@ private fun PlayerScreenRuntime.BindPlayerUiVisibilityEffects() {
     }
 }
 
+private suspend fun PlayerScreenRuntime.loadEpisodeScenes(videoId: String?, season: Int?, episode: Int?) {
+    if (season == null || episode == null) return
+    val showImdbId = (metaUiState.meta ?: playerMeta)
+        ?.takeIf { it.id == parentMetaId }
+        ?.imdbId
+        ?.takeIf { it.startsWith("tt") }
+    adultScenes = AdultScenes.of(parentMetaId, videoId, season, episode, showImdbId)
+    if (adultScenes.isNotEmpty()) recomputeMergedSkipIntervals()
+}
+
 @Composable
 private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
     val networkCondition = rememberNetworkCondition()
@@ -736,6 +746,8 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
             recomputeMergedSkipIntervals()
             return@LaunchedEffect
         }
+
+        launch { loadEpisodeScenes(vid, season, episode) }
 
         val lookup = resolveSkipIntervalLookup(
             videoId = activeVideoId,
