@@ -1,6 +1,7 @@
 package com.nuvio.app.features.social
 
 import com.nuvio.app.core.ui.NuvioToastController
+import com.nuvio.app.features.addons.RawHttpResponse
 import com.nuvio.app.features.addons.httpRequestRaw
 import com.nuvio.app.features.profiles.ProfilePinCrypto
 import com.nuvio.app.features.profiles.ProfileRepository
@@ -259,6 +260,7 @@ internal object SocialRepository {
         readAtEpochMs = 0L
         record = null
         _state.value = SocialState()
+        SocialChat.clear()
     }
 
     /** Sends the page again a moment after it changes; runs for as long as the caller does. */
@@ -306,6 +308,13 @@ internal object SocialRepository {
             val fresh = now.talk.filter { it.by == now.name && it.id !in known && readAtEpochMs - it.at < SETTLES_MS }
             store(now.copy(friends = all.friends, asked = all.asked, talk = all.talk.filterNot { it.id in unsaid } + fresh))
         }
+    }
+
+    /** For what else friends do with each other; null without an account or a connection. */
+    suspend fun asMe(method: String, path: String, body: String = ""): RawHttpResponse? {
+        ensureLoaded()
+        val me = signedIn?.takeIf { isAvailable } ?: return null
+        return attempt { ask(method, path, me.name, me.key, body) }
     }
 
     private fun run(block: suspend () -> SocialProblem?) {

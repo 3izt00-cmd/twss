@@ -163,6 +163,7 @@ internal fun MyPage() {
 
 @Composable
 private fun FriendsRow(social: SocialState, onOpen: (SocialView) -> Unit) {
+    val chats by SocialChat.state.collectAsStateWithLifecycle()
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
             text = stringResource(Res.string.social_title),
@@ -183,7 +184,16 @@ private fun FriendsRow(social: SocialState, onOpen: (SocialView) -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             social.friends.forEach { friend ->
-                FriendMark(friend.name, onClick = { onOpen(SocialView.One(friend.name)) }) { Initial(friend.name, 52.dp) }
+                val unread = chats.unreadFrom(friend.name)
+                FriendMark(
+                    name = friend.name,
+                    onClick = { onOpen(if (unread > 0) SocialView.Chat(friend.name) else SocialView.One(friend.name)) },
+                ) {
+                    Box {
+                        Initial(friend.name, 52.dp)
+                        UnreadMark(unread, Modifier.align(Alignment.TopEnd))
+                    }
+                }
             }
             FriendMark(stringResource(Res.string.my_page_add_friend), onClick = { onOpen(SocialView.Everyone) }) {
                 Box(

@@ -53,6 +53,7 @@ import com.nuvio.app.features.share.ShareRepository
 import com.nuvio.app.core.account.AccountRepository
 import com.nuvio.app.features.house.HouseAddon
 import com.nuvio.app.features.profiles.ProfileRepository
+import com.nuvio.app.features.social.SocialChat
 import com.nuvio.app.features.social.SocialRepository
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -95,6 +96,9 @@ internal fun MainTabsDestination(
         ShareRepository.keepFriendsUpToDate()
     }
     LaunchedEffect(Unit) { SocialRepository.keepPublished() }
+    val isTelevision = LocalIsTelevision.current
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { if (!isTelevision) SocialChat.watch() }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { SocialChat.rest() }
     // The main pages stop when another page covers them and when the app is put away.
     LifecycleEventEffect(Lifecycle.Event.ON_START) { AccountRepository.refresh() }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { AccountRepository.saveSoon() }

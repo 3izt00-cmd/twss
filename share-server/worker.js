@@ -15,6 +15,7 @@ const MAX_REVIEWS = 300;
 const MAX_WATCHED = 12;
 const MAX_NOTES = 300; // from one person
 const MAX_TALK = 400; // sent at once
+const MAX_CHAT = 200; // kept between two friends
 const MAX_SCENES = 60;
 const MAX_MARKED = 1000;
 
@@ -218,7 +219,7 @@ async function talk(request, env, name, me, target) {
   return json({ ...note, by: name });
 }
 
-async function social(request, env, [action, target]) {
+async function social(request, env, [action, target, detail]) {
   const name = cleanName(decodeURIComponent(request.headers.get("X-Name") || ""));
   const key = request.headers.get("X-Key") || "";
   if (!name || !/^[a-f0-9]{64}$/.test(key)) throw new Refusal(401);
@@ -249,6 +250,7 @@ async function social(request, env, [action, target]) {
     return json({ ok: true });
   }
 
+  if (action === "chat") return chat(request, env, name, me, target, detail);
   if (action === "talk") return talk(request, env, name, me, target);
   if (action === "scenes") return markedScenes(request, env, name, me, decodeURIComponent(target || ""));
 
@@ -276,9 +278,43 @@ async function social(request, env, [action, target]) {
   if (request.method === "DELETE") {
     await save(name, { ...me, asked: without(me.asked, other), friends: without(me.friends, other) });
     if (them) await save(other, { ...them, asked: without(them.asked, name), friends: without(them.friends, name) });
+    if (env.VAULT) await Promise.all([box(env, name, { act: "forget", friend: other }), box(env, other, { act: "forget", friend: name })]);
     return json({ ok: true });
   }
   throw new Refusal(405);
+}
+
+// Private messages. Each person has a box with a copy of every chat, so that opening one is a single
+// read and a message is there at once instead of a minute later.
+async function box(env, who, what) {
+  const answer = await env.VAULT.get(env.VAULT.idFromName("chats:" + who)).fetch("https://vault/chat", { method: "POST", body: JSON.stringify(what) });
+  return answer.json();
+}
+
+async function chat(request, env, name, me, target, id) {
+  if (!env.VAULT) throw new Refusal(503);
+  if (!target) {
+    if (request.method !== "GET") throw new Refusal(405);
+    const { chats } = await box(env, name, { act: "list", owner: name });
+    return json({ chats: chats.filter((it) => me.friends.includes(it.friend)) });
+  }
+  const friend = cleanName(decodeURIComponent(target));
+  if (!friend || !me.friends.includes(friend)) throw new Refusal(404);
+  if (request.method === "GET" && !id) return json(await box(env, name, { act: "read", friend }));
+  if (request.method === "DELETE" && id) {
+    // Only what this person wrote goes, and from both.
+    await Promise.all([box(env, name, { act: "drop", friend, id, by: name }), box(env, friend, { act: "drop", friend: name, id, by: name })]);
+    return json({ ok: true });
+  }
+  if (request.method !== "POST" || id) throw new Refusal(405);
+  const text = cut((await request.json().catch(() => null))?.text, 1000).trim();
+  if (!text) throw new Refusal(400);
+  const them = await env.SHARES.get("person:" + friend, "json");
+  if (!them?.friends.includes(name)) throw new Refusal(404);
+  const note = { id: randomText(12), by: name, text, at: Date.now() };
+  await box(env, friend, { act: "keep", friend: name, note });
+  await box(env, name, { act: "keep", friend, note });
+  return json(note);
 }
 
 function cleanName(value) {
@@ -398,6 +434,7 @@ export class Vault {
     const what = new URL(request.url).pathname.slice(1);
     const from = request.headers.get("X-From");
     if (what === "join" || what === "leave") return this.count(what, from);
+    if (what === "chat") return this.chat(await request.json());
 
     const head = await this.store.get("head");
     if (what === "taken") return json({ taken: !!head });
@@ -451,6 +488,40 @@ export class Vault {
       return this.write(now, parcel);
     }
     return json({ error: "failed" }, 404);
+  }
+
+  /** One person's box of messages: a value for each friend. */
+  async chat({ act, owner, friend, note, id, by }) {
+    if (act === "list") {
+      const all = await this.store.list({ prefix: "with:" });
+      const chats = [...all].filter(([, it]) => it.notes.length).map(([key, it]) => ({
+        friend: key.slice(5),
+        last: it.notes.at(-1),
+        unread: it.notes.filter((one) => one.by !== owner && one.at > it.seen).length,
+      }));
+      return json({ chats: chats.sort((a, b) => b.last.at - a.last.at) });
+    }
+    const key = "with:" + friend;
+    if (act === "forget") {
+      await this.store.delete(key);
+      return json({ ok: true });
+    }
+    const now = await this.store.get(key) || { notes: [], seen: 0 };
+    if (act === "read") {
+      const last = now.notes.at(-1)?.at || 0;
+      if (last > now.seen) await this.store.put(key, { ...now, seen: last });
+      return json({ notes: now.notes });
+    }
+    if (act === "keep") {
+      // Two in one moment still come one after the other, so none of them is taken for seen.
+      const at = Math.max(note.at, (now.notes.at(-1)?.at || 0) + 1);
+      await this.store.put(key, { ...now, notes: [...now.notes, { ...note, at }].slice(-MAX_CHAT) });
+    }
+    if (act === "drop") {
+      const left = now.notes.filter((it) => it.id !== id || it.by !== by);
+      if (left.length !== now.notes.length) await this.store.put(key, { ...now, notes: left });
+    }
+    return json({ ok: true });
   }
 
   /** How many devices are in with this one, or 0 when there is no place for it. */
