@@ -7,8 +7,9 @@ pic() { adb exec-out screencap -p > s.png; convert s.png -resize 640x -quality 6
 shot() { pic "$1"; echo "WORDS $1 $(words)"; }
 key() { for k in "$@"; do adb shell input keyevent "$k"; sleep 0.8; done; }
 tap() { local b; for i in 1 2 3; do timeout 15 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; b=$(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep -E "(text|content-desc)=\"$1" | tail -1 | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr -c '0-9\n' ' '); set -- "$1" $b; [ $# -ge 5 ] && { adb shell input tap $((($2+$4)/2)) $((($3+$5)/2)); return 0; }; sleep 1; done; echo "NOTAP $1"; return 1; }
-D=20 OK=23
+D=20 R=22 OK=23
 node win/.github/player-addon.js > addon.txt 2>&1 &
+(until grep -q 'GET /clip' addon.txt; do sleep 0.3; done; date +%s > t0) &
 adb install -r apk/*.apk
 pkg="$(adb shell pm list packages | tr -d '\r' | sed 's/package://' | grep -m1 -E "$APP")"; echo "APP $pkg $KIND"
 echo "ROOT $(adb root 2>&1)"; sleep 4; adb wait-for-device; adb reverse tcp:7011 tcp:7011
@@ -44,10 +45,10 @@ adb push a.xml /data/local/tmp/a.xml >/dev/null; adb shell "cat /data/local/tmp/
 fi
 open_app; sleep 18; if [ "$KIND" = tv ]; then key $OK; else tap "Me"; fi; sleep 14; shot home
 adb shell am start -a android.intent.action.VIEW -d "nuvio://movie/tt0458352" "$pkg" >/dev/null; sleep 14; shot film
-if [ "$KIND" = tv ]; then on film; key $D; on play; key $OK; else tap "Play"; fi; sleep 9; shot sources; [ "$KIND" = tv ] && on sources
-if ! grep -q 'GET /clip' addon.txt; then if [ "$KIND" = tv ]; then key $D; on source; key $OK; else tap "Test 720p"; fi; fi
+if [ "$KIND" = tv ]; then on film; key $D $R; on play; key $OK; else tap "Play"; fi; sleep 9; shot sources; [ "$KIND" = tv ] && on sources
+if ! grep -q 'GET /clip' addon.txt; then if [ "$KIND" = tv ]; then key $OK; sleep 4; on source; grep -q "GET /clip" addon.txt || { key $D; on source-2; key $OK; sleep 4; }; grep -q "GET /clip" addon.txt || tap "Test 720p"; else tap "Test 720p"; fi; fi
 for i in $(seq 60); do grep -q 'GET /clip' addon.txt && break; sleep 0.5; done
-t0=$(date +%s); at() { local w=$(($t0+$1-$(date +%s))); [ $w -gt 0 ] && sleep $w; }
+sleep 1; t0=$(cat t0 2>/dev/null || date +%s); echo "STARTED $(($(date +%s)-t0)) ago"; at() { local w=$(($t0+$1-$(date +%s))); [ $w -gt 0 ] && sleep $w; }
 at 10; pic play-10; at 28; pic play-28; at 34; pic play-34; at 37; pic play-37; at 40; pic play-40
 if [ "$KIND" = tv ]; then adb shell input keyevent $OK; else tap "Skip" || adb shell input tap 260 960; fi
 sleep 1; pic pressed-1; sleep 3; pic pressed-2; sleep 5; pic pressed-3; shot end
