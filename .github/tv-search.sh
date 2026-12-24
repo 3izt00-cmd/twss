@@ -25,14 +25,17 @@ step() { local n=$1 k=$2 c=$3; for i in $(seq "$c"); do key "$k"; on "$n$i"; pic
 adb shell monkey -p "$pkg" -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null; sleep 18
 key $D $D $D $OK; sleep 14; key $OK; sleep 5; key $D $OK; sleep 2; adb shell input text Me; sleep 1; key 66; sleep 2; key $D $D $D $D $OK; sleep 8; key $OK; sleep 16; on home; pic home
 key $U $U $U $U; key $L $L $L $L $R $R $R $R; on menu-end
-for i in 1 2 3 4 5; do on "menu$i"; grep 'focused="true"' u.xml >/dev/null; key $L; done; key $R; on menu-search; key $OK; sleep 12; on search; pic search
+for i in 1 2 3 4 5; do on "menu$i"; grep 'focused="true"' u.xml >/dev/null; key $L; done; key $R; on menu-search; key $OK; sleep 12; on search; pic search; key $U
 step a-down $D 8; step a-up $U 10
 key $D; on box; key $OK; sleep 2; pic box-ok; adb shell input text Batman; sleep 1; key 66; sleep 10; on typed; pic typed
 step b-down $D 3; key $U $U $U; on b-up; pic b-up; key $R; on clear; key $L $L; on clear2; pic clear2
 # A new start, with a search remembered.
 adb shell am force-stop "$pkg"; adb shell monkey -p "$pkg" -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null; sleep 18; key $OK; sleep 14
-key $U $U $U $U $L $L $L $L $R $OK; sleep 10; on again; pic again
-step c-down $D 8; step c-up $U 10
-key $D; on c-box; key $OK; sleep 2; adb shell input text Heat; sleep 1; key 66; sleep 8; on c-typed; pic c-typed
+key $U $U $U $U $L $L $L $L $R $OK; sleep 10; on again; pic again; key $U
+step c-down $D 10; step c-up $U 11
+key $D; on c-box; key $OK; sleep 2; adb shell input text Heat; sleep 1; key 66; sleep 8; on c-typed; pic c-typed; key $D $OK; sleep 12; pic c-film; key $BACK; sleep 4; on c-back; pic c-back
+key $U $U $U $U; key $R $OK; sleep 6; on library; pic library; key $U $U $U; key $L $L $L $OK; sleep 5; on home-tab; pic home-tab
+# A remembered search pressed, and one taken away.
+key $U $U $U; key $L $L $L $L $R $OK; sleep 5; on r-box; pic r-box; key $OK; sleep 2; for i in 1 2 3 4 5 6; do adb shell input keyevent 67; done; key 4; sleep 2; on r-empty; pic r-empty; key $D; on r-recent; pic r-recent; key $OK; sleep 8; on r-pressed; pic r-pressed; key $D; on r-results
 grep -E "FATAL|AndroidRuntime|ANR in" log.txt | head -20
 pkill -f "adb logcat" || true

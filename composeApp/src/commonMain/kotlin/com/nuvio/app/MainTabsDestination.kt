@@ -2,6 +2,7 @@ package com.nuvio.app
 
 import com.nuvio.app.core.ui.LocalIsTelevision
 import com.nuvio.app.core.ui.LocalTopNavigationOverlayPadding
+import com.nuvio.app.core.ui.RemoteEntersNewTab
 import com.nuvio.app.core.ui.remoteLeadsDownTo
 import com.nuvio.app.core.ui.remotePage
 import androidx.compose.ui.focus.FocusRequester
@@ -108,6 +109,7 @@ internal fun MainTabsDestination(
         }
         val tabsRouteActive = rootRouteActive
         val pageFocus = remember { FocusRequester() }
+        RemoteEntersNewTab(selectedTab, pageFocus)
         val navBarScrollState = rememberNuvioNavBarScrollState()
         val navBarStyleSetting by remember { ThemeSettingsRepository.navBarStyle }.collectAsStateWithLifecycle()
         val navBarGlowEnabled by ThemeSettingsRepository.navBarGlowEnabled.collectAsStateWithLifecycle()

@@ -169,6 +169,19 @@ internal fun Modifier.touchOnly(): Modifier =
 internal fun Modifier.remotePage(page: FocusRequester): Modifier =
     if (LocalIsTelevision.current) focusRequester(page).focusGroup() else this
 
+/** Another tab takes the focus away, and the menu's first button would get it: the remote goes into the new page instead. */
+@Composable
+internal fun RemoteEntersNewTab(tab: Enum<*>, page: FocusRequester) {
+    if (!LocalIsTelevision.current) return
+    var enteredTab by rememberSaveable { mutableStateOf(tab.name) }
+    LaunchedEffect(tab) {
+        if (enteredTab == tab.name) return@LaunchedEffect
+        enteredTab = tab.name
+        delay(200)
+        runCatching { page.requestFocus() }
+    }
+}
+
 @Composable
 internal fun Modifier.remoteLeadsDownTo(page: FocusRequester): Modifier =
     if (LocalIsTelevision.current) focusProperties { down = page } else this

@@ -1,5 +1,6 @@
 package com.nuvio.app.features.search
 
+import com.nuvio.app.core.ui.LocalIsTelevision
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -100,10 +101,16 @@ fun SearchScreen(
 ) {
     val focusRequester = remember { FocusRequester() }
     var isSearchFocused by remember { mutableStateOf(false) }
+    // A remote going down into the recent searches leaves the box: they have to stay while it is on them.
+    var isRecentFocused by remember { mutableStateOf(false) }
+    // Before the button under the remote goes away.
+    val isTelevision = LocalIsTelevision.current
+    val remoteBackToBox = { if (isTelevision) focusRequester.requestFocus() }
 
     ScreenActivityEffect(listState) { screenActive ->
         if (!screenActive) {
             isSearchFocused = false
+            isRecentFocused = false
             listState.stopScroll()
         }
     }
@@ -280,7 +287,7 @@ fun SearchScreen(
                                 .onFocusChanged { isSearchFocused = it.isFocused },
                             trailingContent = if (query.isNotBlank()) {
                                 {
-                                    IconButton(onClick = { query = "" }) {
+                                    IconButton(onClick = { remoteBackToBox(); query = "" }) {
                                         Icon(
                                             imageVector = Icons.Rounded.Close,
                                             contentDescription = stringResource(Res.string.compose_search_clear),
@@ -299,12 +306,13 @@ fun SearchScreen(
         }
 
         if (query.isBlank()) {
-            if (isSearchFocused && recentSearches.isNotEmpty()) {
+            if ((isSearchFocused || isRecentFocused) && recentSearches.isNotEmpty()) {
                 item(key = "recent_searches") {
                     SearchRecentSection(
                         recentSearches = recentSearches,
-                        onSearchPress = { recentQuery -> query = recentQuery },
-                        onRemoveSearch = SearchHistoryRepository::removeSearch,
+                        onSearchPress = { recentQuery -> remoteBackToBox(); query = recentQuery },
+                        onRemoveSearch = { recentQuery -> remoteBackToBox(); SearchHistoryRepository.removeSearch(recentQuery) },
+                        modifier = Modifier.onFocusChanged { isRecentFocused = it.hasFocus },
                     )
                 }
             }
