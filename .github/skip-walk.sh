@@ -57,7 +57,7 @@ if [ "$KIND" = tv ]; then adb shell input keyevent $OK; else show; pic play-show
 sleep 1; pic pressed-1; sleep 3; pic pressed-2; sleep 6; pic pressed-3
 # A scene nobody timed: skip it by hand, let it settle, go back, and it has to be known.
 if [ "$KIND" = tv ]; then key $D; pic mark-focus; key $D; pic mark-0; for i in 1 2 3 4; do key $R; pic "mark-r$i"; done; key 21; pic mark-l1
-else show; pic mark-focus; adb shell input tap 1031 1033; fi
+else show; pic mark-focus; adb shell input tap 1005 1003; fi
 sleep 2; pic mark-2; for i in 1 2 3 4 5 6 7 8; do sleep 1; pic "mark-wait-$i"; done; sleep 4
 if [ "$KIND" = tv ]; then key 4; key 21 21 21 21; else show; for i in 1 2 3 4; do adb shell input tap 857 534; sleep 1; done; fi
 sleep 1; pic mark-back; sleep 3; pic mark-back-2; adb shell run-as "$pkg" true 2>/dev/null; adb shell cat /data/data/$pkg/shared_prefs/nuvio_social.xml | grep -oE 'scenes.{0,60}' | head -3

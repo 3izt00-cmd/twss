@@ -11,7 +11,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: skip-walk
+  group: skip-walk-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
