@@ -719,8 +719,10 @@ async function readAwards(env, language, id) {
     won.push({ place: place < 0 ? PRIZES.length : place, name, year, work, film: Number(row.film?.value) || 0 });
   }
   won.sort((a, b) => a.place - b.place || b.year - a.year || a.name.localeCompare(b.name));
+  // "Golden Globe, 2005" beside the very prize won that year says nothing more.
+  const isTwice = (it) => it.place < PRIZES.length && !it.work && won.some((one) => one !== it && one.place === it.place && one.year === it.year && one.work);
   const groups = [];
-  for (const { place, ...it } of won) {
+  for (const { place, ...it } of won.filter((one) => !isTwice(one))) {
     const title = PRIZES[place]?.[language === "ar" ? 0 : 1] || (language === "ar" ? "جوائز ثانية" : "Other awards");
     if (groups.at(-1)?.title !== title) groups.push({ title, won: [] });
     groups.at(-1).won.push(it);
