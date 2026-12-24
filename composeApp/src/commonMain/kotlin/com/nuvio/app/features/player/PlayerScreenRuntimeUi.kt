@@ -4,6 +4,7 @@ import kotlinx.coroutines.delay
 import androidx.compose.ui.focus.onFocusChanged
 import com.nuvio.app.core.ui.PlatformBackHandler
 import com.nuvio.app.core.ui.LocalIsTelevision
+import com.nuvio.app.features.player.skip.SkipInterval
 import com.nuvio.app.features.player.skip.creditsStartSeconds
 import androidx.compose.runtime.setValue
 import com.nuvio.app.features.tracking.TrackingScrobbleCoordinator
@@ -181,8 +182,13 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                         event.key == Key.MediaPlayPause -> togglePlayback()
                         !isSurfaceFocused || controlsVisible -> return@onKeyEvent false
                         event.key == Key.DirectionCenter || event.key == Key.Enter || event.key == Key.NumPadEnter -> {
-                            togglePlayback()
-                            controlsVisible = true
+                            val skippable = activeSkipInterval?.takeIf { skipButtonShown }
+                            if (skippable != null) {
+                                skipOver(skippable)
+                            } else {
+                                togglePlayback()
+                                controlsVisible = true
+                            }
                         }
                         event.key == Key.DirectionLeft && playbackGesturesEnabled -> seekBy(-10_000L)
                         event.key == Key.DirectionRight && playbackGesturesEnabled -> seekBy(10_000L)
@@ -641,19 +647,8 @@ private fun BoxScope.RenderPlaybackOverlays(
         skipsToPostCredits = activeSkipInterval?.internalSkipAction(skipIntervals, playbackSnapshot.durationMs)?.skipsToPostCredits == true,
         skipIntervalDismissed = skipIntervalDismissed,
         controlsVisible = controlsVisible,
-        onSkipInterval = { interval ->
-            interval.internalSkipAction(skipIntervals, playbackSnapshot.durationMs)?.let { action ->
-                val durationMs = playbackSnapshot.durationMs
-                val requestedMs = if (durationMs > 0L) action.targetMs.coerceAtMost(durationMs - 1) else action.targetMs
-                val seekMs = if (isPartyControlLocked) ownSeekTarget(requestedMs) else requestedMs
-                if (seekMs != null) {
-                    playerController?.seekTo(seekMs)
-                    scheduleProgressSyncAfterSeek()
-                    publishPartyPlayback(positionMs = seekMs)
-                    skipIntervalDismissed = true
-                }
-            }
-        },
+        onSkipInterval = { interval -> skipOver(interval) },
+        onSkipButtonShownChange = { skipButtonShown = it },
         onDismissSkipInterval = { skipIntervalDismissed = true },
         sliderEdgePadding = sliderEdgePadding,
         overlayBottomPadding = overlayBottomPadding,
@@ -681,6 +676,20 @@ private fun BoxScope.RenderPlaybackOverlays(
                 args.onBack()
             },
         )
+    }
+}
+
+private fun PlayerScreenRuntime.skipOver(interval: SkipInterval) {
+    interval.internalSkipAction(skipIntervals, playbackSnapshot.durationMs)?.let { action ->
+        val durationMs = playbackSnapshot.durationMs
+        val requestedMs = if (durationMs > 0L) action.targetMs.coerceAtMost(durationMs - 1) else action.targetMs
+        val seekMs = if (isPartyControlLocked) ownSeekTarget(requestedMs) else requestedMs
+        if (seekMs != null) {
+            playerController?.seekTo(seekMs)
+            scheduleProgressSyncAfterSeek()
+            publishPartyPlayback(positionMs = seekMs)
+            skipIntervalDismissed = true
+        }
     }
 }
 

@@ -68,6 +68,7 @@ internal fun BoxScope.PlayerPlaybackOverlays(
     onExitStillWatching: () -> Unit,
     errorMessage: String?,
     onDismissError: () -> Unit,
+    onSkipButtonShownChange: (Boolean) -> Unit = {},
 ) {
     AnimatedVisibility(
         visible = playerControlsLocked && lockedOverlayVisible,
@@ -139,6 +140,7 @@ internal fun BoxScope.PlayerPlaybackOverlays(
                 activeSkipInterval?.let(onSkipInterval)
             },
             onDismiss = onDismissSkipInterval,
+            onShownChange = onSkipButtonShownChange,
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(start = sliderEdgePadding, bottom = skipButtonBottomPadding),
