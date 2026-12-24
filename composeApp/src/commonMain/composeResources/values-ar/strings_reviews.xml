@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="my_review_title">مراجعتي</string>
+    <string name="my_review_empty">قيّمه واكتب رأيك فيه.</string>
+    <string name="my_review_placeholder">وش رأيك فيه؟</string>
+    <string name="my_review_like">أعجبني</string>
+    <string name="my_reviews_title">مراجعاتي</string>
+    <string name="my_reviews_none">ما كتبت أي مراجعة للحين.</string>
+</resources>

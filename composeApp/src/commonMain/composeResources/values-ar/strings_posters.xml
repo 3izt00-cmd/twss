@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="poster_picker_title">اختر البوستر</string>
+    <string name="poster_picker_link">الصق رابط صورة (https://…)</string>
+    <string name="poster_picker_original">رجّع البوستر الأصلي</string>
+    <string name="poster_picker_tmdb_hint">أضف مفتاح TMDB المجاني من الإعدادات عشان تطلع لك بوسترات أكثر.</string>
+    <string name="poster_picker_background_title">اختر الخلفية</string>
+    <string name="poster_picker_background_original">رجّع الخلفية الأصلية</string>
+    <string name="poster_picker_tab_poster">البوستر</string>
+    <string name="poster_picker_tab_background">الخلفية</string>
+    <string name="poster_picker_together">خلّ الخلفية نفس البوستر</string>
+    <string name="person_needs_key">صفحات الممثلين تحتاج مفتاح TMDB المجاني من الإعدادات.</string>
+</resources>

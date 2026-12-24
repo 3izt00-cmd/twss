@@ -1,0 +1,25 @@
+name: Windows code check
+on:
+  push:
+    branches: [windows]
+permissions:
+  contents: read
+concurrency:
+  group: windows-check
+  cancel-in-progress: true
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SHARE_SERVER_URL: https://twss-share.f6j2b4msvy.workers.dev
+      TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew :composeApp:compileKotlinDesktop --no-configuration-cache --no-daemon -q 2>&1 | grep -vE "^w: " | tee out.txt; grep -c "^e: " out.txt || true; ! grep -q "^e: \|FAILED\|went wrong" out.txt
+        shell: bash

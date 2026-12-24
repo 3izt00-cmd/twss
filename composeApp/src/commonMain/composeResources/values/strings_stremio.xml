@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stremio_title">Stremio account</string>
+    <string name="stremio_connected">Signed in</string>
+    <string name="stremio_import_again">Bring over what’s new</string>
+    <string name="stremio_importing">Bringing over your things…</string>
+    <string name="stremio_import_result">New addons: %1$d · New titles: %2$d</string>
+    <string name="stremio_import_skipped">Addons that could not be added: %1$d</string>
+    <string name="stremio_sign_out">Sign out of Stremio</string>
+    <string name="stremio_error_import">Could not bring your things over. Try again.</string>
+</resources>

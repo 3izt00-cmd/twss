@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="addons_lock_title">Lock the addons with a code</string>
+    <string name="addons_lock_description">Nobody opens them without your four digits. A forgotten code cannot be recovered.</string>
+    <string name="addons_lock_shut">The addons are locked</string>
+    <string name="addons_lock_open">Enter the code</string>
+    <string name="addons_lock_new">Pick a code for the addons</string>
+    <string name="addons_lock_again">Enter it once more</string>
+    <string name="addons_lock_mismatch">The two codes differ. Try again.</string>
+    <string name="addons_lock_remove">Enter the code to remove the lock</string>
+    <string name="addons_lock_install">The addons are locked. Open them, then add it again.</string>
+    <string name="addons_lock_stremio">The addons are locked, so Stremio’s addons were left out. Open them, then bring over what’s new.</string>
+    <string name="settings_tile_account">Sign-out</string>
+    <string name="settings_tile_switch_profile">Change who watches</string>
+    <string name="settings_tile_party">Join friends with a code</string>
+    <string name="settings_tile_appearance">Colour, icon, language</string>
+    <string name="settings_tile_layout">Home, cards, pages</string>
+    <string name="settings_tile_addons">Add and lock them</string>
+    <string name="settings_tile_playback">Subtitles and autoplay</string>
+    <string name="settings_tile_integrations">Linked sites</string>
+    <string name="settings_tile_tracking">Where it is recorded</string>
+    <string name="settings_tile_notifications">New episodes</string>
+    <string name="settings_tile_advanced">Start-up and profiles</string>
+    <string name="settings_tile_about">Version and updates</string>
+</resources>

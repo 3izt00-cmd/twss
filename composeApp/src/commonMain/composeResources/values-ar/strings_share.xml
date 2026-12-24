@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_title">الرموز</string>
+    <string name="share_description">يدخل بالرمز ويتابع بس. إضافاتك وحساباتك ما توصل جهازه.</string>
+    <string name="share_name">لمين الرمز؟ (اختياري)</string>
+    <string name="share_make">سوّ رمز</string>
+    <string name="share_busy">لحظة…</string>
+    <string name="share_copy">انسخ</string>
+    <string name="share_copied">انتسخ الرمز</string>
+    <string name="share_stop">وقّفه</string>
+    <string name="share_enter">ادخل برمز</string>
+    <string name="share_open">افتح</string>
+    <string name="share_stopped">صاحب الرمز وقّفه.</string>
+    <string name="share_guest">الإضافات عند صاحب الرمز.</string>
+    <string name="share_error_no_addons">ضيف إضافاتك أول.</string>
+    <string name="share_error_failed">ما ضبطت. جرّب مرة ثانية.</string>
+    <string name="share_error_wrong">الرمز غلط أو موقوف.</string>
+    <string name="share_error_connection">ما قدرنا نتصل. جرّب مرة ثانية.</string>
+    <string name="share_choice_give">أعطي رمز</string>
+    <string name="share_choice_have">عندي رمز</string>
+    <string name="share_have_description">اكتب رمز خويك وتشتغل إضافاته عندك مع إضافاتك. حساباته ما توصلك.</string>
+    <string name="share_inside">داخل برمز %1$s</string>
+    <string name="share_leave">اطلع</string>
+    <string name="share_each">كل رمز يحمل إضافات الحساب اللي سويته منه. ادخل بحساب ثاني وسوّ رمز ثاني، والأول يبقى زي ما هو.</string>
+    <string name="share_error_home">إضافاتك على شبكة بيتك بس. ضيف وحدة عنوانها على الإنترنت أول.</string>
+    <string name="share_error_other">الرموز مسجلة باسم جهاز ثاني أو نسخة قديمة. احذف سطر owner من Cloudflare، وانتظر دقيقتين، وجرّب.</string>
+    <string name="share_error_full">وصلت الحد الأعلى من الرموز. وقّف واحد أول.</string>
+</resources>

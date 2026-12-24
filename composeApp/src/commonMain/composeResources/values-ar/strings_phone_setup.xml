@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_setup_title">أضف إضافاتك من جوالك</string>
+    <string name="phone_setup_description">امسح الباركود والصق الروابط من جوالك.</string>
+    <string name="phone_setup_show">طلّع الباركود</string>
+    <string name="phone_setup_scan">امسحه بكاميرا جوالك. لازم الجوال على نفس الواي فاي.</string>
+    <string name="phone_setup_no_network">اشبك الشاشة بالواي فاي أول.</string>
+    <string name="phone_setup_done">خلصت</string>
+    <string name="phone_setup_page_title">إضافاتك</string>
+    <string name="phone_setup_page_help">الصق رابط الإضافة وتروح للشاشة. تقدر تلصق أكثر من رابط.</string>
+    <string name="phone_setup_page_add">أضفها للشاشة</string>
+    <string name="phone_setup_page_installed">الموجودة بالشاشة</string>
+    <string name="phone_setup_page_remove">احذف</string>
+    <string name="phone_setup_added">انضافت %1$s</string>
+    <string name="phone_setup_on_tv">أضف %1$s من الشاشة نفسها لأنها تطلب موافقتك.</string>
+</resources>

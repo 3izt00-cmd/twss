@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+import worker from "./worker.js";
+
+const SECRET = "eyJrZXkiOiJteS1kZWJyaWQta2V5LTEyMyJ9";
+const store = new Map();
+const env = { SHARES: {
+  get: async (k, t) => (store.has(k) ? (t === "json" ? JSON.parse(store.get(k)) : store.get(k)) : null),
+  put: async (k, v) => void store.set(k, v), delete: async (k) => void store.delete(k),
+  list: async ({ prefix }) => ({ keys: [...store.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })) }) } };
+const answers = {
+  [`https://addon.example/${SECRET}/manifest.json`]: { id: "x", name: "Mine", logo: `https://addon.example/${SECRET}/logo.png`, behaviorHints: { configurable: true }, resources: ["stream"] },
+  [`https://addon.example/${SECRET}/stream/movie/tt1%3A1.json`]: { streams: [
+    { name: "1080p", url: `https://addon.example/${SECRET}/play/1`, description: "ok" },
+    { name: "same host", url: `https://addon.example/${SECRET}/direct.mkv` },
+    { name: "usenet", nzbUrl: "https://n.example/1", servers: ["nntps://me:pass@news"] },
+    { name: "auth", url: "https://cdn.example/a", behaviorHints: { proxyHeaders: { request: { Authorization: "Bearer z" } } } },
+    { name: "leak " + SECRET, infoHash: "a".repeat(40) } ] } };
+globalThis.fetch = async (u) => {
+  const url = String(u);
+  if (url.endsWith("/play/1")) return new Response(null, { status: 302, headers: { Location: "https://cdn.example/film.mkv" } });
+  if (url.endsWith("direct.mkv") || url.startsWith("https://cdn.example")) return new Response("x", { status: 206 });
+  return answers[url] ? Response.json(answers[url]) : new Response("no", { status: 404 });
+};
+const call = (path, init) => worker.fetch(new Request("https://share.example" + path, init), env);
+const me = { "X-Owner-Key": "k".repeat(43) };
+const body = JSON.stringify({ name: "خويي", addons: [`https://addon.example/${SECRET}/manifest.json`, "http://127.0.0.1:11470/manifest.json"] });
+
+const made = await (await call("/shares", { method: "POST", headers: me, body })).json();
+assert.match(made.code, /^[A-HJ-KMNP-Z2-9]{8}$/);
+assert.equal((await call("/shares", { headers: { "X-Owner-Key": "z".repeat(43) } })).status, 403);
+assert.equal((await (await call("/shares", { headers: me })).json()).shares.length, 1);
+
+const typed = made.code.slice(0, 4).toLowerCase() + "-" + made.code.slice(4);
+const g = await (await call("/g/" + typed)).json();
+assert.equal(g.addons.length, 1);
+const base = new URL(g.addons[0]).pathname.replace("/manifest.json", "");
+const seen = [JSON.stringify(g)];
+const manifest = await (await call(base + "/manifest.json")).text(); seen.push(manifest);
+assert.equal(JSON.parse(manifest).behaviorHints.configurable, false);
+const text = await (await call(base + "/stream/movie/tt1%3A1.json")).text(); seen.push(text);
+const streams = JSON.parse(text).streams;
+assert.deepEqual(streams.map((s) => s.name), ["1080p", "same host", ""]);
+const go = await call(new URL(streams[0].url).pathname);
+assert.equal(go.status, 302); assert.equal(go.headers.get("Location"), "https://cdn.example/film.mkv");
+const stuck = await call(new URL(streams[1].url).pathname); assert.equal(stuck.status, 409); seen.push(await stuck.text());
+for (const it of seen) assert.ok(!it.includes(SECRET) && !it.includes("addon.example"), it);
+
+assert.equal((await call(base + "/configure")).status, 404);
+assert.equal((await call("/p/abc")).status, 410);
+assert.equal((await call("/g/WRNGCODE")).status, 404);
+const before = g.addons[0];
+await call("/shares/" + made.code, { method: "PUT", headers: me, body: JSON.stringify({ addons: ["https://other.example/manifest.json", `https://addon.example/${SECRET}/manifest.json`] }) });
+assert.equal((await (await call("/g/" + made.code)).json()).addons[1], before);
+await call("/shares/" + made.code, { method: "DELETE", headers: me });
+assert.equal((await call("/g/" + made.code)).status, 404);
+assert.equal((await call(base + "/manifest.json")).status, 404);
+const as = (n, k) => ({ "X-Name": encodeURIComponent(n), "X-Key": k.repeat(64) });
+const [ali, sara, bad] = [as("علي", "a"), as("Sara", "b"), as("sara", "c")];
+assert.equal((await call("/social", { headers: ali })).status, 401);
+for (const who of [ali, sara]) assert.equal((await call("/social/enter", { method: "POST", headers: who })).status, 200);
+assert.equal((await call("/social/enter", { method: "POST", headers: bad })).status, 403);
+assert.equal((await call("/social", { headers: bad })).status, 403);
+const mine = { top: Array(6).fill({ id: "tt1", type: "movie", name: "One", poster: "javascript:x" }), reviews: [{ id: "tt2", type: "series", name: "Two", rating: 99, text: "حلو" }] };
+assert.equal((await call("/social/page", { method: "PUT", headers: sara, body: JSON.stringify(mine) })).status, 200);
+const all = async (who) => (await call("/social", { headers: who })).json();
+const to = (who, name, method = "POST") => call("/social/friends/" + encodeURIComponent(name), { method, headers: who });
+assert.equal((await to(ali, "nobody")).status, 404);
+assert.deepEqual(await (await to(ali, "sara")).json(), { state: "asked" });
+assert.deepEqual(await all(ali), { friends: [], asked: [] }); // nothing shows before the yes
+assert.deepEqual((await all(sara)).asked, ["علي"]);
+assert.deepEqual(await (await to(sara, "علي")).json(), { state: "friends" });
+const page = (await all(ali)).friends[0].page;
+assert.equal(page.top.length, 4); assert.equal(page.top[0].poster, null); assert.equal(page.reviews[0].rating, 10);
+assert.ok(!JSON.stringify(await all(ali)).includes("key"));
+await to(sara, "علي", "DELETE");
+assert.deepEqual((await all(ali)).friends, []);
+console.log("all good");

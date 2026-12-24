@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="social_title">Friends</string>
+    <string name="social_tile">Their reviews, your top 4</string>
+    <string name="social_intro">Pick a name, and add your friends by theirs. You both see each other only after the other one accepts.</string>
+    <string name="social_name">Your name (letters and numbers)</string>
+    <string name="social_password">Password (8 or more)</string>
+    <string name="social_password_help">The same name and password bring your friends and reviews back on another device.</string>
+    <string name="social_enter">Enter</string>
+    <string name="social_busy">One moment…</string>
+    <string name="social_leave">Sign out</string>
+    <string name="social_give_name">Give this name to your friends</string>
+    <string name="social_my_top">My top 4</string>
+    <string name="social_top">Top 4</string>
+    <string name="social_pick_top">Pick your top 4</string>
+    <string name="social_pick_help">Type any film or series, or pick from your library and reviews.</string>
+    <string name="social_search">Search</string>
+    <string name="social_friend_name">Your friend's name</string>
+    <string name="social_add">Add</string>
+    <string name="social_asked">Asked %1$s. You will see each other once they accept.</string>
+    <string name="social_now_friends">You and %1$s are friends now</string>
+    <string name="social_wants_you">%1$s wants to add you</string>
+    <string name="social_accept">Accept</string>
+    <string name="social_decline">No</string>
+    <string name="social_friends">Your friends</string>
+    <string name="social_no_friends">No friends yet. Type a name above.</string>
+    <string name="social_review_count">Reviews: %1$d</string>
+    <string name="social_newest">What they wrote lately</string>
+    <string name="social_no_reviews">Nothing reviewed yet.</string>
+    <string name="social_remove">Remove this friend</string>
+    <string name="social_friends_said">Your friends on this</string>
+    <string name="social_nobody_said">None of your friends reviewed it yet.</string>
+    <string name="social_top_add">Put in my top 4</string>
+    <string name="social_top_in">In your top 4 ✓</string>
+    <string name="social_top_remove">Take out of the top 4</string>
+    <string name="social_top_full">Your top 4 is full. Take one out first.</string>
+    <string name="social_error_taken">This name is taken, or the password is wrong.</string>
+    <string name="social_error_nobody">Nobody has this name.</string>
+    <string name="social_error_full">The list is full.</string>
+    <string name="social_error_connection">Could not connect. Try again.</string>
+    <string name="my_page_edit">Edit</string>
+    <string name="my_page_add_friend">Add a friend</string>
+</resources>
