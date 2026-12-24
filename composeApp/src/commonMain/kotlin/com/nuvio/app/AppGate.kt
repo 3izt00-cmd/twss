@@ -67,12 +67,11 @@ import com.nuvio.app.features.profiles.ProfileSelectionScreen
 import com.nuvio.app.features.profiles.profileAvatarImageUrl
 import com.nuvio.app.features.settings.ThemeSettingsRepository
 import com.nuvio.app.features.settings.rememberPreloadedWordmark
-import com.nuvio.app.features.settings.wordmarkResource
 import com.nuvio.app.features.trakt.TraktAuthRepository
 import com.nuvio.app.features.trakt.TraktSettingsRepository
 import com.nuvio.app.features.watched.WatchedRepository
-import com.nuvio.app.features.watchprogress.ContinueWatchingPreferencesRepository
 import com.nuvio.app.features.watchprogress.ContinueWatchingEnrichmentCache
+import com.nuvio.app.features.watchprogress.ContinueWatchingPreferencesRepository
 import com.nuvio.app.features.watchprogress.WatchProgressRepository
 import com.nuvio.app.navigation.AppRoute
 import kotlinx.coroutines.Dispatchers
@@ -131,8 +130,7 @@ internal fun AppGate(
     nativeProfileSwitcherController: NativeProfileSwitcherController?,
     appGateController: AppGateController?,
 ) {
-    val wordmark = rememberPreloadedWordmark(launchWordmarkIcon)
-    val launchIcon = LocalLaunchIcon.current
+    rememberPreloadedWordmark(launchWordmarkIcon)
     if (bypassAppGate) {
         MainAppContent(
             initialTab = initialTab,
@@ -219,8 +217,7 @@ internal fun AppGate(
     val scope = rememberCoroutineScope()
     var introPending by rememberSaveable {
         mutableStateOf(
-            ownsAppRuntime && wordmark == launchIcon.wordmarkResource &&
-                scope.coroutineContext[MotionDurationScale]?.scaleFactor != 0f,
+            ownsAppRuntime && scope.coroutineContext[MotionDurationScale]?.scaleFactor != 0f,
         )
     }
     val externalMainContentReady = if (!renderMainContent && appGateController != null) {

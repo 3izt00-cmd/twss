@@ -722,6 +722,11 @@ private fun MobileSettingsScreen(
                     onStreamsClick = { onPageChange(SettingsPage.Streams) },
                     onContinueWatchingClick = onContinueWatchingClick,
                     onPosterCustomizationClick = { onPageChange(SettingsPage.PosterCustomization) },
+                    onHoverPreviewClick = { onPageChange(SettingsPage.HoverPreview) },
+                )
+                SettingsPage.HoverPreview -> hoverPreviewSettingsContent(
+                    isTablet = false,
+                    uiState = posterCardStyleUiState,
                 )
                 SettingsPage.About -> appPeopleContent(isTablet = false)
                 SettingsPage.Advanced -> advancedSettingsContent(
@@ -1145,6 +1150,11 @@ private fun TabletSettingsScreen(
                         onStreamsClick = { openInlinePage(SettingsPage.Streams) },
                         onContinueWatchingClick = { openInlinePage(SettingsPage.ContinueWatching) },
                         onPosterCustomizationClick = { openInlinePage(SettingsPage.PosterCustomization) },
+                        onHoverPreviewClick = { openInlinePage(SettingsPage.HoverPreview) },
+                    )
+                    SettingsPage.HoverPreview -> hoverPreviewSettingsContent(
+                        isTablet = true,
+                        uiState = posterCardStyleUiState,
                     )
                     SettingsPage.About -> appPeopleContent(isTablet = true)
                     SettingsPage.Advanced -> advancedSettingsContent(

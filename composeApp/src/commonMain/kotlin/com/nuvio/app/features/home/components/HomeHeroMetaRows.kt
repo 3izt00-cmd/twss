@@ -42,6 +42,7 @@ internal fun HomeHeroMetaRows(
     isTablet: Boolean,
     showImdbRating: Boolean,
     showMdbListRatings: Boolean,
+    ratingOrder: List<String> = emptyList(),
 ) {
     val type = item.type.trim().lowercase()
     val isSeries = type == "series" || type == "tv"
@@ -124,6 +125,7 @@ internal fun HomeHeroMetaRows(
         if (ratings.isNotEmpty()) {
             RatingsRow(
                 ratings = ratings,
+                order = ratingOrder,
                 maxItems = if (isDesktop) Int.MAX_VALUE else HERO_RATINGS_LIMIT,
             )
         }
