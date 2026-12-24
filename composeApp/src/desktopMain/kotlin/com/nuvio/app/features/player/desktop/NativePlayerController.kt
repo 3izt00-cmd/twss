@@ -1820,6 +1820,7 @@ private fun PlayerControlsState.toControlsJson(isFullscreen: Boolean, onImageRea
         appendJsonField("skipPromptStartMs", skipPromptStartMs)
         append(',')
         appendJsonField("skipPromptEndMs", skipPromptEndMs)
+        append(',')
         appendJsonField("skipPromptShownForMs", skipPromptShownForMs)
         append(',')
         appendJsonField("skipPromptDismissed", skipPromptDismissed)

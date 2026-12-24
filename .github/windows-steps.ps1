@@ -26,7 +26,7 @@ Click 90 860; Start-Sleep 2; Shot "skipped"; Start-Sleep 5; Shot "skipped-2"
 Click 372 988; Start-Sleep 3; Shot "mark-2"
 1..12 | ForEach-Object { Start-Sleep 1; Shot "mark-wait-$_" }
 1..5 | ForEach-Object { Click 771 507; Start-Sleep 1 }; Start-Sleep 1; Shot "mark-back"; Start-Sleep 3; Shot "mark-back-2"
-Get-Content "$env:APPDATA\TWSS\nuvio_social.properties"
+$social = "$env:APPDATA\TWSS\nuvio_social.properties"; if (Test-Path $social) { Get-Content $social } else { throw "NO SCENE SAVED: the skip button or the by-hand skip did not work" }
 Get-Content "$PWD\shots\addon.txt" -Tail 25
 Keys "{ESC}"; Start-Sleep 4; Keys "{ESC}"; Start-Sleep 5
 [Mouse]::SetCursorPos(1500, 800) | Out-Null; Wheel -480; Start-Sleep 3
