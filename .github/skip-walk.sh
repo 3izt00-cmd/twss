@@ -64,7 +64,13 @@ if [ "$KIND" = tv ]; then key 4; key 21 21 21 21; else show; for i in 1 2 3 4; d
 sleep 1; pic mark-back; sleep 3; pic mark-back-2; adb shell run-as "$pkg" true 2>/dev/null; adb shell cat /data/data/$pkg/shared_prefs/nuvio_social.xml | grep -oE 'scenes.{0,60}' | head -3
 if [ "$KIND" = tv ]; then # The film page in Arabic, and a film with a wide name.
 adb shell cmd locale set-app-locales "$pkg" --user 0 --locales ar; adb shell am force-stop "$pkg"; open_app; sleep 16; key $OK; sleep 10
-for id in tt0816692 tt0903747; do ty=movie; [ $id = tt0903747 ] && ty=series; adb shell am start -a android.intent.action.VIEW -d "nuvio://$ty/$id" "$pkg" >/dev/null; sleep 12; pic "ar-$id"; on "ar-$id"; done; key $D $D; sleep 2; pic ar-down; key 4 4; sleep 3; pic ar-back; fi
+for id in tt0816692 tt0903747; do ty=movie; [ $id = tt0903747 ] && ty=series; adb shell am start -a android.intent.action.VIEW -d "nuvio://$ty/$id" "$pkg" >/dev/null; sleep 12; pic "ar-$id"; on "ar-$id"; done; key $D $D; sleep 2; pic ar-down; key 4 4; sleep 3; pic ar-back
+# A clip of the page being opened and used, and full pictures of it.
+mkdir -p clip; adb shell screenrecord --time-limit 50 --bit-rate 12000000 /sdcard/page.mp4 & rec=$!; sleep 3
+page() { adb shell am start -a android.intent.action.VIEW -d "nuvio://$1" "$pkg" >/dev/null; sleep 9; adb exec-out screencap -p > "clip/$2.png"; }
+page movie/tt0816692 interstellar; key $OK; sleep 4; adb exec-out screencap -p > clip/sources.png; key 4; sleep 2; key $D; sleep 1; key 19; sleep 1; key 4; sleep 2
+page movie/tt0099685 goodfellas; key 4; sleep 2; page series/tt0903747 breaking-bad; wait $rec; sleep 2
+adb pull /sdcard/page.mp4 clip/page.mp4; ls -la clip; fi
 cat addon.txt | tail -12
 grep -E "FATAL|AndroidRuntime|ANR in|AdultScenes" log.txt | head -30
 kill $(jobs -p) 2>/dev/null || true; pkill -f "adb logcat" || true; pkill -f player-addon || true
