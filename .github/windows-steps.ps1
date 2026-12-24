@@ -1,8 +1,19 @@
-Click 960 833; Start-Sleep 9; Shot "who"
-Click 960 655; Start-Sleep 4; Shot "add"
-Click 960 362; Keys "Me"; Start-Sleep 1; Click 960 753; Start-Sleep 5; Shot "made"
-Start-Sleep 20; Shot "home"
-[Mouse]::SetCursorPos(1700, 330) | Out-Null; Wheel -240; Wheel -240; Start-Sleep 3; Shot "home-2"; Wheel 960; Start-Sleep 2
-Click 757 930; Start-Sleep 7; Shot "sagas"; Click 280 330; Start-Sleep 9; Shot "saga"; Click 110 330; Start-Sleep 12; Shot "film"; [Mouse]::SetCursorPos(1500, 800) | Out-Null; Wheel -600; Wheel -600; Start-Sleep 3; Shot "film-2"
-Keys "{ESC}"; Start-Sleep 2; Keys "{ESC}"; Start-Sleep 2; Keys "{ESC}"; Start-Sleep 3; Shot "back-home"
-Click 927 66; Start-Sleep 7; Shot "search"; Click 1057 66; Start-Sleep 5; Shot "me"
+Click 960 833; Start-Sleep 9
+Click 960 655; Start-Sleep 4
+Click 960 362; Keys "Me"; Start-Sleep 1; Click 960 753; Start-Sleep 25; Shot "home"
+# One film to play from this machine itself, put in as if it had been added by hand.
+Start-Process node -ArgumentList "$PSScriptRoot\player-addon.js" -RedirectStandardOutput "$PWD\shots\addon.txt" -WindowStyle Hidden
+Stop-Process -Id $p.Id -Force; Get-Process | Where-Object { $_.Path -eq $exe.FullName } | Stop-Process -Force; Start-Sleep 3
+Get-ChildItem "$env:APPDATA\TWSS" | Select-Object -ExpandProperty Name
+$f = "$env:APPDATA\TWSS\nuvio_addons.properties"
+$t = Get-Content $f; $t = $t | ForEach-Object { if ($_ -like "installed_manifest_urls_1=*") { $_ + "\nhttp\://127.0.0.1\:7011/manifest.json" } else { $_ } }
+[System.IO.File]::WriteAllLines($f, $t)
+$p = Start-Process $exe.FullName -PassThru -RedirectStandardOutput $log -RedirectStandardError "$PWD\shots\err.txt"
+Start-Sleep 25; Shot "again"
+Click 960 540; Start-Sleep 15; Shot "again-2"
+Click 757 930; Start-Sleep 7; Click 280 330; Start-Sleep 9; Click 110 330; Start-Sleep 14; Shot "film"
+Click 340 712; Start-Sleep 12; Shot "sources"
+Click 960 420; Start-Sleep 15; Shot "player"
+[Mouse]::SetCursorPos(900, 600) | Out-Null; Start-Sleep 1; [Mouse]::SetCursorPos(960, 640) | Out-Null; Start-Sleep 1; Shot "player-controls"
+Keys " "; Start-Sleep 3; Shot "player-paused"; Keys " "; Keys "{RIGHT}"; Start-Sleep 5; Shot "player-ahead"
+Get-Content "$PWD\shots\addon.txt" -Tail 25
