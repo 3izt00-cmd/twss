@@ -1608,6 +1608,7 @@ private fun skipPromptLabel(type: String?): String =
         "movie-credits" -> stringResource(Res.string.player_skip_movie_credits)
         "outro", "ed", "mixed-ed", "credits" -> stringResource(Res.string.player_skip_outro)
         "recap" -> stringResource(Res.string.player_skip_recap)
+        com.nuvio.app.features.player.skip.AdultScenes.TYPE -> stringResource(Res.string.player_skip_scene)
         else -> stringResource(Res.string.player_skip)
     }
 
