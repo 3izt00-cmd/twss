@@ -1,5 +1,6 @@
 package com.nuvio.app.features.house
 
+import com.nuvio.app.core.poster.PosterChoiceRepository
 import com.nuvio.app.core.storage.ProfileScopedKey
 import com.nuvio.app.features.addons.AddonRepository
 import com.nuvio.app.features.addons.httpRequestRaw
@@ -8,6 +9,7 @@ import com.nuvio.app.features.collection.CollectionRepository
 import com.nuvio.app.features.profiles.ProfilePinCrypto
 import com.nuvio.app.features.share.ShareConfig
 import com.nuvio.app.features.share.ShareRepository
+import io.ktor.http.encodeURLPathPart
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -39,6 +41,9 @@ private data class HouseRecord(
 private data class MetaAnswer(val meta: MetaGenres)
 
 @Serializable
+private data class PicturesAnswer(val pictures: List<String> = emptyList())
+
+@Serializable
 private data class MetaGenres(val genres: List<String> = emptyList())
 
 /**
@@ -49,6 +54,9 @@ internal object HouseAddon {
     const val PLATFORMS_ROW = "twss-platforms"
     private const val SUBTITLES = "https://opensubtitles-v3.strem.io/manifest.json"
     private const val KEY = "house_given"
+
+    /** Up to 1.1.0-beta.47 the collections stood inside one another in this row. */
+    internal const val NESTED_ROW = "twss-shelves"
     private val lookInAddress = Regex("/cover/([a-z]+)/")
 
     private val json = Json {
@@ -77,22 +85,32 @@ internal object HouseAddon {
         AddonRepository.moveTo(otherAddress, address)
         // Without the addon its rows would open on nothing.
         if (AddonRepository.uiState.value.addons.none { it.manifestUrl == address }) return
-        val ready = fetchRows("$base/collections.json?v=2") ?: return
+        val ready = fetchRows("$base/collections.json?v=3") ?: return
         // The person may have been changed while the server was answering.
         if (key != ProfileScopedKey.of(KEY)) return
+        val nested = CollectionRepository.getCollection(NESTED_ROW)
+        if (nested != null) CollectionRepository.removeCollection(NESTED_ROW)
+        record = record.copy(rows = rowsAfterNested(record.rows, isNestedHere = nested != null, ready = ready.associate { it.id to digest(it) }))
+        var others: List<Collection>? = null
         ready.forEach { row ->
             val now = digest(row)
             val given = record.rows[row.id]
             val here = CollectionRepository.getCollection(row.id)
             when {
-                given == null && here == null -> CollectionRepository.addCollection(row)
+                given == null && here == null ->
+                    CollectionRepository.addCollection(if (nested != null) row.copy(pinToTop = nested.pinToTop) else row)
                 given != null && given != now && here != null && (digest(here) == given || digestBeforeScenes(here) == given) ->
                     CollectionRepository.updateCollection(row.drawnAs(lookOf(here)).copy(pinToTop = here.pinToTop))
-                given == now -> return@forEach
+                // A row that was changed keeps its changes, but not the names of the language the app was in then.
+                here != null && here.title != row.title -> {
+                    val before = others ?: fetchRows("${otherAddress.removeSuffix("manifest.json")}collections.json?v=3").orEmpty().also { others = it }
+                    if (key != ProfileScopedKey.of(KEY)) return
+                    before.firstOrNull { it.id == row.id && it.title == here.title }?.let { CollectionRepository.updateCollection(here.renamed(it, row)) }
+                }
                 // Removed or changed by the person: noted as seen, and left alone.
                 else -> Unit
             }
-            record = record.copy(rows = record.rows + (row.id to now))
+            if (given != now) record = record.copy(rows = record.rows + (row.id to now))
         }
         HouseStorage.save(key, json.encodeToString(record))
     }
@@ -115,8 +133,29 @@ internal object HouseAddon {
         return PlatformLook.entries.firstOrNull { it.key == found } ?: PlatformLook.Own
     }
 
+    /** The key of a picture picked for one tile, in [PosterChoiceRepository]; the row itself stays as it was given. */
+    fun tileKey(folderId: String): String = "tile:$folderId"
+
+    /** Where the server lists the pictures a ready tile can wear; null for a person's own folder. */
+    fun picturesAddress(folderId: String, base: String? = this.base): String? {
+        val ready = folderId.removePrefix("twss-").takeIf { it != folderId && '-' in it } ?: return null
+        return base?.let { "$it/en/pictures/${ready.substringBefore('-')}/${ready.substringAfter('-').encodeURLPathPart()}.json" }
+    }
+
+    suspend fun picturesOf(folderId: String): List<String> =
+        try {
+            val url = picturesAddress(folderId) ?: return emptyList()
+            val answer = httpRequestRaw(method = "GET", url = url, headers = mapOf("Accept" to "application/json"), body = "")
+            if (answer.status == 200) json.decodeFromString<PicturesAnswer>(answer.body).pictures else emptyList()
+        } catch (error: Throwable) {
+            if (error is CancellationException) throw error
+            emptyList()
+        }
+
     fun setLook(look: PlatformLook) {
         val row = CollectionRepository.getCollection(PLATFORMS_ROW) ?: return
+        // One look for all of them: what was picked for one alone gives way.
+        row.folders.forEach { PosterChoiceRepository.reset(tileKey(it.id)) }
         if (lookOf(row) != look) CollectionRepository.updateCollection(row.drawnAs(look))
     }
 
@@ -157,6 +196,33 @@ internal object HouseAddon {
             if (error is CancellationException) throw error
             null
         }
+}
+
+/**
+ * What was given, once each collection has a row of its own. Whoever had taken the one row out had
+ * enough of them, so the new ones count as given and do not come.
+ */
+internal fun rowsAfterNested(given: Map<String, String>, isNestedHere: Boolean, ready: Map<String, String>): Map<String, String> = when {
+    HouseAddon.NESTED_ROW !in given -> given
+    isNestedHere -> given - HouseAddon.NESTED_ROW
+    else -> ready.filterKeys { it !in given } + given - HouseAddon.NESTED_ROW
+}
+
+/** The names of [before] turned into those of [now]; whatever a person called differently stays. */
+internal fun Collection.renamed(before: Collection, now: Collection): Collection {
+    val old = before.folders.associateBy { it.id }
+    val new = now.folders.associateBy { it.id }
+    return copy(
+        title = if (title == before.title) now.title else title,
+        folders = folders.map { folder ->
+            val was = old[folder.id] ?: return@map folder
+            val becomes = new[folder.id] ?: return@map folder
+            folder.copy(
+                title = if (folder.title == was.title) becomes.title else folder.title,
+                note = if (folder.note == was.note) becomes.note else folder.note,
+            )
+        },
+    )
 }
 
 /** Remembers for each profile what it was given. */

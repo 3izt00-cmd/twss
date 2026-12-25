@@ -1,6 +1,7 @@
 // Lets a friend watch through someone's addons without ever receiving the addons' addresses, which
 // often carry that person's account keys. The friend's app only knows this server and a short code.
 
+import { EVENTS, byEvents } from "./events.js";
 import { FLAGS } from "./flags.js";
 import { SCENES } from "./scenes.js";
 import { SHELVES, WINNERS, askedOf, shelfRow } from "./shelves.js";
@@ -595,6 +596,7 @@ const LISTS = {
     ["actors", "الأفلام", "Films", { of: "actors" }],
     ["oscars", "أوسكار أفضل فيلم", "Best Picture winners", { titles: WINNERS, isFolderOnly: true }],
     ...Object.keys(SHELVES).filter((it) => it !== "tops").map((it) => [it, "الأفلام", "Films", { of: it }]),
+    ["events", "ترتيب الأحداث", "By the story", { of: "events" }],
   ],
   series: [
     ["imdb", "توب 250 مسلسل IMDb", "IMDb top 250 series", { list: "snoak/imdb-top-250-shows" }],
@@ -632,7 +634,7 @@ const PLATFORMS = {
   "Hulu": { region: "US", called: /^hulu$/i, network: "453", colour: "#1E6B3C", word: "/pqUTCleNUiTLAVlelGxUgWn1ELh.png", ground: "#07140D" },
   "Paramount+": { region: "US", called: /^paramount/i, network: "4330", colour: "#1D4F8F", word: "/fi83B1oztoS47xxcemFdPMhIzK.png", ground: "#0B4FD8", isWhitened: true },
 };
-const STYLES = ["colour", "dark", "light", "line"];
+const STYLES = ["colour", "dark", "light", "line", "gold", "night", "ink", "glow"];
 const GENRES = {
   movie: { 28: ["أكشن", "Action"], 12: ["مغامرة", "Adventure"], 16: ["أنيميشن", "Animation"], 35: ["كوميدي", "Comedy"], 80: ["جريمة", "Crime"], 99: ["وثائقي", "Documentary"], 18: ["دراما", "Drama"], 10751: ["عائلي", "Family"], 14: ["فانتازيا", "Fantasy"], 36: ["تاريخي", "History"], 27: ["رعب", "Horror"], 9648: ["غموض", "Mystery"], 10749: ["رومانسي", "Romance"], 878: ["خيال علمي", "Science fiction"], 53: ["إثارة", "Thriller"], 10752: ["حربي", "War"] },
   series: { 10759: ["أكشن ومغامرة", "Action & adventure"], 16: ["أنيميشن", "Animation"], 35: ["كوميدي", "Comedy"], 80: ["جريمة", "Crime"], 99: ["وثائقي", "Documentary"], 18: ["دراما", "Drama"], 10751: ["عائلي", "Family"], 10762: ["أطفال", "Kids"], 9648: ["غموض", "Mystery"], 10765: ["خيال علمي وفانتازيا", "Sci-fi & fantasy"], 10768: ["حرب وسياسة", "War & politics"] },
@@ -659,11 +661,20 @@ async function ownAddon(env, url, [language, resource, type, ...rest]) {
     return shelved(env, ["scores", type, id], 24 * 4); // MDBList allows a thousand questions a day.
   }
   if (resource === "manifest.json") return json(ownManifest(language), 200, "public, max-age=3600");
-  // Older apps cannot open a folder that holds folders.
-  const isWhole = Number(url.searchParams.get("v")) >= 2;
-  if (resource === "collections.json") return json(ownFolders(`${url.origin}/addon/${language}`, language, isWhole), 200, "public, max-age=3600");
+  // Up to 1 a folder cannot hold folders; 2 has the collections in one row, inside one another; from 3 each is a row of its own.
+  const version = Number(url.searchParams.get("v")) || 1;
+  if (resource === "collections.json") return json(ownFolders(`${url.origin}/addon/${language}`, language, version), 200, "public, max-age=3600");
   if (resource === "look.html") return url.searchParams.has("all") || url.searchParams.has("count") ? choices(env, language, type, url.searchParams.has("count")) : folderLook(`${url.origin}/addon/${language}`, language, type);
   if (resource === "poster") return shelfPoster(env, type, decodeURIComponent(rest[0] || ""));
+  if (resource === "pictures") {
+    const key = decodeURIComponent((rest[0] || "").replace(/\.json$/, ""));
+    if (type === "platforms") {
+      if (!Object.keys(PLATFORMS)[Number(key)]) throw new Refusal(404);
+      return json({ pictures: ["wide", "logo", ...STYLES].map((style) => `${url.origin}/addon/${language}/cover/${style}/${Number(key)}.svg`) }, 200, "public, max-age=86400");
+    }
+    if (!(PEOPLE[type] ? PEOPLE[type][Number(key)] : key && SHELVES[type] && shelfRow(type, key))) throw new Refusal(404);
+    return shelved(env, ["pictures", type, key], 24 * 14);
+  }
   if (resource === "face") return face(env, type, rest[0]);
   if (!LISTS[type] || !rest.length || !rest.at(-1).endsWith(".json")) throw new Refusal(404);
   const id = decodeURIComponent(rest[0].replace(/\.json$/, ""));
@@ -688,7 +699,7 @@ async function ownAddon(env, url, [language, resource, type, ...rest]) {
   throw new Refusal(404);
 }
 
-const namesOf = (group) => (group === "platforms" ? Object.keys(PLATFORMS) : PEOPLE[group] || SHELVES[group].rows.map((it) => it.key));
+const namesOf = (group) => (group === "platforms" ? Object.keys(PLATFORMS) : group === "events" ? Object.keys(EVENTS) : PEOPLE[group] || SHELVES[group].rows.map((it) => it.key));
 
 function ownManifest(language) {
   const at = language === "ar" ? 0 : 1;
@@ -709,39 +720,50 @@ function ownManifest(language) {
 }
 
 /** The app's folders: a tile for each platform, director and actor, opening on their titles. */
-function ownFolders(base, language, isWhole) {
+function ownFolders(base, language, version) {
+  const isWhole = version >= 2;
   const at = language === "ar" ? 0 : 1;
   const source = (type, catalogId, genre) => ({ provider: "addon", addonId: "app.twss.titles", type, catalogId, genre });
+  const inTwoOrders = (group, key) => [
+    { ...source("movie", group, key), title: ["ترتيب الإصدار", "By release"][at] },
+    { ...source("movie", "events", key), title: ["ترتيب الأحداث", "By the story"][at] },
+  ];
   const folder = (group, name, index, picture, shape, types) => ({
     id: `twss-${group}-${index}`, title: name, coverImageUrl: picture, tileShape: shape, hideTitle: group === "platforms",
     sources: types.map((type) => source(type, group, name)),
   });
   const dress = (it) => ({ tint: it.tint, note: it.note?.[at] || "" });
-  const row = (group, title, folders) => ({ id: "twss-" + group, title, viewMode: "TABBED_GRID", showAllTab: false, pinToTop: group === "platforms" || group === "shelves", folders });
+  const row = (group, title, folders) => ({ id: "twss-" + group, title, viewMode: "TABBED_GRID", showAllTab: false, pinToTop: group === "platforms" || group === "shelves" || group in SHELVES, folders });
   const people = (group) => PEOPLE[group].map((name, index) => folder(group, name, index, `${base}/face/${group}/${index}`, "poster", ["movie"]));
+  const tiles = (group) => SHELVES[group].rows.map((it) => ({
+    ...folder(group, it[language], it.key, `${base}/poster/${group}/${encodeURIComponent(it.key)}`, "poster", []), ...dress(it),
+    ...(version >= 3 && it.logo ? { titleLogoUrl: picture(it.logo, "w500_filter(duotone,ffffff,ffffff)") } : {}),
+    sources: it.lists ? it.lists.map(([type, list]) => source(type, list))
+      : version >= 3 && EVENTS[it.key] && (group === "sagas" || it.isInOrder) ? inTwoOrders(group, it.key)
+        : (it.films ? ["movie"] : ["movie", "series"]).map((type) => source(type, group, it.key)),
+  }));
   return [
     row("platforms", ["المنصات", "Platforms"][at], Object.keys(PLATFORMS).map((name, index) => (isWhole
       ? { ...folder("platforms", name, index, `${base}/cover/wide/${index}.svg`, "landscape", ["movie", "series"]), tint: PLATFORMS[name].ground }
       : folder("platforms", name, index, `${base}/cover/logo/${index}.svg`, "square", ["movie", "series"])))),
+    ...(version >= 3 ? ROWS.map((group) => row(group, SHELVES[group][language], tiles(group))) : []),
     row("directors", ["المخرجين", "Directors"][at], people("directors")),
     row("actors", ["الممثلين", "Actors"][at], people("actors")),
-    ...(isWhole ? [row("shelves", ["الكولكشنات", "Collections"][at], Object.entries(SHELVES).map(([group, shelf]) => ({
-      ...folder("shelves", shelf[language], group, `${base}/poster/${group}`, "poster", []), ...dress(shelf),
-      folders: shelf.rows.map((it) => ({
-        ...folder(group, it[language], it.key, `${base}/poster/${group}/${encodeURIComponent(it.key)}`, "poster", []), ...dress(it),
-        sources: it.lists ? it.lists.map(([type, list]) => source(type, list)) : (it.films || group === "sagas" ? ["movie"] : ["movie", "series"]).map((type) => source(type, group, it.key)),
-      })),
+    ...(version === 2 ? [row("shelves", ["الكولكشنات", "Collections"][at], Object.entries(SHELVES).map(([group, shelf]) => ({
+      ...folder("shelves", shelf[language], group, `${base}/poster/${group}`, "poster", []), ...dress(shelf), folders: tiles(group),
     })))] : []),
   ];
 }
+/** The collections as they follow one another on the home page. */
+const ROWS = ["tops", "kinds", "moods", "sagas", "world", "studios", "themes", "eras", "years"];
 
 /** The folders as they stand in the app, to look at before they are given to anyone. */
 function folderLook(base, language, group) {
-  const all = ownFolders(base, language, true);
-  const inside = all.at(-1).folders.find((it) => it.id === "twss-shelves-" + group);
+  const all = ownFolders(base, language, 3);
+  const inside = all.find((it) => it.id === "twss-" + group);
   const rows = inside ? [inside] : all;
   const tile = (it) => it.note !== undefined
-    ? `<div class="t s" style="--c:${it.tint}"><img src="${it.coverImageUrl}"><p><b>${it.title}</b><i>${it.note}</i></p></div>`
+    ? `<div class="t s" style="--c:${it.tint}"><img src="${it.coverImageUrl}">${it.titleLogoUrl ? `<img class="l" src="${it.titleLogoUrl}">` : `<p><b>${it.title}</b><i>${it.note}</i></p>`}</div>`
     : `<div class="t ${it.tint ? "w" : ""}" style="background:${it.tint || "none"}"><img src="${it.coverImageUrl}" class="${it.tileShape}"></div>`;
   return new Response(`<!DOCTYPE html><html lang="${language}" dir="${language === "ar" ? "rtl" : "ltr"}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>TWSS</title>
 <style>body{margin:0;padding:26px;background:#000;color:#f2f2f2;font:600 17px "Noto Sans Arabic","Noto Sans",system-ui,sans-serif}h2{font-size:24px;margin:6px 4px 14px}section{margin-bottom:26px}.r{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}img{width:100%;border-radius:18px;background:#171717;object-fit:cover;display:block;aspect-ratio:.675}img.square{aspect-ratio:1}img.landscape{aspect-ratio:1.77}.t{border-radius:18px;overflow:hidden}.w img{background:none;object-fit:contain;padding:13% 17%;box-sizing:border-box}.s{position:relative;border:2px solid var(--c)}.s img{border-radius:0}.s::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,#000000e6 88%,#000)}p{position:absolute;z-index:1;bottom:14px;margin:0;inset-inline:12px;padding-inline-start:9px;border-inline-start:3px solid var(--c)}p b{display:block;font-size:20px;line-height:1.25}p i{font-style:normal;font-size:12px;color:var(--c)}</style>
@@ -780,6 +802,36 @@ async function readArts(env, group, key) {
   const { posters = [] } = await tmdb(env, `/${of}/${found.id}/images`, { include_image_language: "null" }).catch(() => ({}));
   const plain = posters.filter((one) => !one.iso_639_1).sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0)).map((one) => one.file_path);
   return { pictures: [...plain.slice(0, 8), found.poster_path] };
+}
+
+/** What a person can put on a folder instead of its picture: a scene from each of its best known films, or faces. */
+async function readPictures(env, group, key) {
+  const all = (paths) => ({ pictures: [...new Set(paths.filter(Boolean))].slice(0, 24).map((it) => picture(it, "w500")) });
+  if (PEOPLE[group]) {
+    const person = await findPerson(env, group, PEOPLE[group][Number(key)]);
+    const { profiles = [] } = await tmdb(env, `/person/${person.id}/images`);
+    return all([person.picture, ...profiles.map((it) => it.file_path)]);
+  }
+  const it = shelfRow(group, key);
+  const [type, list] = it.lists?.[0] || ["movie"];
+  const kind = kindOf(type);
+  const named = it.titles || (list === "oscars" ? WINNERS : null);
+  let films;
+  if (named) films = await Promise.all(named.slice(0, 14).map((one) => findTitle(env, "movie", ...one).catch(() => null)));
+  else if (group === "sagas") films = (await tmdb(env, "/collection/" + (await findSaga(env, key)))).parts;
+  else {
+    const asked = group === "tops" ? { sort_by: "vote_average.desc", "vote_count.gte": kind === "tv" ? "3000" : "12000" } : askedOf(group, it, type);
+    const words = it.words ? { with_keywords: await findWord(env, it.words) } : {};
+    films = (await tmdb(env, "/discover/" + kind, { ...asked, ...words, ...(it.isInOrder ? { sort_by: "vote_count.desc" } : {}) })).results;
+  }
+  const scenes = await Promise.all((films || []).filter((one) => one?.poster_path).slice(0, 16).map(async (one) => {
+    const { posters = [] } = await tmdb(env, `/${kind}/${one.id}/images`, { include_image_language: "null" }).catch(() => ({}));
+    return posters.filter((two) => !two.iso_639_1).sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0)).slice(0, 2).map((two) => two.file_path);
+  }));
+  // The app shows the picture it has first by itself.
+  const own = it.scene ? [] : (await readArts(env, group, key).catch(() => ({ pictures: [] }))).pictures.slice(1, 4);
+  // The best scene of each film before the second of any.
+  return all([...own, ...scenes.map((one) => one[0]), ...scenes.map((one) => one[1])].filter((one) => one !== it.scene));
 }
 
 /** A year can be one off, because films come out in one country before another. */
@@ -840,9 +892,11 @@ function cover(style, file) {
   const name = Object.keys(PLATFORMS)[index];
   if (!name || !STYLES.includes(style)) throw new Refusal(404);
   const { colour } = PLATFORMS[name];
-  const [page, ink] = { colour: [colour, "#F4EBD8"], dark: ["#1B1B1D", "#F2F2F2"], light: ["#E8DDC4", "#232A35"], line: ["#0B0B0C", "#F4EBD8"] }[style];
+  const [page, ink] = { colour: [colour, "#F4EBD8"], dark: ["#1B1B1D", "#F2F2F2"], light: ["#E8DDC4", "#232A35"], line: ["#0B0B0C", "#F4EBD8"], gold: ["#0B0B0C", "#D4AF37"], night: ["url(#n)", "#FFFFFF"], ink: ["#F4EBD8", colour], glow: ["#050506", "#FFFFFF"] }[style];
   const frame = style === "line" ? `<rect x="8" y="8" width="624" height="344" rx="34" fill="none" stroke="${colour}" stroke-width="12"/>` : "";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"><rect width="640" height="360" fill="${page}"/>${frame}<path fill="${ink}" d="${NAMES[index]}"/></svg>`;
+  const shade = style === "night" ? `<defs><linearGradient id="n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${colour}"/><stop offset="1" stop-color="#08080A"/></linearGradient></defs>`
+    : style === "glow" ? `<defs><radialGradient id="g" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="${colour}"/><stop offset="1" stop-color="${colour}" stop-opacity="0"/></radialGradient></defs>` : "";
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">${shade}<rect width="640" height="360" fill="${page}"/>${style === "glow" ? '<rect width="640" height="360" fill="url(#g)"/>' : frame}<path fill="${ink}" d="${NAMES[index]}"/></svg>`;
   return new Response(svg, { headers: { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=604800" } });
 }
 
@@ -889,7 +943,7 @@ function shelved(env, what, hours) {
   return env.SHELF.get(env.SHELF.idFromName(name)).fetch("https://shelf/", { headers: { "X-What": encodeURIComponent(name), "X-Hours": String(hours) } });
 }
 
-const shelve = (env, [kind, ...rest]) => ({ meta: titlePage, catalog: titleList, person: findPerson, list: readList, sign: readLogo, scene: readFront, arts: readArts, words: readWordmark, awards: readAwards, ratings: readRatings, scores: readScores })[kind](env, ...rest);
+const shelve = (env, [kind, ...rest]) => ({ meta: titlePage, catalog: titleList, person: findPerson, list: readList, sign: readLogo, scene: readFront, arts: readArts, words: readWordmark, pictures: readPictures, awards: readAwards, ratings: readRatings, scores: readScores })[kind](env, ...rest);
 
 export class Shelf {
   constructor(state, env) {
@@ -1008,12 +1062,21 @@ async function titleList(env, language, type, id, page, who) {
     return { metas: await fromIds(env, language, type, all.slice((page - 1) * PAGE, page * PAGE)) };
   }
   if (source.titles) return { metas: await byName(env, language, source.titles.slice((page - 1) * PAGE, page * PAGE)) };
-  if (source.of === "sagas") {
+  const ofEvents = source.of === "events";
+  const inOrder = SHELVES.studios.rows.find((it) => it.isInOrder && it.key === who);
+  if (inOrder && (ofEvents || source.of === "studios")) {
+    const { mine, english } = await wholeOf(env, language, inOrder);
+    const films = mine.filter((it) => it.poster_path && !isAside(it));
+    const sorted = ofEvents ? byEvents(who, films, titlesIn(english)) : films;
+    return { metas: await described(env, language, type, sorted.slice((page - 1) * PAGE, page * PAGE), english) };
+  }
+  if (source.of === "sagas" || ofEvents) {
     if (page > 1) return { metas: [] };
     const path = "/collection/" + (await findSaga(env, who));
     const [mine, english] = await Promise.all([language, "en"].map((it) => tmdb(env, path, { language: tongue(it) })));
     const parts = mine.parts.filter((it) => it.release_date && it.vote_count).sort((a, b) => a.release_date.localeCompare(b.release_date));
-    return { metas: await described(env, language, type, parts.slice(0, 40), english.parts) };
+    const sorted = ofEvents ? byEvents(who, parts, titlesIn(english.parts)) : parts;
+    return { metas: await described(env, language, type, sorted.slice(0, 40), english.parts) };
   }
   if (SHELVES[source.of]) {
     const it = shelfRow(source.of, who);
@@ -1030,6 +1093,22 @@ async function titleList(env, language, type, id, page, who) {
     .sort((a, b) => b.vote_count - a.vote_count);
   return { metas: await described(env, language, type, works.slice((page - 1) * PAGE, page * PAGE), [...english.crew, ...english.cast]) };
 }
+
+/** Every film of a studio that tells one story, the first one first, in both languages. */
+async function wholeOf(env, language, it) {
+  const ask = (tongueOf, page) => tmdb(env, "/discover/movie", { ...askedOf("studios", it, "movie"), language: tongue(tongueOf), page });
+  const first = await ask(language, 1);
+  const pages = Array.from({ length: Math.min(first.total_pages || 1, 4) }, (_, at) => at + 1);
+  const all = async (tongueOf, known) => (await Promise.all(pages.map((page) => (known && page === 1 ? known : ask(tongueOf, page))))).flatMap((one) => one.results || []);
+  const [mine, english] = await Promise.all([all(language, first), language === "en" ? [] : all("en")]);
+  return { mine, english: english.length ? english : mine };
+}
+/** Made with the studio's name on it, but no part of its story. */
+const isAside = (it) => ["Punisher: War Zone", "Werewolf by Night", "Stan Lee"].includes(it.original_title);
+const titlesIn = (english) => {
+  const byId = new Map(english.map((it) => [it.id, it.title]));
+  return (it) => byId.get(it.id) || it.original_title || it.title;
+};
 
 async function findWord(env, words) {
   const { results } = await tmdb(env, "/search/keyword", { query: words });

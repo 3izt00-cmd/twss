@@ -8,6 +8,7 @@ import com.nuvio.app.features.addons.enabledAddons
 import com.nuvio.app.features.addons.fetchAddonResponseText
 import com.nuvio.app.core.poster.withCustomPosterUrls
 import com.nuvio.app.features.addons.supportsResource
+import com.nuvio.app.features.house.StoryLanguage
 import com.nuvio.app.features.home.HomeCatalogSettingsRepository
 import com.nuvio.app.features.home.filterReleasedItems
 import com.nuvio.app.features.mdblist.MdbListMetadataService
@@ -289,13 +290,13 @@ object MetaDetailsRepository {
             val payload = fetchAddonResponseText(url)
             log.d { "Raw payload length=${payload.length}, first 500 chars: ${payload.take(500)}" }
             val result = MetaDetailsParser.parse(payload)
-            val tmdbEnriched = withTimeoutOrNull(TMDB_ENRICH_TIMEOUT_MS) {
+            val tmdbEnriched = (withTimeoutOrNull(TMDB_ENRICH_TIMEOUT_MS) {
                 TmdbMetadataService.enrichMeta(
                     meta = result,
                     fallbackItemId = id,
                     settings = TmdbSettingsRepository.snapshot(),
                 )
-            } ?: result
+            } ?: result).inStoryLanguage(id)
             val enriched = if (includeMdbList) {
                 MdbListSettingsRepository.ensureLoaded()
                 withTimeoutOrNull(MDBLIST_ENRICH_TIMEOUT_MS) {
@@ -371,7 +372,12 @@ object MetaDetailsRepository {
                 id = id,
                 settings = TmdbSettingsRepository.snapshot(),
             )
-        }
+        }?.inStoryLanguage(id)
+
+    private suspend fun MetaDetails.inStoryLanguage(id: String): MetaDetails {
+        val language = StoryLanguage.wanted() ?: return this
+        return withTimeoutOrNull(TMDB_ENRICH_TIMEOUT_MS) { TmdbMetadataService.tellIn(language, this@inStoryLanguage, id) } ?: this
+    }
 
     private suspend fun publishLoadedMeta(
         requestKey: String,

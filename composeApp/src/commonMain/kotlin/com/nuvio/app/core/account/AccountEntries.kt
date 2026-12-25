@@ -37,7 +37,7 @@ internal val accountEntries: List<AccountEntry> = buildList {
     file("nuvio_discover_selection", EntryKind.TEXT, "discover_catalog_key")
     file("nuvio_episode_release_notifications", EntryKind.TEXT, "episode_release_notifications_payload")
     file("nuvio_home_catalog_settings", EntryKind.TEXT, "catalog_settings_payload")
-    file("nuvio_house", EntryKind.TEXT, "house_given")
+    file("nuvio_house", EntryKind.TEXT, "house_given", "story_language")
     file("nuvio_letterboxd", EntryKind.TEXT, "letterboxd_account", "letterboxd_watchlist")
     file("nuvio_library", EntryKind.TEXT, "library_payload")
     file("nuvio_library_display_settings", EntryKind.TEXT, "library_display_settings_payload")

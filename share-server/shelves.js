@@ -65,14 +65,21 @@ const SAGA_LOOKS = {
   "X-Men": { tint: "#F1C40F" }, "Planet of the Apes": { tint: "#B08D57" }, "Dune": { tint: "#E39A2D" }, "Mad Max": { tint: "#E0562F" }, "The Hobbit": { tint: "#D4AF37" }, "Kill Bill": { tint: "#F1C40F" },
   "Predator": { tint: "#5FAF5B" }, "Saw": { tint: "#A8232B" }, "Scream": { tint: "#D5483B" }, "Shrek": { tint: "#8BD04A", poster: ["Shrek 2", 2004] }, "Before...": { tint: "#E39A2D", poster: ["Before Sunrise", 1995] }, "How to Train Your Dragon": { tint: "#5FAF5B" }, "Kung Fu Panda": { tint: "#E39A2D" }, "Ice Age": { tint: "#7DB7E8" }, "Ocean's": { tint: "#E23D3D" },
 };
+// The oldest first, by the year of the first film; the last two are the years of its first and last film.
 const sagas = [
-  ["Harry Potter", "هاري بوتر"], ["The Lord of the Rings", "سيد الخواتم"], ["Star Wars", "حرب النجوم"], ["The Avengers", "أفنجرز"],
-  ["The Dark Knight", "فارس الظلام"], ["The Godfather", "العراب"], ["James Bond", "جيمس بوند"], ["Mission: Impossible", "مهمة مستحيلة"],
-  ["The Fast and the Furious", "فاست آند فيوريوس"], ["Jurassic Park", "جوراسيك بارك"], ["The Matrix", "ماتريكس"], ["John Wick", "جون ويك"],
-  ["Pirates of the Caribbean", "قراصنة الكاريبي"], ["Indiana Jones", "إنديانا جونز"], ["Back to the Future", "العودة إلى المستقبل"], ["Rocky", "روكي"],
-  ["Alien", "إيليان"], ["The Terminator", "المدمر"], ["Toy Story", "حكاية لعبة"], ["The Hunger Games", "ألعاب الجوع"],
-  ["Spider-Man", "سبايدرمان"], ["X-Men", "إكس مِن"], ["Planet of the Apes", "كوكب القردة"], ["Dune", "ديون"], ["Mad Max", "ماد ماكس"], ["Transformers", "المتحولون"], ["The Hobbit", "الهوبيت"], ["Bourne", "بورن"], ["Ocean's", "أوشن"], ["Taken", "تيكن"], ["Die Hard", "داي هارد"], ["Rambo", "رامبو"], ["Predator", "بريداتور"], ["Kill Bill", "كيل بيل"], ["The Conjuring", "الشعوذة"], ["Saw", "سو"], ["Scream", "سكريم"], ["Men in Black", "رجال في ملابس سوداء"], ["The Hangover", "هانق أوفر"], ["Twilight", "توايلايت"], ["Shrek", "شريك"], ["How to Train Your Dragon", "كيف تروض تنينك"], ["Kung Fu Panda", "كونغ فو باندا"], ["Despicable Me", "أنا الحقير"], ["Ice Age", "العصر الجليدي"], ["Before...", "قبل الشروق"],
-].map(([en, ar]) => row(en, ar, en, { films: true, tint: "#8FA3B8", ...SAGA_LOOKS[en] }));
+  ["James Bond", "جيمس بوند", 1962, 2021], ["Planet of the Apes", "كوكب القردة", 1968, 1973], ["The Godfather", "العراب", 1972, 1990], ["Rocky", "روكي", 1976, 2006],
+  ["Star Wars", "حرب النجوم", 1977, 2019], ["Alien", "إيليان", 1979, 1997], ["Mad Max", "ماد ماكس", 1979, 2024], ["Indiana Jones", "إنديانا جونز", 1981, 2023],
+  ["Rambo", "رامبو", 1982, 2019], ["The Terminator", "المدمر", 1984, 2019], ["Back to the Future", "العودة إلى المستقبل", 1985, 1990], ["Predator", "بريداتور", 1987, 2025],
+  ["Die Hard", "داي هارد", 1988, 2013], ["Jurassic Park", "جوراسيك بارك", 1993, 2025], ["Toy Story", "حكاية لعبة", 1995, 2026], ["Before...", "قبل الشروق", 1995, 2013],
+  ["Mission: Impossible", "مهمة مستحيلة", 1996, 2025], ["Scream", "سكريم", 1996, 2026], ["Men in Black", "رجال في ملابس سوداء", 1997, 2012], ["The Matrix", "ماتريكس", 1999, 2021],
+  ["X-Men", "إكس مِن", 2000, 2019], ["Harry Potter", "هاري بوتر", 2001, 2011], ["The Lord of the Rings", "سيد الخواتم", 2001, 2003], ["The Fast and the Furious", "فاست آند فيوريوس", 2001, 2023],
+  ["Ocean's", "أوشن", 2001, 2007], ["Shrek", "شريك", 2001, 2010], ["Spider-Man", "سبايدرمان", 2002, 2007], ["Bourne", "بورن", 2002, 2016],
+  ["Ice Age", "العصر الجليدي", 2002, 2022], ["Pirates of the Caribbean", "قراصنة الكاريبي", 2003, 2017], ["Kill Bill", "كيل بيل", 2003, 2004], ["Saw", "سو", 2004, 2023],
+  ["The Dark Knight", "فارس الظلام", 2005, 2012], ["Transformers", "المتحولون", 2007, 2017], ["Taken", "تيكن", 2008, 2014], ["Twilight", "توايلايت", 2008, 2012],
+  ["Kung Fu Panda", "كونغ فو باندا", 2008, 2024], ["The Hangover", "هانق أوفر", 2009, 2013], ["How to Train Your Dragon", "كيف تروض تنينك", 2010, 2019], ["Despicable Me", "أنا الحقير", 2010, 2024],
+  ["The Avengers", "أفنجرز", 2012, 2026], ["The Hunger Games", "ألعاب الجوع", 2012, 2015], ["The Hobbit", "الهوبيت", 2012, 2014], ["The Conjuring", "الشعوذة", 2013, 2025],
+  ["John Wick", "جون ويك", 2014, 2023], ["Dune", "ديون", 2021, 2026],
+].map(([en, ar, from, to]) => row(en, ar, en, { films: true, tint: "#8FA3B8", ...SAGA_LOOKS[en], note: [`من ${from} إلى ${to}`, `${from}–${to}`] }));
 const world = [
   row("Saudi", "سعودي", "Saudi", { tint: "#2E9E5B", note: ["قصص من عندنا", "Stories from home"], country: "SA", language: "ar" }),
   row("Egyptian", "مصري", "Egyptian", { tint: "#D4AF37", note: ["هوليوود الشرق", "Hollywood of the East"], country: "EG", language: "ar" }),
@@ -139,22 +146,22 @@ const themes = [
   row("music", "موسيقى", "Music", { films: true, tint: "#B45CE0", note: ["قصص على الإيقاع", "Stories to a beat"], words: "musician", poster: ["Bohemian Rhapsody", 2018] }),
 ];
 const studios = [
-  row("Pixar", "بيكسار", "Pixar", { films: true, tint: "#4FA3E0", company: "3", poster: ["WALL·E", 2008] }),
-  row("Studio Ghibli", "استوديو جيبلي", "Studio Ghibli", { films: true, tint: "#5FAF5B", company: "10342", poster: ["Howl's Moving Castle", 2004] }),
-  row("Marvel Studios", "مارفل", "Marvel Studios", { films: true, tint: "#E23D3D", company: "420", poster: ["Iron Man", 2008] }),
-  row("DC", "دي سي", "DC", { films: true, tint: "#5A7BE0", company: "429|128064|184898", poster: ["Joker", 2019] }),
-  row("A24", "A24", "A24", { films: true, tint: "#D9D2C3", company: "41077", poster: ["The Lighthouse", 2019] }),
-  row("Disney Animation", "ديزني أنيميشن", "Disney Animation", { films: true, tint: "#8FB8F0", company: "6125", poster: ["Frozen", 2013] }),
-  row("DreamWorks Animation", "دريم ووركس", "DreamWorks Animation", { films: true, tint: "#3FA7D6", company: "521", poster: ["How to Train Your Dragon", 2010] }),
-  row("Illumination", "إليومنيشن", "Illumination", { films: true, tint: "#F1C40F", company: "6704", poster: ["Despicable Me 2", 2013] }),
-  row("Warner Bros.", "وارنر براذرز", "Warner Bros.", { films: true, tint: "#C9A24B", company: "174", poster: ["The Matrix", 1999] }),
-  row("Universal", "يونيفرسال", "Universal", { films: true, tint: "#6BA6B8", company: "33", poster: ["Jaws", 1975] }),
-  row("Paramount", "باراماونت", "Paramount", { films: true, tint: "#5A7BE0", company: "4", poster: ["Titanic", 1997] }),
-  row("Columbia", "كولومبيا", "Columbia", { films: true, tint: "#D98E4A", company: "5", poster: ["Lawrence of Arabia", 1962] }),
-  row("20th Century", "توينتيث سينتشري", "20th Century", { films: true, tint: "#D4AF37", company: "25|127928", poster: ["Alien", 1979] }),
-  row("Lionsgate", "لايونزقيت", "Lionsgate", { films: true, tint: "#E0562F", company: "1632", poster: ["John Wick: Chapter 4", 2023] }),
-  row("Blumhouse", "بلومهاوس", "Blumhouse", { films: true, tint: "#A8232B", company: "3172", poster: ["Get Out", 2017] }),
-  row("Legendary", "ليجندري", "Legendary", { films: true, tint: "#4DB6A5", company: "923", poster: ["Godzilla", 2014] }),
+  row("Pixar", "بيكسار", "Pixar", { films: true, tint: "#4FA3E0", logo: "/1TjvGVDMYsj6JBxOAkUHpPEwLf7.png", company: "3", poster: ["WALL·E", 2008] }),
+  row("Studio Ghibli", "استوديو جيبلي", "Studio Ghibli", { films: true, tint: "#5FAF5B", logo: "/uFuxPEZRUcBTEiYIxjHJq62Vr77.png", company: "10342", poster: ["Howl's Moving Castle", 2004] }),
+  row("Marvel Studios", "مارفل", "Marvel Studios", { films: true, tint: "#E23D3D", logo: "/mIkZDuulwMPzESbzF9lg3rD8CcO.png", company: "420", isInOrder: true, poster: ["Iron Man", 2008] }),
+  row("DC", "دي سي", "DC", { films: true, tint: "#5A7BE0", logo: "/mmA3RLq0x55dDNeP4iY5RHQGV4i.png", company: "429|128064|184898", poster: ["Joker", 2019] }),
+  row("A24", "A24", "A24", { films: true, tint: "#D9D2C3", logo: "/1ZXsGaFPgrgS6ZZGS37AqD5uU12.png", company: "41077", poster: ["The Lighthouse", 2019] }),
+  row("Disney Animation", "ديزني أنيميشن", "Disney Animation", { films: true, tint: "#8FB8F0", logo: "/tzsMJBJZINu7GHzrpYzpReWhh66.png", company: "6125", poster: ["Frozen", 2013] }),
+  row("DreamWorks Animation", "دريم ووركس", "DreamWorks Animation", { films: true, tint: "#3FA7D6", logo: "/3BPX5VGBov8SDqTV7wC1L1xShAS.png", company: "521", poster: ["How to Train Your Dragon", 2010] }),
+  row("Illumination", "إليومنيشن", "Illumination", { films: true, tint: "#F1C40F", logo: "/xte4JnhtBJfHSR5jqtHQwvyLgk0.png", company: "6704", poster: ["Despicable Me 2", 2013] }),
+  row("Warner Bros.", "وارنر براذرز", "Warner Bros.", { films: true, tint: "#C9A24B", logo: "/ky0xOc5OrhzkZ1N6KyUxacfQsCk.png", company: "174", poster: ["The Matrix", 1999] }),
+  row("Universal", "يونيفرسال", "Universal", { films: true, tint: "#6BA6B8", logo: "/8lvHyhjr8oUKOOy2dKXoALWKdp0.png", company: "33", poster: ["Jaws", 1975] }),
+  row("Paramount", "باراماونت", "Paramount", { films: true, tint: "#5A7BE0", logo: "/mMr8s78RBL5nzBzkvak9YtwjWQO.png", company: "4", poster: ["Titanic", 1997] }),
+  row("Columbia", "كولومبيا", "Columbia", { films: true, tint: "#D98E4A", logo: "/71BqEFAF4V3qjjMPCpLuyJFB9A.png", company: "5", poster: ["Lawrence of Arabia", 1962] }),
+  row("20th Century", "توينتيث سينتشري", "20th Century", { films: true, tint: "#D4AF37", logo: "/nM2MfoMqzJQRiSynsDabOtFKetD.png", company: "25|127928", poster: ["Alien", 1979] }),
+  row("Lionsgate", "لايونزقيت", "Lionsgate", { films: true, tint: "#E0562F", logo: "/cisLn1YAUuptXVBa0xjq7ST9cH0.png", company: "1632", poster: ["John Wick: Chapter 4", 2023] }),
+  row("Blumhouse", "بلومهاوس", "Blumhouse", { films: true, tint: "#A8232B", logo: "/rzKluDcRkIwHZK2pHsiT667A2Kw.png", company: "3172", poster: ["Get Out", 2017] }),
+  row("Legendary", "ليجندري", "Legendary", { films: true, tint: "#4DB6A5", logo: "/5UQsZrfbfG2dYJbx8DxfoTr2Bvu.png", company: "923", poster: ["Godzilla", 2014] }),
 ];
 
 /** Films that won Best Picture, newest first, by the year they came out. */
@@ -209,6 +216,11 @@ export function askedOf(group, it, type) {
   // Few people vote on these; the usual bar would leave the folder half empty.
   if (["SA", "KW", "AE", "LB", "MA"].includes(it.country)) values["vote_average.gte"] = "5";
   if (it.company) values.with_companies = it.company;
+  // One story told over many films: all of them, from the first, and not only the loved ones.
+  if (it.isInOrder) {
+    delete values["vote_average.gte"];
+    Object.assign(values, { sort_by: "primary_release_date.asc", "primary_release_date.gte": "2008-04-01", "vote_count.gte": "100", "with_runtime.gte": "60", without_genres: "16" });
+  }
   if (it.genre) values.with_genres = it.genre;
   if (it.without) values.without_genres = it.without;
   return values;

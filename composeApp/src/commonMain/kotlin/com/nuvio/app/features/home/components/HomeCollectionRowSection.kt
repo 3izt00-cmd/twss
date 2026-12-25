@@ -28,6 +28,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -49,7 +51,9 @@ import com.nuvio.app.core.ui.rememberPosterCardStyleUiState
 import com.nuvio.app.core.ui.cardPicture
 import com.nuvio.app.core.ui.LocalIsTelevision
 import com.nuvio.app.features.collection.Collection
+import com.nuvio.app.core.poster.PosterChoiceRepository
 import com.nuvio.app.features.collection.CollectionFolder
+import com.nuvio.app.features.house.HouseAddon
 import com.nuvio.app.features.home.PosterShape
 
 @Composable
@@ -115,6 +119,8 @@ internal fun CollectionFolderCard(
     onClick: (() -> Unit)? = null,
     /** In a grid the card takes the width it is given. */
     fillsWidth: Boolean = false,
+    /** To see the card with another picture than its own. */
+    pictureUrl: String? = null,
 ) {
     val posterCardStyle = rememberPosterCardStyleUiState()
     // A folder's picture is made for its own shape: a wide card would cut a face or a platform's logo.
@@ -142,11 +148,15 @@ internal fun CollectionFolderCard(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         val shapeCorner = RoundedCornerShape(posterCardStyle.cornerRadiusDp.dp)
-        val imageUrl = collectionFolderCardImageUrl(folder)
+        val choices by remember {
+            PosterChoiceRepository.ensureLoaded()
+            PosterChoiceRepository.choices
+        }.collectAsStateWithLifecycle()
+        val imageUrl = pictureUrl ?: choices[HouseAddon.tileKey(folder.id)]?.url ?: collectionFolderCardImageUrl(folder)
         val tint = remember(folder.tint) { folder.tint?.let(::parseHexColor)?.let { Color(0xFF000000 or it.toLong()) } }
         val isScene = folder.note != null
         // A name on its own colour: only the wide drawings are made without a ground.
-        val isWordmark = !isScene && tint != null && "/cover/wide/" in imageUrl.orEmpty()
+        val isWordmark = !isScene && tint != null && ("/cover/wide/" in imageUrl.orEmpty() || "/cover/logo/" in imageUrl.orEmpty())
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -201,7 +211,11 @@ internal fun CollectionFolderCard(
                     }
                 }
 
-                folder.note?.let { SceneName(folder.title, it, tint ?: MaterialTheme.colorScheme.primary) }
+                val sign = folder.titleLogoUrl?.takeIf { isScene && it.isNotBlank() }
+                when {
+                    sign != null -> SceneSign(sign, folder.title)
+                    folder.note != null -> SceneName(folder.title, folder.note, tint ?: MaterialTheme.colorScheme.primary)
+                }
 
                 if (onClick != null) {
                     Box(
@@ -224,6 +238,14 @@ internal fun CollectionFolderCard(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+    }
+}
+
+/** A studio's own sign over its scene, in place of its name. */
+@Composable
+private fun SceneSign(url: String, title: String) {
+    Box(Modifier.fillMaxSize().background(Color(0x99000000)), contentAlignment = Alignment.Center) {
+        PatientImage(url, title, Modifier.fillMaxWidth(0.72f).fillMaxHeight(0.36f), ContentScale.Fit)
     }
 }
 

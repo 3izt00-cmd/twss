@@ -10,7 +10,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.interop.UIKitView
 import androidx.compose.ui.layout.ContentScale
-import coil3.compose.AsyncImage
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.darwin.Darwin
@@ -73,7 +72,7 @@ internal actual fun CollectionCardRemoteImage(
     animateIfPossible: Boolean,
 ) {
     if (!animateIfPossible) {
-        AsyncImage(
+        PatientImage(
             model = imageUrl,
             contentDescription = contentDescription,
             modifier = modifier,

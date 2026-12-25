@@ -30,7 +30,7 @@ meta=$(jq -nc --arg id "$store" --arg tag "$tag" --arg tmdb "${TMDB_API_KEY:-}" 
     + (if $mdb == "" then [] else [{type:"secret_text", name:"MDBLIST_KEY", text:$mdb}] end)
     + (if $omdb == "" then [] else [{type:"secret_text", name:"OMDB_KEY", text:$omdb}] end))}
   + (if $tag == "" then {migrations:{new_tag:"v1", new_sqlite_classes:["Vault", "Shelf"]}} else {} end)')
-put() { call -X PUT --form-string "metadata=$1" -F "worker.js=@$here/worker.js;type=application/javascript+module" -F "shelves.js=@$here/shelves.js;type=application/javascript+module" -F "flags.js=@$here/flags.js;type=application/javascript+module" -F "scenes.js=@$here/scenes.js;type=application/javascript+module" "$api/accounts/$account/workers/scripts/twss-share"; }
+put() { call -X PUT --form-string "metadata=$1" -F "worker.js=@$here/worker.js;type=application/javascript+module" -F "shelves.js=@$here/shelves.js;type=application/javascript+module" -F "events.js=@$here/events.js;type=application/javascript+module" -F "flags.js=@$here/flags.js;type=application/javascript+module" -F "scenes.js=@$here/scenes.js;type=application/javascript+module" "$api/accounts/$account/workers/scripts/twss-share"; }
 r=$(put "$meta")
 if ! jq -e '.success' >/dev/null <<<"$r"; then
   # Codes and friends must keep working even when accounts cannot be set up.

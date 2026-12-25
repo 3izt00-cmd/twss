@@ -677,6 +677,7 @@
     <string name="settings_appearance_app_icon_original">الأصلية</string>
     <string name="settings_appearance_app_icon_rose_gold">ذهبي وردي</string>
     <string name="settings_appearance_app_icon_sheet_title">اختر أيقونة التطبيق</string>
+    <string name="story_language_title">لغة القصة</string>
     <string name="settings_appearance_app_language">لغة التطبيق</string>
     <string name="settings_appearance_app_language_device">لغة الجهاز</string>
     <string name="settings_appearance_app_language_sheet_title">اختيار اللغة</string>

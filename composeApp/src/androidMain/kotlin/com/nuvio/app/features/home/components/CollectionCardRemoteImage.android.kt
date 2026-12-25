@@ -5,7 +5,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 
 @Composable
@@ -25,7 +24,7 @@ internal actual fun CollectionCardRemoteImage(
             .build()
     }
 
-    AsyncImage(
+    PatientImage(
         model = request,
         contentDescription = contentDescription,
         modifier = modifier,

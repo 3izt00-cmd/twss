@@ -48,6 +48,7 @@ object TmdbMetadataService {
     private val enrichmentCache = mutableMapOf<String, TmdbEnrichment>()
     private val enrichmentCacheLock = SynchronizedObject()
     private val episodeCache = mutableMapOf<String, Map<Pair<Int, Int>, TmdbEpisodeEnrichment>>()
+    private val storyCache = mutableMapOf<String, String>()
     private val moreLikeThisCache = mutableMapOf<String, List<MetaPreview>>()
     private val collectionCache = mutableMapOf<String, Pair<String?, List<MetaPreview>>>()
     private val trailerCache = mutableMapOf<String, List<MetaTrailer>>()
@@ -789,6 +790,41 @@ object TmdbMetadataService {
             settings = settings,
         )
     }
+
+    /** The story in [language] alone, for one title; null when TMDB has none in it. */
+    suspend fun story(id: String, type: String, language: String, imdbId: String? = null): String? {
+        val tmdbType = normalizeMetaType(type)
+        val tmdbId = TmdbService.ensureTmdbId(id, tmdbType, fallbackImdbId = imdbId) ?: return null
+        val key = "$tmdbType:$tmdbId:$language"
+        storyCache[key]?.let { return it }
+        val told = fetch<TmdbStory>(endpoint = "$tmdbType/$tmdbId", query = mapOf("language" to normalizeTmdbLanguage(language)))
+            ?.overview?.trim()?.takeIf(String::isNotBlank)
+        if (told != null) storyCache[key] = told
+        return told
+    }
+
+    /** [meta] told in [language]; what TMDB has not written in it stays as it is. */
+    suspend fun tellIn(language: String, meta: MetaDetails, itemId: String): MetaDetails = coroutineScope {
+        val tmdbType = normalizeMetaType(meta.type)
+        val lookupId = if (meta.id.startsWith("tmdb:") || meta.id.startsWith("tt")) meta.id else itemId
+        val told = async { story(lookupId, meta.type, language, meta.imdbId) }
+        val seasons = if (tmdbType == "tv") meta.videos.mapNotNull { it.season }.distinct() else emptyList()
+        val episodes = async {
+            if (seasons.isEmpty()) return@async emptyMap()
+            val tmdbId = TmdbService.ensureTmdbId(lookupId, tmdbType, fallbackImdbId = meta.imdbId) ?: return@async emptyMap()
+            fetchEpisodeEnrichment(tmdbId = tmdbId, seasonNumbers = seasons, language = language)
+        }
+        withStories(meta, told.await(), episodes.await().mapValues { it.value.overview })
+    }
+
+    internal fun withStories(meta: MetaDetails, story: String?, episodes: Map<Pair<Int, Int>, String?>): MetaDetails = meta.copy(
+        description = story ?: meta.description,
+        videos = if (episodes.isEmpty()) meta.videos else meta.videos.map { video ->
+            val season = video.season ?: return@map video
+            val episode = video.episode ?: return@map video
+            episodes[season to episode]?.let { video.copy(overview = it) } ?: video
+        },
+    )
 
     suspend fun fetchStandaloneMeta(
         type: String,
@@ -2137,6 +2173,9 @@ private data class TmdbCollectionPart(
     @SerialName("release_date") val releaseDate: String? = null,
     @SerialName("vote_average") val voteAverage: Double? = null,
 )
+
+@Serializable
+private data class TmdbStory(val overview: String? = null)
 
 @Serializable
 private data class TmdbSeasonDetailsResponse(

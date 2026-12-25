@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { Miniflare, Response } from "miniflare";
+import { EVENTS, byEvents } from "./events.js";
 import { SHELVES } from "./shelves.js";
 
 let asked = [], isDown = false;
@@ -110,11 +111,31 @@ try {
   assert.deepEqual(shelves.map((it) => it.id), Object.keys(SHELVES).map((it) => "twss-shelves-" + it));
   assert.equal(shelves.find((it) => it.id === "twss-shelves-years").folders[0].title, String(new Date().getUTCFullYear()));
   assert.equal((await get("/addon/ar/poster/sagas")).status, 302);
+  // From 3 on every collection is a row of its own, and nothing stands inside anything else.
+  const flat = await read("/addon/ar/collections.json?v=3");
+  assert.deepEqual(flat.map((it) => it.id.slice(5)), ["platforms", "tops", "kinds", "moods", "sagas", "world", "studios", "themes", "eras", "years", "directors", "actors"]);
+  assert.ok(flat.every((it) => it.folders.every((one) => !one.folders)));
+  const rowOf = (id) => flat.find((it) => it.id === "twss-" + id).folders;
+  assert.equal(rowOf("sagas")[0].title, "جيمس بوند");
+  assert.ok(rowOf("studios").every((it) => it.titleLogoUrl.startsWith("https://image.tmdb.org/t/p/w500")));
+  for (const it of [rowOf("studios")[2], rowOf("sagas").find((it) => it.title === "حرب النجوم")]) assert.deepEqual(it.sources.map((one) => one.title), ["ترتيب الإصدار", "ترتيب الأحداث"]);
+  assert.equal(rowOf("sagas")[0].sources.length, 1);
+  for (const key of Object.keys(EVENTS)) assert.ok(key === "Marvel Studios" || SHELVES.sagas.rows.some((it) => it.key === key), key);
+  const wars = ["Star Wars", "The Empire Strikes Back", "Prequel nobody named", "Star Wars: Episode I - The Phantom Menace"];
+  assert.deepEqual(byEvents("Star Wars", wars, (it) => it), [wars[3], wars[0], wars[1], wars[2]]);
+  await read("/addon/ar/catalog/movie/events/genre=Marvel%20Studios.json");
+  assert.ok(asked.some((it) => it.includes("with_companies=420") && it.includes("sort_by=primary_release_date.asc") && !it.includes("vote_average.gte")));
   const offered = new Map(manifest.catalogs.map((it) => [it.type + ":" + it.id, it.extra.find((one) => one.name === "genre")?.options]));
-  for (const one of whole.flatMap((it) => it.folders).flatMap((it) => it.folders || [it])) for (const from of one.sources) {
+  for (const one of [...whole, ...flat].flatMap((it) => it.folders).flatMap((it) => it.folders || [it])) for (const from of one.sources) {
     assert.ok(offered.has(from.type + ":" + from.catalogId), from.catalogId);
     if (from.genre) assert.ok(offered.get(from.type + ":" + from.catalogId).includes(from.genre), from.genre);
   }
+  const looks = (await read("/addon/ar/pictures/platforms/0.json")).pictures;
+  assert.equal(looks.length, 10);
+  for (const one of looks.slice(2)) assert.equal((await get(new URL(one).pathname)).headers.get("Content-Type"), "image/svg+xml");
+  assert.ok((await read("/addon/ar/pictures/years/1999.json")).pictures[0].startsWith("https://image.tmdb.org/t/p/w500/"));
+  assert.equal((await get("/addon/ar/pictures/platforms/99.json")).status, 404);
+  assert.equal((await get("/addon/ar/pictures/sagas/nothing.json")).status, 404);
   assert.equal((await get("/addon/ar/poster/years/1999")).headers.get("Location"), "https://image.tmdb.org/t/p/w500/p.jpg");
   assert.equal((await get("/addon/ar/poster/world/Turkish")).headers.get("Content-Type"), "image/jpeg");
   assert.equal((await get("/addon/ar/poster/eras/nothing")).status, 404);

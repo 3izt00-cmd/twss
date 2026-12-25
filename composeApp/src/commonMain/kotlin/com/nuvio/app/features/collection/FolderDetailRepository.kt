@@ -198,15 +198,16 @@ object FolderDetailRepository {
                     val addon = resolvedCatalog?.addon
                     val catalog = resolvedCatalog?.catalog
                     val typeLabel = localizedMediaTypeLabel(catalogSource.type)
+                    val isOwnAddon = addon?.manifestUrl?.let(HouseAddon::isOwn) == true
                     add(
                         FolderTab(
-                            label = folderCatalogTabLabel(
+                            label = source.title?.takeIf { it.isNotBlank() && isOwnAddon } ?: folderCatalogTabLabel(
                                 catalogName = catalog?.name ?: catalogSource.catalogId,
                                 typeLabel = typeLabel,
                                 genre = catalogSource.genre,
                                 showCatalogType = showCatalogType,
                                 folderTitle = folder.title,
-                                isOwnFolder = addon?.manifestUrl?.let(HouseAddon::isOwn) == true,
+                                isOwnFolder = isOwnAddon,
                                 withType = { name, type ->
                                     runBlocking { getString(Res.string.home_catalog_default_title, name, type) }
                                 },

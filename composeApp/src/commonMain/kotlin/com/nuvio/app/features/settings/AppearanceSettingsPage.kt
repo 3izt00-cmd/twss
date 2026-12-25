@@ -4,6 +4,7 @@ import nuvio.composeapp.generated.resources.font_title
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.features.appearance.FontPickerSheet
 import com.nuvio.app.features.appearance.AppFontRepository
+import com.nuvio.app.features.house.StoryLanguage
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -45,6 +46,7 @@ import nuvio.composeapp.generated.resources.settings_appearance_app_language
 import nuvio.composeapp.generated.resources.settings_appearance_app_language_restart_message
 import nuvio.composeapp.generated.resources.settings_appearance_app_language_restart_title
 import nuvio.composeapp.generated.resources.settings_appearance_app_language_sheet_title
+import nuvio.composeapp.generated.resources.story_language_title
 import nuvio.composeapp.generated.resources.settings_appearance_section_display
 import nuvio.composeapp.generated.resources.settings_appearance_section_theme
 import org.jetbrains.compose.resources.StringResource
@@ -82,6 +84,9 @@ internal fun LazyListScope.appearanceSettingsContent(
         }
     }
     item {
+        var showStorySheet by remember { mutableStateOf(false) }
+        val storyChanges by StoryLanguage.changes.collectAsStateWithLifecycle()
+        val story = remember(storyChanges, selectedAppLanguage) { StoryLanguage.current(selectedAppLanguage) }
         var showLanguageSheet by remember { mutableStateOf(false) }
         var showFontSheet by remember { mutableStateOf(false) }
         var showLanguageRestartDialog by remember { mutableStateOf(false) }
@@ -117,6 +122,13 @@ internal fun LazyListScope.appearanceSettingsContent(
                     onClick = { showLanguageSheet = true },
                 )
                 SettingsGroupDivider(isTablet = isTablet)
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.story_language_title),
+                    description = stringResource(story.labelRes),
+                    isTablet = isTablet,
+                    onClick = { showStorySheet = true },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
                 val chosenFont by AppFontRepository.font.collectAsStateWithLifecycle()
                 SettingsNavigationRow(
                     title = stringResource(Res.string.font_title),
@@ -128,6 +140,19 @@ internal fun LazyListScope.appearanceSettingsContent(
         }
 
         if (showFontSheet) FontPickerSheet(onDismiss = { showFontSheet = false })
+
+        if (showStorySheet) {
+            AppearanceLanguageBottomSheet(
+                selectedLanguage = story,
+                onLanguageSelected = {
+                    StoryLanguage.choose(it)
+                    showStorySheet = false
+                },
+                onDismiss = { showStorySheet = false },
+                title = Res.string.story_language_title,
+                languages = StoryLanguage.choices,
+            )
+        }
 
         if (showLanguageSheet) {
             AppearanceLanguageBottomSheet(
@@ -174,11 +199,13 @@ private fun AppearanceLanguageBottomSheet(
     selectedLanguage: AppLanguage,
     onLanguageSelected: (AppLanguage) -> Unit,
     onDismiss: () -> Unit,
+    title: StringResource = Res.string.settings_appearance_app_language_sheet_title,
+    languages: List<AppLanguage> = AppLanguage.entries,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val coroutineScope = rememberCoroutineScope()
-    val options = remember {
-        AppLanguage.entries.map { language ->
+    val options = remember(languages) {
+        languages.map { language ->
             AppLanguageSheetOption(
                 language = language,
                 labelRes = language.labelRes,
@@ -201,7 +228,7 @@ private fun AppearanceLanguageBottomSheet(
         ) {
             item {
                 Text(
-                    text = stringResource(Res.string.settings_appearance_app_language_sheet_title),
+                    text = stringResource(title),
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.SemiBold,
