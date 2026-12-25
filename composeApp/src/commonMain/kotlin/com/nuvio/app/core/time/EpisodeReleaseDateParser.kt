@@ -17,7 +17,7 @@ internal fun parseEpisodeReleaseLocalDate(
     raw: String?,
     localDateAtEpochMs: (Long) -> String? = EpisodeReleaseDatePlatform::localIsoDateAtEpochMs,
 ): String? {
-    val value = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    val value = raw?.trim()?.plainDigits()?.takeIf { it.isNotEmpty() } ?: return null
     parseIsoCalendarDate(value)?.let { return it }
 
     parseZonedIsoDateTimeToEpochMs(value)?.let { epochMs ->
@@ -36,7 +36,7 @@ internal fun parseEpisodeReleaseLocalDate(
  * without a zone are interpreted in the viewer's timezone.
  */
 internal fun parseEpisodeReleaseEpochMs(raw: String?): Long? {
-    val value = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    val value = raw?.trim()?.plainDigits()?.takeIf { it.isNotEmpty() } ?: return null
     return parseZonedIsoDateTimeToEpochMs(value)
         ?: parseLocalIsoDateTimeToEpochMs(value)
         ?: parseIsoCalendarDate(value)?.let(::isoDateAtUtcMidnightEpochMs)
@@ -63,13 +63,22 @@ internal fun daysUntilEpisodeRelease(
 }
 
 internal fun parseIsoCalendarDate(value: String?): String? {
-    val date = value?.trim()?.takeIf(IsoDateRegex::matches) ?: return null
+    val date = value?.trim()?.plainDigits()?.takeIf(IsoDateRegex::matches) ?: return null
     val year = date.substring(0, 4).toIntOrNull() ?: return null
     val month = date.substring(5, 7).toIntOrNull()?.takeIf { it in 1..12 } ?: return null
     val day = date.substring(8, 10).toIntOrNull() ?: return null
     if (day !in 1..daysInMonth(year, month)) return null
     return date
 }
+
+/** A phone in Arabic or Persian may have put a date down in its own digits, which others cannot read. */
+internal fun String.plainDigits(): String = map { char ->
+    when (char) {
+        in '\u0660'..'\u0669' -> '0' + (char - '\u0660')
+        in '\u06F0'..'\u06F9' -> '0' + (char - '\u06F0')
+        else -> char
+    }
+}.joinToString("")
 
 internal fun parseZonedIsoDateTimeToEpochMs(value: String): Long? {
     val match = ZonedIsoDateTimeRegex.matchEntire(value.trim()) ?: return null

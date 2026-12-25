@@ -164,6 +164,7 @@ internal fun rememberSocialState(): SocialState {
 private fun Everyone(state: SocialState, onOpen: ((MyReview) -> Unit)?, onView: (SocialView) -> Unit) {
     val newest = remember(state.friends) {
         state.friends.flatMap { friend -> friend.page?.reviews.orEmpty().map { friend.name to it } }
+            .distinctBy { (name, review) -> Triple(name, review.type, review.id) }
             .sortedByDescending { it.second.date }
             .take(NEWEST_SHOWN)
     }
@@ -310,7 +311,8 @@ private fun FriendPage(state: SocialState, friend: Friend, onOpen: ((MyReview) -
         if (page.reviews.isEmpty()) {
             item(key = "none") { Note(stringResource(Res.string.social_no_reviews)) }
         }
-        items(page.reviews, key = { "${it.type}:${it.id}" }) { TalkedReview(state, it, by = null, onOpen = onOpen) }
+        // An older version can have sent the same film twice; two rows with one key close the app.
+        items(page.reviews.distinctBy { it.type to it.id }, key = { "${it.type}:${it.id}" }) { TalkedReview(state, it, by = null, onOpen = onOpen) }
         item(key = "remove") {
             TextButton(
                 onClick = {

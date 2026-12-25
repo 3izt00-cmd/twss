@@ -1,5 +1,6 @@
 package com.nuvio.app.features.reviews
 
+import com.nuvio.app.core.time.parseIsoCalendarDate
 import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.features.watchprogress.CurrentDateProvider
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -67,7 +68,7 @@ object MyReviewsRepository {
     /** Brings in reviews written on another device; what is here already stays as it is. */
     fun addMissing(reviews: List<MyReview>) {
         ensureLoaded()
-        val new = reviews.filterNot { review -> _reviews.value.any { it.isFor(review.id, review.type) } }
+        val new = reviews.filterNot { review -> _reviews.value.any { it.isFor(review.id, review.type) } }.eachOnce()
         if (new.isNotEmpty()) store((_reviews.value + new).sortedByDescending { it.date })
     }
 
@@ -80,8 +81,13 @@ object MyReviewsRepository {
         _reviews.value = MyReviewsStorage.loadPayload()
             ?.let { payload -> runCatching { json.decodeFromString<List<MyReview>>(payload) }.getOrNull() }
             .orEmpty()
+            .eachOnce()
+            .map { review -> parseIsoCalendarDate(review.date)?.let { review.copy(date = it) } ?: review }
         hasLoaded = true
     }
 }
+
+/** A list cannot hold the same title in two rows: the app would close. The first, which is the newest, stays. */
+internal fun List<MyReview>.eachOnce(): List<MyReview> = distinctBy { it.type to it.id }
 
 internal fun MyReview.isFor(id: String, type: String): Boolean = this.id == id && this.type == type

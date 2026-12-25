@@ -20,7 +20,7 @@ internal actual fun formatDateSkeleton(isoDate: String, localeTag: String, skele
         .getLocalizedDateTimePattern(template, IsoChronology.INSTANCE, locale)
         .replace(MonthName) { it.value.take(1).repeat(months) }
         .replace(Weekday) { it.value.take(1).repeat(weekdays) }
-    return DateTimeFormatter.ofPattern(pattern, locale).format(LocalDate.parse(isoDate))
+    return runCatching { DateTimeFormatter.ofPattern(pattern, locale).format(LocalDate.parse(isoDate)) }.getOrDefault(isoDate)
 }
 
 internal actual fun firstDayOfWeek(): Int = WeekFields.of(Locale.getDefault()).firstDayOfWeek.value

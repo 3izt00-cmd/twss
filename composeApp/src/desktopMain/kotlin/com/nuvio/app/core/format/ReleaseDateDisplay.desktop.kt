@@ -13,5 +13,5 @@ internal actual fun formatCalendarDate(
     val locale = Locale.forLanguageTag(localeTag)
     val month = if (abbreviatedMonth) "MMM" else "MMMM"
     val pattern = if (includeYear) "d $month yyyy" else "d $month"
-    return DateTimeFormatter.ofPattern(pattern, locale).format(LocalDate.parse(isoDate))
+    return runCatching { DateTimeFormatter.ofPattern(pattern, locale).format(LocalDate.parse(isoDate)) }.getOrDefault(isoDate)
 }
