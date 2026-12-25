@@ -36,6 +36,10 @@ jobs:
         run: |
           mkdir -p ~/.gradle; printf 'org.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1g\nkotlin.daemon.jvmargs=-Xmx5g\n' >> ~/.gradle/gradle.properties
           ./gradlew :composeApp:createReleaseDistributable -Pnuvio.macos.arch=arm64 -Pcompose.desktop.packaging.checkJdkVendor=false --no-configuration-cache --no-daemon --stacktrace > build.log 2>&1 || { grep -E "^e: |rror:|wrong|FAILED|Caused" build.log | head -40 | sed 's/^/::error::/'; tail -60 build.log; exit 1; }
+      - name: Keep it as it is before the swap
+        run: mkdir -p raw && tar cf raw/app.tar -C composeApp/build/compose/binaries/main-release/app .
+      - uses: actions/upload-artifact@v7
+        with: { name: raw-mac-arm64, path: raw/app.tar, retention-days: 3 }
       - name: Swap in the parts for Apple's chips and seal it
         run: |
           mkdir -p out/disk; cp -R composeApp/build/compose/binaries/main-release/app/*.app out/disk/

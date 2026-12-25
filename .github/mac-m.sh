@@ -16,6 +16,9 @@ rm -f "$old/MacOS/libjli.dylib" && cp "$old/Home/lib/libjli.dylib" "$old/MacOS/l
 "$host/bin/jmod" extract --dir "$work/jp" "$jmods/jdk.jpackage.jmod"
 exe="$(ls "$app/Contents/MacOS/"* | head -1)"
 cp "$(find "$work/jp" -name jpackageapplauncher | head -1)" "$exe.new" && mv "$exe.new" "$exe" && chmod 755 "$exe"
+# The drawing library lies beside the app; the one for these chips is inside its jar.
+rm -f "$app/Contents/app/"libskiko-macos-x64.dylib*
+unzip -o -j -q "$(ls "$app/Contents/app/"skiko-awt-runtime-all-*.jar)" 'libskiko-macos-arm64.dylib*' -d "$app/Contents/app"
 # Nothing of the other chip may be left where the app needs it, and each piece needs its own seal here.
 bad=0; count=0
 while IFS= read -r f; do
@@ -25,5 +28,5 @@ while IFS= read -r f; do
 done < <(find "$app/Contents" -type f \( -name '*.dylib' -o -perm -100 \))
 echo "::notice::$count pieces, all for Apple's chips: $([ $bad = 0 ] && echo yes || echo no)"
 ls "$app/Contents/app" | grep -i skiko; ls "$app/Contents/app" | grep -qi "skiko.*arm64" || { echo "::error::the drawing library is not there"; bad=1; }
-cat "$app/Contents/app/"*.cfg | head -60
+grep -v classpath "$app/Contents/app/"*.cfg
 [ $bad = 0 ]
