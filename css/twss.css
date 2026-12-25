@@ -1,0 +1,194 @@
+/* What makes this app TWSS: its letters, its opening and its door. Comes after every other sheet. */
+
+@font-face { font-family: "Zilla Slab"; font-weight: 600; src: url("../assets/fonts/ZillaSlab-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "Zilla Slab"; font-weight: 700; src: url("../assets/fonts/ZillaSlab-Bold.ttf") format("truetype"); }
+@font-face { font-family: "JetBrains Sans"; font-weight: 400; src: url("../assets/fonts/JetBrainsSans-Regular.ttf") format("truetype"); }
+@font-face { font-family: "JetBrains Sans"; font-weight: 600; src: url("../assets/fonts/JetBrainsSans-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "TWSS Arabic"; font-weight: 400; src: url("../assets/fonts/Cairo-Regular.ttf") format("truetype"); }
+@font-face { font-family: "TWSS Arabic"; font-weight: 700; src: url("../assets/fonts/Cairo-Bold.ttf") format("truetype"); }
+
+/* ---- the opening: the logo rolls in, rocks to a stop, and the name comes up under it ---- */
+
+#nuvio-startup-splash,
+#nuvio-startup-splash.is-launch-intro { background: #232a35; }
+
+.twss-opening {
+  position: absolute; left: 0; right: 0; top: 50%; text-align: center;
+  -webkit-transform: translateY(-58%); transform: translateY(-58%);
+}
+#nuvio-startup-splash .twss-roll img { position: static; display: inline-block; height: 340px; margin: 0; -webkit-transform: none; transform: none; }
+.twss-name { margin-top: 46px; font: 700 150px/170px "Zilla Slab", Georgia, serif; color: #e8dcc4; direction: ltr; }
+.twss-name span { display: inline-block; margin: 0 9px; }
+
+.is-launch-intro-animate .twss-roll { opacity: 0; }
+.is-launch-intro-animate .twss-name span { opacity: 0; }
+.is-launch-intro-playing .twss-roll {
+  -webkit-animation: twss-roll 980ms cubic-bezier(0.22, 0.61, 0.36, 1) both; animation: twss-roll 980ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.is-launch-intro-playing .twss-roll img { -webkit-animation: twss-rock 620ms linear 980ms both; animation: twss-rock 620ms linear 980ms both; }
+.is-launch-intro-playing .twss-name span { -webkit-animation: twss-letter 360ms ease-out 860ms both; animation: twss-letter 360ms ease-out 860ms both; }
+.is-launch-intro-playing .twss-name span:nth-child(2) { -webkit-animation-delay: 930ms; animation-delay: 930ms; }
+.is-launch-intro-playing .twss-name span:nth-child(3) { -webkit-animation-delay: 1000ms; animation-delay: 1000ms; }
+.is-launch-intro-playing .twss-name span:nth-child(4) { -webkit-animation-delay: 1070ms; animation-delay: 1070ms; }
+
+@-webkit-keyframes twss-roll { from { -webkit-transform: translateX(-62vw) rotate(-360deg); } to { -webkit-transform: none; } }
+@keyframes twss-roll { from { transform: translateX(-62vw) rotate(-360deg); } to { transform: translateX(0) rotate(0deg); } }
+@-webkit-keyframes twss-rock { 0%, 100% { -webkit-transform: rotate(0deg); } 24% { -webkit-transform: rotate(5deg); } 50% { -webkit-transform: rotate(-2.4deg); } 76% { -webkit-transform: rotate(1deg); } }
+@keyframes twss-rock { 0%, 100% { transform: rotate(0deg); } 24% { transform: rotate(5deg); } 50% { transform: rotate(-2.4deg); } 76% { transform: rotate(1deg); } }
+@-webkit-keyframes twss-letter { from { opacity: 0; -webkit-transform: translateY(32px); } to { opacity: 1; -webkit-transform: none; } }
+@keyframes twss-letter { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: translateY(0); } }
+
+#nuvio-startup-splash.is-launch-intro .home-loading-spinner { margin-top: 380px; }
+
+/* ---- the door ---- */
+
+.twss-door {
+  display: -webkit-box; display: -webkit-flex; display: flex;
+  -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column;
+  -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+  -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center;
+  width: 100%; height: 100%; background: #232a35; color: #eef0f3; text-align: center;
+}
+.twss-door-mark { height: 238px; }
+.twss-door-name { margin: 30px 0 34px; font: 700 104px/112px "Zilla Slab", Georgia, serif; color: #eef0f3; direction: ltr; letter-spacing: 2px; }
+.twss-door-body { width: 620px; }
+.twss-door-button, .twss-door-field {
+  display: block; width: 100%; height: 82px; margin: 0 0 24px; padding: 0 30px; border: 2px solid rgba(232, 220, 196, 0.55); border-radius: 22px;
+  background: transparent; color: #eef0f3; font: 600 27px "Zilla Slab", "TWSS Arabic", Georgia, serif; text-align: center; outline: none;
+}
+.twss-door-button.full { background: #e8dcc4; border-color: #e8dcc4; color: #232a35; }
+.twss-door-button.plain { height: 62px; margin-top: 4px; border-color: transparent; color: #a3acb9; font-size: 24px; }
+.twss-door-button.focused { box-shadow: 0 0 0 5px #232a35, 0 0 0 10px #eef0f3; }
+.twss-door-button.plain.focused { color: #eef0f3; }
+.twss-door-button[disabled] { opacity: 0.55; }
+.twss-door-field { background: #2b3340; border-color: #3a4454; font: 400 27px "JetBrains Sans", "TWSS Arabic", Arial, sans-serif; text-align: left; }
+.twss-door[dir="rtl"] .twss-door-field { text-align: right; }
+.twss-door-field::-webkit-input-placeholder { color: #7d8794; }
+.twss-door-field.focused { border-color: #e8dcc4; box-shadow: 0 0 0 4px rgba(232, 220, 196, 0.35); }
+.twss-door-hint { margin: 0 0 30px; color: #a3acb9; font-size: 25px; line-height: 38px; }
+.twss-door-hint b { color: #eef0f3; }
+.twss-door-problem { min-height: 36px; margin: 6px 0 0; color: #f0a9a0; font-size: 25px; line-height: 36px; }
+.twss-door-enter .twss-door-mark, .twss-door-make .twss-door-mark, .twss-door-code .twss-door-mark { height: 160px; }
+.twss-door-enter .twss-door-name, .twss-door-make .twss-door-name, .twss-door-code .twss-door-name { font-size: 78px; line-height: 84px; margin: 20px 0 22px; }
+
+/* ---- the menu along the top ---- */
+
+:root { --legacy-sidebar-rail-width: 0px; --home-sidebar-content-offset: 0px; }
+.home-screen-shell, .home-shell { --legacy-sidebar-rail-width: 0px; --home-sidebar-width: 0px; }
+
+.root-sidebar-legacy.home-sidebar,
+.root-sidebar-legacy.home-sidebar.expanded,
+.root-sidebar-legacy.home-sidebar[data-collapsible="true"]:not(.expanded) {
+  position: absolute; z-index: 12; top: 26px; right: auto; bottom: auto; left: 50%; width: auto; height: 92px; padding: 0 14px;
+  -webkit-transform: translateX(-50%); transform: translateX(-50%);
+  -webkit-box-orient: horizontal; -webkit-flex-direction: row; flex-direction: row; -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+  border-radius: 46px; background: #2f3846; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28); overflow: visible; -webkit-transition: none; transition: none;
+}
+.root-sidebar-legacy .home-nav-list {
+  -webkit-box-orient: horizontal; -webkit-flex-direction: row; flex-direction: row; width: auto; gap: 0;
+  -webkit-transform: none !important; transform: none !important;
+}
+.root-sidebar-legacy.home-sidebar .home-nav-item,
+.root-sidebar-legacy.home-sidebar.content-expanded .home-nav-item {
+  width: 68px; height: 68px; margin: 0 13px; padding: 0; border-radius: 50%; -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center;
+  color: #a3acb9; -webkit-transition: none; transition: none; -webkit-transform: none; transform: none; --sidebar-icon-size: 34px;
+}
+.root-sidebar-legacy .home-nav-item > * + * { margin: 0 !important; }
+.root-sidebar-legacy .home-nav-label { display: none; }
+.root-sidebar-legacy .home-nav-icon-wrap { width: 34px; height: 34px; }
+.root-sidebar-legacy.home-sidebar .home-nav-item.selected,
+.root-sidebar-legacy.home-sidebar.content-expanded .home-nav-item.selected,
+.root-sidebar-legacy.home-sidebar.content-expanded .home-nav-item.selected.focused { background: #e8dcc4; color: #232a35; }
+.root-sidebar-legacy.home-sidebar .home-nav-item.focused,
+.root-sidebar-legacy.home-sidebar .home-profile-pill.focused { box-shadow: 0 0 0 4px #2f3846, 0 0 0 8px #eef0f3 !important; }
+.root-sidebar-legacy.home-sidebar .home-nav-item.focused:not(.selected) { background: #3a4454; color: #eef0f3; }
+.root-sidebar-legacy.home-sidebar .home-profile-pill,
+.root-sidebar-legacy.home-sidebar.content-expanded .home-profile-pill {
+  -webkit-box-ordinal-group: 3; -webkit-order: 2; order: 2; width: 68px; height: 68px; margin: 0 13px; padding: 0; border-radius: 50%; opacity: 1; visibility: visible;
+  pointer-events: auto; -webkit-transform: none; transform: none; -webkit-transition: none; transition: none; -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center;
+}
+.root-sidebar-legacy .home-profile-name { display: none; }
+.root-sidebar-legacy .home-profile-avatar { width: 60px; height: 60px; margin: 0; font: 700 28px "Zilla Slab", "TWSS Arabic", serif; }
+.home-shell::before { display: none; }
+
+/* What stood beside the menu now stands under it. */
+.home-screen-shell .home-main { padding-left: 0; }
+.home-shell.library-shell .home-main, .search-screen-shell .home-main, .discover-shell .home-main { padding-top: 140px; }
+.settings-shell .settings-workspace { width: calc(100vw - 128px); height: calc(100vh - 176px); margin: 140px 64px 24px; }
+
+/* ---- letters and buttons ---- */
+
+.home-hero-title-text, .detail-title, .meta-title, .folder-detail-title, .settings-title, .home-row-title,
+h1, h2 { font-family: "Zilla Slab", "TWSS Arabic", Georgia, serif !important; }
+
+.home-screen-shell { --home-content-start: 64px !important; }
+
+/* The way in to a film is said out loud, as everywhere in TWSS. */
+.series-primary-btn {
+  position: relative; border-radius: 22px !important; background: #e8dcc4 !important; color: #232a35 !important;
+  font-family: "Zilla Slab", "TWSS Arabic", Georgia, serif !important; font-weight: 700 !important;
+}
+.series-primary-btn::after {
+  content: ""; position: absolute; left: 34px; bottom: -13px; width: 0; height: 0; border-style: solid; border-width: 14px 20px 0 0; border-color: #e8dcc4 transparent transparent transparent;
+}
+.series-primary-btn.focused { box-shadow: 0 0 0 5px #232a35, 0 0 0 9px #eef0f3 !important; border-color: transparent !important; }
+
+input, button, textarea { font-family: "JetBrains Sans", "TWSS Arabic", Arial, sans-serif; }
+
+/* ---- home: one film large on top, its picture at the far side, then the rows ---- */
+
+.home-screen-shell.home-layout-classic .home-main { background: #232a35; }
+.home-screen-shell.home-layout-classic { --home-poster-width: 206px; --home-poster-radius: 26px; }
+.home-screen-shell.home-layout-classic .home-hero-card {
+  height: 760px; min-height: 760px; border-radius: 0; box-shadow: none !important; border: none !important; outline: none; background: #232a35; overflow: hidden;
+}
+.home-screen-shell.home-layout-classic .home-hero-backdrop-wrap { left: 26%; top: 0; right: 0; bottom: 0; width: auto; }
+.home-screen-shell.home-layout-classic .home-hero-backdrop-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.home-screen-shell.home-layout-classic .home-hero-card::before {
+  z-index: 1; left: 0; top: 0; right: 0; bottom: 0;
+  background:
+    linear-gradient(0deg, #232a35 0%, rgba(35, 42, 53, 0.55) 16%, rgba(35, 42, 53, 0) 38%),
+    linear-gradient(90deg, #232a35 27%, rgba(35, 42, 53, 0.72) 40%, rgba(35, 42, 53, 0) 64%);
+}
+.home-screen-shell.home-layout-classic .home-hero-card::after { display: none; }
+.home-screen-shell.home-layout-classic .home-hero-copy { height: 760px; min-height: 760px; width: 860px; padding: 48px 0 52px var(--home-content-start); }
+.home-screen-shell.home-layout-classic .home-hero-title-text { max-width: 800px; font-size: 58px; line-height: 66px; letter-spacing: 0; font-weight: 700; color: #eef0f3; }
+.home-screen-shell.home-layout-classic .home-hero-logo { max-width: 560px; max-height: 170px; }
+.home-screen-shell.home-layout-classic .home-hero-meta-primary,
+.home-screen-shell.home-layout-classic .home-hero-meta-secondary { margin-top: 16px; font-size: 23px; color: #eef0f3; }
+.home-screen-shell.home-layout-classic .home-hero-mdb-ratings { margin-top: 14px; }
+.home-screen-shell.home-layout-classic .home-hero-description { display: none; }
+.twss-details {
+  position: relative; display: -webkit-inline-box; display: -webkit-inline-flex; display: inline-flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+  height: 78px; margin-top: 26px; padding: 0 36px 0 26px; border-radius: 24px; background: #e8dcc4; color: #232a35; font: 700 25px "Zilla Slab", "TWSS Arabic", Georgia, serif;
+}
+.twss-details i { margin: 0 10px 0 0; font-size: 34px; }
+.twss-details::after {
+  content: ""; position: absolute; left: 30px; bottom: -15px; width: 0; height: 0; border-style: solid; border-width: 16px 22px 0 0; border-color: #e8dcc4 transparent transparent transparent;
+}
+.home-hero-card.focused .twss-details { box-shadow: 0 0 0 5px #232a35, 0 0 0 10px #eef0f3; }
+.home-screen-shell.home-layout-classic .home-hero-indicators { bottom: 62px; }
+.home-screen-shell .home-hero-indicators .home-hero-indicator { width: 12px; height: 12px; border-radius: 50%; background: rgba(232, 220, 196, 0.28); font-size: 0; line-height: 44px; text-align: center; -webkit-transition: none; transition: none; }
+.home-screen-shell .home-hero-indicators .home-hero-indicator.is-active { width: 44px; height: 44px; background: #e8dcc4; color: #232a35; font-size: 20px; font-family: "Zilla Slab", serif; font-weight: 700; }
+.home-screen-shell.home-layout-classic .home-hero-indicators { -webkit-box-align: center; -webkit-align-items: center; align-items: center; }
+
+.home-screen-shell.home-layout-classic .home-row { margin-bottom: 46px; }
+.home-screen-shell .home-row-title { font-size: 31px; line-height: 40px; color: #eef0f3; }
+.home-screen-shell.home-layout-classic .home-row-head { margin-bottom: 18px; }
+.home-screen-shell .home-content-card.focused .content-poster, .home-screen-shell .home-poster-card.focused .home-poster-frame { border-color: #eef0f3 !important; }
+.home-screen-shell.home-layout-classic .home-poster-title { font-size: 23px; line-height: 30px; }
+.home-screen-shell.home-layout-classic .home-poster-subtitle { font-size: 19px; line-height: 26px; }
+
+/* ---- settings: a panel of names at the side, the chosen one in full colour ---- */
+
+.settings-shell .settings-workspace {
+  width: 100vw !important; height: 100vh !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: #232a35 !important; gap: 0 !important;
+}
+.settings-shell .settings-rail, .settings-shell .settings-sidebar, .settings-shell .settings-nav { padding: 150px 26px 40px 26px; background: #2b3340; height: 100vh; }
+.settings-shell .settings-content { padding: 150px 64px 40px 48px; height: 100vh; }
+.settings-shell .settings-nav-item { border-radius: 18px !important; background: transparent !important; border-color: transparent !important; box-shadow: none; }
+.settings-shell .settings-nav-item.selected { background: #e8dcc4 !important; color: #232a35 !important; }
+.settings-shell .settings-nav-item.selected * { color: #232a35 !important; }
+.settings-shell .settings-nav-item.focused { box-shadow: 0 0 0 4px #2b3340, 0 0 0 8px #eef0f3 !important; }
+.settings-shell .settings-group-card { background: #2b3340 !important; border-color: transparent !important; border-radius: 24px !important; }
+.settings-theme-swatch-light { background: #e8dcc4 !important; }

@@ -1,0 +1,22 @@
+{
+  "githubRepo": "3izt00-cmd/twss",
+  "installerRepo": "",
+  "webos": {
+    "appId": "app.twss.tv",
+    "assetPattern": "^TWSS-webOS-(?!FullHD-).*\\.ipk$",
+    "fullHdAssetPattern": "^TWSS-webOS-FullHD-.*\\.ipk$"
+  },
+  "tizen": {
+    "appId": "TwssTv0001.TWSS",
+    "packageId": "TwssTv0001",
+    "appIds": [
+      "TwssTv0001.TWSS",
+      "TwssTv0001"
+    ],
+    "assetPattern": "^TWSS-Tizen-.*\\.wgt$"
+  },
+  "vega": {
+    "appId": "com.nuvio.tv",
+    "assetPattern": "^NuvioTV-Vega-armv7-v?\\d+\\.\\d+\\.\\d+\\.vpkg$"
+  }
+}
