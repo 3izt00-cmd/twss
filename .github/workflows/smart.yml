@@ -1,46 +1,14 @@
-name: Build LG and Samsung apps
+name: Build the TV installer
 on:
   push:
     branches: [smart]
-    paths-ignore: ['.github/smart-release', '**.md', '.github/workflows/smart-release.yml']
+    paths: ['installer/**']
 permissions:
   contents: read
 concurrency:
   group: smart
   cancel-in-progress: true
 jobs:
-  tv:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v5
-        with: { node-version: 24, cache: npm }
-      - run: npm ci
-      - name: Our own tests and the look of the code
-        run: npx eslint js && node --test js/twss/*.test.mjs
-      - name: Pack for LG and Samsung
-        env:
-          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
-          TIZEN_INCLUDE_ENGINEFS_SERVICE: "1"
-        run: |
-          sed "s|^TMDB_API_KEY=.*|TMDB_API_KEY=$TMDB_API_KEY|" local.example.properties > local.properties
-          v="$(node -p 'require("./package.json").version')"
-          npm run package:webos
-          mkdir -p out
-          mv app.twss.tv_*_all.ipk "out/TWSS-webOS-$v.ipk"
-          node ./scripts/package-webos.mjs --resolution=1280x720
-          mv app.twss.tv_*_all.ipk "out/TWSS-webOS-FullHD-$v.ipk"
-          npm run package:tizen
-          mv TwssTv0001_*.wgt "out/TWSS-Tizen-$v.wgt"
-          python3 -c "
-          import sys, zipfile
-          p = sys.argv[1]; z = zipfile.ZipFile(p); names = [n for n in z.namelist() if n.endswith('update.json')]
-          print(names)
-          if names: open(p + '.json', 'wb').write(z.read(names[0]))" "out/TWSS-Tizen-$v.wgt"
-          ls -la out
-      - uses: actions/upload-artifact@v7
-        with: { name: tv, path: out/*, if-no-files-found: error, retention-days: 30 }
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 40
