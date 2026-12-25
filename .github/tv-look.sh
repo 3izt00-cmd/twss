@@ -21,9 +21,9 @@ page movie/tt0816692; shot film; for i in 1 2 3 4 5 6; do key $D; sleep 1; shot 
 page series/tt0903747; shot series; for i in 1 2 3 4 5; do key $D; sleep 1; shot "series-down$i"; done; key $BACK; sleep 3
 page movie/tt0458352; key $OK; sleep 9; shot sources; key $OK; sleep 9; shot play blind; key $OK; sleep 1; shot play-controls blind; key $D; shot play-down blind; key $D; shot play-down2 blind; sleep 1; key $R $OK; sleep 2; shot play-panel blind; key $BACK; sleep 1; key $BACK; sleep 2; shot after-play; key $BACK $BACK; sleep 3
 adb shell am force-stop "$pkg"; open_app; sleep 17; key $OK; sleep 12
-key $U $U $U $U; key $R $R $R $R $L $OK; sleep 9; shot search; key $D $D $D; shot search-down; key $U $U $U $U; key $D $OK; sleep 1; adb shell input text Batman; sleep 1; key 66; sleep 10; shot search-typed; key $D; shot search-results
-key $U $U $U $U $U; key $R $R $R $R $L $L $OK; sleep 7; shot library; key $U $U $U $U; key $R $R $R $R $L $L $L $OK; sleep 7; shot me; key $D; shot me-1
-for i in 1 2 3 4 5; do key $OK; sleep 2; shot "cat$i"; key $L; shot "cat$i-in"; key $OK; sleep 3; shot "cat$i-page"; key $D $D $D $D $D; shot "cat$i-page-down"; key $BACK; sleep 2; key $R $R; key $D; shot "cat$i-next"; done
+key $U $U $U $U; key $R $R $R $R $L $L $OK; sleep 9; shot search; key $D $D $D; shot search-down; key $U $U $U $U; key $D $OK; sleep 1; adb shell input text Batman; sleep 1; key 66; sleep 10; shot search-typed; key $D; shot search-results
+key $U $U $U $U $U; key $R $R $R $R $L $OK; sleep 7; shot library; key $U $U $U $U; key $R $R $R $R $OK; sleep 7; shot me; key $D; shot me-1
+for i in 1 2 3 4 5; do key $OK; sleep 2; shot "cat$i"; key $R; shot "cat$i-in"; key $OK; sleep 3; shot "cat$i-page"; key $D $D $D $D $D; shot "cat$i-page-down"; key $BACK; sleep 2; key $L $L; key $D; shot "cat$i-next"; done
 # The same in Arabic, from right to left.
 adb shell cmd locale set-app-locales "$pkg" --user 0 --locales ar; adb shell am force-stop "$pkg"; open_app; sleep 17; key $OK; sleep 13; shot ar-home; page series/tt0903747; shot ar-series; key $BACK; sleep 3; key $U $U $U $U; key $L $L $L $L $OK; sleep 6; shot ar-me
 for f in clip/*.png; do b=$(basename "$f" .png); convert "$f" -quality 80 p.jpg; echo "PIC $b $(base64 -w0 p.jpg)"; [ -f "clip/$b.xml" ] && echo "XML $b $(gzip -c "clip/$b.xml" | base64 -w0)"; done
