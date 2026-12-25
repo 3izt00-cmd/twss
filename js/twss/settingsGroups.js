@@ -23,7 +23,7 @@ export const SETTINGS_GROUPS = [
     tiles: [
       { id: "account", icon: "person", tint: BLUE, name: ["Account", "حسابي"], hint: ["Sign-out", "الخروج من الحساب"] },
       { id: "switch", icon: "swap_horiz", tint: PURPLE, name: ["Switch Profile", "مين يشاهد؟"], hint: ["Change who watches", "غيّر الشخص"], route: "profileSelection" },
-      { id: "watchParty", icon: "groups", tint: GREEN, name: ["Watch party", "نشوف سوا"], hint: ["Join friends with a code", "ادخل مع أصحابك بكود"] }
+      { id: "watchParty", icon: "groups", tint: GREEN, name: ["Watch party", "نشوف سوا"], hint: ["Join friends with a code", "ادخل مع أخوياك برمز"], route: "watchParty" }
     ]
   },
   {

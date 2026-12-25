@@ -25,6 +25,7 @@ import {
   utf8
 } from "./vaultCrypto.js";
 import * as parcel from "./parcelMapping.js";
+import { SERVER } from "./server.js";
 
 const RECORD_KEY = "twssAccount";
 const MARKS_KEY = "twssMarks";
@@ -34,10 +35,7 @@ const LOOK_EVERY_MS = 60000;
 const CATCH_UP_MS = 5000;
 const PASSWORD_MIN = 8;
 
-const env = globalThis.__TWSS_ENV__ || {};
-export const SERVER = String(
-  env.TWSS_SERVER_URL || "https://twss-share.f6j2b4msvy.workers.dev"
-).replace(/\/+$/, "");
+export { SERVER };
 
 let keeping = null;
 let turn = Promise.resolve();

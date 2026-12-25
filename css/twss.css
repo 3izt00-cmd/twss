@@ -812,3 +812,24 @@ body .search-screen-shell .home-main.search-content { will-change: auto !importa
 .license-row strong { color: #eef0f3 !important; }
 .license-row span { color: #a3acb9 !important; }
 .license-row.focused { background: #40454f !important; box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 10px #232a35 !important; }
+
+/* Watching together: the panel's buttons in the app's own colours. */
+.player-party-button,
+.player-party-close {
+  background: #323b49;
+  color: #eef0f3;
+}
+.player-party-button.is-primary {
+  background: #e8dcc4;
+  color: #232a35;
+}
+.player-party-button.focused,
+.player-party-close.focused {
+  background: #e8dcc4;
+  color: #232a35;
+  outline: 4px solid #fff;
+  outline-offset: 4px;
+}
+.player-party-button.is-primary.is-disabled {
+  opacity: 0.6;
+}

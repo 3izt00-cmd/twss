@@ -1,17 +1,16 @@
 // Watch party RPCs, mirroring Android core/party/PartyApi.kt. These calls do
 // not go through SupabaseApi so their failures never trigger the sync backoff.
 import { httpRequest } from "../network/httpClient.js";
-import { ServerConfigurationStore } from "../../data/local/serverConfigurationStore.js";
+import { SERVER } from "../../twss/server.js";
 import { compactJson, decodePartyPreview, decodePartySnapshot } from "./partyModels.js";
 
 const REQUEST_TIMEOUT_MS = 15000;
 
 async function rpc(functionName, params = {}) {
-  const { backendUrl, publishableKey } = ServerConfigurationStore.getActive();
-  return httpRequest(`${backendUrl}/rest/v1/rpc/${functionName}`, {
+  return httpRequest(`${SERVER}/party/rpc/${functionName}`, {
     method: "POST",
-    headers: { apikey: publishableKey, "Content-Type": "application/json" },
-    includeSessionAuth: true,
+    headers: { "Content-Type": "application/json" },
+    includeSessionAuth: false,
     timeoutMs: REQUEST_TIMEOUT_MS,
     body: JSON.stringify(params)
   });

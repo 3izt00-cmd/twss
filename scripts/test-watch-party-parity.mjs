@@ -824,13 +824,13 @@ function setupRepository({ api = fakeApi(), auth = fakeAuth(), capable = true } 
 }
 
 {
-  // Gates: unavailable server and signed-out users cannot start.
+  // Gates: unavailable server and signed-out users cannot start (signed-out ones can).
   const offline = setupRepository({ capable: false });
   assert.equal(await offline.repo.create(MEDIA), PartyError.Unavailable);
   const signedOutAuth = fakeAuth();
   signedOutAuth.set(AuthState.SIGNED_OUT);
   const signedOut = setupRepository({ auth: signedOutAuth });
-  assert.equal(await signedOut.repo.create(MEDIA), PartyError.SignInRequired);
+  assert.equal(await signedOut.repo.create(MEDIA), null); // our rooms need no account
   const full = setupRepository({
     api: fakeApi({ join: async () => models.decodePartySnapshot({ error: "party_full" }) })
   });
@@ -858,7 +858,7 @@ function setupRepository({ api = fakeApi(), auth = fakeAuth(), capable = true } 
   const state = t.repo.getState();
   assert.equal(state.party.code, "ABC234");
   assert.equal(state.party.mediaKey, MEDIA_KEY);
-  assert.equal(state.party.inviteLink, "https://github.com/3izt00-cmd/twss/party/ABC234");
+  assert.match(state.party.inviteLink, /^https:.*\/party\/ABC234$/);
   assert.equal(t.socket.topic, "watch-party:p1");
   assert.deepEqual(t.socket.options, { presenceKey: "m1", isPrivate: true });
   assert.equal(t.api.calls[0][0], "create");

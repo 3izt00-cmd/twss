@@ -1,13 +1,13 @@
 // Watch party session state, mirroring Android core/party/PartyRepository.kt.
 import { AuthManager } from "../auth/authManager.js";
 import { AuthState } from "../auth/authState.js";
-import { SessionStore } from "../storage/sessionStore.js";
 import { getSyncClientId } from "../sync/syncClientIdentity.js";
 import { ProfileManager } from "../profile/profileManager.js";
 import { ServerConfigurationStore } from "../../data/local/serverConfigurationStore.js";
 import { AvatarRepository } from "../../data/remote/supabase/avatarRepository.js";
 import { MemberAccessRepository } from "../../data/remote/supabase/memberAccessRepository.js";
-import { RealtimeSocket, realtimeWebsocketUrl } from "../network/realtimeClient.js";
+import { RealtimeSocket } from "../network/realtimeClient.js";
+import { SERVER } from "../../twss/server.js";
 import { PartyApi } from "./partyApi.js";
 import { PartyClock } from "./partyClock.js";
 import { PartySync } from "./partySync.js";
@@ -161,21 +161,15 @@ async function shareableImageUrl(profile) {
 export function createPartyRepository({
   api = PartyApi,
   clock = new PartyClock(),
-  createSocket = () => {
-    const { backendUrl, publishableKey } = ServerConfigurationStore.getActive();
-    return new RealtimeSocket({
-      url: realtimeWebsocketUrl(backendUrl, publishableKey),
-      getAccessToken: async () => {
-        if (AuthManager.isAccessTokenExpired?.()) await AuthManager.refreshSessionIfNeeded?.();
-        return SessionStore.accessToken || null;
-      }
-    });
-  },
+  // Our server knows who is in a room by the device, so nobody has to have an account.
+  createSocket = (party) =>
+    new RealtimeSocket({
+      url: `${SERVER.replace(/^http/, "ws")}/party/live/${party.id}/websocket?apikey=${encodeURIComponent(getSyncClientId())}&vsn=1.0.0`
+    }),
   auth = AuthManager,
   deviceId = () => getSyncClientId(),
   identity: identityOverride = null,
   serverCapable = () => ServerConfigurationStore.getActive().capabilities?.watchParty === true,
-  isCustomServer = () => ServerConfigurationStore.getActive().isCustom === true,
   setTimer = (callback, ms) => setTimeout(callback, ms),
   clearTimer = (id) => clearTimeout(id)
 } = {}) {
@@ -206,10 +200,6 @@ export function createPartyRepository({
   const bufferingEpisodes = new Map();
   let selfBufferingSince = null;
   let rejoining = false;
-
-  function isAuthenticated() {
-    return auth.getAuthState?.() === AuthState.AUTHENTICATED;
-  }
 
   function setState(next) {
     state = next;
@@ -298,9 +288,7 @@ export function createPartyRepository({
       connected: false,
       hostOnly: info.host_only,
       sharing: false,
-      inviteLink: isCustomServer()
-        ? `twss://party/${info.code}`
-        : `https://github.com/3izt00-cmd/twss/party/${info.code}`
+      inviteLink: `${SERVER}/party/${info.code}`
     };
     return withMedia(party, info.media);
   }
@@ -349,7 +337,7 @@ export function createPartyRepository({
     );
     setState({ party, busy: state.busy });
     try {
-      socket = socket || createSocket();
+      socket = socket || createSocket(party);
       channel = socket.channel(`watch-party:${party.id}`, {
         presenceKey: party.memberId,
         isPrivate: true
@@ -825,7 +813,6 @@ export function createPartyRepository({
 
   async function start(request) {
     if (!available) return PartyError.Unavailable;
-    if (!isAuthenticated()) return PartyError.SignInRequired;
     return mutex.withLock(async () => {
       setState({ ...state, busy: true });
       try {
@@ -852,10 +839,12 @@ export function createPartyRepository({
     });
   }
 
+  let wasIn = false;
   auth.subscribe?.((authState) => {
-    if (authState !== AuthState.AUTHENTICATED && authState !== AuthState.LOADING && state.party) {
+    if (wasIn && authState === AuthState.SIGNED_OUT && state.party) {
       void mutex.withLock(() => stopSession());
     }
+    wasIn = authState === AuthState.AUTHENTICATED;
   });
 
   return {
@@ -863,7 +852,7 @@ export function createPartyRepository({
     getPlayback: () => playback,
     getSharedStream: () => sharedStream,
     isAvailable: () => available,
-    canUse: () => available && isAuthenticated(),
+    canUse: () => available,
     nowMs: () => clock.nowMs(),
     subscribeState: (listener) => stateEmitter.subscribe(listener),
     subscribePlayback: (listener) => playbackEmitter.subscribe(listener),
