@@ -57,7 +57,7 @@ const seen = [];
 try {
   const manifest = await read("/addon/ar/manifest.json");
   seen.push(manifest);
-  assert.equal(manifest.name, "That's What She Said");
+  assert.equal(manifest.name, "TWSS");
   const home = manifest.catalogs.filter((it) => it.showInHome !== false && !it.extra.some((one) => one.isRequired)).map((it) => it.type + ":" + it.id);
   assert.deepEqual(home, ["movie:imdb", "movie:letterboxd", "movie:trending", "series:imdb", "series:trending"]);
   assert.ok(!manifest.resources.includes("stream"));
@@ -185,7 +185,7 @@ try {
   // Through a friend's code: this server asks itself.
   const code = (await (await mf.dispatchFetch("https://s.example/shares", { method: "POST", headers: { "X-Owner-Key": "k".repeat(43) }, body: JSON.stringify({ addons: ["https://s.example/addon/ar/manifest.json"] }) })).json()).code;
   const [shared] = (await read("/g/" + code)).addons;
-  assert.equal((await read(new URL(shared).pathname)).name, "That's What She Said");
+  assert.equal((await read(new URL(shared).pathname)).name, "TWSS");
   assert.equal((await read(new URL(shared).pathname.replace("manifest.json", "catalog/movie/trending.json"))).metas.length, 2);
 
   isDown = true;

@@ -101,7 +101,7 @@ internal fun MemberBrandWordmark(
         )
         Spacer(modifier = Modifier.width(12.dp))
         Text(
-            text = "That\u2019s What She Said",
+            text = "TWSS",
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.primary,
         )

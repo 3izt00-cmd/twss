@@ -724,7 +724,7 @@ function ownManifest(language) {
     { type, id: "search", name: ["بحث", "Search"][at], extra: [{ name: "search", isRequired: true }] },
   ]);
   return {
-    id: "app.twss.titles", version: "1.0.0", name: "That's What She Said",
+    id: "app.twss.titles", version: "1.0.0", name: "TWSS",
     description: ["أفلام ومسلسلات وقوائم جاهزة. ", "Films, series and ready lists. "][at] + "This product uses the TMDB API but is not endorsed or certified by TMDB. Lists by MDBList.",
     resources: ["catalog", { name: "meta", types: ["movie", "series"], idPrefixes: ["tt"] }],
     types: ["movie", "series"], catalogs, behaviorHints: { configurable: false },

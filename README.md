@@ -1,4 +1,4 @@
-# That's What She Said
+# TWSS (That's What She Said)
 
 A personal, restyled build of [Nuvio Mobile](https://github.com/NuvioMedia/NuvioMobile) by NuvioMedia: new name, logo, colours and app id. Changed on 2026-12-22. It is not an official Nuvio app and is not connected to NuvioMedia.
 

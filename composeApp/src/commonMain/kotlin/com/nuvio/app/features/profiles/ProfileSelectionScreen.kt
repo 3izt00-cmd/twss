@@ -150,7 +150,7 @@ fun ProfileSelectionScreen(
             }
 
             Text(
-                text = "That\u2019s What She Said",
+                text = "TWSS",
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.graphicsLayer {
