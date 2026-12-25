@@ -2,7 +2,7 @@ name: Publish TV APK
 
 # Puts a finished TV build where the Downloader app can fetch it.
 # .github/tv-release names the "Build APK" run to take it from, then on lines of their own, if there
-# is one to publish, the "Build Windows app" run and the "Build IPA" run.
+# is one to publish, the "Build Windows app" run, the "Build IPA" run and the "Build Mac app" run.
 on:
   push:
     branches: [android]
@@ -97,3 +97,4 @@ jobs:
           }
           put "$(sed -n 2p .github/tv-release)" 'TWSS-windows' msi windows twss.msi "TWSS for Windows"
           put "$(sed -n 3p .github/tv-release)" 'TWSS-ipa-*' ipa iphone twss.ipa "TWSS for iPhone"
+          put "$(sed -n 4p .github/tv-release)" 'TWSS-mac-x86_64-*' dmg mac twss.dmg "TWSS for Mac"
