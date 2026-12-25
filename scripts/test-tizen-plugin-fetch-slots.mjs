@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 
 // Chromium keeps 6 connections per host: plugin fetches must leave one free
 // per host for /health and /cancel, and the service must not be probed per fetch.
-globalThis.__NUVIO_PLATFORM__ = "tizen";
-globalThis.__NUVIO_TIZEN_PLUGIN_SERVICE_ID__ = "DemoPkg.PluginService";
+globalThis.__TWSS_PLATFORM__ = "tizen";
+globalThis.__TWSS_TIZEN_PLUGIN_SERVICE_ID__ = "DemoPkg.PluginService";
 globalThis.tizen = {
   systeminfo: {
     getCapability: (name) => (name.includes("platform.version") ? "6.0" : false)
@@ -21,7 +21,7 @@ globalThis.fetch = (url, options = {}) => {
   if (pathname === "/health") {
     healthCalls += 1;
     return Promise.resolve(
-      ok({ returnValue: true, service: "nuvio-plugin-network", protocolVersion: 1 })
+      ok({ returnValue: true, service: "twss-plugin-network", protocolVersion: 1 })
     );
   }
   if (pathname === "/cancel") return Promise.resolve(ok({ returnValue: true }));

@@ -1,7 +1,7 @@
 import { Router } from "../../navigation/routerState.js";
 import { ScreenUtils } from "../../navigation/screen.js";
 import { CollectionsStore } from "../../../data/local/collectionsStore.js";
-import { NuvioDialog } from "../../components/nuvioDialog.js";
+import { TwssDialog } from "../../components/twssDialog.js";
 import {
   beginReorder,
   cancelReorder,
@@ -296,7 +296,7 @@ export const CollectionsScreen = {
     if (!collection || this.deleteDialog) {
       return;
     }
-    this.deleteDialog = new NuvioDialog({
+    this.deleteDialog = new TwssDialog({
       title: t("collections_delete_confirm_title", "Delete Collection?"),
       subtitle: t(
         "collections_delete_confirm_subtitle",

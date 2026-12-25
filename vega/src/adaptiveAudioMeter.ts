@@ -1,5 +1,5 @@
 import { fromByteArray } from "base64-js";
-import { NuvioEngine } from "nuvio-engine-vega";
+import { TwssEngine } from "twss-engine-vega";
 
 type Level = { timeMs: number; rms: number };
 type AudioConfig = { codec: string; extradata: Uint8Array | null };
@@ -458,7 +458,7 @@ export class AdaptiveAudioMeter {
   }
 
   private closeDecoder() {
-    if (this.decoderOpen) NuvioEngine.convertAudio("meter:close", "");
+    if (this.decoderOpen) TwssEngine.convertAudio("meter:close", "");
     this.decoderOpen = false;
     this.decoderKey = "";
   }
@@ -473,7 +473,7 @@ export class AdaptiveAudioMeter {
     if (this.decoderOpen && key === this.decoderKey) return true;
     this.closeDecoder();
     const extra = config.extradata ? fromByteArray(config.extradata) : "";
-    if (NuvioEngine.convertAudio("meter:" + decoder, extra) === "!") {
+    if (TwssEngine.convertAudio("meter:" + decoder, extra) === "!") {
       this.failed = true;
       return false;
     }
@@ -485,7 +485,7 @@ export class AdaptiveAudioMeter {
   private feed(entry: RingEntry) {
     if (!this.enabled || this.closed || this.failed) return;
     if (!this.ensureDecoder(entry.config)) return;
-    const result = NuvioEngine.convertAudio("meter:push", fromByteArray(entry.data));
+    const result = TwssEngine.convertAudio("meter:push", fromByteArray(entry.data));
     if (result === "!") {
       this.failed = true;
       this.closeDecoder();

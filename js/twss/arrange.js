@@ -2,7 +2,7 @@
 // rules as in our Android app (features/streams/StreamArrangement.kt).
 import { I18n } from "../i18n/index.js";
 import { Router } from "../ui/navigation/routerState.js";
-import { NuvioDialog } from "../ui/components/nuvioDialog.js";
+import { TwssDialog } from "../ui/components/twssDialog.js";
 
 const KEY = "twss.arrange";
 const isArabic = () => /^ar/i.test(String(I18n.getLocale ? I18n.getLocale() : ""));
@@ -245,7 +245,7 @@ function openSheet(screen) {
     press(node);
   });
   let isFirst = true;
-  screen.arrangeDialog = new NuvioDialog({
+  screen.arrangeDialog = new TwssDialog({
     title: say(["Sort and filter", "رتّب وصفّي"]),
     content: page,
     widthVw: 62,

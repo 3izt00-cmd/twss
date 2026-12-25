@@ -324,13 +324,13 @@ function filterProviderProgressItems(
  *
  * Remote provider rows always win. Local rows are kept for ids the provider
  * cannot own and, while the provider catches up, for playback the user just
- * made. Nuvio Sync uses the local store as its source, so it keeps every local
+ * made. TWSS Sync uses the local store as its source, so it keeps every local
  * row regardless of which provider wrote it earlier (Android behaves the same
  * when no tracking provider is active).
  */
 export function filterProgressItemsForSource(
   items = [],
-  source = WatchProgressSource.NUVIO_SYNC,
+  source = WatchProgressSource.TWSS_SYNC,
   { now = Date.now() } = {}
 ) {
   const all = (Array.isArray(items) ? items : []).filter((item) => !isCloudProgressItem(item));
@@ -370,7 +370,7 @@ function selectedContinueWatchingSource() {
   }
   if (requestedSource === WatchProgressSource.MDBLIST && MdbListAccount.connected())
     return WatchProgressSource.MDBLIST;
-  return WatchProgressSource.NUVIO_SYNC;
+  return WatchProgressSource.TWSS_SYNC;
 }
 
 // Android TrackingProgressProvider.completionThresholdPercent: only Simkl and MDBList count a watch
@@ -418,7 +418,7 @@ function selectedLocalProgressSource() {
   if (source === WatchProgressSource.TRAKT) return "trakt_local";
   if (source === WatchProgressSource.SIMKL) return "simkl_local";
   if (source === WatchProgressSource.MDBLIST) return "mdblist_local";
-  return WatchProgressSource.NUVIO_SYNC;
+  return WatchProgressSource.TWSS_SYNC;
 }
 
 function filterForSelectedContinueWatchingSource(items = []) {
@@ -1188,7 +1188,7 @@ class WatchProgressRepository {
     const localItems = WatchProgressStore.listForProfile(activeProfileId());
     let sourceItems = filterForSelectedContinueWatchingSource(localItems);
 
-    if (selectedContinueWatchingSource() !== WatchProgressSource.NUVIO_SYNC) {
+    if (selectedContinueWatchingSource() !== WatchProgressSource.TWSS_SYNC) {
       const remote =
         selectedContinueWatchingSource() === WatchProgressSource.MDBLIST
           ? this.getAllForContinueWatching()
@@ -1303,7 +1303,7 @@ class WatchProgressRepository {
   async getAllForContinueWatching() {
     const localItems = WatchProgressStore.listForProfile(activeProfileId());
     const cloudItems = CloudLibraryPlaybackProgressStore.listForContinueWatching();
-    if (selectedContinueWatchingSource() === WatchProgressSource.NUVIO_SYNC) {
+    if (selectedContinueWatchingSource() === WatchProgressSource.TWSS_SYNC) {
       return [...filterForSelectedContinueWatchingSource(localItems), ...cloudItems];
     }
     const snapshot =
@@ -1334,7 +1334,7 @@ class WatchProgressRepository {
   getContinueWatchingRemoteProgressState() {
     const source = selectedContinueWatchingSource();
     const sourceKey = continueWatchingSourceKey();
-    if (source === WatchProgressSource.NUVIO_SYNC) {
+    if (source === WatchProgressSource.TWSS_SYNC) {
       return { sourceKey, loaded: true };
     }
     if (source === WatchProgressSource.MDBLIST)

@@ -11,11 +11,11 @@ const SHELL = "0123456789abcdef0123456789abcdef";
 const DIGEST = "sha256:" + "a".repeat(64);
 
 function releaseAsset(overrides = {}) {
-  const name = "NuvioTV-Vega-armv7-1.7.0.vpkg";
+  const name = "TwssTV-Vega-armv7-1.7.0.vpkg";
   return {
     name,
     browser_download_url:
-      "https://github.com/NuvioMedia/NuvioTVSmart/releases/download/1.7.0/" + name,
+      "https://github.com/3izt00-cmd/twss/releases/download/1.7.0/" + name,
     state: "uploaded",
     digest: "sha256:" + "b".repeat(64),
     size: 123,
@@ -31,10 +31,10 @@ function uiRelease({
   overrides = {},
   assetChanges = {}
 } = {}) {
-  const name = `NuvioTV-Vega-UI-${tag.replace(/^v/, "")}-${shell}.zip`;
+  const name = `TwssTV-Vega-UI-${tag.replace(/^v/, "")}-${shell}.zip`;
   const asset = {
     name,
-    browser_download_url: `https://github.com/NuvioMedia/NuvioTVSmart/releases/download/${tag}/${name}`,
+    browser_download_url: `https://github.com/3izt00-cmd/twss/releases/download/${tag}/${name}`,
     state: "uploaded",
     digest,
     size,
@@ -78,10 +78,10 @@ test("Vega only announces a newer stable release with the official ARMv7 package
 });
 
 test("Vega update check attaches the verified UI package for the installed shell", async (t) => {
-  t.after(() => delete globalThis.__NUVIO_VEGA_UPDATE__);
+  t.after(() => delete globalThis.__TWSS_VEGA_UPDATE__);
   const { asset, release } = uiRelease();
   assert.equal(hasVegaPackage(release), true);
-  globalThis.__NUVIO_VEGA_UPDATE__ = {
+  globalThis.__TWSS_VEGA_UPDATE__ = {
     packageFor: (payload) => (payload === release ? asset : null)
   };
   const update = await getLatestAppUpdateWithRetry({
@@ -93,7 +93,7 @@ test("Vega update check attaches the verified UI package for the installed shell
   assert.deepEqual(update.vegaPackage, asset);
   assert.equal(update.assetSizeBytes, 123);
 
-  globalThis.__NUVIO_VEGA_UPDATE__ = { packageFor: () => null };
+  globalThis.__TWSS_VEGA_UPDATE__ = { packageFor: () => null };
   const manual = await getLatestAppUpdateWithRetry({
     currentVersion: "1.6.5",
     platform: "vega",
@@ -112,7 +112,7 @@ test("Vega UI package selection validates release, shell and checksum metadata",
   assert.equal(packageFor({ ...release, prerelease: true }, SHELL), null);
   assert.equal(packageFor({ ...release, tag_name: "1.7" }, SHELL), null);
   for (const changes of [
-    { name: "NuvioTV-Vega-UI-1.7.0-ffffffffffffffffffffffffffffffff.zip" },
+    { name: "TwssTV-Vega-UI-1.7.0-ffffffffffffffffffffffffffffffff.zip" },
     { browser_download_url: "https://example.org/file.zip" },
     { state: "starter" },
     { digest: "md5:abc" },
@@ -155,7 +155,7 @@ test("Vega UI archive requires an exact checksum and matching shell manifest", a
     verifiedArchive(bytes, { ...asset, digest: "sha256:" + "0".repeat(64) }, SHELL),
     /checksum mismatch/
   );
-  await assert.rejects(verifiedArchive(bytes, asset, "f".repeat(32)), /Nuvio TV Installer/);
+  await assert.rejects(verifiedArchive(bytes, asset, "f".repeat(32)), /TWSS TV Installer/);
 
   const wrongVersion = await createArchive({ shell: SHELL, version: "1.7.1" }, archiveFiles);
   await assert.rejects(verifiedArchive(wrongVersion.bytes, wrongVersion.asset, SHELL), /Installer/);

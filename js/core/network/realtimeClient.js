@@ -20,7 +20,7 @@ export function realtimeUrl(backendUrl) {
   let socketBase = base;
   if (/^https:\/\//i.test(base)) socketBase = `wss://${base.slice("https://".length)}`;
   else if (/^http:\/\//i.test(base)) socketBase = `ws://${base.slice("http://".length)}`;
-  return `${socketBase}/realtime/v1?nuvio_realtime=1`;
+  return `${socketBase}/realtime/v1?twss_realtime=1`;
 }
 
 /** supabase-kt appends the websocket path, the publishable key and the protocol version. */

@@ -42,7 +42,7 @@ export function createStartupSyncServiceMethods03() {
           if (!this.isCurrentProfile(profileId, profileKey)) {
             return false;
           }
-          // Android's foreground/periodic activity cycle refreshes the Nuvio
+          // Android's foreground/periodic activity cycle refreshes the TWSS
           // library, but addon/plugin repositories are refreshed by the full
           // startup pull or by their explicit/manual sync path.
           const savedLibraryResult = await runSurface("periodic saved library", () => SavedLibrarySyncService.pull(profileId));

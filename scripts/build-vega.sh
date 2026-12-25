@@ -9,7 +9,7 @@ version=$(node -p "require('../package.json').version")
 bash prepare-vega-shaka.sh
 bash prepare-vega-engine.sh "$arch"
 cd ../vega
-cp "engine/native/$arch/local/LICENSES.txt" assets/Nuvio-Usenet-LICENSES.txt
+cp "engine/native/$arch/local/LICENSES.txt" assets/Twss-Usenet-LICENSES.txt
 # Keep the tracked template unchanged between releases.
 backup=$(mktemp)
 cp manifest.toml "$backup"
@@ -27,5 +27,5 @@ fs.writeFileSync("manifest.toml", manifest);
 NODE
 npx react-native build-vega --build-type Release --target "$arch"
 if [[ "$arch" == armv7 ]]; then
-  cp build/armv7-release/nuvio-vega_armv7.vpkg "build/NuvioTV-Vega-armv7-$version.vpkg"
+  cp build/armv7-release/twss-vega_armv7.vpkg "build/TwssTV-Vega-armv7-$version.vpkg"
 fi

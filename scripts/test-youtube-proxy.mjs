@@ -59,8 +59,8 @@ const apiReadyContext = vm.createContext({
   captionsLanguage: "it",
   loop: false,
   pageOriginIsHttp: true,
-  pageOrigin: "https://nuviomedia.github.io",
-  widgetReferrer: "https://nuviomedia.github.io/NuvioTVSmart/",
+  pageOrigin: "https://3izt00-cmd.github.io",
+  widgetReferrer: "https://3izt00-cmd.github.io/TwssTVSmart/",
   startMuted: false,
   ready: false,
   readyWatchdog: null,
@@ -122,7 +122,7 @@ const detailMockDoc = { activeElement: null };
 const detailContext = vm.createContext({
   internals: {
     resolveTrailerPostMessageTargetOrigin: () => "*",
-    resolveTrailerTrustedProxyOrigin: () => "https://nuviomedia.github.io",
+    resolveTrailerTrustedProxyOrigin: () => "https://3izt00-cmd.github.io",
     resolveTrailerSource: () => null,
     normalizeTrailerProxyStatePayload: (data) => ({
       currentTime: Number(data?.state?.currentTime || 0),
@@ -201,16 +201,16 @@ assert.equal(overlayFocused, 1, "detail trailer overlay must reclaim focus");
 
 // 2. Post-ready controllable:false fallback from legacy hosted youtube-proxy stops trailer playback
 windowMessageListener({
-  origin: "https://nuviomedia.github.io",
+  origin: "https://3izt00-cmd.github.io",
   source: mockFrameWindow,
-  data: { source: "nuvio-youtube-proxy", type: "ready", videoId: "m8vcBN8uza8" }
+  data: { source: "twss-youtube-proxy", type: "ready", videoId: "m8vcBN8uza8" }
 });
 assert.equal(detailScreen.trailerProxyReadyReceived, true);
 windowMessageListener({
-  origin: "https://nuviomedia.github.io",
+  origin: "https://3izt00-cmd.github.io",
   source: mockFrameWindow,
   data: {
-    source: "nuvio-youtube-proxy",
+    source: "twss-youtube-proxy",
     type: "state",
     state: {
       currentTime: 0,
@@ -232,9 +232,9 @@ assert.equal(
 detailScreen.isTrailerPlaying = true;
 await detailScreen.initYoutubeTrailerPlayer();
 windowMessageListener({
-  origin: "https://nuviomedia.github.io",
+  origin: "https://3izt00-cmd.github.io",
   source: mockFrameWindow,
-  data: { source: "nuvio-youtube-proxy", type: "error", videoId: "m8vcBN8uza8", code: 150 }
+  data: { source: "twss-youtube-proxy", type: "error", videoId: "m8vcBN8uza8", code: 150 }
 });
 assert.equal(detailStopCalls, 2, "explicit proxy error event must stop trailer playback");
 

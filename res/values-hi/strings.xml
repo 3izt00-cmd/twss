@@ -1315,7 +1315,7 @@
     <string name="plugin_tv_model_unsupported">इस टीवी मॉडल पर प्लगइन उपलब्ध नहीं हैं। ऐड-ऑन, प्लेबैक, लाइब्रेरी और सिंक उपलब्ध रहेंगे।</string>
     <string name="plugin_dex_unsupported">CloudStream/DEX प्लगइन Web TV पर समर्थित नहीं हैं।</string>
     <string name="plugin_unknown_preserved">रिपॉज़िटरी का प्रकार अज्ञात है; सुरक्षित रूप से पहचान होने तक इसे सुरक्षित रखा और अक्षम किया गया है।</string>
-    <string name="plugin_type_nuvio_js">JS · चलने योग्य</string>
+    <string name="plugin_type_twss_js">JS · चलने योग्य</string>
     <string name="plugin_type_external_dex">CloudStream DEX · केवल मेटाडेटा</string>
     <string name="plugin_type_legacy">पुराना URL टेम्पलेट · केवल सुरक्षित</string>
     <string name="plugin_type_unknown">अज्ञात प्रकार · अक्षम</string>
@@ -1394,8 +1394,8 @@
 <string name="official_server_description">आपको कस्टम सर्वर से साइन आउट कर दिया जाएगा और ऐप आधिकारिक सेवा के साथ फिर से शुरू हो जाएगा।</string>
 <string name="official_server_action">आधिकारिक सर्वर का उपयोग करें</string>
 <string name="custom_server_error_invalid_url">एक वैध HTTP या HTTPS बैकएंड URL दर्ज करें।</string>
-<string name="custom_server_error_official_active">api.nuvio.tv आधिकारिक सर्वर है और पहले से ही चयनित है।</string>
-<string name="custom_server_error_official_available">api.nuvio.tv आधिकारिक सर्वर है। इस संवाद बॉक्स को बंद करें और वापस स्विच करने के लिए \'आधिकारिक सर्वर का उपयोग करें\' चुनें।</string>
+<string name="custom_server_error_official_active">TWSS आधिकारिक सर्वर है और पहले से ही चयनित है।</string>
+<string name="custom_server_error_official_available">TWSS आधिकारिक सर्वर है। इस संवाद बॉक्स को बंद करें और वापस स्विच करने के लिए \'आधिकारिक सर्वर का उपयोग करें\' चुनें।</string>
 <string name="custom_server_error_connection">डिस्कवरी एंडपॉइंट तक नहीं पहुँच पाया। URL और सर्वर की उपलब्धता जाँचें।</string>
 <string name="custom_server_error_http">डिस्कवरी एंडपॉइंट ने HTTP %1$d लौटाया।</string>
 <string name="custom_server_error_response_too_large">खोज दस्तावेज़ अनुमत सीमा से बड़ा है।</string>
@@ -1642,7 +1642,7 @@
     <string name="web_import_error_source_missing_trakt_id">संग्रह "{collection}", फ़ोल्डर "{folder}", स्रोत {index}: Trakt सूची आईडी अनुपस्थित</string>
     <string name="web_import_success">{count} संग्रह आयात किए गए। समीक्षा करें और लागू करने के लिए \'बदलाव सहेजें\' पर क्लिक करें।</string>
     <string name="web_import_invalid_json">अमान्य JSON</string>
-    <string name="auth_notice_nuvio_logged_out">TWSS से आपका सत्र समाप्त हो गया है। कृपया फिर से साइन इन करें।</string>
+    <string name="auth_notice_twss_logged_out">TWSS से आपका सत्र समाप्त हो गया है। कृपया फिर से साइन इन करें।</string>
     <string name="auth_notice_trakt_logged_out">Trakt से आपका सत्र समाप्त हो गया है। कृपया फिर से कनेक्ट करें।</string>
     <string name="error_stream_no_supported_addon">कोई भी इंस्टॉल किया गया ऐडऑन "%1$s" के लिए स्ट्रीम्स का समर्थन नहीं करता।</string>
     <string name="error_stream_tried_none">स्ट्रीम ऐडऑन्स आजमाए: %1$s। इनमें से किसी ने भी id=%2$s (type=%3$s) के लिए स्ट्रीम्स नहीं लौटाए।</string>
@@ -1744,8 +1744,8 @@
     <string name="licenses_attributions_section_app">ऐप लाइसेंस</string>
     <string name="licenses_attributions_section_data">डेटा और सेवाएँ</string>
     <string name="licenses_attributions_section_playback">एंड्रॉइड प्लेबैक लाइसेंस</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio (GPL-3.0)</string>
-    <string name="licenses_attributions_nuvio_body">स्रोत कोड और लाइसेंस शर्तें प्रोजेक्ट रिपॉजिटरी में उपलब्ध हैं। जीएनयू जनरल पब्लिक लाइसेंस v3.0 के तहत लाइसेंस प्राप्त।</string>
+    <string name="licenses_attributions_twss_title">TWSS (GPL-3.0)</string>
+    <string name="licenses_attributions_twss_body">स्रोत कोड और लाइसेंस शर्तें प्रोजेक्ट रिपॉजिटरी में उपलब्ध हैं। जीएनयू जनरल पब्लिक लाइसेंस v3.0 के तहत लाइसेंस प्राप्त।</string>
     <string name="licenses_attributions_tmdb_title">द मूवी डेटाबेस (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">TWSS फ़िल्म और टीवी मेटाडेटा, आर्टवर्क, ट्रेलर, कलाकार, निर्माण विवरण, संग्रह और सिफ़ारिशों के लिए TMDB API का उपयोग करता है। यह उत्पाद TMDB API का उपयोग करता है लेकिन इसे TMDB द्वारा अनुमोदित या प्रमाणित नहीं किया गया है।</string>
     <string name="licenses_attributions_trakt_title">Trakt</string>
@@ -1851,8 +1851,8 @@
     <string name="advanced_section_dv_diagnostics">डीवी डायग्नोस्टिक्स</string>
     <string name="advanced_fast_horizontal_navigation">त्वरित क्षैतिज नेविगेशन</string>
     <string name="advanced_fast_horizontal_navigation_subtitle">पंक्तियों में डी-पैड की रिपीट स्पीड बढ़ाएँ, साथ ही रिपीट थ्रॉटलिंग चालू रखें।</string>
-    <string name="advanced_nuvio_focus_scroll">TWSS फोकस स्क्रॉलिंग</string>
-    <string name="advanced_nuvio_focus_scroll_subtitle">TWSS की कस्टम ग्लोबल फोकस स्क्रॉल एनिमेशन और पोजिशनिंग का उपयोग करें।</string>
+    <string name="advanced_twss_focus_scroll">TWSS फोकस स्क्रॉलिंग</string>
+    <string name="advanced_twss_focus_scroll_subtitle">TWSS की कस्टम ग्लोबल फोकस स्क्रॉल एनिमेशन और पोजिशनिंग का उपयोग करें।</string>
     <string name="advanced_memory_only_vertical_scroll">केवल मेमोरी-आधारित ऊर्ध्वाधर स्क्रॉलिंग</string>
     <string name="advanced_memory_only_vertical_scroll_subtitle">होम पंक्तियों को ऊर्ध्वाधर रूप से स्क्रॉल करते समय डिस्क और नेटवर्क छवि अनुरोधों को छोड़ें।</string>
     <string name="advanced_compose_highlighter">कंपोज हाइलाइटर</string>
@@ -2075,19 +2075,19 @@
     <string name="trakt_watch_progress_dialog_title">देखने की प्रगति</string>
     <string name="trakt_watch_progress_dialog_subtitle">जब Trakt स्क्रॉबलिंग सक्रिय हो, तब चुनें कि रिज़्यूम और जारी रखें देखने के लिए Trakt या TWSS सिंक का उपयोग किया जाए।</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">TWSS सिंक</string>
+    <string name="trakt_watch_progress_source_twss">TWSS सिंक</string>
     <string name="trakt_library_source_title">लाइब्रेरी स्रोत</string>
     <string name="trakt_library_source_subtitle">अपने संग्रह को सहेजने और देखने के लिए उपयोग करने वाली लाइब्रेरी चुनें</string>
     <string name="trakt_library_source_dialog_title">लाइब्रेरी स्रोत</string>
     <string name="trakt_library_source_dialog_subtitle">अपनी लाइब्रेरी आइटम्स को सहेजने और प्रबंधित करने के लिए स्थान चुनें</string>
     <string name="trakt_library_source_trakt">Trakt</string>
-    <string name="trakt_library_source_nuvio">TWSS लाइब्रेरी</string>
+    <string name="trakt_library_source_twss">TWSS लाइब्रेरी</string>
     <string name="trakt_library_source_trakt_selected">Trakt पुस्तकालय चयनित</string>
-    <string name="trakt_library_source_nuvio_selected">TWSS पुस्तकालय चयनित</string>
+    <string name="trakt_library_source_twss_selected">TWSS पुस्तकालय चयनित</string>
     <string name="trakt_setting_on">चालू</string>
     <string name="trakt_setting_off">ऑफ</string>
     <string name="trakt_watch_progress_trakt_selected">Traktपर सेट वॉच प्रगति स्रोत</string>
-    <string name="trakt_watch_progress_nuvio_selected">TWSS Sync पर सेट वॉच प्रोग्रेस स्रोत</string>
+    <string name="trakt_watch_progress_twss_selected">TWSS Sync पर सेट वॉच प्रोग्रेस स्रोत</string>
     <string name="trakt_comments_title">टिप्पणियाँ</string>
     <string name="trakt_comments_subtitle">Traktकी समीक्षाएँ मेटाडेटा पृष्ठों पर दिखाएँ</string>
     <string name="trakt_comments_dialog_title">टिप्पणियाँ</string>
@@ -2333,7 +2333,7 @@
     <string name="genre_superhero">सुपरहीरो</string>
     <string name="genre_suspense">स्पर्श</string>
     <string name="library_error_list_name_required">सूची का नाम अनिवार्य है</string>
-    <string name="library_source_nuvio">न्यूवियो</string>
+    <string name="library_source_twss">न्यूवियो</string>
     <string name="library_source_trakt">ट्रैक्ट</string>
     <string name="library_watchlist">वॉचलिस्ट</string>
     <string name="library_syncing_library">लाइब्रेरी सिंक करना\u2026</string>
@@ -2444,7 +2444,7 @@
     <string name="cd_preview">पूर्वावलोकन</string>
     <string name="cd_test">टेस्ट</string>
     <string name="cd_unlink">अनलिंक</string>
-    <string name="cd_nuvio_logo">न्यूवियोटीवी</string>
+    <string name="cd_twss_logo">न्यूवियोटीवी</string>
     <string name="cd_trakt_logo">Trakt लोगो</string>
     <string name="cd_trakt_qr">Trakt सक्रियण QR</string>
     <string name="cd_imdb">IMDb</string>
@@ -2456,7 +2456,7 @@
     <string name="cd_expand">%1$s का विस्तार करें</string>
     <string name="cd_collapse">संकुचित करें%1$s</string>
     <string name="cd_qr_login">क्यूआर लॉगिन कोड</string>
-    <string name="cd_nuvio">TWSS</string>
+    <string name="cd_twss">TWSS</string>
     <string name="debug_signin_success">सफलतापूर्वक साइन इन किया गया</string>
     <string name="debug_generate_description">डिबग-जनित %1$s आइटम #%2$d</string>
     <string name="debug_generate_result_failed">असफल: %1$s</string>
@@ -2488,7 +2488,7 @@
     <string name="collections_paste_clipboard">क्लिपबोर्ड से पेस्ट करें</string>
     <string name="collections_validate">मान्य करें</string>
     <string name="collections_paste_hint">यहाँ JSON संग्रह पेस्ट करें…</string>
-    <string name="collections_file_description">डाउनलोड्स फ़ोल्डर से nuvio-collections.json पढ़ता है।</string>
+    <string name="collections_file_description">डाउनलोड्स फ़ोल्डर से twss-collections.json पढ़ता है।</string>
     <string name="collections_load_file">लोड फ़ाइल</string>
     <string name="collections_file_loaded">फ़ाइल लोड हो गई (%1$d अक्षर)</string>
     <string name="collections_fetch_url">यूआरएल प्राप्त करें</string>
@@ -3091,9 +3091,9 @@
     <string name="tracking_removal_impact_rating">रेटिंग</string>
     <string name="tracking_removal_impact_history_rating">देखी गई इतिहास और रेटिंग</string>
     <string name="playback_net_device_memory_info">डिवाइस मेमोरी: %1$s | अनुशंसित सुरक्षा सीमा: %2$d एमबी</string>
-    <string name="playback_net_nuvio_performance_mode">एक्सोप्लेयर नेटिव मेमोरी</string>
-    <string name="playback_net_nuvio_performance_mode_sub">नेटिव ऑफ-हीप एलोकेटर और स्कर्बिंग अनुकूलन सक्षम करें।</string>
-    <string name="playback_net_nuvio_performance_mode_not_supported">यह सुविधा आपके डिवाइस पर समर्थित नहीं है।</string>
+    <string name="playback_net_twss_performance_mode">एक्सोप्लेयर नेटिव मेमोरी</string>
+    <string name="playback_net_twss_performance_mode_sub">नेटिव ऑफ-हीप एलोकेटर और स्कर्बिंग अनुकूलन सक्षम करें।</string>
+    <string name="playback_net_twss_performance_mode_not_supported">यह सुविधा आपके डिवाइस पर समर्थित नहीं है।</string>
     <string name="playback_buffer_target_danger_warning">खतरा: चेतावनी सीमा से ऊपर (%1$d एमबी)। उच्च क्रैश जोखिम।</string>
     <string name="playback_net_http2">HTTP/2 सक्षम करें</string>
     <string name="playback_net_http2_sub">नेटवर्क कनेक्शनों के लिए HTTP/2 प्रोटोकॉल सक्षम करें, जिससे अनुरोध मल्टीप्लेक्सिंग और तेज़ हैंडशेक समय संभव हो।</string>

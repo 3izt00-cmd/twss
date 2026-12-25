@@ -9,14 +9,14 @@
 
 /* ---- the opening: the logo rolls in, rocks to a stop, and the name comes up under it ---- */
 
-#nuvio-startup-splash,
-#nuvio-startup-splash.is-launch-intro { background: #232a35; }
+#twss-startup-splash,
+#twss-startup-splash.is-launch-intro { background: #232a35; }
 
 .twss-opening {
   position: absolute; left: 0; right: 0; top: 50%; text-align: center;
   -webkit-transform: translateY(-58%); transform: translateY(-58%);
 }
-#nuvio-startup-splash .twss-roll img { position: static; display: inline-block; height: 340px; margin: 0; -webkit-transform: none; transform: none; }
+#twss-startup-splash .twss-roll img { position: static; display: inline-block; height: 340px; margin: 0; -webkit-transform: none; transform: none; }
 .twss-name { margin-top: 46px; font: 700 150px/170px "Zilla Slab", Georgia, serif; color: #e8dcc4; direction: ltr; }
 .twss-name span { display: inline-block; margin: 0 9px; }
 
@@ -38,7 +38,7 @@
 @-webkit-keyframes twss-letter { from { opacity: 0; -webkit-transform: translateY(32px); } to { opacity: 1; -webkit-transform: none; } }
 @keyframes twss-letter { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: translateY(0); } }
 
-#nuvio-startup-splash.is-launch-intro .home-loading-spinner { margin-top: 380px; }
+#twss-startup-splash.is-launch-intro .home-loading-spinner { margin-top: 380px; }
 
 /* ---- the door: every size here is the Android TV's own (1dp = 1.64px) ---- */
 
@@ -624,7 +624,7 @@ body .search-screen-shell .home-main.search-content { will-change: auto !importa
 .twss-sheet-done { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; height: 80px; border: 0; border-radius: 30px; background: #e8dcc4; color: #232a35; font: 600 26px "Zilla Slab", "TWSS Arabic", Georgia, serif; outline: none; }
 .twss-sheet .focused { box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 9px #232a35; }
 .stream-route-chip-wrap { height: 80px !important; min-height: 0 !important; }
-.nuvio-dialog-title { font-family: "Zilla Slab", "TWSS Arabic", Georgia, serif !important; font-weight: 700 !important; }
+.twss-dialog-title { font-family: "Zilla Slab", "TWSS Arabic", Georgia, serif !important; font-weight: 700 !important; }
 
 /* ---- while watching ---- */
 
@@ -801,3 +801,14 @@ body .search-screen-shell .home-main.search-content { will-change: auto !importa
 .player-sources-top-btn.focused, .player-sources-filter.focused, .player-source-card.focused { box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 10px #232a35 !important; }
 .settings-shell .settings-account-button, .settings-shell [class*="settings-account"] button { border: 0 !important; }
 .seeall-card-title, .seeall-card-year, .library-shell .library-grid-title, .search-screen-shell .search-result-name, .search-screen-shell .search-result-date { text-align: left !important; }
+
+/* ---- licences ---- */
+
+.licenses-screen { background: #232a35 !important; padding: 60px 281px 80px !important; }
+.licenses-screen h1 { margin: 0 0 10px !important; font: 700 62.3px/75px "Zilla Slab", "TWSS Arabic", Georgia, serif !important; color: #eef0f3 !important; }
+.licenses-screen header p { font: 400 23px/33px "JetBrains Sans", "TWSS Arabic", sans-serif !important; color: #a3acb9 !important; }
+.licenses-list h2 { margin: 30px 20px 16px !important; font: 700 19.7px/26px "JetBrains Sans", "TWSS Arabic", sans-serif !important; color: #a3acb9 !important; }
+.license-row { border: 0 !important; border-radius: 30px !important; background: #2b3340 !important; box-shadow: none !important; -webkit-transform: none !important; transform: none !important; }
+.license-row strong { color: #eef0f3 !important; }
+.license-row span { color: #a3acb9 !important; }
+.license-row.focused { background: #40454f !important; box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 10px #232a35 !important; }

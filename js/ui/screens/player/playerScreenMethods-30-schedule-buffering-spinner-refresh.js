@@ -551,7 +551,7 @@ export function createPlayerScreenMethods30() {
       this.seekLoadingWatchdogLastSeconds = snapshot.currentSeconds;
       const advanced =
         Number.isFinite(previousSeconds) && Number.isFinite(snapshot.currentSeconds) && snapshot.currentSeconds > previousSeconds + 0.25;
-      if (globalThis.__NUVIO_DEBUG_TIZEN_AVPLAY__ === true) {
+      if (globalThis.__TWSS_DEBUG_TIZEN_AVPLAY__ === true) {
         console.info("Tizen AVPlay seek watchdog check", { ...snapshot, advanced });
       }
       const reschedule = () => {
@@ -567,7 +567,7 @@ export function createPlayerScreenMethods30() {
       }
 
       if (snapshot.settled && (advanced || snapshot.paused)) {
-        if (globalThis.__NUVIO_DEBUG_TIZEN_AVPLAY__ === true) {
+        if (globalThis.__TWSS_DEBUG_TIZEN_AVPLAY__ === true) {
           console.info("Tizen AVPlay seek watchdog cleared the seek spinner", { ...snapshot, advanced });
         }
         this.clearSeekLoading({ hideBuffering: true });

@@ -355,7 +355,7 @@ test("a YouTube embed that fails retries the next ranked candidate", async () =>
 
   listeners.message?.({
     source: frames[0].contentWindow,
-    data: { source: "nuvio-youtube-proxy", type: "error", videoId: "firstVideo1" }
+    data: { source: "twss-youtube-proxy", type: "error", videoId: "firstVideo1" }
   });
 
   assert.equal(frames.length, 2, "the failing embed must fall through to the next candidate");
@@ -364,14 +364,14 @@ test("a YouTube embed that fails retries the next ranked candidate", async () =>
 
   listeners.message?.({
     source: frames[1].contentWindow,
-    data: { source: "nuvio-youtube-proxy", type: "error", videoId: "secondVideo2" }
+    data: { source: "twss-youtube-proxy", type: "error", videoId: "secondVideo2" }
   });
   assert.equal(frames.length, 3, "the third candidate is the last one tried");
   assert.match(frames[2].dataset.trailerSrc, /thirdVideo3/);
 
   listeners.message?.({
     source: frames[2].contentWindow,
-    data: { source: "nuvio-youtube-proxy", type: "error", videoId: "thirdVideo3" }
+    data: { source: "twss-youtube-proxy", type: "error", videoId: "thirdVideo3" }
   });
   assert.equal(frames.length, 3, "an exhausted candidate list must stop instead of looping");
 });
@@ -465,7 +465,7 @@ test("a fresh YouTube trailer stays covered until its startup chrome is gone", a
   assert.ok(frame, "the trailer iframe must be mounted");
   listeners.message?.({
     source: frame.contentWindow,
-    data: { source: "nuvio-youtube-proxy", type: "firstFrame" }
+    data: { source: "twss-youtube-proxy", type: "firstFrame" }
   });
 
   assert.equal(

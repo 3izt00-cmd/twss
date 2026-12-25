@@ -2,7 +2,7 @@ import { isLayoutMirrored } from "../../i18n/layoutDirection.js";
 // Android RatingDialog / RatingPanel / RatingStars: five stars for a 1-10 score, Left/Right
 // in single points, digit keys jump (0 = 10), OK saves, Remove clears an existing rating.
 import { I18n } from "../../i18n/index.js";
-import { NuvioDialog } from "./nuvioDialog.js";
+import { TwssDialog } from "./twssDialog.js";
 import { RATING_MAX, TrackingRatings } from "../../core/tracking/trackingRatings.js";
 import { focusWithoutScroll } from "../navigation/focusWithoutScroll.js";
 
@@ -136,7 +136,7 @@ export function openRatingDialog({
   if (current != null) {
     const remove = el(
       "button",
-      "nuvio-dialog-button rating-action",
+      "twss-dialog-button rating-action",
       t("rating_remove", {}, "Remove")
     );
     remove.dataset.action = "remove";
@@ -144,7 +144,7 @@ export function openRatingDialog({
   }
   const save = el(
     "button",
-    "nuvio-dialog-button rating-action rating-action-primary",
+    "twss-dialog-button rating-action rating-action-primary",
     t("action_save", {}, "Save")
   );
   save.dataset.action = "save";
@@ -279,9 +279,9 @@ export function openRatingDialog({
     })
   );
 
-  dialog = new NuvioDialog({
+  dialog = new TwssDialog({
     title: "",
-    // Android NuvioDialog width 560dp.
+    // Android TwssDialog width 560dp.
     widthVw: 58.33,
     panelClassName: "rating-dialog-panel",
     content,

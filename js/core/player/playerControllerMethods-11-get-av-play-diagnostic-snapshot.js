@@ -63,7 +63,7 @@ export function createPlayerControllerMethods11() {
         if (!stillStalled) {
           return;
         }
-        console.warn("[Nuvio playback] hls.js error", {
+        console.warn("[TWSS playback] hls.js error", {
           ...diagnostic,
           stallDurationMs,
           readyState: Number(video.readyState || 0),
@@ -125,7 +125,7 @@ export function createPlayerControllerMethods11() {
         return diagnostic;
       }
       this.clearHlsBufferStallWarning();
-      console.warn("[Nuvio playback] hls.js error", diagnostic);
+      console.warn("[TWSS playback] hls.js error", diagnostic);
       return diagnostic;
     },
     getLastHlsErrorDetail() {

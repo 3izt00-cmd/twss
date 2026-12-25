@@ -123,7 +123,7 @@ function makeInitialState() {
     showDeleteConfirm: false,
     pendingOperation: false,
     lastFocusedPosterKey: persistedPosterFocusKey,
-    isNuvioAccount: false,
+    isTwssAccount: false,
     isTraktAuthenticated: false,
     isSimklAuthenticated: false,
     watchedTitleIds: new Set(),
@@ -765,7 +765,7 @@ export class LibraryController {
       selectedSortKey,
       providerSortOrder: null,
       manageSelectedListKey,
-      isNuvioAccount: sourceMode === LibrarySourceMode.LOCAL && AuthManager.isAuthenticated,
+      isTwssAccount: sourceMode === LibrarySourceMode.LOCAL && AuthManager.isAuthenticated,
       isTraktAuthenticated: sourceMode === LibrarySourceMode.TRAKT,
       isSimklAuthenticated: sourceMode === LibrarySourceMode.SIMKL,
       ...(sourceMode === LibrarySourceMode.MDBLIST
@@ -840,8 +840,8 @@ export class LibraryController {
     if (this.state.sourceMode === LibrarySourceMode.SIMKL) {
       return "SIMKL";
     }
-    if (this.state.isNuvioAccount) {
-      return t("library_source_nuvio", {}, "NUVIO");
+    if (this.state.isTwssAccount) {
+      return t("library_source_twss", {}, "TWSS");
     }
     return t("library_source_local", {}, "LOCAL");
   }

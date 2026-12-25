@@ -28,7 +28,7 @@ export function createStreamScreenMethods10() {
     WebOsEngineFsResolver,
     TizenStreamingServerResolver,
     TorrentSettingsStore,
-    NuvioDialog,
+    TwssDialog,
     t
   } = internals;
 
@@ -55,7 +55,7 @@ export function createStreamScreenMethods10() {
       }
       this.pendingP2pPlay = { streamId, options: { ...options } };
       let bodyEl = null;
-      const dialog = new NuvioDialog({
+      const dialog = new TwssDialog({
         title: t("p2p_consent_title", {}, "P2P Streaming"),
         widthVw: 54.2,
         usePlatformDefaultWidth: false,
@@ -191,7 +191,7 @@ export function createStreamScreenMethods10() {
         unsubscribe = SimklRewatchConsent.subscribe((question) => {
           if (!question) finish();
         });
-        dialog = new NuvioDialog({
+        dialog = new TwssDialog({
           title: t("rewatch_prompt_title", {}, "You already finished this title."),
           subtitle: t("rewatch_prompt_subtitle", {}, "Start a rewatch session on Simkl?"),
           widthVw: 54.2,

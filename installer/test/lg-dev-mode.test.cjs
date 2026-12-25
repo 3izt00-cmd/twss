@@ -5,13 +5,13 @@ const { parseLgDevModeToken, parseLgFullHd, releaseAssetForPlatform, findLgInspe
 const TOKEN = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
 test("reads the token after the ares-novacom target banner", () => {
-  assert.equal(parseLgDevModeToken(`[Info] Set target device : nuvio-lg\n${TOKEN}\n`), TOKEN);
+  assert.equal(parseLgDevModeToken(`[Info] Set target device : twss-lg\n${TOKEN}\n`), TOKEN);
 });
 
 test("ignores output that is not a session token", () => {
   assert.equal(parseLgDevModeToken(""), "");
-  assert.equal(parseLgDevModeToken("[Info] Set target device : nuvio-lg\n"), "");
-  assert.equal(parseLgDevModeToken("[Info] Set target device : nuvio-lg\nCheck user session\n"), "");
+  assert.equal(parseLgDevModeToken("[Info] Set target device : twss-lg\n"), "");
+  assert.equal(parseLgDevModeToken("[Info] Set target device : twss-lg\nCheck user session\n"), "");
 });
 
 test("only a TV that reports UHD false takes the Full HD package", () => {
@@ -20,19 +20,19 @@ test("only a TV that reports UHD false takes the Full HD package", () => {
   assert.equal(parseLgFullHd('{"UHD": "true"}'), false);
   assert.equal(parseLgFullHd(""), false);
 
-  const uhd = { name: "NuvioTV-webOS-1.9.0.ipk" };
-  const fullHd = { name: "NuvioTV-webOS-FullHD-1.9.0.ipk" };
+  const uhd = { name: "TwssTV-webOS-1.9.0.ipk" };
+  const fullHd = { name: "TwssTV-webOS-FullHD-1.9.0.ipk" };
   assert.equal(releaseAssetForPlatform({ assets: [fullHd, uhd] }, "webos"), uhd);
   assert.equal(releaseAssetForPlatform({ assets: [uhd, fullHd] }, "webos", true), fullHd);
   assert.equal(releaseAssetForPlatform({ assets: [uhd] }, "webos", true), uhd);
 });
 
-test("finds the Nuvio page and points the websocket at the TV", () => {
+test("finds the TWSS page and points the websocket at the TV", () => {
   const targets = [
     { url: "https://example.com/", webSocketDebuggerUrl: "ws://localhost:9998/devtools/page/OTHER" },
-    { url: "file:///media/developer/apps/usr/palm/applications/space.nuvio.webos/index.html", webSocketDebuggerUrl: "ws://localhost:9998/devtools/page/ABC" }
+    { url: "file:///media/developer/apps/usr/palm/applications/space.twss.webos/index.html", webSocketDebuggerUrl: "ws://localhost:9998/devtools/page/ABC" }
   ];
-  const target = findLgInspectorTarget(targets, "space.nuvio.webos");
+  const target = findLgInspectorTarget(targets, "space.twss.webos");
   assert.equal(lgInspectorWsUrl(target, "192.168.0.13"), "ws://192.168.0.13:9998/devtools/page/ABC");
   assert.equal(findLgInspectorTarget(targets, "missing.app"), null);
 });

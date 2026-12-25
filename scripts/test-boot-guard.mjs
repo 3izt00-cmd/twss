@@ -142,7 +142,7 @@ function createHarness({
   Object.assign(window, extraWindow);
   const context = vm.createContext({ console, document, window });
   vm.runInContext(source, context, { filename: "boot-guard.js" });
-  return { document, guard: window.NuvioBootGuard, timers, window, requests, keyListeners };
+  return { document, guard: window.TwssBootGuard, timers, window, requests, keyListeners };
 }
 
 const options = {
@@ -267,7 +267,7 @@ test("update overlays keep the bundle pair staged by the previous selector", () 
       platformVersion: "9.0",
       userAgent,
       extraWindow: {
-        NuvioUpdateLoader: {
+        TwssUpdateLoader: {
           fromUpdate: true,
           running: "1.7.1",
           read: () => state
@@ -344,7 +344,7 @@ test("boot error retry shows a visible focus state", () => {
 
 test("only the first mounted route fades and releases the startup splash", () => {
   const { document, guard, timers } = createHarness({});
-  const splash = document.getElementById("nuvio-startup-splash");
+  const splash = document.getElementById("twss-startup-splash");
   assert.equal(splash.attributes["aria-hidden"], "true");
   guard.stage("Restoring session");
   assert.equal(document.getElementById(splash.id), splash);
@@ -366,12 +366,12 @@ test("direct Home keeps the splash until its loading gate releases or another ro
   assert.equal(guard.isActive(), false);
   assert.equal(guard.isSplashVisible(), true);
   assert.equal(timers.length, 0);
-  assert.ok(document.getElementById("nuvio-startup-splash"));
+  assert.ok(document.getElementById("twss-startup-splash"));
   guard.ready(false);
   assert.equal(guard.isSplashVisible(), false);
   assert.equal(timers.length, 1);
   timers[0].callback();
-  assert.equal(document.getElementById("nuvio-startup-splash"), null);
+  assert.equal(document.getElementById("twss-startup-splash"), null);
 });
 
 const MODERN_TV = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.5) Chrome/85.0.4183.93 TV Safari/537.36";
@@ -434,7 +434,7 @@ test("the intro plays while Home loads and never waits for it", () => {
     launchIntro: true,
     userAgent: MODERN_TV
   });
-  const splash = document.getElementById("nuvio-startup-splash");
+  const splash = document.getElementById("twss-startup-splash");
   assert.match(splash.innerHTML, /ic_splash_logo/);
   let blocked = 0;
   const key = (keyCode) =>
@@ -474,7 +474,7 @@ test("the launch intro plays the selected launcher icon WebP", () => {
     userAgent: MODERN_TV,
     storage: { appIconOption: "arctic_blue" }
   });
-  const splash = document.getElementById("nuvio-startup-splash");
+  const splash = document.getElementById("twss-startup-splash");
   assert.match(splash.innerHTML, /assets\/brand\/ic_splash_logo_arctic_blue\.webp/);
   guard.ready();
   endLaunchHold(timers);
@@ -486,7 +486,7 @@ test("the launch intro plays the selected launcher icon WebP", () => {
     storage: { appIconOption: '"rose_gold"' }
   });
   assert.match(
-    quoted.document.getElementById("nuvio-startup-splash").innerHTML,
+    quoted.document.getElementById("twss-startup-splash").innerHTML,
     /ic_splash_logo_rose_gold\.webp/
   );
   quoted.guard.ready();
@@ -500,7 +500,7 @@ test("static launch and unknown selections use the launcher icon artwork", () =>
     userAgent: "Mozilla/5.0 (SMART-TV; Linux; Tizen 3.0) Chrome/47.0.2526.69 TV Safari/537.36",
     storage: { appIconOption: "emerald" }
   });
-  const staticSplash = staticHarness.document.getElementById("nuvio-startup-splash");
+  const staticSplash = staticHarness.document.getElementById("twss-startup-splash");
   assert.equal(staticSplash.className, "is-launch-intro is-launch-intro-static");
   assert.match(staticSplash.innerHTML, /assets\/brand\/ic_splash_logo_emerald\.webp/);
   assert.equal(staticHarness.requests.length, 0);
@@ -511,7 +511,7 @@ test("static launch and unknown selections use the launcher icon artwork", () =>
     storage: { appIconOption: "not-a-real-icon" }
   });
   assert.match(
-    fallback.document.getElementById("nuvio-startup-splash").innerHTML,
+    fallback.document.getElementById("twss-startup-splash").innerHTML,
     /assets\/brand\/ic_splash_logo\.webp/
   );
   fallback.guard.ready();
@@ -544,7 +544,7 @@ test("without the Startup Splash only the launch frame shows and Home keeps its 
     userAgent: MODERN_TV,
     storage: { startupSplashEnabled: "false" }
   });
-  const splash = document.getElementById("nuvio-startup-splash");
+  const splash = document.getElementById("twss-startup-splash");
   assert.equal(splash.className, "is-launch-intro is-launch-intro-off");
   assert.equal(requests.length, 0);
   assert.equal(guard.isStartupSplashEnabled(), false);
@@ -556,14 +556,14 @@ test("without the Startup Splash only the launch frame shows and Home keeps its 
 test("TVs confirmed slow and old engines show the icon without loading the animation", () => {
   const slow = { tier: "constrained", slowSessions: 2, at: Date.now() };
   const cases = [
-    { userAgent: MODERN_TV, storage: { "nuvio.tvMeasuredTier": JSON.stringify(slow) } },
-    { userAgent: MODERN_TV, storage: { "nuvio.debug.forceTvTier": "constrained" } },
+    { userAgent: MODERN_TV, storage: { "twss.tvMeasuredTier": JSON.stringify(slow) } },
+    { userAgent: MODERN_TV, storage: { "twss.debug.forceTvTier": "constrained" } },
     { userAgent: "Mozilla/5.0 (SMART-TV; Linux; Tizen 3.0) Chrome/47.0.2526.69 TV Safari/537.36" }
   ];
   for (const options of cases) {
     const { document, guard, requests } = createHarness({ launchIntro: true, ...options });
     assert.equal(
-      document.getElementById("nuvio-startup-splash").className,
+      document.getElementById("twss-startup-splash").className,
       "is-launch-intro is-launch-intro-static"
     );
     assert.equal(requests.length, 0);
@@ -578,7 +578,7 @@ test("TVs confirmed slow and old engines show the icon without loading the anima
   const { requests } = createHarness({
     launchIntro: true,
     userAgent: MODERN_TV,
-    storage: { "nuvio.tvMeasuredTier": JSON.stringify(stale) }
+    storage: { "twss.tvMeasuredTier": JSON.stringify(stale) }
   });
   assert.equal(requests.length, 1);
 });
@@ -590,7 +590,7 @@ test("a Samsung TV without a Chrome token still plays the intro", () => {
       "Mozilla/5.0 (SMART-TV; LINUX; Tizen 5.0) AppleWebKit/537.36 (KHTML, like Gecko) Version/5.0 TV Safari/537.36"
   });
   assert.equal(
-    document.getElementById("nuvio-startup-splash").className,
+    document.getElementById("twss-startup-splash").className,
     "is-launch-intro is-launch-intro-animate"
   );
   guard.ready();
@@ -605,7 +605,7 @@ test("a pre-2018 Samsung TV without a Chrome token keeps the static icon", () =>
       "Mozilla/5.0 (SMART-TV; LINUX; Tizen 3.0) AppleWebKit/537.36 (KHTML, like Gecko) Version/5.0 TV Safari/537.36"
   });
   assert.equal(
-    document.getElementById("nuvio-startup-splash").className,
+    document.getElementById("twss-startup-splash").className,
     "is-launch-intro is-launch-intro-static"
   );
   assert.equal(requests.length, 0);
@@ -621,10 +621,10 @@ test("a launch that opens content or asks for reduced motion keeps the regular s
     }
   });
   const cases = [
-    { webOSSystem: { launchParams: JSON.stringify({ contentTarget: "nuvio://tmdb/movie/603" }) } },
-    { PalmSystem: { launchParams: { contentTarget: "nuvio://tmdb/movie/603" } } },
-    appControl({ uri: "nuvio://tmdb/movie/603", data: [] }),
-    appControl({ data: [{ key: "contentTarget", value: ["nuvio://tmdb/movie/603"] }] }),
+    { webOSSystem: { launchParams: JSON.stringify({ contentTarget: "twss://tmdb/movie/603" }) } },
+    { PalmSystem: { launchParams: { contentTarget: "twss://tmdb/movie/603" } } },
+    appControl({ uri: "twss://tmdb/movie/603", data: [] }),
+    appControl({ data: [{ key: "contentTarget", value: ["twss://tmdb/movie/603"] }] }),
     { matchMedia: (query) => ({ matches: query === "(prefers-reduced-motion: reduce)" }) }
   ];
   for (const extraWindow of cases) {
@@ -633,7 +633,7 @@ test("a launch that opens content or asks for reduced motion keeps the regular s
       userAgent: MODERN_TV,
       extraWindow
     });
-    assert.equal(document.getElementById("nuvio-startup-splash").className, undefined);
+    assert.equal(document.getElementById("twss-startup-splash").className, undefined);
     assert.equal(requests.length, 0);
   }
   const { requests } = createHarness({
@@ -647,13 +647,13 @@ test("a launch that opens content or asks for reduced motion keeps the regular s
 test("startup failures reveal Retry immediately", () => {
   const { document, guard } = createHarness({});
   guard.scriptFailed("app.bundle.js");
-  assert.equal(document.getElementById("nuvio-startup-splash"), null);
+  assert.equal(document.getElementById("twss-startup-splash"), null);
   assert.equal(buttons(document)[0].textContent, "Retry");
 });
 
 test("unsupported device controls are never covered by launch artwork", () => {
   const { document, guard } = createHarness({ platformVersion: "3.0", userAgent: "Chrome/47.0" });
   guard.runCompatibilityGate(options, () => {});
-  assert.equal(document.getElementById("nuvio-startup-splash"), null);
+  assert.equal(document.getElementById("twss-startup-splash"), null);
   assert.equal(buttons(document)[0].textContent, "Close");
 });

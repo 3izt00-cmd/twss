@@ -1,7 +1,7 @@
 /* Android LoadingIndicator: 350-unit canvas, 0.75 scale, radius 150,
    stroke 50, rounded caps, 60-frame / 2000ms cycle and cubic(0.333,0,0.667,1).
    Half-frame samples preserve the easing on CSS-only TV renderers. */
-@keyframes nuvioLoadingIndicatorArc {
+@keyframes twssLoadingIndicatorArc {
   0.000000% {
     stroke-dasharray: 7.068583 699.789764;
     stroke-dashoffset: 176.714587;
@@ -654,7 +654,7 @@
 
 /* Android TV slides the sidebar out over 520 ms when a root route opens a
    detail screen: alpha and an 80 dp translation toward the start edge. */
-.nuvio-sidebar-exit-layer {
+.twss-sidebar-exit-layer {
   position: fixed;
   inset: 0;
   z-index: 9998;
@@ -666,12 +666,12 @@
   contain: layout paint style;
 }
 
-.nuvio-sidebar-exit-layer::before {
+.twss-sidebar-exit-layer::before {
   display: none !important;
 }
 
-.nuvio-sidebar-exit-layer .root-sidebar-legacy,
-.nuvio-sidebar-exit-layer .modern-sidebar-shell {
+.twss-sidebar-exit-layer .root-sidebar-legacy,
+.twss-sidebar-exit-layer .modern-sidebar-shell {
   pointer-events: none;
   will-change: opacity, transform;
   transition:
@@ -679,15 +679,15 @@
     transform 520ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.nuvio-sidebar-exit-layer.is-leaving .root-sidebar-legacy,
-.nuvio-sidebar-exit-layer.is-leaving .modern-sidebar-shell {
+.twss-sidebar-exit-layer.is-leaving .root-sidebar-legacy,
+.twss-sidebar-exit-layer.is-leaving .modern-sidebar-shell {
   opacity: 0;
   transform: translateX(-80px);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nuvio-sidebar-exit-layer .root-sidebar-legacy,
-  .nuvio-sidebar-exit-layer .modern-sidebar-shell {
+  .twss-sidebar-exit-layer .root-sidebar-legacy,
+  .twss-sidebar-exit-layer .modern-sidebar-shell {
     transition: none;
   }
 }

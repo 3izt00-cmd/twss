@@ -17,10 +17,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/NuvioMedia/nuvio-usenet-engine/internal/engine"
+	"github.com/3izt00-cmd/twss-usenet-engine/internal/engine"
 )
 
-// The /nzb routes of the Samsung and LG media service, answered by Nuvio Usenet
+// The /nzb routes of the Samsung and LG media service, answered by TWSS Usenet
 // Engine. The page uses the same client on every TV (js/core/usenet).
 
 // A session left unused gives its memory back; a paused player opens it again.

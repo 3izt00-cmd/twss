@@ -61,7 +61,7 @@ test("device authorization keeps parsing successful responses", async (t) => {
     new Response(JSON.stringify({ success: true, data: { device_code: "code" } }), { status: 200 });
   const { DebridApi } = await import("./debridApi.js");
 
-  const response = await DebridApi.startTorboxDeviceAuthorization("Nuvio");
+  const response = await DebridApi.startTorboxDeviceAuthorization("TWSS");
 
   assert.equal(response.ok, true);
   assert.equal(response.status, 200);

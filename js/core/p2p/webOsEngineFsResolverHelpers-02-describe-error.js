@@ -24,7 +24,7 @@ export function describeError(error) {
   }
 }
 
-export function buildNuvioPeerSearchSources(infoHash, trackerSources = []) {
+export function buildTwssPeerSearchSources(infoHash, trackerSources = []) {
   if (!Array.isArray(trackerSources) || trackerSources.length === 0) {
     return [];
   }
@@ -51,7 +51,7 @@ export function buildNuvioPeerSearchSources(infoHash, trackerSources = []) {
 }
 
 export function buildDirectCreateBody({ infoHash, trackerSources = [], hasExplicitFileIdx = false, guessFileIdx = null } = {}) {
-  const sources = buildNuvioPeerSearchSources(infoHash, trackerSources);
+  const sources = buildTwssPeerSearchSources(infoHash, trackerSources);
   const peerLimits = getTorrentProfilePeerLimits(TorrentSettingsStore.get().torrentProfile);
   const body = {
     torrent: { infoHash }

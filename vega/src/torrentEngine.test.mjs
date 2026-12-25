@@ -23,9 +23,9 @@ const { outputFiles } = await build({
     {
       name: "engine",
       setup(b) {
-        b.onResolve({ filter: /^nuvio-engine-vega$/ }, () => ({ path: "e", namespace: "e" }));
+        b.onResolve({ filter: /^twss-engine-vega$/ }, () => ({ path: "e", namespace: "e" }));
         b.onLoad({ filter: /.*/, namespace: "e" }, () => ({
-          contents: "export const NuvioEngine = globalThis.__engine;"
+          contents: "export const TwssEngine = globalThis.__engine;"
         }));
       }
     }

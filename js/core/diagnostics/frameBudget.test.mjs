@@ -104,18 +104,18 @@ test("full-screen layer count is zero without a viewport", () => {
 
 test("the global sampler is inert unless the performance flag is on", () => {
   resetFrameBudgetSamplerForTests();
-  delete globalThis.__NUVIO_PERF_SAMPLE__;
+  delete globalThis.__TWSS_PERF_SAMPLE__;
   assert.equal(installFrameBudgetSampler(), null);
-  assert.equal(globalThis.__NUVIO_PERF__, undefined);
+  assert.equal(globalThis.__TWSS_PERF__, undefined);
 
-  globalThis.__NUVIO_PERF_SAMPLE__ = true;
+  globalThis.__TWSS_PERF_SAMPLE__ = true;
   globalThis.requestAnimationFrame = () => 1;
   globalThis.cancelAnimationFrame = () => {};
   const sampler = installFrameBudgetSampler();
   assert.ok(sampler);
-  assert.equal(typeof globalThis.__NUVIO_PERF__?.snapshot, "function");
+  assert.equal(typeof globalThis.__TWSS_PERF__?.snapshot, "function");
   resetFrameBudgetSamplerForTests();
-  delete globalThis.__NUVIO_PERF_SAMPLE__;
+  delete globalThis.__TWSS_PERF_SAMPLE__;
   delete globalThis.requestAnimationFrame;
   delete globalThis.cancelAnimationFrame;
 });

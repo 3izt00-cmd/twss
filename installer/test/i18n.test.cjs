@@ -9,13 +9,13 @@ const english = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "src", "re
 
 function load(languages) {
   const context = {
-    window: { NUVIO_LOCALES: { en: english } },
+    window: { TWSS_LOCALES: { en: english } },
     navigator: { languages, language: languages[0] },
     document: { documentElement: {}, title: "" }
   };
   vm.createContext(context);
   vm.runInContext(source, context);
-  return context.window.NuvioI18n;
+  return context.window.TwssI18n;
 }
 
 test("matches the device language to a bundled locale", () => {

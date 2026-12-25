@@ -3,9 +3,9 @@ import { constants as fsConstants } from "node:fs";
 import path from "node:path";
 
 export const ENV_PROPERTY_KEYS = [
-  "NUVIO_SUPABASE_URL",
-  "NUVIO_SUPABASE_ANON_KEY",
-  "NUVIO_SUPABASE_FALLBACK_URL",
+  "TWSS_SUPABASE_URL",
+  "TWSS_SUPABASE_ANON_KEY",
+  "TWSS_SUPABASE_FALLBACK_URL",
   "TV_LOGIN_WEB_BASE_URL",
   "DEVICE_LOGIN_WEB_BASE_URL",
   "YOUTUBE_PROXY_URL",
@@ -27,26 +27,26 @@ export const ENV_PROPERTY_KEYS = [
 ];
 
 const DEFAULT_ENV_VALUES = {
-  NUVIO_SUPABASE_URL: "",
-  NUVIO_SUPABASE_ANON_KEY: "",
-  NUVIO_SUPABASE_FALLBACK_URL: "",
-  TV_LOGIN_WEB_BASE_URL: "https://nuvio.tv/tv-login",
-  DEVICE_LOGIN_WEB_BASE_URL: "https://nuvio.tv/link",
+  TWSS_SUPABASE_URL: "",
+  TWSS_SUPABASE_ANON_KEY: "",
+  TWSS_SUPABASE_FALLBACK_URL: "",
+  TV_LOGIN_WEB_BASE_URL: "https://github.com/3izt00-cmd/twss/tv-login",
+  DEVICE_LOGIN_WEB_BASE_URL: "https://github.com/3izt00-cmd/twss/link",
   YOUTUBE_PROXY_URL: "youtube-proxy.html",
   TRAILER_API_URL: "",
   INTRODB_API_URL: "https://api.introdb.app/",
   IMDB_RATINGS_API_BASE_URL: "",
   AVATAR_PUBLIC_BASE_URL: "",
   CONTRIBUTIONS_URL: "",
-  SUPPORTERS_API_BASE_URL: "https://nuvio.tv/",
-  SUPPORT_URL: "https://nuvio.tv/support",
+  SUPPORTERS_API_BASE_URL: "https://github.com/3izt00-cmd/twss/",
+  SUPPORT_URL: "https://github.com/3izt00-cmd/twss/support",
   SPONSOR_NAMES: "ragmehos.",
   TMDB_API_KEY: "",
   TRAKT_CLIENT_ID: "",
   TRAKT_CLIENT_SECRET: "",
   SIMKL_CLIENT_ID: "",
   MDBLIST_CLIENT_ID: "",
-  SIMKL_APP_NAME: "nuvio",
+  SIMKL_APP_NAME: "twss",
   PREMIUMIZE_CLIENT_ID: ""
 };
 
@@ -109,8 +109,8 @@ export async function resolveLocalPropertiesSource({ rootDir, sourcePath = "" } 
   const candidates = [];
   if (sourcePath) {
     candidates.push(path.resolve(sourcePath));
-  } else if (process.env.NUVIO_LOCAL_PROPERTIES) {
-    candidates.push(path.resolve(process.env.NUVIO_LOCAL_PROPERTIES));
+  } else if (process.env.TWSS_LOCAL_PROPERTIES) {
+    candidates.push(path.resolve(process.env.TWSS_LOCAL_PROPERTIES));
   } else {
     candidates.push(path.join(rootDir, "local.properties"));
     candidates.push(path.join(rootDir, "local.example.properties"));
@@ -146,16 +146,16 @@ export async function readEnvProperties({ rootDir, sourcePath = "" } = {}) {
 
 export function buildRuntimeEnvScript(env = {}) {
   const values = normalizeEnvProperties(env);
-  return `(function defineNuvioEnv() {
+  return `(function defineTwssEnv() {
   var root = typeof globalThis !== "undefined" ? globalThis : window;
-  var env = root.__NUVIO_ENV__ || {};
+  var env = root.__TWSS_ENV__ || {};
   var values = ${JSON.stringify(values, null, 2)};
   for (var key in values) {
     if (Object.prototype.hasOwnProperty.call(values, key)) {
       env[key] = values[key];
     }
   }
-  root.__NUVIO_ENV__ = env;
+  root.__TWSS_ENV__ = env;
 }());
 `;
 }

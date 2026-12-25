@@ -1,6 +1,6 @@
 import { isLayoutMirrored } from "../../i18n/layoutDirection.js";
 import { I18n } from "../../i18n/index.js";
-import { NuvioDialog } from "./nuvioDialog.js";
+import { TwssDialog } from "./twssDialog.js";
 
 const SOURCE_TITLES = {
   trakt: ["trakt_name", "Trakt"],
@@ -18,7 +18,7 @@ function t(key, fallback) {
  * lists, each with its `source`, then Save. Lists of more than one source are split in two
  * columns, the sources and the lists of the highlighted one.
  */
-export class ListPickerDialog extends NuvioDialog {
+export class ListPickerDialog extends TwssDialog {
   constructor({ title, error, options, onAction, onDismiss, suppressEnterUntilKeyUp = false }) {
     const lists = options.slice(0, -1);
     const sources = [...new Set(lists.map((option) => option.source))];
@@ -34,7 +34,7 @@ export class ListPickerDialog extends NuvioDialog {
           };
         })
       : [];
-    // The connected service is highlighted first, the Nuvio library otherwise.
+    // The connected service is highlighted first, the TWSS library otherwise.
     const initialSource = Math.max(
       0,
       sources.findIndex((source) => source !== "local")

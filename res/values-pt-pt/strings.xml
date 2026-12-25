@@ -96,7 +96,7 @@
     <string name="web_import_invalid_json">JSON inválido</string>
     <string name="home_no_addons">Nenhuma extensão instalada. Adiciona uma para começar.</string>
     <string name="home_no_catalog_addons">Nenhuma extensão de catálogo instalada. Instala uma para veres conteúdos.</string>
-    <string name="auth_notice_nuvio_logged_out">A tua sessão no TWSS terminou. Inicia sessão novamente.</string>
+    <string name="auth_notice_twss_logged_out">A tua sessão no TWSS terminou. Inicia sessão novamente.</string>
     <string name="auth_notice_trakt_logged_out">A tua sessão no Trakt terminou. Volta a associar a conta.</string>
     <string name="error_generic">Ocorreu um erro</string>
         <string name="action_retry">Tentar novamente</string>
@@ -329,8 +329,8 @@
     <string name="licenses_attributions_section_app">LICENÇA DA APLICAÇÃO</string>
     <string name="licenses_attributions_section_data">DADOS E SERVIÇOS</string>
     <string name="licenses_attributions_section_playback">LICENÇAS DE REPRODUÇÃO ANDROID</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio (GPL-3.0)</string>
-    <string name="licenses_attributions_nuvio_body">O código-fonte e os termos da licença estão disponíveis no repositório do projeto. Licenciado sob a GNU General Public License v3.0.</string>
+    <string name="licenses_attributions_twss_title">TWSS (GPL-3.0)</string>
+    <string name="licenses_attributions_twss_body">O código-fonte e os termos da licença estão disponíveis no repositório do projeto. Licenciado sob a GNU General Public License v3.0.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">O TWSS usa a API do TMDB para metadados de filmes e séries, grafismo, trailers, elenco, detalhes de produção, coleções e recomendações. Este produto usa a API do TMDB, mas não é aprovado nem certificado pelo TMDB.</string>
     <string name="licenses_attributions_trakt_title">Trakt</string>
@@ -446,8 +446,8 @@
     <string name="advanced_section_dv_diagnostics" translatable="false">DV Diagnostics</string>
     <string name="advanced_fast_horizontal_navigation">Navegação horizontal rápida</string>
     <string name="advanced_fast_horizontal_navigation_subtitle">Aumentar a velocidade de repetição do comando direcional nas filas, mantendo a limitação de repetição ativada.</string>
-    <string name="advanced_nuvio_focus_scroll">Deslocamento de foco TWSS</string>
-    <string name="advanced_nuvio_focus_scroll_subtitle">Usar a animação e o posicionamento personalizados de deslocamento global de foco do TWSS.</string>
+    <string name="advanced_twss_focus_scroll">Deslocamento de foco TWSS</string>
+    <string name="advanced_twss_focus_scroll_subtitle">Usar a animação e o posicionamento personalizados de deslocamento global de foco do TWSS.</string>
     <string name="advanced_memory_only_vertical_scroll">Deslocamento vertical apenas em memória</string>
     <string name="advanced_memory_only_vertical_scroll_subtitle">Ignorar pedidos de imagens ao disco e à rede ao deslocar verticalmente as filas do ecrã inicial.</string>
     <string name="advanced_compose_highlighter">Realce Compose</string>
@@ -1113,15 +1113,15 @@
     <string name="trakt_watch_progress_dialog_title">Progresso de visualização</string>
     <string name="trakt_watch_progress_dialog_subtitle">Escolhe se a retoma e o continuar a ver devem usar o Trakt ou a Sincronização TWSS, enquanto o scrobbling do Trakt se mantém ativo.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">Sincronização TWSS</string>
+    <string name="trakt_watch_progress_source_twss">Sincronização TWSS</string>
     <string name="trakt_library_source_title">Fonte da biblioteca</string>
     <string name="trakt_library_source_subtitle">Escolhe qual a fonte que o TWSS lê para a tua Biblioteca</string>
     <string name="trakt_library_source_dialog_title">Fonte da biblioteca</string>
     <string name="trakt_library_source_dialog_subtitle">Escolhe onde guardar e gerir os itens da tua biblioteca</string>
     <string name="trakt_library_source_trakt">Trakt</string>
-    <string name="trakt_library_source_nuvio">Biblioteca TWSS</string>
+    <string name="trakt_library_source_twss">Biblioteca TWSS</string>
     <string name="trakt_library_source_trakt_selected">Biblioteca Trakt selecionada</string>
-    <string name="trakt_library_source_nuvio_selected">Biblioteca TWSS selecionada</string>
+    <string name="trakt_library_source_twss_selected">Biblioteca TWSS selecionada</string>
     <string name="trakt_setting_on">Ativado</string>
     <string name="trakt_setting_off">Desativado</string>
     <string name="mdblist_name">MDBList</string>
@@ -1142,7 +1142,7 @@
     <string name="tracking_ratings_simkl_description">Classifica filmes e séries. Classificar um título que não esteja nas tuas listas do Simkl adiciona-o às mesmas.</string>
     <string name="tracking_ratings_mdblist_description">Classifica filmes, séries e episódios.</string>
     <string name="trakt_watch_progress_trakt_selected">Fonte de progresso de visualização definida para Trakt</string>
-    <string name="trakt_watch_progress_nuvio_selected">Fonte de progresso de visualização definida para Sincronização TWSS</string>
+    <string name="trakt_watch_progress_twss_selected">Fonte de progresso de visualização definida para Sincronização TWSS</string>
     <string name="trakt_continue_watching_window">Janela de Continuar a ver</string>
     <string name="trakt_continue_watching_subtitle">Histórico do Trakt considerado para continuar a ver</string>
     <string name="trakt_unaired_next_up">Episódios seguintes por estrear</string>
@@ -1610,7 +1610,7 @@
     <string name="library_delete_subtitle">Isto remove a lista e todos os seus itens do Trakt.</string>
     <string name="library_delete_confirm">Eliminar</string>
     <string name="library_source_local">LOCAL</string>
-    <string name="library_source_nuvio">TWSS</string>
+    <string name="library_source_twss">TWSS</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_source_saved">Guardado</string>
     <string name="library_source_cloud">Nuvem</string>
@@ -1913,7 +1913,7 @@
     <string name="cd_preview">Pré-visualizar</string>
     <string name="cd_test">Testar</string>
     <string name="cd_unlink">Desligar</string>
-    <string name="cd_nuvio_logo">TWSS</string>
+    <string name="cd_twss_logo">TWSS</string>
     <string name="cd_trakt_logo">Logótipo do Trakt</string>
     <string name="cd_trakt_qr">QR de ativação do Trakt</string>
     <string name="cd_imdb">IMDb</string>
@@ -1924,7 +1924,7 @@
     <string name="cd_expand">Expandir %1$s</string>
     <string name="cd_collapse">Recolher %1$s</string>
     <string name="cd_qr_login">Código de início de sessão por QR</string>
-    <string name="cd_nuvio">TWSS</string>
+    <string name="cd_twss">TWSS</string>
     <string name="debug_signin_success">Sessão iniciada com sucesso</string>
     <string name="debug_generate_description">Item %1$s #%2$d gerado por depuração</string>
     <string name="debug_generate_result_failed">Falha: %1$s</string>
@@ -1956,7 +1956,7 @@
     <string name="collections_paste_clipboard">Colar da área de transferência</string>
     <string name="collections_validate">Validar</string>
     <string name="collections_paste_hint">Cola o JSON das coleções aqui…</string>
-    <string name="collections_file_description">Lê nuvio-collections.json da pasta Transferências.</string>
+    <string name="collections_file_description">Lê twss-collections.json da pasta Transferências.</string>
     <string name="collections_load_file">Carregar ficheiro</string>
     <string name="collections_file_loaded">Ficheiro carregado (%1$d carateres)</string>
     <string name="collections_fetch_url">Obter URL</string>
@@ -2691,7 +2691,7 @@
     <string name="plugin_tv_model_unsupported">Os plugins não estão disponíveis neste modelo de televisor. Add-ons, reprodução, biblioteca e sincronização continuam disponíveis.</string>
     <string name="plugin_dex_unsupported">Os plugins CloudStream/DEX não são suportados na Web TV.</string>
     <string name="plugin_unknown_preserved">O tipo de repositório é desconhecido; é preservado e desativado até poder ser identificado em segurança.</string>
-    <string name="plugin_type_nuvio_js">JS · executável</string>
+    <string name="plugin_type_twss_js">JS · executável</string>
     <string name="plugin_type_external_dex">CloudStream DEX · apenas metadados</string>
     <string name="plugin_type_legacy">Modelo de URL legado · apenas preservado</string>
     <string name="plugin_type_unknown">Tipo desconhecido · desativado</string>
@@ -2757,8 +2757,8 @@
 <string name="official_server_description">A tua sessão no servidor personalizado será terminada e a aplicação será reiniciada com o serviço oficial.</string>
 <string name="official_server_action">Usar servidor oficial</string>
 <string name="custom_server_error_invalid_url">Introduz um URL de backend HTTP ou HTTPS válido.</string>
-<string name="custom_server_error_official_active">api.nuvio.tv é o servidor oficial e já está selecionado.</string>
-<string name="custom_server_error_official_available">api.nuvio.tv é o servidor oficial. Fecha este diálogo e escolhe Usar servidor oficial para voltar a mudar.</string>
+<string name="custom_server_error_official_active">TWSS é o servidor oficial e já está selecionado.</string>
+<string name="custom_server_error_official_available">TWSS é o servidor oficial. Fecha este diálogo e escolhe Usar servidor oficial para voltar a mudar.</string>
 <string name="custom_server_error_connection">Não foi possível aceder ao ponto final de descoberta. Verifica o URL e a disponibilidade do servidor.</string>
 <string name="custom_server_error_http">O ponto final de descoberta devolveu HTTP %1$d.</string>
 <string name="custom_server_error_response_too_large">O documento de descoberta é maior do que o permitido.</string>
@@ -3157,9 +3157,9 @@
     <string name="tracking_removal_impact_rating">classificação</string>
     <string name="tracking_removal_impact_history_rating">histórico de visualizações e classificação</string>
     <string name="playback_net_device_memory_info">Memória do dispositivo: %1$s | Limite de segurança recomendado: %2$d MB</string>
-    <string name="playback_net_nuvio_performance_mode">Memória nativa do ExoPlayer</string>
-    <string name="playback_net_nuvio_performance_mode_sub">Ativar o alocador nativo fora da heap e otimizações de navegação.</string>
-    <string name="playback_net_nuvio_performance_mode_not_supported">Esta funcionalidade não é suportada pelo teu dispositivo.</string>
+    <string name="playback_net_twss_performance_mode">Memória nativa do ExoPlayer</string>
+    <string name="playback_net_twss_performance_mode_sub">Ativar o alocador nativo fora da heap e otimizações de navegação.</string>
+    <string name="playback_net_twss_performance_mode_not_supported">Esta funcionalidade não é suportada pelo teu dispositivo.</string>
     <string name="playback_buffer_target_danger_warning">Perigo: Acima do limite de aviso (%1$d MB). Elevado risco de encerramento.</string>
     <string name="playback_net_http2">Ativar HTTP/2</string>
     <string name="playback_net_http2_sub">Ativar o protocolo HTTP/2 para as ligações de rede, permitindo a multiplexação de pedidos e tempos de handshake mais rápidos.</string>

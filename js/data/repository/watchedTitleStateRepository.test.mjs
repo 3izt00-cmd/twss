@@ -14,7 +14,7 @@ if (!globalThis.localStorage) {
     removeItem: (key) => storage.delete(key)
   };
 }
-globalThis.__NUVIO_ENV__ = {};
+globalThis.__TWSS_ENV__ = {};
 
 const [
   { watchedTitleStateRepository },

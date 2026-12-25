@@ -1,9 +1,9 @@
 import { hasVegaPackage, isRemoteAppVersionNewer } from "../../js/core/update/appUpdateService.js";
 import { packageFor, slot, verifiedArchive } from "./store.js";
 
-const { shell, version } = window.__NUVIO_VEGA_BUILD__;
-const key = "nuvio.vega.update.v1";
-const guard = window.NuvioBootGuard;
+const { shell, version } = window.__TWSS_VEGA_BUILD__;
+const key = "twss.vega.update.v1";
+const guard = window.TwssBootGuard;
 const bundled = () => guard.writeAppBundleScript(false);
 let state = {};
 let installed = null;
@@ -72,16 +72,16 @@ async function start() {
     chunkNames.forEach((name, index) => {
       chunkUrls[name] = chunks[index];
     });
-    window.__NUVIO_ROUTE_CHUNK_URLS__ = chunkUrls;
-    window.__NUVIO_VEGA_PLAYER_URL__ = chunkUrls["chunks/player.js"];
-    window.__NUVIO_RTL_CSS__ = {
+    window.__TWSS_ROUTE_CHUNK_URLS__ = chunkUrls;
+    window.__TWSS_VEGA_PLAYER_URL__ = chunkUrls["chunks/player.js"];
+    window.__TWSS_RTL_CSS__ = {
       base: style,
       load: async () => {
         const mirrored = await zip.file("css/bundle-rtl.css").async("string");
         return mirrored.replaceAll("../assets/", "assets/");
       }
     };
-    window.__NUVIO_VEGA_LOCALE__ = async (locale) => {
+    window.__TWSS_VEGA_LOCALE__ = async (locale) => {
       const file = zip.file("res/i18n/" + locale + ".js");
       if (!file) throw Error("Vega locale unavailable");
       return script(file.name);
@@ -113,7 +113,7 @@ async function download(update, { automatic, isBusy }) {
   if (isBusy?.() || !available) return;
   // Resolve the asset from the public stable channel, never a caller-provided URL.
   const metadata = await fetch(
-    "https://api.github.com/repos/NuvioMedia/NuvioTVSmart/releases/latest",
+    "https://api.github.com/repos/3izt00-cmd/twss/releases/latest",
     { cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(20000) }
   );
   if (!metadata.ok) throw Error("GitHub HTTP " + metadata.status);
@@ -124,9 +124,9 @@ async function download(update, { automatic, isBusy }) {
     asset.digest !== update.vegaPackage?.digest ||
     !isRemoteAppVersionNewer(asset.tag, state.active?.tag || version)
   )
-    throw Error("Use Nuvio TV Installer");
+    throw Error("Use TWSS TV Installer");
   if (asset.tag !== update.tag || asset.digest === state.rejected)
-    throw Error("Use Nuvio TV Installer");
+    throw Error("Use TWSS TV Installer");
   if (state.pending?.asset.digest === asset.digest) {
     if (automatic && state.auto) save({ pending: { ...state.pending, auto: true } });
     return;
@@ -169,7 +169,7 @@ async function download(update, { automatic, isBusy }) {
   }
 }
 
-window.__NUVIO_VEGA_UPDATE__ = {
+window.__TWSS_VEGA_UPDATE__ = {
   available,
   packageFor(release) {
     const asset = packageFor(release, shell);
@@ -178,7 +178,7 @@ window.__NUVIO_VEGA_UPDATE__ = {
   enabled: () => state.auto === true,
   enable(value) {
     save({ auto: Boolean(value) });
-    window.dispatchEvent(new Event("nuvio-update-preference"));
+    window.dispatchEvent(new Event("twss-update-preference"));
   },
   notice() {
     const entry = installed;

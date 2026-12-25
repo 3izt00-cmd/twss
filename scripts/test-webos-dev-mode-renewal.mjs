@@ -50,7 +50,7 @@ function makeHttps(respond) {
 }
 
 function tempPaths() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nuvio-devmode-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "twss-devmode-"));
   return {
     dir,
     tokenPath: path.join(dir, "devmode_enabled"),

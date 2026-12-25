@@ -9,7 +9,7 @@ globalThis.localStorage = {
   setItem: (key, value) => storage.set(key, value),
   removeItem: (key) => storage.delete(key)
 };
-globalThis.__NUVIO_ENV__ = { MDBLIST_CLIENT_ID: "fixture" };
+globalThis.__TWSS_ENV__ = { MDBLIST_CLIENT_ID: "fixture" };
 const { LocalStore } = await import("../js/core/storage/localStore.js");
 const { ProfileManager } = await import("../js/core/profile/profileManager.js");
 const { MdbListAccount: account } = await import("../js/data/repository/mdbListAccount.js");
@@ -286,7 +286,7 @@ TraktSettingsStore.setMdbListWatchedThresholdPercent(80);
 // Android 5192f243/9706bbc2: scrobbles go to v2 with the app name; a repeated stop answers 409 and
 // is the recorded watch, any other refused action stays an error.
 assert.equal(writes.at(-1).path, "/v2/scrobble/stop");
-assert.equal(writes.at(-1).body.app_name, "NuvioTV");
+assert.equal(writes.at(-1).body.app_name, "TwssTV");
 assert.equal(typeof writes.at(-1).body.app_version, "string");
 await tracking.refresh({ force: true, strict: true });
 conflict = true;
@@ -640,7 +640,7 @@ TraktSettingsStore.setLibrarySourceMode("mdblist");
 await settingsDialog.onSelect({ id: "disconnect" });
 assert.equal(TraktSettingsStore.get().watchProgressSource, "mdblist");
 assert.equal(TraktSettingsStore.get().librarySourceMode, "mdblist");
-assert.equal(watchProgressRepository.getContinueWatchingSource(), "nuvio_sync");
+assert.equal(watchProgressRepository.getContinueWatchingSource(), "twss_sync");
 for (const [key, value] of restoredKeys) {
   if (value == null) LocalStore.remove(key);
   else LocalStore.set(key, value);

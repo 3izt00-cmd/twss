@@ -9,7 +9,7 @@ extern "C" {
 #include <libavutil/opt.h>
 }
 
-namespace NuvioEngineTurboModule {
+namespace TwssEngineTurboModule {
 
 // Change only the decoder configuration of a local MSE stream. The original
 // file, its video packets and the hardware decoding path remain unchanged.

@@ -43,7 +43,7 @@ test("scripts/serve.mjs rejects malformed percent-encoding and dotfiles with HTT
       ...process.env,
       HOST: "127.0.0.1",
       PORT: String(port),
-      NUVIO_DISABLE_MEDIA_RUNTIME: "1"
+      TWSS_DISABLE_MEDIA_RUNTIME: "1"
     },
     stdio: ["ignore", "pipe", "pipe"]
   });
@@ -57,7 +57,7 @@ test("scripts/serve.mjs rejects malformed percent-encoding and dotfiles with HTT
       }, 8000);
       child.stdout.on("data", (chunk) => {
         stdout += String(chunk);
-        if (stdout.includes("Serving Nuvio TV")) {
+        if (stdout.includes("Serving TWSS TV")) {
           clearTimeout(timer);
           resolve();
         }

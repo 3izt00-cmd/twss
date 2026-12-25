@@ -1,11 +1,11 @@
 /**
  * Web port of the Android TV app's title deep links (core/deeplink/DeepLinkParser.kt, AppDeepLink.Meta).
  *
- * Accepts the same nuvio:// forms as Android TV, so other apps can open a title on its detail screen:
- *   nuvio://detail/movie/tt0133093, nuvio://open/series/tt0903747 (also details, watch)
- *   nuvio://movie/tt0133093, nuvio://series/tt0903747 (also movies, show, shows, tv)
- *   nuvio://tmdb/movie/603, nuvio://imdb/series/tt0903747, nuvio://tmdb/603?type=movie
- *   nuvio://meta?type=movie&tmdb=603 (or id/imdb/imdbId, tmdbId)
+ * Accepts the same twss:// forms as Android TV, so other apps can open a title on its detail screen:
+ *   twss://detail/movie/tt0133093, twss://open/series/tt0903747 (also details, watch)
+ *   twss://movie/tt0133093, twss://series/tt0903747 (also movies, show, shows, tv)
+ *   twss://tmdb/movie/603, twss://imdb/series/tt0903747, twss://tmdb/603?type=movie
+ *   twss://meta?type=movie&tmdb=603 (or id/imdb/imdbId, tmdbId)
  * Addon install, party and auth links stay Android only.
  */
 
@@ -17,7 +17,7 @@ export function parseTitleDeepLink(url) {
   if (typeof url !== "string" || /[\s<>"{}|\\^`]|%(?![0-9a-f]{2})/i.test(url.trim())) {
     return null;
   }
-  const match = /^nuvio:\/\/([^/?#]*)([^?#]*)(?:\?([^#]*))?/i.exec(url.trim());
+  const match = /^twss:\/\/([^/?#]*)([^?#]*)(?:\?([^#]*))?/i.exec(url.trim());
   if (!match) {
     return null;
   }

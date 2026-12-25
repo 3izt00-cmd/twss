@@ -571,10 +571,10 @@ test("the membership QR waits for its link, shows the code and refreshes when cl
     assert.equal(container.querySelector(".supporters-membership-qr"), null);
     assert.ok(container.querySelector(".supporters-qr-loading"));
 
-    publish({ url: "https://nuvio.tv/support/tv#abc", reference: "1248" });
+    publish({ url: "https://github.com/3izt00-cmd/twss/support/tv#abc", reference: "1248" });
     await Promise.resolve();
     const canvas = container.querySelector(".supporters-membership-qr");
-    assert.equal(canvas.getAttribute("data-qr-content"), "https://nuvio.tv/support/tv#abc");
+    assert.equal(canvas.getAttribute("data-qr-content"), "https://github.com/3izt00-cmd/twss/support/tv#abc");
     assert.ok(container.querySelector(".supporters-qr-reference"));
 
     await SupportersContributorsScreen.handleBack();

@@ -268,7 +268,7 @@
   font-weight: 600;
 }
 
-/* NuvioPrimitives success, neutral400, warning, violet300 and error; badge at 18% alpha. */
+/* TwssPrimitives success, neutral400, warning, violet300 and error; badge at 18% alpha. */
 .player-subtitle-autosync-status.is-synced .player-subtitle-autosync-status-label {
   color: rgb(76, 175, 80);
 }

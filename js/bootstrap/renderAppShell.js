@@ -40,7 +40,7 @@ export function renderAppShell() {
   if (document.getElementById("app")) {
     return;
   }
-  const splash = document.getElementById("nuvio-startup-splash");
+  const splash = document.getElementById("twss-startup-splash");
   if (splash) {
     splash.insertAdjacentHTML(
       "beforeend",

@@ -16,7 +16,7 @@ const DEFERRED_KEYDOWN_QUIET_MS = 395;
 
 export function isHomeRowWindowSupported(scope = globalThis) {
   return (
-    typeof scope.IntersectionObserver === "function" && scope.__NUVIO_HOME_ROW_WINDOW__ !== false
+    typeof scope.IntersectionObserver === "function" && scope.__TWSS_HOME_ROW_WINDOW__ !== false
   );
 }
 
@@ -29,7 +29,7 @@ export function supportsHomeGridRowWindow(scope = globalThis) {
 // Without content-visibility (webOS 6 / Chromium 79) a parked track has no
 // box and reads scrollLeft as 0, although the engine restores the offset on
 // unpark. The offset is kept at parking time for the Home return state.
-const PARKED_SCROLL_LEFT = "__nuvioParkedScrollLeft";
+const PARKED_SCROLL_LEFT = "__twssParkedScrollLeft";
 
 export function getHomeTrackScrollLeft(track) {
   const section = track?.closest?.(`.${HOME_ROW_PARKED_CLASS}`);

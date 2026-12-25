@@ -21,7 +21,7 @@ function waitFor(predicate, timeoutMs = 1500) {
 }
 
 test("the Tizen service watcher exits when its packaged service files change", async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "nuvio-watch-files-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "twss-watch-files-"));
   try {
     const file = path.join(root, "enginefs-service.cjs");
     fs.writeFileSync(file, "old");
@@ -45,7 +45,7 @@ test("the Tizen service watcher exits when its packaged service files change", a
 });
 
 test("the Tizen service watcher exits when the self-update service pointer changes", async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "nuvio-watch-pointer-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "twss-watch-pointer-"));
   const privateDir = path.join(root, "private");
   const serviceDir = path.join(root, "service");
   fs.mkdirSync(privateDir);
@@ -67,7 +67,7 @@ test("the Tizen service watcher exits when the self-update service pointer chang
     });
     await new Promise((resolve) => setTimeout(resolve, 40));
     fs.writeFileSync(
-      path.join(privateDir, "nuvio-services-1.6.1.json"),
+      path.join(privateDir, "twss-services-1.6.1.json"),
       JSON.stringify({ version: "1.6.2", digest: "abc" })
     );
     await waitFor(() => exited > 0);

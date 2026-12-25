@@ -42,7 +42,7 @@ function createFakeDocument() {
 }
 
 test("importing the loader installs the global registry used by classic chunk scripts", () => {
-  assert.equal(typeof globalThis.NuvioRouteChunks?.register, "function");
+  assert.equal(typeof globalThis.TwssRouteChunks?.register, "function");
 });
 
 test("route chunk loader injects a classic script and resolves the registered screen", async () => {
@@ -61,9 +61,9 @@ test("route chunk loader injects a classic script and resolves the registered sc
     assert.equal(script.async, true);
     assert.equal(script.defer, false);
     assert.equal(script.type, undefined, "route chunks must stay classic scripts");
-    assert.equal(script.attributes["data-nuvio-route-chunk"], "player");
+    assert.equal(script.attributes["data-twss-route-chunk"], "player");
 
-    globalThis.NuvioRouteChunks.register("player", { PlayerScreen: screen });
+    globalThis.TwssRouteChunks.register("player", { PlayerScreen: screen });
     script.onload();
     assert.equal(await loading, screen);
     assert.equal(await route.load(), screen, "a loaded route chunk stays cached");
@@ -91,7 +91,7 @@ test("route chunk load failures reject and can be retried with a fresh classic s
     const secondAttempt = route.load();
     const secondScript = head.children[0];
     assert.notEqual(secondScript, firstScript);
-    globalThis.NuvioRouteChunks.register("player", { PlayerScreen: screen });
+    globalThis.TwssRouteChunks.register("player", { PlayerScreen: screen });
     secondScript.onload();
     assert.equal(await secondAttempt, screen);
   } finally {
@@ -132,8 +132,8 @@ test("routes served by one classic chunk share one script and resolve their own 
     const traktLoading = traktRoute.load();
     assert.equal(head.children.length, 1, "both routes should share the in-flight classic script");
     const script = head.children[0];
-    globalThis.NuvioRouteChunks.register("settings", { SettingsScreen: settingsScreen });
-    globalThis.NuvioRouteChunks.register("trakt", { TraktScreen: traktScreen });
+    globalThis.TwssRouteChunks.register("settings", { SettingsScreen: settingsScreen });
+    globalThis.TwssRouteChunks.register("trakt", { TraktScreen: traktScreen });
     script.onload();
 
     assert.equal(await settingsLoading, settingsScreen);
@@ -151,10 +151,10 @@ test("route chunk URLs from packaged update loaders override relative script pat
   const { document, head } = createFakeDocument();
   globalThis.document = document;
   resetRouteChunkLoaderForTests();
-  globalThis.__NUVIO_ROUTE_CHUNK_URLS__ = {
+  globalThis.__TWSS_ROUTE_CHUNK_URLS__ = {
     "chunks/settings.js": "blob:http://localhost/settings-chunk"
   };
-  globalThis.__NUVIO_VEGA_PLAYER_URL__ = "blob:http://localhost/player-chunk";
+  globalThis.__TWSS_VEGA_PLAYER_URL__ = "blob:http://localhost/player-chunk";
   try {
     ensureRouteChunkRegistry();
     const settingsScreen = { mount: async () => {} };
@@ -165,20 +165,20 @@ test("route chunk URLs from packaged update loaders override relative script pat
       "SettingsScreen"
     ).load();
     assert.equal(head.children[0].src, "blob:http://localhost/settings-chunk");
-    globalThis.NuvioRouteChunks.register("settings", { SettingsScreen: settingsScreen });
+    globalThis.TwssRouteChunks.register("settings", { SettingsScreen: settingsScreen });
     head.children[0].onload();
     assert.equal(await settingsLoading, settingsScreen);
 
     const playerLoading = createChunkedRoute("player", "chunks/player.js", "PlayerScreen").load();
     assert.equal(head.children[1].src, "blob:http://localhost/player-chunk");
-    globalThis.NuvioRouteChunks.register("player", { PlayerScreen: playerScreen });
+    globalThis.TwssRouteChunks.register("player", { PlayerScreen: playerScreen });
     head.children[1].onload();
     assert.equal(await playerLoading, playerScreen);
   } finally {
     resetRouteChunkLoaderForTests();
     delete globalThis.document;
-    delete globalThis.__NUVIO_ROUTE_CHUNK_URLS__;
-    delete globalThis.__NUVIO_VEGA_PLAYER_URL__;
+    delete globalThis.__TWSS_ROUTE_CHUNK_URLS__;
+    delete globalThis.__TWSS_VEGA_PLAYER_URL__;
   }
 });
 
@@ -204,7 +204,7 @@ test("a synchronous script injection failure is not cached and can be retried", 
     const screen = { mount: async () => {} };
     const loading = route.load();
     assert.equal(head.children.length, 1, "retry must inject a fresh classic script");
-    globalThis.NuvioRouteChunks.register("player", { PlayerScreen: screen });
+    globalThis.TwssRouteChunks.register("player", { PlayerScreen: screen });
     head.children[0].onload();
     assert.equal(await loading, screen);
   } finally {

@@ -83,14 +83,14 @@ test("MetaDetailsScreen closes rating dialog & cancels _sectionsUpdateRaf on cle
       ratingProviderName: () => "Trakt",
       openRatingDialog: () => {
         dialogOpen = true;
-        bodyClasses.add("nuvio-modal-open");
+        bodyClasses.add("twss-modal-open");
         return {
           get isOpen() {
             return dialogOpen;
           },
           close() {
             dialogOpen = false;
-            bodyClasses.delete("nuvio-modal-open");
+            bodyClasses.delete("twss-modal-open");
             ratingCloseCount += 1;
           }
         };
@@ -112,14 +112,14 @@ test("MetaDetailsScreen closes rating dialog & cancels _sectionsUpdateRaf on cle
     },
     openRatingDialog: () => {
       dialogOpen = true;
-      bodyClasses.add("nuvio-modal-open");
+      bodyClasses.add("twss-modal-open");
       return {
         get isOpen() {
           return dialogOpen;
         },
         close() {
           dialogOpen = false;
-          bodyClasses.delete("nuvio-modal-open");
+          bodyClasses.delete("twss-modal-open");
           ratingCloseCount += 1;
         }
       };

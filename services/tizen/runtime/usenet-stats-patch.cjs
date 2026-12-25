@@ -4,7 +4,7 @@
 // Keep injected code ES5 for Tizen 5/Node 4.
 module.exports = function patchUsenetStats(source) {
   var code = String(source || "");
-  if (code.indexOf("/* NUVIO_USENET_STATS */") !== -1) {
+  if (code.indexOf("/* TWSS_USENET_STATS */") !== -1) {
     return code;
   }
   var parseTarget = "function parseNntpUrl(url){";
@@ -17,11 +17,11 @@ module.exports = function patchUsenetStats(source) {
   }
   code = code.replace(
     parseTarget,
-    "var __nuvioUsenetSid=0;" + parseTarget
+    "var __twssUsenetSid=0;" + parseTarget
   );
   code = code.replace(
     returnTarget,
-    "return!!(matches||[]).length&&{_nuvioSid:++__nuvioUsenetSid,protocol:"
+    "return!!(matches||[]).length&&{_twssSid:++__twssUsenetSid,protocol:"
   );
 
   var workerTarget = "module.exports=NNTPWorker}";
@@ -29,9 +29,9 @@ module.exports = function patchUsenetStats(source) {
     throw new Error("Unsupported Usenet stats runtime layout: NNTPWorker");
   }
   var workerTracker = [
-    "/* NUVIO_USENET_STATS */",
+    "/* TWSS_USENET_STATS */",
     "(function(){",
-    "function store(){var g=global;if(!g.__nuvioUsenetStats)g.__nuvioUsenetStats={sessions:{}};return g.__nuvioUsenetStats;}",
+    "function store(){var g=global;if(!g.__twssUsenetStats)g.__twssUsenetStats={sessions:{}};return g.__twssUsenetStats;}",
     "function account(opts){",
     "var proto=String(opts.protocol||'nntp').toLowerCase();",
     "var host=String(opts.host||'');",
@@ -42,15 +42,15 @@ module.exports = function patchUsenetStats(source) {
     // The player's stats HUD reads these running totals per provider; they reset with each new
     // Usenet session and, unlike the sessions below, are never drained.
     "function liveFor(opts){",
-    "if(!opts||opts._nuvioSid==null)return null;",
+    "if(!opts||opts._twssSid==null)return null;",
     "var st=store();if(!st.live)st.live={};",
     "var key=account(opts);",
     "if(!st.live[key])st.live[key]={server:key,articles:0,bytes:0,missing:0,errors:0,ttfbTotal:0,ttfbCount:0};",
     "return st.live[key];",
     "}",
     "function entryFor(opts){",
-    "if(!opts||opts._nuvioSid==null)return null;",
-    "var st=store(),key=account(opts)+'\\n'+opts._nuvioSid;",
+    "if(!opts||opts._twssSid==null)return null;",
+    "var st=store(),key=account(opts)+'\\n'+opts._twssSid;",
     "if(!st.sessions[key])st.sessions[key]={server:account(opts),articles:0,bytes:0,missing:0,errors:0,ttfbMs:0,ttfbSeen:false};",
     "return st.sessions[key];",
     "}",
@@ -58,9 +58,9 @@ module.exports = function patchUsenetStats(source) {
     "var origOnData=NNTPWorker.prototype.onData;",
     "NNTPWorker.prototype.getArticle=function(group,article,cb){",
     "var self=this;",
-    "this._nuvioArticleAt=Date.now();",
-    "this._nuvioTtfbPending=true;",
-    "if(!this.opts||this.opts._nuvioSid==null)return origGet.call(this,group,article,cb);",
+    "this._twssArticleAt=Date.now();",
+    "this._twssTtfbPending=true;",
+    "if(!this.opts||this.opts._twssSid==null)return origGet.call(this,group,article,cb);",
     "return origGet.call(this,group,article,function(err){",
     "var args=arguments;",
     "var entry=entryFor(self.opts),live=liveFor(self.opts);",
@@ -73,13 +73,13 @@ module.exports = function patchUsenetStats(source) {
     "});",
     "};",
     "NNTPWorker.prototype.onData=function(buffer){",
-    "if(this.opts&&this.opts._nuvioSid!=null&&this._nuvioTtfbPending&&this._nuvioArticleAt){",
+    "if(this.opts&&this.opts._twssSid!=null&&this._twssTtfbPending&&this._twssArticleAt){",
     "var code=buffer&&buffer.length>=3?buffer.toString('ascii',0,3):'';",
     "if(/^2/.test(code)){",
-    "var entry=entryFor(this.opts),firstByteMs=Math.max(0,Date.now()-this._nuvioArticleAt);",
+    "var entry=entryFor(this.opts),firstByteMs=Math.max(0,Date.now()-this._twssArticleAt);",
     "if(entry&&!entry.ttfbSeen){entry.ttfbSeen=true;entry.ttfbMs=firstByteMs;}",
     "var live=liveFor(this.opts);if(live){live.ttfbTotal+=firstByteMs;live.ttfbCount+=1;}",
-    "this._nuvioTtfbPending=false;",
+    "this._twssTtfbPending=false;",
     "}",
     "}",
     "return origOnData.apply(this,arguments);",
@@ -94,10 +94,10 @@ module.exports = function patchUsenetStats(source) {
     throw new Error("Unsupported Usenet stats runtime layout: nzb route");
   }
   var route = [
-    "/* NUVIO_USENET_STATS_ROUTE */",
+    "/* TWSS_USENET_STATS_ROUTE */",
     "(function(){",
     "function drain(req,res){",
-    "var g=global,st=g.__nuvioUsenetStats;",
+    "var g=global,st=g.__twssUsenetStats;",
     "var sessions=[];",
     "if(st&&st.sessions){",
     "Object.keys(st.sessions).forEach(function(key){",
@@ -113,7 +113,7 @@ module.exports = function patchUsenetStats(source) {
     "res.end(body);",
     "}",
     "function live(req,res){",
-    "var st=global.__nuvioUsenetStats,providers=[];",
+    "var st=global.__twssUsenetStats,providers=[];",
     "if(st&&st.live){Object.keys(st.live).forEach(function(key){var l=st.live[key];",
     "providers.push({server:l.server,articles:l.articles,bytes:l.bytes,missing:l.missing,errors:l.errors,ttfbMs:l.ttfbCount?l.ttfbTotal/l.ttfbCount:0});",
     "});}",
@@ -126,7 +126,7 @@ module.exports = function patchUsenetStats(source) {
     "try{live(req,res);}catch(e){if(!res.headersSent){res.writeHead(500,{\"Content-Type\":\"application/json\"});}res.end(\"{\\\"providers\\\":[]}\");}",
     "});",
     "enginefs.router.use(\"/nzb/create\",function(req,res,next){",
-    "var st=global.__nuvioUsenetStats;if(st)st.live={};",
+    "var st=global.__twssUsenetStats;if(st)st.live={};",
     "next();",
     "});",
     "enginefs.router.use(\"/nzb/provider-stats\",function(req,res,next){",

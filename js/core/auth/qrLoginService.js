@@ -11,7 +11,7 @@ let lastError = null;
 
 function loginTrace(event, data) {
   try {
-    globalThis.__NUVIO_TIZEN_LOGIN_TRACE__?.(event, data);
+    globalThis.__TWSS_TIZEN_LOGIN_TRACE__?.(event, data);
   } catch (_) {
     // Login diagnostics must never change the authentication flow.
   }

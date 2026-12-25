@@ -1,4 +1,4 @@
-const STORAGE_KEY = "nuvioSyncBackoffState";
+const STORAGE_KEY = "twssSyncBackoffState";
 const BASE_BACKOFF_MS = 30_000;
 const MAX_BACKOFF_MS = 10 * 60_000;
 const MAX_FAILURE_COUNT = 8;

@@ -98,7 +98,7 @@ export function createHomeScreenMethods21() {
       const continueWatchingSourceKey = watchProgressRepository.getContinueWatchingSourceKey();
       const continueWatchingSource = watchProgressRepository.getContinueWatchingSource();
       const startupSyncPendingAtLoad =
-        continueWatchingSource === WatchProgressSource.NUVIO_SYNC && StartupSyncService.isCurrentProfilePullPending();
+        continueWatchingSource === WatchProgressSource.TWSS_SYNC && StartupSyncService.isCurrentProfilePullPending();
       const startupSyncPullPromiseAtLoad = startupSyncPendingAtLoad ? StartupSyncService.getCurrentProfilePullPromise() : null;
       const preserveContinueWatching = Boolean(background && this.continueWatchingDisplay?.length);
       const hydratedFromSnapshot = Boolean(

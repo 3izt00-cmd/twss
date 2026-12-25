@@ -46,7 +46,7 @@ async function stillCurrent(scope, version) {
 }
 function notifyRemoteChange() {
   globalThis.document?.dispatchEvent?.(
-    new CustomEvent("nuvio:media-servers-changed", { detail: { remote: true } })
+    new CustomEvent("twss:media-servers-changed", { detail: { remote: true } })
   );
 }
 async function push(scope, snapshot, version) {
@@ -110,7 +110,7 @@ export const MediaServerSyncService = {
   start() {
     if (started) return;
     started = true;
-    globalThis.document?.addEventListener?.("nuvio:media-servers-changed", (event) => {
+    globalThis.document?.addEventListener?.("twss:media-servers-changed", (event) => {
       if (!event.detail?.remote) this.requestPush();
     });
   },

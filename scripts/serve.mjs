@@ -152,7 +152,7 @@ async function findLocalMediaServerPort() {
 }
 
 async function ensureLocalMediaRuntime() {
-  if (process.env.NUVIO_DISABLE_MEDIA_RUNTIME === "1") {
+  if (process.env.TWSS_DISABLE_MEDIA_RUNTIME === "1") {
     return null;
   }
   const existingPort = await findLocalMediaServerPort();
@@ -207,7 +207,7 @@ async function proxyLocalMediaRequest(request, response, pathname) {
 const server = http.createServer(async (request, response) => {
   try {
     const requestUrl = new URL(request.url || "/", `http://${request.headers.host || "localhost"}`);
-    if (requestUrl.pathname === "/nuvio.env.js") {
+    if (requestUrl.pathname === "/twss.env.js") {
       const { env } = await readEnvProperties({ rootDir });
       response.writeHead(200, {
         "Cache-Control": "no-store",
@@ -262,7 +262,7 @@ await ensureLocalMediaRuntime();
 server.listen(port, host, async () => {
   const localHost = host === "0.0.0.0" ? "127.0.0.1" : host;
   const mediaPort = await findLocalMediaServerPort();
-  console.log(`Serving Nuvio TV from ${rootDir}`);
+  console.log(`Serving TWSS TV from ${rootDir}`);
   console.log(`Local URL: http://${localHost}:${port}/`);
   for (const lanUrl of getLanUrls()) {
     console.log(`LAN URL: ${lanUrl}`);

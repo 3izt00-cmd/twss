@@ -196,7 +196,7 @@ export function normalizeTraktWatchProgressSourceForAndroid(value) {
   const normalized = String(value || "trakt")
     .trim()
     .toLowerCase();
-  if (normalized === "nuvio_sync" || normalized === "nuviosync") return "NUVIO_SYNC";
+  if (normalized === "twss_sync" || normalized === "twsssync") return "TWSS_SYNC";
   if (normalized === "simkl") return "SIMKL";
   if (normalized === "mdblist") return "MDBLIST";
   return "TRAKT";
@@ -206,7 +206,7 @@ export function normalizeTraktWatchProgressSourceForWeb(value) {
   const normalized = String(value || "")
     .trim()
     .toUpperCase();
-  if (normalized === "NUVIO_SYNC") return "nuvio_sync";
+  if (normalized === "TWSS_SYNC") return "twss_sync";
   if (normalized === "SIMKL") return "simkl";
   if (normalized === "MDBLIST") return "mdblist";
   return "trakt";

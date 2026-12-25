@@ -9,7 +9,7 @@ extern "C" {
 #include <libswresample/swresample.h>
 }
 
-namespace NuvioEngineTurboModule {
+namespace TwssEngineTurboModule {
 
 // One converter per playback pump. MSE gets AAC-LC at 48 kHz even
 // when the input is lossless multichannel audio at another sample rate.

@@ -249,7 +249,7 @@ export function createTrackingSettingsMethods() {
         ...(MdbListAccount.connected()
           ? [{ id: WatchProgressSource.MDBLIST, label: "MDBList" }]
           : []),
-        { id: WatchProgressSource.NUVIO_SYNC, label: "TWSS Sync" },
+        { id: WatchProgressSource.TWSS_SYNC, label: "TWSS Sync" },
         ...(traktConnected ? [{ id: WatchProgressSource.TRAKT, label: "Trakt" }] : []),
         ...(simklConnected ? [{ id: WatchProgressSource.SIMKL, label: "Simkl" }] : [])
       ];

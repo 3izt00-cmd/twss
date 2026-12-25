@@ -35,12 +35,12 @@ async function readTracks({ url }) {
   return { tracks: tracks.filter((track) => track.type === "subtitle") };
 }
 
-// Usenet runs in Nuvio Usenet Engine, behind the routes of the other TVs' media
+// Usenet runs in TWSS Usenet Engine, behind the routes of the other TVs' media
 // service. Starting it again returns the running one.
 const startMediaService = ({ memoryMiB }) =>
   native("usenet", {
     caBundle: "/pkg/assets/trackers-ca.pem",
-    cacheDir: "/cache/nuvio-usenet",
+    cacheDir: "/cache/twss-usenet",
     memoryMiB
   });
 

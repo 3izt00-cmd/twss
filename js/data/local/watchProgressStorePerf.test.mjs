@@ -56,7 +56,7 @@ storage.set(
       positionMs: 4000,
       durationMs: 100000,
       updatedAt: baseNow - 3000,
-      source: "nuvio_sync"
+      source: "twss_sync"
     }
   ])
 );
@@ -207,7 +207,7 @@ test("replaceForProfile only rebuilds the selected profile", () => {
       positionMs: 7000,
       durationMs: 100000,
       updatedAt: baseNow + 40,
-      source: "nuvio_sync"
+      source: "twss_sync"
     }
   ]);
 

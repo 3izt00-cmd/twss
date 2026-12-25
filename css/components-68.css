@@ -1,11 +1,11 @@
 /* Android P2pConsentDialog (x2 TV canvas: every dp/sp value doubled). */
-.nuvio-dialog-panel.stream-p2p-consent-panel {
+.twss-dialog-panel.stream-p2p-consent-panel {
   background: var(--card-bg);
   border: 0;
   gap: 32px;
 }
 
-.stream-p2p-consent-panel .nuvio-dialog-title {
+.stream-p2p-consent-panel .twss-dialog-title {
   text-align: center;
   color: var(--text-color);
   font-size: 40px;
@@ -37,7 +37,7 @@
   gap: 32px;
 }
 
-.stream-p2p-consent-panel .nuvio-dialog-button {
+.stream-p2p-consent-panel .twss-dialog-button {
   flex: 1 1 0;
   width: auto;
   min-height: 104px;
@@ -52,19 +52,19 @@
   text-align: center;
 }
 
-.stream-p2p-consent-panel .nuvio-dialog-button.focused {
+.stream-p2p-consent-panel .twss-dialog-button.focused {
   background: var(--bg-elevated);
   color: var(--text-color);
   transform: scale(1.05);
   box-shadow: 0 0 0 4px var(--focus-color);
 }
 
-.stream-p2p-consent-panel .nuvio-dialog-button[data-key="enable"].focused {
+.stream-p2p-consent-panel .twss-dialog-button[data-key="enable"].focused {
   background: var(--secondary-color);
   color: var(--on-secondary);
 }
 
-.stream-p2p-consent-panel .nuvio-dialog-button[data-key="cancel"].focused {
+.stream-p2p-consent-panel .twss-dialog-button[data-key="cancel"].focused {
   background: var(--bg-elevated);
   color: var(--text-color);
 }

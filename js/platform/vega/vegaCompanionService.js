@@ -4,7 +4,7 @@ const pending = new Map();
 let sequence = 0;
 
 export function requestVegaCompanionService({ method, parameters, timeoutMs = 60000 }) {
-  globalThis.__NUVIO_VEGA_COMPANION_REPLY__ = (id, payload) => {
+  globalThis.__TWSS_VEGA_COMPANION_REPLY__ = (id, payload) => {
     const request = pending.get(id);
     if (!request) return;
     pending.delete(id);

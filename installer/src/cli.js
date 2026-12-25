@@ -3,11 +3,11 @@
 const path = require("node:path");
 const { parseArgs } = require("node:util");
 
-const usage = `Nuvio TV Installer CLI
+const usage = `TWSS TV Installer CLI
 
 Usage:
-  nuvio-tv-installer <samsung|lg|vega> <install|update|launch|uninstall> --ip <TV IP> [options]
-  nuvio-tv-installer <samsung|lg|vega> releases
+  twss-tv-installer <samsung|lg|vega> <install|update|launch|uninstall> --ip <TV IP> [options]
+  twss-tv-installer <samsung|lg|vega> releases
 
 Options:
   --ip <address>             TV IP address (required for install/update/launch/uninstall)
@@ -18,14 +18,14 @@ Options:
   --cert-profile <name>      Samsung: use an existing Tizen Studio security profile
   --author-cert <path>       Samsung: author certificate (.p12)
   --distributor-cert <path>  Samsung: distributor certificate (.p12)
-  --cert-password <pass>     Samsung: certificate password (or NUVIO_CERT_PASSWORD)
+  --cert-password <pass>     Samsung: certificate password (or TWSS_CERT_PASSWORD)
   --downgrade-acknowledged   Confirm automatic updates are off before installing an older version
   --json                     Print one JSON object per log line
   -h, --help                 Show this help
 
 "install" always reinstalls; "update" installs only when the TV has an older version or none.
 Exit code is 0 on success and 1 on failure.
-Data (packages, Samsung certificates) is shared with the desktop app; override with NUVIO_INSTALLER_DATA_DIR.`;
+Data (packages, Samsung certificates) is shared with the desktop app; override with TWSS_INSTALLER_DATA_DIR.`;
 
 function fail(message) {
   process.stderr.write(`Error: ${message}\n\n${usage}\n`);
@@ -103,7 +103,7 @@ async function main(argv) {
   if (!values.ip) fail("--ip is required.");
   if (action === "update" && values.file) fail("--file works with install only; update compares against GitHub releases.");
 
-  const certPassword = values["cert-password"] || process.env.NUVIO_CERT_PASSWORD || "";
+  const certPassword = values["cert-password"] || process.env.TWSS_CERT_PASSWORD || "";
   const manualCert = Boolean(values["cert-profile"] || values["author-cert"] || values["distributor-cert"]);
   const options = {
     ip: values.ip,

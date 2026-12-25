@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Same release metadata as NuvioTV's scripts/release-metadata.sh, read from the "version" in package.json.
+# Same release metadata as TwssTV's scripts/release-metadata.sh, read from the "version" in package.json.
 
 set -euo pipefail
 

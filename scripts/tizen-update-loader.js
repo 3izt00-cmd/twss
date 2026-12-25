@@ -1,5 +1,5 @@
 /*
- * Nuvio TV for Tizen: picks the code that runs at start-up.
+ * TWSS TV for Tizen: picks the code that runs at start-up.
  *
  * This file, index.html, config.xml, icon.png and the service entry points
  * stay as the installer wrote them. Everything else can be replaced by a newer
@@ -12,9 +12,9 @@
 (function (window, document) {
   "use strict";
 
-  var SHELL = 2;
-  var PACKAGE_VERSION = "__NUVIO_PACKAGE_VERSION__";
-  var KEY = "nuvio.selfUpdate";
+  var SHELL = 3;
+  var PACKAGE_VERSION = "__TWSS_PACKAGE_VERSION__";
+  var KEY = "twss.selfUpdate";
   var MAX_TRIALS = 2;
   var READY_TIMEOUT_MS = 60000;
   var POLL_MS = 500;
@@ -52,7 +52,7 @@
   function usable(state, entry) {
     if (!entry || !/^\d+\.\d+\.\d+$/.test(entry.version)) return false;
     var dir = String(entry.dir || "");
-    var suffix = "/nuvio-update/" + entry.version + "/";
+    var suffix = "/twss-update/" + entry.version + "/";
     var fs = window.tizen && window.tizen.filesystem;
     if (fs && fs.toURI) {
       try {
@@ -74,7 +74,7 @@
   function selectServices(entry) {
     var fs = window.tizen && window.tizen.filesystem;
     if (!fs || !fs.openFile) return !(entry && entry.services);
-    var path = "wgt-private/nuvio-services-" + PACKAGE_VERSION + ".json";
+    var path = "wgt-private/twss-services-" + PACKAGE_VERSION + ".json";
     try {
       if (!(entry && entry.services) && !fs.pathExists(path)) return true;
       var handle = fs.openFile(path, "w");
@@ -160,7 +160,7 @@
     read: read,
     write: write
   };
-  window.NuvioUpdateLoader = api;
+  window.TwssUpdateLoader = api;
 
   if (!candidate) {
     return;
@@ -198,8 +198,8 @@
   }
 
   var timer = window.setInterval(function () {
-    var guard = window.NuvioBootGuard;
-    if (document.getElementById("nuvio-boot-error")) {
+    var guard = window.TwssBootGuard;
+    if (document.getElementById("twss-boot-error")) {
       finish(false, "start-up error page");
     } else if (guard && typeof guard.isActive === "function" && !guard.isActive()) {
       finish(true);

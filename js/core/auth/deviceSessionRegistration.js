@@ -1,4 +1,4 @@
-/* global __NUVIO_APP_VERSION__ */
+/* global __TWSS_APP_VERSION__ */
 
 import { Platform } from "../../platform/index.js";
 import { getTizenCapabilities } from "../../platform/tizen/tizenCapabilities.js";
@@ -7,8 +7,8 @@ import { AuthManager } from "./authManager.js";
 import { AuthState } from "./authState.js";
 
 const CLIENT_NAME = "TWSS";
-const INSTALLATION_ID_KEY = "nuvio_web_installation_id";
-const INSTALLATION_ID_PREFIX = "nuvio-web-";
+const INSTALLATION_ID_KEY = "twss_web_installation_id";
+const INSTALLATION_ID_PREFIX = "twss-web-";
 const INSTALLATION_ID_LENGTH = 32;
 const INSTALLATION_ID_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
 const REGISTRATION_INTERVAL_MS = 15 * 60 * 1000;
@@ -45,7 +45,7 @@ function parseJsonObject(value) {
 }
 
 function readAppVersion() {
-  return typeof __NUVIO_APP_VERSION__ !== "undefined" ? __NUVIO_APP_VERSION__ : "0.0.0";
+  return typeof __TWSS_APP_VERSION__ !== "undefined" ? __TWSS_APP_VERSION__ : "0.0.0";
 }
 
 export function isValidInstallationId(value) {

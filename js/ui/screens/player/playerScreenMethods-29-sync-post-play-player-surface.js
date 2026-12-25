@@ -4,7 +4,7 @@ import { CONTROLS_HIDE_TRANSITION_MS, OVERLAY_LAYOUT_SETTLE_MS, syncHtmlSubtitle
 import * as internals from "./playerScreenContext.js";
 
 function postPlayUiScale() {
-  return Number(globalThis.__NUVIO_WEBOS_UI_PLANE__?.scale) || 1;
+  return Number(globalThis.__TWSS_WEBOS_UI_PLANE__?.scale) || 1;
 }
 
 export function createPlayerScreenMethods29() {

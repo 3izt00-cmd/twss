@@ -3,7 +3,7 @@ import { withRequestTimeout } from "../../core/network/requestTimeout.js";
 import { TmdbService } from "../../core/tmdb/tmdbService.js";
 
 const indexes = new Map();
-globalThis.document?.addEventListener?.("nuvio:media-servers-changed", () => indexes.clear());
+globalThis.document?.addEventListener?.("twss:media-servers-changed", () => indexes.clear());
 const namespaces = ["imdb", "tmdb", "tvdb", "kitsu", "mal", "anilist", "anidb", "trakt", "simkl"];
 export function watchedExternalIds(item = {}) {
   const source = item.ProviderIds || item.ids || item.externalIds || item.external_ids || {};

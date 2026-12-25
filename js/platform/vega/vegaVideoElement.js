@@ -227,7 +227,7 @@ export function installVegaVideoElement(video) {
     emit("pause");
   };
 
-  globalThis.__NUVIO_VEGA_PLAYER__ = (messageSession, message) => {
+  globalThis.__TWSS_VEGA_PLAYER__ = (messageSession, message) => {
     if (messageSession !== session || !source) return;
     const { event } = message;
     const pausedByPage = state.paused;

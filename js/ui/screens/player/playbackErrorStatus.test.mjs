@@ -119,12 +119,12 @@ test("HTTP explanation ranges match Android TV, including uncommon 4xx and 5xx",
 });
 
 test("Tizen relies on the playback proxy for declared request headers", () => {
-  globalThis.__NUVIO_PLATFORM__ = "tizen";
+  globalThis.__TWSS_PLATFORM__ = "tizen";
   Platform.current = null;
   try {
     assert.equal(screen.getWebHeaderRestrictedStreamMessage(candidate), "");
   } finally {
-    delete globalThis.__NUVIO_PLATFORM__;
+    delete globalThis.__TWSS_PLATFORM__;
     Platform.current = null;
   }
 });

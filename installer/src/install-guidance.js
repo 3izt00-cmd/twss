@@ -73,7 +73,7 @@ function requireTvIp(value, localIps) {
 
 function samsungSigningRejectedAdvice(alreadyInstalled) {
   return alreadyInstalled
-    ? "TWSS is already installed on this TV, most likely with a different Samsung certificate, and Samsung only updates an app signed with the same one. Sign in to your Nuvio account on the TV first (settings saved only on the TV are lost), delete TWSS from the TV, then press Install again."
+    ? "TWSS is already installed on this TV, most likely with a different Samsung certificate, and Samsung only updates an app signed with the same one. Sign in to your TWSS account on the TV first (settings saved only on the TV are lost), delete TWSS from the TV, then press Install again."
     : "The TV did not accept any available signing identity. Keep the working author certificate for future updates and, if this is a new installation, verify the Samsung certificate/profile and TV DUID.";
 }
 

@@ -18,7 +18,7 @@ import {
 import { resolveImdbRating } from "./homeScreenHelpers-01-modern-sidebar-pill-auto-collapse-ms.js";
 import { formatEpisodeCode } from "./homeScreenHelpers-05-normalize-collection-folder-item.js";
 
-export const NORMALIZED_CW_SYMBOL = Symbol("nuvio.normalizedContinueWatchingItem");
+export const NORMALIZED_CW_SYMBOL = Symbol("twss.normalizedContinueWatchingItem");
 
 export function normalizeContinueWatchingItem(item) {
   if (!item) {
@@ -223,8 +223,8 @@ export function buildNextUpSeedFromWatchedItem(item = {}) {
 }
 
 export function getContinueWatchingNextUpSeedOptions() {
-  const source = watchProgressRepository.getContinueWatchingSource?.() || WatchProgressSource.NUVIO_SYNC;
-  const useLocalWatchedItemSeeds = source === WatchProgressSource.NUVIO_SYNC;
+  const source = watchProgressRepository.getContinueWatchingSource?.() || WatchProgressSource.TWSS_SYNC;
+  const useLocalWatchedItemSeeds = source === WatchProgressSource.TWSS_SYNC;
   return {
     applyDaysCap: source === WatchProgressSource.TRAKT,
     includeProgressSeeds: !useLocalWatchedItemSeeds,

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-globalThis.__NUVIO_PLATFORM__ = "vega";
+globalThis.__TWSS_PLATFORM__ = "vega";
 const { buildMagnet, selectTorrentFile } = await import("./vegaTorrentService.js");
 
 const files = [

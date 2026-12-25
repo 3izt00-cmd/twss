@@ -28,7 +28,7 @@ const documentMock = {
 
 globalThis.document = documentMock;
 globalThis.window = { addEventListener: record(windowListeners) };
-globalThis.__NUVIO_PLATFORM__ = "browser";
+globalThis.__TWSS_PLATFORM__ = "browser";
 Object.defineProperty(globalThis, "navigator", {
   value: { userAgent: "Mozilla/5.0" },
   configurable: true

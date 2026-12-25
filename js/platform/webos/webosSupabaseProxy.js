@@ -65,7 +65,7 @@ function isProxyableSupabaseUrl(value = "") {
     return (
       parsed.protocol === "https:" &&
       (parsed.pathname.startsWith("/rest/v1/") || parsed.pathname.startsWith("/storage/v1/")) &&
-      (host === "api.nuvio.tv" || host.endsWith(".supabase.co"))
+      (host === "api.twss.invalid" || host.endsWith(".supabase.co"))
     );
   } catch (_) {
     return false;

@@ -3,7 +3,7 @@
 set -euo pipefail
 emcc --version | head -1 | grep -q '3.1.40' || { echo 'Emscripten 3.1.40 is required'; exit 1; }
 DTS_REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DTS_BUILD_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/nuvio-dts-build.XXXXXX")"
+DTS_BUILD_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/twss-dts-build.XXXXXX")"
 trap 'rm -rf "$DTS_BUILD_ROOT"' EXIT
 mkdir -p "$DTS_BUILD_ROOT/ffmpeg" "$DTS_BUILD_ROOT/bindings"
 curl -fsSL https://github.com/FFmpeg/FFmpeg/archive/4729204c17f756e186d622060088371d10b34f7e.tar.gz -o "$DTS_BUILD_ROOT/ffmpeg.tar.gz"

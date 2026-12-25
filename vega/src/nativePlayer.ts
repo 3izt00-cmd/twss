@@ -1,4 +1,4 @@
-import { NuvioEngine } from "nuvio-engine-vega";
+import { TwssEngine } from "twss-engine-vega";
 import { missingHevcDecoder, UnsupportedVideoCodec } from "./videoCapabilities";
 import { VideoPlayer } from "@amazon-devices/react-native-w3cmedia";
 import { cbc } from "@noble/ciphers/aes.js";
@@ -417,7 +417,7 @@ export class NativePlayer {
       current.wantsPlay &&
       (!Number.isFinite(video?.duration) || next.resumeAt < video.duration - 3)
     ) {
-      NuvioEngine.resumePoint(next.resumeId, next.resumeAt);
+      TwssEngine.resumePoint(next.resumeId, next.resumeAt);
     }
     next.sampling = current.sampling;
     next.zoom = current.zoom;
@@ -433,7 +433,7 @@ export class NativePlayer {
   resume() {
     if (!this.background) return;
     this.background = false;
-    NuvioEngine.resumePoint("", 0);
+    TwssEngine.resumePoint("", 0);
     const session = this.session;
     if (session) this.run(session, () => session.open(this.onVideo));
   }
@@ -494,7 +494,7 @@ export class NativePlayer {
       session.rate = message.rate;
       session.sampling = message.sampling === true;
       session.resumeId = message.resumeId || "";
-      const saved = NuvioEngine.resumePoint(session.resumeId, 0);
+      const saved = TwssEngine.resumePoint(session.resumeId, 0);
       if (saved > 0) session.resumeAt = saved;
       this.session = session;
       this.onScaling("ORIGINAL");

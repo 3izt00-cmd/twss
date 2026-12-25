@@ -8,7 +8,7 @@ const LIVE_CONTENT_TYPES = new Set([
 ]);
 
 // The player never stores a live item: a live stream has no position worth
-// resuming. A row can still arrive from Nuvio sync on another device or from an
+// resuming. A row can still arrive from TWSS sync on another device or from an
 // older build, so Continue Watching and Next Up filter it again here.
 // `tv` is live unless the row carries an episode identity, the same rule the
 // player uses for add-on live TV catalogs.

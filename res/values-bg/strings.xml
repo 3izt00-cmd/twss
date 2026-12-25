@@ -33,8 +33,8 @@
 <string name="official_server_description">Ще излезете от персонализирания сървър и приложението ще се рестартира с официалната услуга.</string>
 <string name="official_server_action">Използване на официален сървър</string>
 <string name="custom_server_error_invalid_url">Въведете валиден HTTP или HTTPS URL адрес за бекенд.</string>
-<string name="custom_server_error_official_active">api.nuvio.tv е официалният сървър и вече е избран.</string>
-<string name="custom_server_error_official_available">api.nuvio.tv е официалният сървър. Затворете този диалогов прозорец и изберете „Използване на официален сървър“, за да се върнете обратно.</string>
+<string name="custom_server_error_official_active">TWSS е официалният сървър и вече е избран.</string>
+<string name="custom_server_error_official_available">TWSS е официалният сървър. Затворете този диалогов прозорец и изберете „Използване на официален сървър“, за да се върнете обратно.</string>
 <string name="custom_server_error_connection">Не можа да се достигне крайната точка за откриване. Проверете URL адреса и наличността на сървъра.</string>
 <string name="custom_server_error_http">Крайната точка за откриване върна HTTP %1$d.</string>
 <string name="custom_server_error_response_too_large">Документът за откриване е по-голям от разрешения.</string>
@@ -344,7 +344,7 @@
     <string name="web_import_invalid_json">Невалиден JSON</string>
     <string name="home_no_addons">Няма инсталирани добавки. Добавете една, за да започнете.</string>
     <string name="home_no_catalog_addons">Няма инсталирани добавки за каталог. Инсталирайте добавка за каталог, за да видите съдържанието.</string>
-    <string name="auth_notice_nuvio_logged_out">Излезли сте от TWSS. Моля, влезте отново.</string>
+    <string name="auth_notice_twss_logged_out">Излезли сте от TWSS. Моля, влезте отново.</string>
     <string name="auth_notice_trakt_logged_out">Излезли сте от Trakt. Моля, свържете се отново.</string>
     <string name="error_generic">Възникна грешка</string>
         <string name="action_retry">Повторен опит</string>
@@ -580,8 +580,8 @@
     <string name="licenses_attributions_section_app">ЛИЦЕНЗ ЗА ПРИЛОЖЕНИЕ</string>
     <string name="licenses_attributions_section_data">ДАННИ И УСЛУГИ</string>
     <string name="licenses_attributions_section_playback">ЛИЦЕНЗИ ЗА ВЪЗПРОИЗВЕЖДАНЕ НА ANDROID</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio (GPL-3.0)</string>
-    <string name="licenses_attributions_nuvio_body">Изходният код и лицензионните условия са достъпни в хранилището на проекта. Лицензиран под GNU General Public License v3.0.</string>
+    <string name="licenses_attributions_twss_title">TWSS (GPL-3.0)</string>
+    <string name="licenses_attributions_twss_body">Изходният код и лицензионните условия са достъпни в хранилището на проекта. Лицензиран под GNU General Public License v3.0.</string>
     <string name="licenses_attributions_tmdb_title">Базата данни за филми (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">TWSS използва TMDB API за метаданни за филми и телевизионни предавания, произведения на изкуството, трейлъри, актьорски състав, подробности за продукцията, колекции и препоръки. Този продукт използва TMDB API, но не е одобрен или сертифициран от TMDB.</string>
     <string name="licenses_attributions_trakt_title">Тракт</string>
@@ -693,8 +693,8 @@
     <string name="advanced_section_dv_diagnostics" translatable="false">ДВ диагностика</string>
     <string name="advanced_fast_horizontal_navigation">Бърза хоризонтална навигация</string>
     <string name="advanced_fast_horizontal_navigation_subtitle">Увеличете скоростта на повторение на D-pad в редове, като същевременно запазите активирано ограничаване на повторението.</string>
-    <string name="advanced_nuvio_focus_scroll">Превъртане на фокуса с TWSS</string>
-    <string name="advanced_nuvio_focus_scroll_subtitle">Използвайте персонализираната анимация и позициониране на глобалния фокус при превъртане на TWSS.</string>
+    <string name="advanced_twss_focus_scroll">Превъртане на фокуса с TWSS</string>
+    <string name="advanced_twss_focus_scroll_subtitle">Използвайте персонализираната анимация и позициониране на глобалния фокус при превъртане на TWSS.</string>
     <string name="advanced_memory_only_vertical_scroll">Вертикално скролиране само с памет</string>
     <string name="advanced_memory_only_vertical_scroll_subtitle">Пропускане на заявки за дискови и мрежови образи при вертикално превъртане на началните редове.</string>
     <string name="advanced_compose_highlighter">Маркер за ново съобщение</string>
@@ -1331,18 +1331,18 @@
     <string name="trakt_watch_progress_dialog_title">Наблюдение на напредъка</string>
     <string name="trakt_watch_progress_dialog_subtitle">Изберете дали за възобновяване и продължаване на гледането да се използва Trakt или TWSS Sync, докато скробълингът в Trakt остава активен.</string>
     <string name="trakt_watch_progress_source_trakt">Тракт</string>
-    <string name="trakt_watch_progress_source_nuvio">Синхронизиране с TWSS</string>
+    <string name="trakt_watch_progress_source_twss">Синхронизиране с TWSS</string>
     <string name="trakt_library_source_dialog_title">Източник на библиотеката</string>
     <string name="trakt_library_source_dialog_subtitle">Изберете къде да запазвате и управлявате библиотечните си елементи</string>
     <string name="trakt_library_source_trakt">Тракт</string>
-    <string name="trakt_library_source_nuvio">Библиотека TWSS</string>
+    <string name="trakt_library_source_twss">Библиотека TWSS</string>
     <string name="trakt_library_source_trakt_selected">Библиотеката на Trakt е избрана</string>
-    <string name="trakt_library_source_nuvio_selected">Избрана е библиотека TWSS</string>
+    <string name="trakt_library_source_twss_selected">Избрана е библиотека TWSS</string>
     <string name="trakt_setting_on">Включено</string>
     <string name="trakt_setting_off">Изключено</string>
     <string name="mdblist_name">MDBList</string>
     <string name="trakt_watch_progress_trakt_selected">Източникът на напредъка при гледане е зададен на Trakt</string>
-    <string name="trakt_watch_progress_nuvio_selected">Източникът на напредъка на гледане е зададен на TWSS Sync</string>
+    <string name="trakt_watch_progress_twss_selected">Източникът на напредъка на гледане е зададен на TWSS Sync</string>
     <string name="trakt_unaired_next_up">Неизлъчени следващи епизоди</string>
     <string name="trakt_unaired_next_up_subtitle">Показване на предстоящите епизоди преди излъчването им</string>
     <string name="trakt_unaired_shown">Показано</string>
@@ -1803,7 +1803,7 @@
     <string name="library_delete_subtitle">Това премахва списъка и всички елементи от списъка от Trakt.</string>
     <string name="library_delete_confirm">Изтриване</string>
     <string name="library_source_local">ЛОКАЛЕН</string>
-    <string name="library_source_nuvio">НУВИО</string>
+    <string name="library_source_twss">НУВИО</string>
     <string name="library_source_trakt">ТРАКТ</string>
     <string name="library_source_saved">Запазено</string>
     <string name="library_source_cloud">Облак</string>
@@ -2090,7 +2090,7 @@
     <string name="cd_preview">Преглед</string>
     <string name="cd_test">Тест</string>
     <string name="cd_unlink">Прекратяване на връзката</string>
-    <string name="cd_nuvio_logo">TWSS</string>
+    <string name="cd_twss_logo">TWSS</string>
     <string name="cd_trakt_logo">Лого на Trakt</string>
     <string name="cd_trakt_qr">QR код за активиране на Trakt</string>
     <string name="cd_imdb">IMDb</string>
@@ -2101,7 +2101,7 @@
     <string name="cd_expand">Разгъване на %1$s</string>
     <string name="cd_collapse">Свиване на %1$s</string>
     <string name="cd_qr_login">QR код за вход</string>
-    <string name="cd_nuvio">TWSS</string>
+    <string name="cd_twss">TWSS</string>
     <string name="debug_signin_success">Влизането е осъществено успешно</string>
     <string name="debug_generate_description">Генериран от грешки %1$s елемент #%2$d</string>
     <string name="debug_generate_result_failed">Неуспешно: %1$s</string>
@@ -2133,7 +2133,7 @@
     <string name="collections_paste_clipboard">Поставяне от клипборда</string>
     <string name="collections_validate">Валидиране</string>
     <string name="collections_paste_hint">Поставете JSON от колекции тук…</string>
-    <string name="collections_file_description">Чете nuvio-collections.json от папката „Изтегляния“.</string>
+    <string name="collections_file_description">Чете twss-collections.json от папката „Изтегляния“.</string>
     <string name="collections_load_file">Зареждане на файл</string>
     <string name="collections_file_loaded">Файлът е зареден (%1$d знака)</string>
     <string name="collections_fetch_url">Извличане на URL адрес</string>
@@ -2744,9 +2744,9 @@
     <string name="tracking_removal_impact_rating">оценка</string>
     <string name="tracking_removal_impact_history_rating">история на гледанията и рейтинг</string>
     <string name="playback_net_device_memory_info">Памет на устройството: %1$s | Препоръчителен лимит за безопасност: %2$d MB</string>
-    <string name="playback_net_nuvio_performance_mode">Нативна памет на ExoPlayer</string>
-    <string name="playback_net_nuvio_performance_mode_sub">Активиране на оптимизации за разпределение извън паметта и пречистване.</string>
-    <string name="playback_net_nuvio_performance_mode_not_supported">Тази функция не се поддържа от вашето устройство.</string>
+    <string name="playback_net_twss_performance_mode">Нативна памет на ExoPlayer</string>
+    <string name="playback_net_twss_performance_mode_sub">Активиране на оптимизации за разпределение извън паметта и пречистване.</string>
+    <string name="playback_net_twss_performance_mode_not_supported">Тази функция не се поддържа от вашето устройство.</string>
     <string name="playback_buffer_target_danger_warning">Опасност: Над лимита за предупреждение (%1$d MB). Висок риск от срив.</string>
     <string name="playback_estimated_memory_usage">Приблизително използване на паметта: %1$d / %2$d MB</string>
     <string name="licenses_attributions_simkl_body">TWSS се свързва със Simkl за удостоверяване на акаунт, списъци за гледане, история на гледане, напредък на възпроизвеждане и скробълинг. Данните за проследяване на филми, телевизионни предавания и аниме се предоставят от Simkl. TWSS не е свързан с или одобрен от Simkl.</string>
@@ -2968,7 +2968,7 @@
     <string name="auth_qr_account_login">Вход в акаунта</string>
     <string name="auth_qr_phone_hint">Използвайте телефона си, за да влезете с имейл/парола. Телевизорът остава само с QR код за по-бързо влизане.</string>
     <string name="auth_qr_scan_instruction">Сканирайте QR кода или въведете краткия код в браузъра си.</string>
-    <string name="plugin_type_nuvio_js">JS · изпълним файл</string>
+    <string name="plugin_type_twss_js">JS · изпълним файл</string>
     <string name="plugin_type_external_dex">CloudStream DEX · само метаданни</string>
     <string name="plugin_type_legacy">Стари шаблони за URL адреси · запазени само</string>
     <string name="plugin_type_unknown">Неизвестен тип · деактивирано</string>

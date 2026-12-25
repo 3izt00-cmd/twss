@@ -55,7 +55,7 @@ export function buildWebOsPlaybackProxyUrl(baseUrl, sourceUrl, headers = {}, tra
 
   const options = new URLSearchParams();
   options.set("d", `${source.protocol}//${source.host}`);
-  if (/^[0-9a-f]{32}$/.test(traceId || "")) options.set("nuvioTrace", traceId);
+  if (/^[0-9a-f]{32}$/.test(traceId || "")) options.set("twssTrace", traceId);
   entries.forEach(([key, value]) => {
     // The webOS media proxy decodes the route options once before parsing
     // them as a query string. Encode the header value here as an additional

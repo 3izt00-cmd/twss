@@ -25,14 +25,14 @@ function createBundle(leaf, issuer) {
 
 test("accepts an author certificate signed by the bundled authority", () => {
   const authority = createCertificate("Samsung VD Author CA", "Tizen Developers Root Class");
-  const author = createCertificate("Nuvio", "Samsung VD Author CA", authority.key.privateKey);
+  const author = createCertificate("TWSS", "Samsung VD Author CA", authority.key.privateKey);
   assert.equal(hasValidSamsungAuthorChain(Buffer.from(createBundle(author, authority), "binary"), "password"), true);
 });
 
 test("rejects an author certificate that does not match the bundled authority", () => {
   const oldAuthority = createCertificate("Samsung Author CA Class", "Tizen Developers Root Class");
   const newAuthority = createCertificate("Samsung VD Author CA", "Tizen Developers Root Class");
-  const author = createCertificate("Nuvio", "Samsung VD Author CA", newAuthority.key.privateKey);
+  const author = createCertificate("TWSS", "Samsung VD Author CA", newAuthority.key.privateKey);
   assert.equal(hasValidSamsungAuthorChain(Buffer.from(createBundle(author, oldAuthority), "binary"), "password"), false);
 });
 

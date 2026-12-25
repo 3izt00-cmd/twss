@@ -14,7 +14,7 @@ globalThis.localStorage = {
   setItem() {},
   removeItem() {}
 };
-globalThis.__NUVIO_PLATFORM__ = "tizen";
+globalThis.__TWSS_PLATFORM__ = "tizen";
 
 function createFakeAvPlay({ callsBackPrepare = false } = {}) {
   const avplay = {

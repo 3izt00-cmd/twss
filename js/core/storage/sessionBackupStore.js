@@ -5,7 +5,7 @@ import {
   createIndexedDbHandle
 } from "./indexedDbBackupHelpers.js";
 
-const DATABASE_NAME = "nuvio_auth_session_backup";
+const DATABASE_NAME = "twss_auth_session_backup";
 const DATABASE_VERSION = 1;
 const STORE_NAME = "session";
 const RECORD_KEY = "active";

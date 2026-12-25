@@ -34,7 +34,7 @@ export function createSidebarExitLayer(documentLike, sidebar, options = {}) {
   const clone = sidebar.cloneNode(true);
   clone.removeAttribute?.("id");
   clone.setAttribute?.("aria-hidden", "true");
-  clone.classList?.add("nuvio-sidebar-exit-clone");
+  clone.classList?.add("twss-sidebar-exit-clone");
   clone.classList?.remove?.("focusable");
   clone.querySelectorAll?.(".focusable, [tabindex]").forEach((node) => {
     node.removeAttribute?.("tabindex");
@@ -42,7 +42,7 @@ export function createSidebarExitLayer(documentLike, sidebar, options = {}) {
   });
 
   const layer = documentLike.createElement("div");
-  layer.className = "home-shell nuvio-sidebar-exit-layer";
+  layer.className = "home-shell twss-sidebar-exit-layer";
   layer.setAttribute("aria-hidden", "true");
   layer.appendChild(clone);
   documentLike.body.appendChild(layer);

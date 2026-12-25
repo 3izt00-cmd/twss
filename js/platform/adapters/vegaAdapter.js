@@ -109,7 +109,7 @@ export const vegaAdapter = {
   prepareVideoElement(video) {
     if (!globalThis.ReactNativeWebView) return;
     installVegaVideoElement(video);
-    globalThis.__NUVIO_VEGA_KEY__ = dispatchRemoteKey;
-    globalThis.__NUVIO_VEGA_TEXT__ = receiveText;
+    globalThis.__TWSS_VEGA_KEY__ = dispatchRemoteKey;
+    globalThis.__TWSS_VEGA_TEXT__ = receiveText;
   }
 };

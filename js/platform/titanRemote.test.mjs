@@ -183,6 +183,6 @@ test("does not translate its own synthetic events", () => {
   const { window, dispatched, press } = createWindow();
   installTitanRemote(window);
 
-  press("keydown", { key: "5", keyCode: 53, __nuvioTitanKey: true });
+  press("keydown", { key: "5", keyCode: 53, __twssTitanKey: true });
   assert.equal(dispatched.length, 0);
 });

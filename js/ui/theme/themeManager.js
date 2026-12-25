@@ -86,7 +86,7 @@ export function buildLegacyThemeCss(colorMap) {
 
     // 3. Elevated surfaces (cards, dialogs, panels)
     `.account-info, .sync-card, .status-card, .profile-editor-panel,` +
-      ` .nuvio-dialog-panel { background: ${bgElevated}; }`,
+      ` .twss-dialog-panel { background: ${bgElevated}; }`,
 
     // 4. Card/input surfaces
     `.card, .account-settings-card, .search-input-field,` +
@@ -146,7 +146,7 @@ export function buildLegacyThemeCss(colorMap) {
   ].join("\n");
 }
 
-const LEGACY_STYLE_ID = "nuvio-legacy-theme";
+const LEGACY_STYLE_ID = "twss-legacy-theme";
 let memberAccessSubscriptionReady = false;
 let initialMemberAccessObserved = false;
 
@@ -245,8 +245,8 @@ export const ThemeManager = {
       "--app-font-variation",
       FONT_VARIATIONS[String(theme.fontFamily || "INTER").toUpperCase()] || FONT_VARIATIONS.INTER
     );
-    if (document.documentElement.dataset.nuvioTheme !== themeName) {
-      document.documentElement.dataset.nuvioTheme = themeName;
+    if (document.documentElement.dataset.twssTheme !== themeName) {
+      document.documentElement.dataset.twssTheme = themeName;
     }
     syncBrandWordmarks(themeName);
     syncLoadingIndicatorPalette(colors);

@@ -858,7 +858,7 @@ function upstreamRequestOptions(session, parsed, range) {
   headers.Range = range;
   headers["Accept-Encoding"] = "identity";
   if (!hasHeader(headers, "user-agent")) {
-    headers["User-Agent"] = session.userAgent || "NuvioTV/1.0";
+    headers["User-Agent"] = session.userAgent || "TwssTV/1.0";
   }
   var options = {
     protocol: parsed.protocol,

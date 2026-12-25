@@ -20,8 +20,8 @@ let idleTimer = null;
 const pending = new Map();
 
 function workerUrl() {
-  if (globalThis.__NUVIO_SUBTITLE_AUTOSYNC_WORKER_URL__) {
-    return String(globalThis.__NUVIO_SUBTITLE_AUTOSYNC_WORKER_URL__);
+  if (globalThis.__TWSS_SUBTITLE_AUTOSYNC_WORKER_URL__) {
+    return String(globalThis.__TWSS_SUBTITLE_AUTOSYNC_WORKER_URL__);
   }
   try {
     return new URL(WORKER_ASSET_PATH, document.baseURI || location.href).toString();

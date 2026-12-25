@@ -3,7 +3,7 @@ import * as internals from "./homeScreenContext.js";
 import { registerHomeDomNodes } from "./homeDomUpdate.js";
 
 function scaleUiPx(value) {
-  return Number(value) * (Number(globalThis.__NUVIO_WEBOS_UI_PLANE__?.scale) || 1);
+  return Number(value) * (Number(globalThis.__TWSS_WEBOS_UI_PLANE__?.scale) || 1);
 }
 
 export function createHomeScreenMethods28() {
@@ -187,10 +187,10 @@ export function createHomeScreenMethods28() {
         this.closePosterHoldMenu();
         return true;
       }
-      // NuvioDialog clears the Home hold state before its exit animation removes
+      // TwssDialog clears the Home hold state before its exit animation removes
       // the modal marker. Consume a paired Tizen Back event instead of opening
       // Home's sidebar as a second action.
-      if (globalThis?.document?.body?.classList?.contains("nuvio-modal-open")) {
+      if (globalThis?.document?.body?.classList?.contains("twss-modal-open")) {
         return true;
       }
       if (this.layoutMode === "modern") {

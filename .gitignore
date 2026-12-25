@@ -2,7 +2,7 @@ AGENTS.md
 .roo
 favicon.svg
 
-nuvio.env.js
+twss.env.js
 local.properties
 local.example.properties
 node_modules/

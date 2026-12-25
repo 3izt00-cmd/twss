@@ -1,5 +1,5 @@
 // Optional, flag-gated frame timing for TV performance work. It is inert in
-// normal runs: the app only starts it when __NUVIO_PERF_SAMPLE__ is true.
+// normal runs: the app only starts it when __TWSS_PERF_SAMPLE__ is true.
 const DEFAULT_SAMPLE_LIMIT = 600;
 
 function percentile(sorted, ratio) {
@@ -106,12 +106,12 @@ export function countFullscreenLayers({
 /** Expose the sampler on window only when the performance flag is on. */
 export function installFrameBudgetSampler() {
   const queryEnabled = /[?&]perf=1(?:&|$)/i.test(String(globalThis.location?.search || ""));
-  if (installed || (globalThis.__NUVIO_PERF_SAMPLE__ !== true && !queryEnabled)) {
+  if (installed || (globalThis.__TWSS_PERF_SAMPLE__ !== true && !queryEnabled)) {
     return installed;
   }
   const sampler = createFrameBudgetSampler();
   installed = sampler;
-  globalThis.__NUVIO_PERF__ = {
+  globalThis.__TWSS_PERF__ = {
     start: () => sampler.start(),
     stop: () => sampler.stop(),
     reset: () => sampler.reset(),
@@ -125,5 +125,5 @@ export function installFrameBudgetSampler() {
 export function resetFrameBudgetSamplerForTests() {
   installed?.stop?.();
   installed = null;
-  delete globalThis.__NUVIO_PERF__;
+  delete globalThis.__TWSS_PERF__;
 }

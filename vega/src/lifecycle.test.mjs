@@ -4,7 +4,7 @@ import { build } from "esbuild";
 
 // Use the real session queue with a single decoder and no device dependencies.
 const stubs = {
-  "nuvio-engine-vega": "export const NuvioEngine = { resumePoint: () => 0 };",
+  "twss-engine-vega": "export const TwssEngine = { resumePoint: () => 0 };",
   "@amazon-devices/react-native-w3cmedia": `
     export class VideoPlayer {
       paused = true; readyState = 3; currentTime = 0; duration = 1800;

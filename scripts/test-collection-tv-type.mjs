@@ -72,7 +72,7 @@ test("folder posters stay lazy on a constrained TV", async () => {
   const { Platform } = await import("../js/platform/index.js");
   const { getTvRuntimePerformanceProfile, setSessionTvTier } =
     await import("../js/platform/tvRuntimePerformance.js");
-  globalThis.__NUVIO_PLATFORM__ = "tizen";
+  globalThis.__TWSS_PLATFORM__ = "tizen";
   Platform.current = null;
   setSessionTvTier("constrained");
   try {
@@ -80,7 +80,7 @@ test("folder posters stay lazy on a constrained TV", async () => {
     assert.equal(folderPosterLoadingMode(), "lazy");
   } finally {
     setSessionTvTier(null);
-    delete globalThis.__NUVIO_PLATFORM__;
+    delete globalThis.__TWSS_PLATFORM__;
     Platform.current = null;
   }
 });

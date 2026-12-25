@@ -93,11 +93,11 @@ assert.equal(getAvPlayCallTrace().length, 1, "a new open() starts a fresh trace"
   const { tizenAvplayEngine } = await import("../js/core/player/engines/platformAvplayEngine.js");
   const nativeAvPlay = { open() {}, getState: () => "NONE" };
   globalThis.webapis = { avplay: nativeAvPlay };
-  globalThis.__NUVIO_DEBUG_TIZEN_AVPLAY__ = false;
+  globalThis.__TWSS_DEBUG_TIZEN_AVPLAY__ = false;
   assert.equal(tizenAvplayEngine.getApi(), nativeAvPlay, "no wrapper during normal playback");
-  globalThis.__NUVIO_DEBUG_TIZEN_AVPLAY__ = true;
+  globalThis.__TWSS_DEBUG_TIZEN_AVPLAY__ = true;
   assert.notEqual(tizenAvplayEngine.getApi(), nativeAvPlay, "traced while diagnostics are on");
-  delete globalThis.__NUVIO_DEBUG_TIZEN_AVPLAY__;
+  delete globalThis.__TWSS_DEBUG_TIZEN_AVPLAY__;
   delete globalThis.webapis;
 }
 

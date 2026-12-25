@@ -227,7 +227,7 @@ export function createDiscoverScreenMethods05() {
       const contextLabel = this.getDiscoverContextLabel(selectedCatalog);
       const cards = this.renderDiscoverCards(selectedCatalog);
 
-      const enterClass = ScreenUtils.routeEnterClass(this, this.discoverRouteEnterPending, " nuvio-route-slide-enter");
+      const enterClass = ScreenUtils.routeEnterClass(this, this.discoverRouteEnterPending, " twss-route-slide-enter");
       this.discoverRouteEnterPending = false;
 
       const loadedPosters = this.captureLoadedDiscoverPosters();

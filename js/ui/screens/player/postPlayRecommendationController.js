@@ -588,7 +588,7 @@ function buildInlineYoutubePlayerUrl(ytId) {
     _cb: String(Date.now())
   });
   try {
-    const url = new URL(proxyBase, globalThis?.location?.href || "https://nuvio.tv/");
+    const url = new URL(proxyBase, globalThis?.location?.href || "https://github.com/3izt00-cmd/twss/");
     url.search = params.toString();
     return url.toString();
   } catch (_) {

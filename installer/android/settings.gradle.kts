@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "NuvioTVInstaller"
+rootProject.name = "TwssTVInstaller"
 include(":app")

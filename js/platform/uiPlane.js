@@ -3,7 +3,7 @@
 // sees the real plane viewport through innerWidth/innerHeight; these helpers
 // scale the 1080p design sizes and keep CSS viewport units bounded to that plane.
 export function getUiLayoutScale() {
-  const scale = Number(globalThis.__NUVIO_WEBOS_UI_PLANE__?.scale);
+  const scale = Number(globalThis.__TWSS_WEBOS_UI_PLANE__?.scale);
   return Number.isFinite(scale) && scale > 0 ? scale : 1;
 }
 
@@ -12,7 +12,7 @@ export function scaleUiPx(value) {
 }
 
 export function formatCssVw(value) {
-  const plane = globalThis.__NUVIO_WEBOS_UI_PLANE__;
+  const plane = globalThis.__TWSS_WEBOS_UI_PLANE__;
   if (plane?.width > 0) {
     const px = (Number(value) / 100) * Number(plane.width);
     return `${Number(px.toFixed(4))}px`;
@@ -21,7 +21,7 @@ export function formatCssVw(value) {
 }
 
 export function formatCssVh(value, digits = 2) {
-  const plane = globalThis.__NUVIO_WEBOS_UI_PLANE__;
+  const plane = globalThis.__TWSS_WEBOS_UI_PLANE__;
   if (plane?.height > 0) {
     const px = (Number(value) / 100) * Number(plane.height);
     return `${px.toFixed(digits)}px`;

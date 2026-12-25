@@ -13,7 +13,7 @@ const updaterModule = require("../services/webos/src/appUpdateInstaller.js");
 const { registerAppUpdateCommands } = require("../services/webos/src/appUpdateService.js");
 
 const RELEASE_URL =
-  "https://github.com/NuvioMedia/NuvioTVSmart/releases/download/1.6.2/NuvioTV-webOS-1.6.2.ipk";
+  "https://github.com/3izt00-cmd/twss/releases/download/1.6.2/TwssTV-webOS-1.6.2.ipk";
 const BODY = Buffer.from("verified ipk payload");
 const SHA = createHash("sha256").update(BODY).digest("hex");
 
@@ -50,7 +50,7 @@ function makeHttps(handler) {
 }
 
 function tempDirs() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "nuvio-update-test-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "twss-update-test-"));
   const runtimeDir = path.join(root, "run");
   fs.mkdirSync(runtimeDir, { recursive: true });
   return {
@@ -82,7 +82,7 @@ test("only official GitHub release assets and GitHub redirects are accepted", ()
   assert.equal(updaterModule.isValidReleaseUrl(RELEASE_URL), true);
   assert.equal(updaterModule.isValidReleaseUrl(RELEASE_URL.replace("https:", "http:")), false);
   assert.equal(
-    updaterModule.isValidReleaseUrl(RELEASE_URL.replace("NuvioTVSmart", "OtherRepo")),
+    updaterModule.isValidReleaseUrl(RELEASE_URL.replace("TwssTVSmart", "OtherRepo")),
     false
   );
   assert.equal(updaterModule.isValidReleaseUrl(RELEASE_URL.replace(".ipk", ".zip")), false);
@@ -136,10 +136,10 @@ test("downloads, verifies and stages a release for LG's developer install servic
     pollIntervalMs: 5,
     spawn(command, args, options) {
       spawned = { command, args, options };
-      const stagingPath = options.env.NUVIO_UPDATE_IPK;
+      const stagingPath = options.env.TWSS_UPDATE_IPK;
       stagedAtSpawn = { path: stagingPath, bytes: fs.readFileSync(stagingPath) };
       setTimeout(() => {
-        fs.writeFileSync(options.env.NUVIO_UPDATE_STATUS, "installed\n");
+        fs.writeFileSync(options.env.TWSS_UPDATE_STATUS, "installed\n");
       }, 5);
       return { unref() {}, on() {} };
     }
@@ -153,12 +153,12 @@ test("downloads, verifies and stages a release for LG's developer install servic
   assert.deepEqual(spawned.args, ["-c", updaterModule.buildInstallScript()]);
   assert.equal(spawned.options.detached, true);
   assert.equal(stagedAtSpawn.bytes.equals(BODY), true);
-  assert.deepEqual(JSON.parse(spawned.options.env.NUVIO_UPDATE_PAYLOAD), {
+  assert.deepEqual(JSON.parse(spawned.options.env.TWSS_UPDATE_PAYLOAD), {
     id: "app.twss.tv",
     ipkUrl: stagedAtSpawn.path,
     subscribe: true
   });
-  assert.deepEqual(JSON.parse(spawned.options.env.NUVIO_UPDATE_LAUNCH), {
+  assert.deepEqual(JSON.parse(spawned.options.env.TWSS_UPDATE_LAUNCH), {
     id: "app.twss.tv"
   });
   assert.equal(fs.existsSync(stagedAtSpawn.path), false);
@@ -246,10 +246,10 @@ test("failed detached installs report the log error", async () => {
     spawn(command, args, options) {
       setTimeout(() => {
         fs.writeFileSync(
-          options.env.NUVIO_UPDATE_LOG,
+          options.env.TWSS_UPDATE_LOG,
           '{"returnValue":false,"errorText":"no space left on device"}\n'
         );
-        fs.writeFileSync(options.env.NUVIO_UPDATE_STATUS, "failed\n");
+        fs.writeFileSync(options.env.TWSS_UPDATE_STATUS, "failed\n");
       }, 5);
       return { unref() {}, on() {} };
     }

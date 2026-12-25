@@ -5,7 +5,7 @@ import { scrollFocusedIntoContainer } from "../../navigation/scrollFocusedIntoCo
 const SECTIONS = [
   {
     titleKey: "licenses_attributions_section_app",
-    items: [["nuvio", "https://github.com/NuvioMedia/NuvioTVSmart"]]
+    items: [["twss", "https://github.com/3izt00-cmd/twss"]]
   },
   {
     titleKey: "licenses_attributions_section_data",

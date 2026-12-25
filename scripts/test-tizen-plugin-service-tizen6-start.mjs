@@ -4,9 +4,9 @@ import assert from "node:assert/strict";
 // Starting the service through it ties the service to the app: after playback
 // the source search could not reach PluginService (2711) again until the app
 // was restarted. Tizen 6-8 must launch the service as its own application, as
-// 1.4.1 did, so PluginService stays restartable while Nuvio runs.
-globalThis.__NUVIO_PLATFORM__ = "tizen";
-globalThis.__NUVIO_TIZEN_PLUGIN_SERVICE_ID__ = "DemoPkg.PluginService";
+// 1.4.1 did, so PluginService stays restartable while TWSS runs.
+globalThis.__TWSS_PLATFORM__ = "tizen";
+globalThis.__TWSS_TIZEN_PLUGIN_SERVICE_ID__ = "DemoPkg.PluginService";
 
 let serviceStarted = false;
 let serviceClassStartCalls = 0;
@@ -45,7 +45,7 @@ globalThis.tizen = {
   }
 };
 
-globalThis.__NUVIO_TIZEN_WRT_SERVICE__ = {
+globalThis.__TWSS_TIZEN_WRT_SERVICE__ = {
   Service: class Service {
     constructor(serviceId) {
       assert.equal(serviceId, "DemoPkg.PluginService");
@@ -66,7 +66,7 @@ globalThis.fetch = async (url) => {
     ok: true,
     json: async () => ({
       returnValue: true,
-      service: "nuvio-plugin-network",
+      service: "twss-plugin-network",
       protocolVersion: 1,
       url
     })

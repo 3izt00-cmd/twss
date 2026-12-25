@@ -14,7 +14,7 @@ async function loadPlatformWithEnv({
   const prevNavigatorDescriptor = Object.getOwnPropertyDescriptor(globalThis, "navigator");
   const prevPalmSystem = globalThis.PalmSystem;
   const prevWebOSSystem = globalThis.webOSSystem;
-  const prevOverride = globalThis.__NUVIO_PLATFORM__;
+  const prevOverride = globalThis.__TWSS_PLATFORM__;
 
   Object.defineProperty(globalThis, "navigator", {
     value: { userAgent },
@@ -31,9 +31,9 @@ async function loadPlatformWithEnv({
     delete globalThis.webOSSystem;
   }
   if (platformOverride !== null) {
-    globalThis.__NUVIO_PLATFORM__ = platformOverride;
+    globalThis.__TWSS_PLATFORM__ = platformOverride;
   } else {
-    delete globalThis.__NUVIO_PLATFORM__;
+    delete globalThis.__TWSS_PLATFORM__;
   }
 
   try {
@@ -57,9 +57,9 @@ async function loadPlatformWithEnv({
       delete globalThis.webOSSystem;
     }
     if (prevOverride !== undefined) {
-      globalThis.__NUVIO_PLATFORM__ = prevOverride;
+      globalThis.__TWSS_PLATFORM__ = prevOverride;
     } else {
-      delete globalThis.__NUVIO_PLATFORM__;
+      delete globalThis.__TWSS_PLATFORM__;
     }
   }
 }

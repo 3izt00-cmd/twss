@@ -66,9 +66,9 @@ test("webOS boot script scales to the graphics plane only when it is smaller tha
   const hdScale = Math.min(1366 / 1920, 768 / 1080);
   assert.equal(hd.window.innerWidth, 1366);
   assert.equal(hd.window.innerHeight, 768);
-  assert.equal(hd.window.__NUVIO_WEBOS_UI_PLANE__.width, 1366);
-  assert.equal(hd.window.__NUVIO_WEBOS_UI_PLANE__.height, 768);
-  assert.ok(Math.abs(hd.window.__NUVIO_WEBOS_UI_PLANE__.scale - hdScale) < 1e-12);
+  assert.equal(hd.window.__TWSS_WEBOS_UI_PLANE__.width, 1366);
+  assert.equal(hd.window.__TWSS_WEBOS_UI_PLANE__.height, 768);
+  assert.ok(Math.abs(hd.window.__TWSS_WEBOS_UI_PLANE__.scale - hdScale) < 1e-12);
   assert.equal(hd.root.style.fontSize, `${hdScale * 100}px`);
   assert.equal(hd.root.style.width, "1366px");
   assert.equal(hd.root.style.height, "768px");
@@ -83,7 +83,7 @@ test("webOS boot script scales to the graphics plane only when it is smaller tha
   assert.equal(clipped.window.innerWidth, 1280);
   assert.equal(clipped.window.innerHeight, 720);
   assert.deepEqual(
-    { ...clipped.window.__NUVIO_WEBOS_UI_PLANE__ },
+    { ...clipped.window.__TWSS_WEBOS_UI_PLANE__ },
     { width: 1280, height: 720, scale: 2 / 3 }
   );
   assert.match(clipped.writes, /css\/bundle-plane\.css/);
@@ -91,7 +91,7 @@ test("webOS boot script scales to the graphics plane only when it is smaller tha
   // The Full HD package declares 1280x720, so its viewport already is the plane.
   const fullHd = run({ innerWidth: 1280, innerHeight: 720, screenWidth: 1280, screenHeight: 720 });
   assert.deepEqual(
-    { ...fullHd.window.__NUVIO_WEBOS_UI_PLANE__ },
+    { ...fullHd.window.__TWSS_WEBOS_UI_PLANE__ },
     { width: 1280, height: 720, scale: 2 / 3 }
   );
   assert.match(fullHd.writes, /css\/bundle-plane\.css/);
@@ -103,7 +103,7 @@ test("webOS boot script scales to the graphics plane only when it is smaller tha
     screenHeight: 1080
   });
   assert.equal(matching.window.innerWidth, 1920);
-  assert.equal(matching.window.__NUVIO_WEBOS_UI_PLANE__, undefined);
+  assert.equal(matching.window.__TWSS_WEBOS_UI_PLANE__, undefined);
   assert.match(matching.writes, /css\/bundle\.css/);
 
   const uhd = run({
@@ -113,7 +113,7 @@ test("webOS boot script scales to the graphics plane only when it is smaller tha
     screenHeight: 2160
   });
   assert.equal(uhd.window.innerWidth, 1920);
-  assert.equal(uhd.window.__NUVIO_WEBOS_UI_PLANE__, undefined);
+  assert.equal(uhd.window.__TWSS_WEBOS_UI_PLANE__, undefined);
   assert.match(uhd.writes, /css\/bundle\.css/);
 });
 
@@ -121,12 +121,12 @@ test("UI plane helpers scale design pixels and bound inline viewport units", () 
   const previous = {
     innerWidth: globalThis.innerWidth,
     innerHeight: globalThis.innerHeight,
-    plane: globalThis.__NUVIO_WEBOS_UI_PLANE__
+    plane: globalThis.__TWSS_WEBOS_UI_PLANE__
   };
   try {
     globalThis.innerWidth = 1920;
     globalThis.innerHeight = 1080;
-    delete globalThis.__NUVIO_WEBOS_UI_PLANE__;
+    delete globalThis.__TWSS_WEBOS_UI_PLANE__;
     assert.equal(getUiLayoutScale(), 1);
     assert.equal(scaleUiPx(24), 24);
     assert.equal(formatCssVw(54.2), "54.2vw");
@@ -135,7 +135,7 @@ test("UI plane helpers scale design pixels and bound inline viewport units", () 
     globalThis.innerWidth = 1366;
     globalThis.innerHeight = 768;
     const scale = Math.min(1366 / 1920, 768 / 1080);
-    globalThis.__NUVIO_WEBOS_UI_PLANE__ = { width: 1366, height: 768, scale };
+    globalThis.__TWSS_WEBOS_UI_PLANE__ = { width: 1366, height: 768, scale };
     assert.equal(getUiLayoutScale(), scale);
     assert.ok(Math.abs(scaleUiPx(24) - 24 * scale) < 1e-12);
     assert.equal(formatCssVw(54.2), "740.372px");
@@ -144,7 +144,7 @@ test("UI plane helpers scale design pixels and bound inline viewport units", () 
 
     globalThis.innerWidth = 1280;
     globalThis.innerHeight = 720;
-    globalThis.__NUVIO_WEBOS_UI_PLANE__ = { width: 1280, height: 720, scale: 2 / 3 };
+    globalThis.__TWSS_WEBOS_UI_PLANE__ = { width: 1280, height: 720, scale: 2 / 3 };
     assert.equal(getUiLayoutScale(), 2 / 3);
     assert.equal(scaleUiPx(24), 16);
     assert.equal(formatCssVw(54.2), "693.76px");
@@ -154,7 +154,7 @@ test("UI plane helpers scale design pixels and bound inline viewport units", () 
     else globalThis.innerWidth = previous.innerWidth;
     if (previous.innerHeight === undefined) delete globalThis.innerHeight;
     else globalThis.innerHeight = previous.innerHeight;
-    if (previous.plane === undefined) delete globalThis.__NUVIO_WEBOS_UI_PLANE__;
-    else globalThis.__NUVIO_WEBOS_UI_PLANE__ = previous.plane;
+    if (previous.plane === undefined) delete globalThis.__TWSS_WEBOS_UI_PLANE__;
+    else globalThis.__TWSS_WEBOS_UI_PLANE__ = previous.plane;
   }
 });

@@ -5,7 +5,7 @@ const originalLocalStorage = globalThis.localStorage;
 const originalSessionStorage = globalThis.sessionStorage;
 const originalFetch = globalThis.fetch;
 const originalAbortController = globalThis.AbortController;
-const originalEnv = globalThis.__NUVIO_ENV__;
+const originalEnv = globalThis.__TWSS_ENV__;
 
 function makeMemoryStorage() {
   const store = new Map();
@@ -56,10 +56,10 @@ function withTimeout(promise, ms, label) {
   });
 }
 
-globalThis.__NUVIO_ENV__ = {
-  NUVIO_SUPABASE_URL: "https://primary.supabase.co",
-  NUVIO_SUPABASE_FALLBACK_URL: "https://primary.supabase.co",
-  NUVIO_SUPABASE_ANON_KEY: "anon-key",
+globalThis.__TWSS_ENV__ = {
+  TWSS_SUPABASE_URL: "https://primary.supabase.co",
+  TWSS_SUPABASE_FALLBACK_URL: "https://primary.supabase.co",
+  TWSS_SUPABASE_ANON_KEY: "anon-key",
   TV_LOGIN_WEB_BASE_URL: "https://login.example.test"
 };
 globalThis.localStorage = makeMemoryStorage();
@@ -94,10 +94,10 @@ function resetAuthManagerState() {
 
 beforeEach(() => {
   globalThis.AbortController = originalAbortController;
-  globalThis.__NUVIO_ENV__ = {
-    NUVIO_SUPABASE_URL: "https://primary.supabase.co",
-    NUVIO_SUPABASE_FALLBACK_URL: "https://primary.supabase.co",
-    NUVIO_SUPABASE_ANON_KEY: "anon-key",
+  globalThis.__TWSS_ENV__ = {
+    TWSS_SUPABASE_URL: "https://primary.supabase.co",
+    TWSS_SUPABASE_FALLBACK_URL: "https://primary.supabase.co",
+    TWSS_SUPABASE_ANON_KEY: "anon-key",
     TV_LOGIN_WEB_BASE_URL: "https://login.example.test"
   };
   globalThis.localStorage = makeMemoryStorage();
@@ -120,7 +120,7 @@ afterEach(async () => {
   globalThis.fetch = originalFetch;
   globalThis.localStorage = originalLocalStorage;
   globalThis.sessionStorage = originalSessionStorage;
-  globalThis.__NUVIO_ENV__ = originalEnv;
+  globalThis.__TWSS_ENV__ = originalEnv;
 });
 
 test("SupabaseApi 401 with invalid_grant completes signOut without self-deadlocking on pending requests or teardown handlers", async () => {

@@ -6,7 +6,7 @@ import { isWebOsImageProxyUrl, normalizeImageUrl } from "./imageProxy.js";
 
 const failedAddonLogoUrls = new Set();
 const addonLogoCache = new Map();
-const ADDON_LOGO_CACHE_KEY = "nuvio.stream.addonLogoCache.v1";
+const ADDON_LOGO_CACHE_KEY = "twss.stream.addonLogoCache.v1";
 const ADDON_LOGO_CACHE_LIMIT = 36;
 const ADDON_LOGO_TV_CACHE_LIMIT = 12;
 const ADDON_LOGO_CACHE_MAX_LENGTH = 140000;

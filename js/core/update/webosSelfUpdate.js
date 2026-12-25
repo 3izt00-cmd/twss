@@ -18,9 +18,9 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function dispatchPreferenceEvent() {
   if (typeof globalThis.dispatchEvent === "function" && typeof Event === "function") {
-    globalThis.dispatchEvent(new Event("nuvio-update-preference"));
+    globalThis.dispatchEvent(new Event("twss-update-preference"));
   } else {
-    globalThis.dispatchEvent?.({ type: "nuvio-update-preference" });
+    globalThis.dispatchEvent?.({ type: "twss-update-preference" });
   }
 }
 
@@ -73,7 +73,7 @@ export async function installWebosUpdate(
   }
   const installer = await resolveInstaller(update);
   if (!installer) {
-    throw new Error("Use Nuvio TV Installer to update the app on your TV.");
+    throw new Error("Use TWSS TV Installer to update the app on your TV.");
   }
   if (automatic) storePendingAutoUpdate(update);
   try {
@@ -106,7 +106,7 @@ export async function autoUpdateWebos(
   if (!webosAutomaticUpdatesEnabled()) return false;
   const installer = await resolveInstaller(update);
   if (!installer) {
-    throw new Error("Use Nuvio TV Installer to update the app on your TV.");
+    throw new Error("Use TWSS TV Installer to update the app on your TV.");
   }
   while (isBusy?.()) {
     await sleepFn(BUSY_POLL_MS);

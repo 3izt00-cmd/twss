@@ -6,7 +6,7 @@
 // redirect target. Playlist/segment handling and redirect reporting stay above
 // this layer, so they still observe the final URL and fallback target.
 module.exports = function patchPlaybackRedirectPinning(source) {
-  if (source.indexOf("/* NUVIO_PROXY_REDIRECT_PINNING */") >= 0) return source;
+  if (source.indexOf("/* TWSS_PROXY_REDIRECT_PINNING */") >= 0) return source;
   function replaceOnce(target, replacement) {
     var index = source.indexOf(target);
     if (index < 0 || source.indexOf(target, index + target.length) >= 0) {
@@ -46,13 +46,13 @@ module.exports = function patchPlaybackRedirectPinning(source) {
   function handleFetchWithRedirects(dest, req, headers, httpsAgent, opts, cfgOpts) {
     var pinTtl = 300000;
     var pinMaximum = 64;
-    var pinStore = handleFetchWithRedirects.nuvioRedirectPins;
+    var pinStore = handleFetchWithRedirects.twssRedirectPins;
     if (!pinStore) {
-      pinStore = handleFetchWithRedirects.nuvioRedirectPins = Object.create(null);
+      pinStore = handleFetchWithRedirects.twssRedirectPins = Object.create(null);
     }
-    var rootStore = handleFetchWithRedirects.nuvioRedirectRoots;
+    var rootStore = handleFetchWithRedirects.twssRedirectRoots;
     if (!rootStore) {
-      rootStore = handleFetchWithRedirects.nuvioRedirectRoots = Object.create(null);
+      rootStore = handleFetchWithRedirects.twssRedirectRoots = Object.create(null);
     }
 
     function httpUrl(value) {
@@ -280,8 +280,8 @@ module.exports = function patchPlaybackRedirectPinning(source) {
       if (!httpUrl(requestedUrl)) return "";
       var trace = "";
       try {
-        if (opts && typeof opts.nuvioTrace === "string" && /^[0-9a-f]{32}$/.test(opts.nuvioTrace)) {
-          trace = opts.nuvioTrace;
+        if (opts && typeof opts.twssTrace === "string" && /^[0-9a-f]{32}$/.test(opts.twssTrace)) {
+          trace = opts.twssTrace;
         }
       } catch (error) {}
       // A trace identifies one playback source: child playlist/segment requests
@@ -319,13 +319,13 @@ module.exports = function patchPlaybackRedirectPinning(source) {
     var requestedUrl = url.format(dest);
     var key = requestKey(requestedUrl);
     if (!key) {
-      return nuvioUnpinnedHandleFetchWithRedirects(dest, req, headers, httpsAgent, opts, cfgOpts);
+      return twssUnpinnedHandleFetchWithRedirects(dest, req, headers, httpsAgent, opts, cfgOpts);
     }
     var hasDestinationKey = Boolean(opts && cfgOpts && cfgOpts.Destination);
     var originalDestination = hasDestinationKey ? opts[cfgOpts.Destination] : undefined;
     var sensitiveHeaders = hasSensitiveHeaders();
     var pinnedUrl = lookupPin(key);
-    var originalHandler = nuvioUnpinnedHandleFetchWithRedirects;
+    var originalHandler = twssUnpinnedHandleFetchWithRedirects;
 
     function callOriginal(resetRequest) {
       if (resetRequest) {
@@ -375,9 +375,9 @@ module.exports = function patchPlaybackRedirectPinning(source) {
   replaceOnce(
     "function handleFetchWithRedirects(dest,req,headers,httpsAgent,opts,cfgOpts){",
     // Packaging tools may rename the function: bind the name the proxy calls.
-    "/* NUVIO_PROXY_REDIRECT_PINNING */var handleFetchWithRedirects=" +
+    "/* TWSS_PROXY_REDIRECT_PINNING */var handleFetchWithRedirects=" +
       handleFetchWithRedirects.toString() +
-      ";function nuvioUnpinnedHandleFetchWithRedirects(dest,req,headers,httpsAgent,opts,cfgOpts){"
+      ";function twssUnpinnedHandleFetchWithRedirects(dest,req,headers,httpsAgent,opts,cfgOpts){"
   );
-  return source + "\n/* NUVIO_PROXY_REDIRECT_PINNING */\n";
+  return source + "\n/* TWSS_PROXY_REDIRECT_PINNING */\n";
 };

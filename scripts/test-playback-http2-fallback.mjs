@@ -84,7 +84,7 @@ async function loadHandler() {
   const bundle = await readFile(new URL("../services/tizen/runtime/media-http.cjs", import.meta.url), "utf8");
   const patched = patch(bundle);
   assert.equal(patch(patched), patched, "patch must be idempotent");
-  const start = patched.indexOf("var nuvioHttp2Hosts={}");
+  const start = patched.indexOf("var twssHttp2Hosts={}");
   const end = patched.indexOf("module.exports={getRouter", start);
   assert.ok(start >= 0 && end > start);
   return { source: patched.slice(start, end), bundle };
@@ -151,7 +151,7 @@ test("both vendored media proxy bundles accept the HTTP/2 fallback patch", async
   ]) {
     const bundle = await readFile(new URL(path, import.meta.url), "utf8");
     const patched = patch(bundle);
-    assert.match(patched, /NUVIO_PROXY_HTTP2_FALLBACK/);
+    assert.match(patched, /TWSS_PROXY_HTTP2_FALLBACK/);
     assert.equal(patch(patched), patched);
   }
 });
@@ -161,7 +161,7 @@ test("HTTPS 426 retries once over HTTP/2 and remembers the host", async () => {
   const { source } = await loadHandler();
   const harness = createHarness(source, { http2 });
 
-  const request = harness.call({ headers: { "user-agent": "NuvioPlayer/1.0" } });
+  const request = harness.call({ headers: { "user-agent": "TwssPlayer/1.0" } });
   const originalBody = harness.resolveNext(426);
   await tick();
   assert.equal(http2.calls.length, 1);
@@ -169,7 +169,7 @@ test("HTTPS 426 retries once over HTTP/2 and remembers the host", async () => {
   assert.equal(http2.calls[0].options.rejectUnauthorized, false);
   assert.equal(http2.calls[0].headers[":path"], "/video.mp4");
   assert.equal(http2.calls[0].headers[":method"], "GET");
-  assert.equal(http2.calls[0].headers["user-agent"], "NuvioPlayer/1.0");
+  assert.equal(http2.calls[0].headers["user-agent"], "TwssPlayer/1.0");
   http2.respond(http2.calls[0], 200, { "content-type": "video/mp4" });
 
   const result = await request;

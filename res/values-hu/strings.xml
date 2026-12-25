@@ -96,7 +96,7 @@
     <string name="web_import_invalid_json">Érvénytelen JSON</string>
     <string name="home_no_addons">Nincsenek telepített kiegészítők. A kezdéshez adj hozzá egyet.</string>
     <string name="home_no_catalog_addons">Nincsenek katalóguskiegészítők. Telepíts egyet a tartalom megtekintéséhez.</string>
-    <string name="auth_notice_nuvio_logged_out">A TWSS kijelentkeztetett. Kérjük, jelentkezz be újra.</string>
+    <string name="auth_notice_twss_logged_out">A TWSS kijelentkeztetett. Kérjük, jelentkezz be újra.</string>
     <string name="auth_notice_trakt_logged_out">Kijelentkeztél a Traktból. Csatlakozz újra.</string>
     <string name="error_generic">Hiba történt</string>
         <string name="action_retry">Újra</string>
@@ -349,8 +349,8 @@
     <string name="licenses_attributions_section_app">ALKALMAZÁSLICENC</string>
     <string name="licenses_attributions_section_data">ADATOK ÉS SZOLGÁLTATÁSOK</string>
     <string name="licenses_attributions_section_playback">ANDROID LEJÁTSZÁSI LICENCEK</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio (GPL-3.0)</string>
-    <string name="licenses_attributions_nuvio_body">A forráskód és a licencfeltételek elérhetők a projekt tárolójában. Licenc: GNU General Public License v3.0.</string>
+    <string name="licenses_attributions_twss_title">TWSS (GPL-3.0)</string>
+    <string name="licenses_attributions_twss_body">A forráskód és a licencfeltételek elérhetők a projekt tárolójában. Licenc: GNU General Public License v3.0.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">A TWSS a TMDB API-t használja a filmek és TV-műsorok metaadataihoz, borítóképeihez, előzeteseihez, stáblistáihoz, gyártási adataihoz, gyűjteményeihez és ajánlásaihoz. Ez a termék a TMDB API-t használja, de a TMDB nem hagyta jóvá és nem tanúsította.</string>
     <string name="licenses_attributions_trakt_title">Trakt</string>
@@ -470,8 +470,8 @@
     <string name="advanced_section_dv_diagnostics" translatable="false">DV Diagnostics</string>
     <string name="advanced_fast_horizontal_navigation">Gyors vízszintes navigáció</string>
     <string name="advanced_fast_horizontal_navigation_subtitle">Növeli az iránygomb (D-pad) ismétlési sebességét a sorokban, miközben a görgetés korlátozása aktív marad.</string>
-    <string name="advanced_nuvio_focus_scroll">TWSS fókusz görgetés</string>
-    <string name="advanced_nuvio_focus_scroll_subtitle">A TWSS saját, globális fókusz görgetési animációjának és pozicionálásának használata.</string>
+    <string name="advanced_twss_focus_scroll">TWSS fókusz görgetés</string>
+    <string name="advanced_twss_focus_scroll_subtitle">A TWSS saját, globális fókusz görgetési animációjának és pozicionálásának használata.</string>
     <string name="advanced_memory_only_vertical_scroll">Csak memóriás függőleges görgetés</string>
     <string name="advanced_memory_only_vertical_scroll_subtitle">A lemez- és hálózati képkérések kihagyása a kezdőlap sorainak függőleges görgetése közben.</string>
     <string name="advanced_compose_highlighter">Compose Kiemelő</string>
@@ -1173,15 +1173,15 @@
     <string name="trakt_watch_progress_dialog_title">Megtekintési előrehaladás</string>
     <string name="trakt_watch_progress_dialog_subtitle">Válaszd ki, hogy a lejátszás folytatásához és a Nézés folytatása sorhoz a Trakt vagy a TWSS Sync adatait használja-e az alkalmazás. A Trakt-scrobbling (lejátszáskövetés) eközben aktív marad.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">TWSS Sync</string>
+    <string name="trakt_watch_progress_source_twss">TWSS Sync</string>
     <string name="trakt_library_source_title">Könyvtár forrása</string>
     <string name="trakt_library_source_subtitle">Válaszd ki, melyik forrásból olvassa a TWSS a Könyvtáradat</string>
     <string name="trakt_library_source_dialog_title">Könyvtár forrása</string>
     <string name="trakt_library_source_dialog_subtitle">Válaszd ki, hol szeretnéd menteni és kezelni a könyvtárelemeidet</string>
     <string name="trakt_library_source_trakt">Trakt</string>
-    <string name="trakt_library_source_nuvio">TWSS-könyvtár</string>
+    <string name="trakt_library_source_twss">TWSS-könyvtár</string>
     <string name="trakt_library_source_trakt_selected">Trakt-könyvtár kiválasztva</string>
-    <string name="trakt_library_source_nuvio_selected">TWSS-könyvtár kiválasztva</string>
+    <string name="trakt_library_source_twss_selected">TWSS-könyvtár kiválasztva</string>
     <string name="trakt_setting_on">Be</string>
     <string name="trakt_setting_off">Ki</string>
     <string name="mdblist_name">MDBList</string>
@@ -1202,7 +1202,7 @@
     <string name="tracking_ratings_simkl_description">Filmek és sorozatok értékelése. Ha olyan címet értékelsz, amely nincs a Simkl-listáidon, az hozzáadódik azokhoz.</string>
     <string name="tracking_ratings_mdblist_description">Filmek, sorozatok és epizódok értékelése.</string>
     <string name="trakt_watch_progress_trakt_selected">Megtekintési előrehaladás forrása: Trakt</string>
-    <string name="trakt_watch_progress_nuvio_selected">Megtekintési előrehaladás forrása: TWSS Sync</string>
+    <string name="trakt_watch_progress_twss_selected">Megtekintési előrehaladás forrása: TWSS Sync</string>
     <string name="trakt_continue_watching_window">Nézés folytatása időablak</string>
     <string name="trakt_continue_watching_subtitle">A Nézés folytatása sorhoz figyelembe vett Trakt-előzmények</string>
     <string name="trakt_unaired_next_up">Még adásba nem került epizódok</string>
@@ -1711,7 +1711,7 @@
     <string name="library_delete_subtitle">Ez eltávolítja a listát és annak minden elemét a Traktról.</string>
     <string name="library_delete_confirm">Törlés</string>
     <string name="library_source_local">HELYI</string>
-    <string name="library_source_nuvio">TWSS</string>
+    <string name="library_source_twss">TWSS</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_source_saved">Mentett</string>
     <string name="library_source_cloud">Felhő</string>
@@ -1810,8 +1810,8 @@
     <string name="official_server_description">Kijelentkezel az egyéni szerverről, és az alkalmazás a hivatalos szolgáltatással indul újra.</string>
     <string name="official_server_action">Hivatalos szerver használata</string>
     <string name="custom_server_error_invalid_url">Adj meg egy érvényes HTTP vagy HTTPS Backend URL-t.</string>
-    <string name="custom_server_error_official_active">Az api.nuvio.tv a hivatalos szerver, és már ez van kiválasztva.</string>
-    <string name="custom_server_error_official_available">Az api.nuvio.tv a hivatalos szerver. Zárd be ezt az ablakot, és a visszaváltáshoz válaszd a Hivatalos szerver használata lehetőséget.</string>
+    <string name="custom_server_error_official_active">Az TWSS a hivatalos szerver, és már ez van kiválasztva.</string>
+    <string name="custom_server_error_official_available">Az TWSS a hivatalos szerver. Zárd be ezt az ablakot, és a visszaváltáshoz válaszd a Hivatalos szerver használata lehetőséget.</string>
     <string name="custom_server_error_connection">Nem sikerült elérni a felderítési végpontot. Ellenőrizd az URL-t és a szerver elérhetőségét.</string>
     <string name="custom_server_error_http">A felderítési végpont HTTP %1$d választ adott.</string>
     <string name="custom_server_error_response_too_large">A felderítési dokumentum nagyobb a megengedettnél.</string>
@@ -1921,7 +1921,7 @@
     <string name="plugin_test_no_results">Nincs találat</string>
     <string name="plugin_test_found_streams">Találat: %1$d forrás</string>
     <string name="plugin_version">Verzió: %1$s</string>
-    <string name="plugin_type_nuvio_js">JS · futtatható</string>
+    <string name="plugin_type_twss_js">JS · futtatható</string>
     <string name="plugin_type_external_dex">CloudStream DEX · csak metaadat</string>
     <string name="plugin_type_legacy">Régi URL-sablon · csak megőrizve</string>
     <string name="plugin_type_unknown">Ismeretlen típus · letiltva</string>
@@ -2113,7 +2113,7 @@
     <string name="cd_preview">Előnézet</string>
     <string name="cd_test">Teszt</string>
     <string name="cd_unlink">Leválasztás</string>
-    <string name="cd_nuvio_logo">TWSS</string>
+    <string name="cd_twss_logo">TWSS</string>
     <string name="cd_trakt_logo">Trakt logó</string>
     <string name="cd_trakt_qr">Trakt aktivációs QR-kód</string>
     <string name="cd_imdb">IMDb</string>
@@ -2125,7 +2125,7 @@
     <string name="cd_expand">Kibontás: %1$s</string>
     <string name="cd_collapse">Összecsukás: %1$s</string>
     <string name="cd_qr_login">QR-kódos bejelentkezés</string>
-    <string name="cd_nuvio">TWSS</string>
+    <string name="cd_twss">TWSS</string>
     <string name="debug_signin_success">Sikeres bejelentkezés</string>
     <string name="debug_generate_description">Debug-generált %1$s elem #%2$d</string>
     <string name="debug_generate_result_failed">Sikertelen: %1$s</string>
@@ -2157,7 +2157,7 @@
     <string name="collections_paste_clipboard">Beillesztés vágólapról</string>
     <string name="collections_validate">Ellenőrzés</string>
     <string name="collections_paste_hint">Ide illeszd be a gyűjtemények JSON-t...</string>
-    <string name="collections_file_description">A nuvio-collections.json beolvasása a Letöltések mappából.</string>
+    <string name="collections_file_description">A twss-collections.json beolvasása a Letöltések mappából.</string>
     <string name="collections_load_file">Fájl betöltése</string>
     <string name="collections_file_loaded">Fájl betöltve (%1$d karakter)</string>
     <string name="collections_fetch_url">URL lekérése</string>
@@ -2968,9 +2968,9 @@
     <string name="tracking_removal_impact_rating">értékelést</string>
     <string name="tracking_removal_impact_history_rating">megtekintési előzményeket és értékelést</string>
     <string name="playback_net_device_memory_info">Eszköz memóriája: %1$s | Ajánlott biztonságos határ: %2$d MB</string>
-    <string name="playback_net_nuvio_performance_mode">ExoPlayer natív memória</string>
-    <string name="playback_net_nuvio_performance_mode_sub">Natív, heap-en kívüli allokátor és tekerési optimalizációk engedélyezése.</string>
-    <string name="playback_net_nuvio_performance_mode_not_supported">Ezt a funkciót az eszközöd nem támogatja.</string>
+    <string name="playback_net_twss_performance_mode">ExoPlayer natív memória</string>
+    <string name="playback_net_twss_performance_mode_sub">Natív, heap-en kívüli allokátor és tekerési optimalizációk engedélyezése.</string>
+    <string name="playback_net_twss_performance_mode_not_supported">Ezt a funkciót az eszközöd nem támogatja.</string>
     <string name="playback_buffer_target_danger_warning">Vigyázat: a figyelmeztetési határ felett van (%1$d MB). Nagy az összeomlás kockázata.</string>
     <string name="playback_net_http2">HTTP/2 bekapcsolása</string>
     <string name="playback_net_http2_sub">A HTTP/2 bekapcsolása a hálózati kapcsolatokhoz, ami lehetővé teszi a kérések párhuzamos kezelését és gyorsabb kapcsolatfelépítést.</string>

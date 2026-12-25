@@ -28,7 +28,7 @@ function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
-const PHONE_MANAGER_URL = "https://nuvio.tv/account?tab=addons";
+const PHONE_MANAGER_URL = "https://github.com/3izt00-cmd/twss/account?tab=addons";
 const ADDONS_ROUTE_ENTER_DURATION_MS = 350;
 
 async function getPhoneManagerUrl() {
@@ -231,7 +231,7 @@ export const PluginScreen = {
       count === 1
         ? t("addon_linked_count_one", "{{count}} addon currently linked", { count })
         : t("addon_linked_count", "{{count}} addons currently linked", { count });
-    const enterClass = this.pluginRouteEnterPending ? " nuvio-route-fade-enter" : "";
+    const enterClass = this.pluginRouteEnterPending ? " twss-route-fade-enter" : "";
     this.container.innerHTML = `
       <div class="addons-shell addons-route-shell">
         <div class="addons-route-content${enterClass}">

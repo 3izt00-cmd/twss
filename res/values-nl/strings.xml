@@ -1193,7 +1193,7 @@
     <string name="plugin_tv_model_unsupported">Plug-ins zijn niet beschikbaar op dit tv-model. Add-ons, afspelen, bibliotheek en synchronisatie blijven beschikbaar.</string>
     <string name="plugin_dex_unsupported">CloudStream/DEX-plug-ins worden niet ondersteund op Web TV.</string>
     <string name="plugin_unknown_preserved">Het type van de repository is onbekend; deze wordt behouden en uitgeschakeld totdat het veilig kan worden vastgesteld.</string>
-    <string name="plugin_type_nuvio_js">JS · uitvoerbaar</string>
+    <string name="plugin_type_twss_js">JS · uitvoerbaar</string>
     <string name="plugin_type_external_dex">CloudStream DEX · alleen metadata</string>
     <string name="plugin_type_legacy">Verouderd URL-sjabloon · alleen bewaard</string>
     <string name="plugin_type_unknown">Onbekend type · uitgeschakeld</string>
@@ -1271,8 +1271,8 @@
 <string name="official_server_description">Je wordt afgemeld bij de eigen server en de app start opnieuw op met de officiële service.</string>
 <string name="official_server_action">Officiële server gebruiken</string>
 <string name="custom_server_error_invalid_url">Voer een geldige HTTP- of HTTPS-backend-URL in.</string>
-<string name="custom_server_error_official_active">api.nuvio.tv is de officiële server en is al geselecteerd.</string>
-<string name="custom_server_error_official_available">api.nuvio.tv is de officiële server. Sluit dit venster en kies Officiële server gebruiken om terug te schakelen.</string>
+<string name="custom_server_error_official_active">TWSS is de officiële server en is al geselecteerd.</string>
+<string name="custom_server_error_official_available">TWSS is de officiële server. Sluit dit venster en kies Officiële server gebruiken om terug te schakelen.</string>
 <string name="custom_server_error_connection">Kon het discovery-eindpunt niet bereiken. Controleer de URL en of de server beschikbaar is.</string>
 <string name="custom_server_error_http">Het discovery-eindpunt gaf HTTP %1$d terug.</string>
 <string name="custom_server_error_response_too_large">Het discovery-document is groter dan toegestaan.</string>
@@ -1598,7 +1598,7 @@
     <string name="web_import_error_source_missing_trakt_id">Collectie \"{collection}\", map \"{folder}\", bron {index}: Trakt-lijst-ID ontbreekt</string>
     <string name="web_import_success">{count} collectie(s) geïmporteerd. Controleer ze en druk op Wijzigingen opslaan om ze toe te passen.</string>
     <string name="web_import_invalid_json">Ongeldige JSON</string>
-    <string name="auth_notice_nuvio_logged_out">Je bent afgemeld bij TWSS. Meld je opnieuw aan.</string>
+    <string name="auth_notice_twss_logged_out">Je bent afgemeld bij TWSS. Meld je opnieuw aan.</string>
     <string name="auth_notice_trakt_logged_out">Je bent afgemeld bij Trakt. Maak opnieuw verbinding.</string>
     <string name="error_state_generic_issue">Er is iets misgegaan.</string>
     <string name="error_state_possible_fix">Mogelijke oplossing: %1$s</string>
@@ -1741,8 +1741,8 @@
     <string name="licenses_attributions_section_app">APP-LICENTIE</string>
     <string name="licenses_attributions_section_data">GEGEVENS &amp; SERVICES</string>
     <string name="licenses_attributions_section_playback">ANDROID-AFSPEELLICENTIES</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio (GPL-3.0)</string>
-    <string name="licenses_attributions_nuvio_body">De broncode en licentievoorwaarden zijn beschikbaar in de projectrepository. Gelicentieerd onder de GNU General Public License v3.0.</string>
+    <string name="licenses_attributions_twss_title">TWSS (GPL-3.0)</string>
+    <string name="licenses_attributions_twss_body">De broncode en licentievoorwaarden zijn beschikbaar in de projectrepository. Gelicentieerd onder de GNU General Public License v3.0.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">TWSS gebruikt de TMDB-API voor metadata, illustraties, trailers, cast, productiedetails, collecties en aanbevelingen van films en series. Dit product gebruikt de TMDB-API, maar wordt niet onderschreven of gecertificeerd door TMDB.</string>
     <string name="licenses_attributions_trakt_title">Trakt</string>
@@ -1846,8 +1846,8 @@
     <string name="advanced_section_cache">Cache</string>
     <string name="advanced_fast_horizontal_navigation">Snelle horizontale navigatie</string>
     <string name="advanced_fast_horizontal_navigation_subtitle">Verhoog de herhaalsnelheid van de D-pad in rijen terwijl de herhalingsbegrenzing ingeschakeld blijft.</string>
-    <string name="advanced_nuvio_focus_scroll">TWSS-focusscrollen</string>
-    <string name="advanced_nuvio_focus_scroll_subtitle">Gebruik de eigen globale focus-scrollanimatie en -positionering van TWSS.</string>
+    <string name="advanced_twss_focus_scroll">TWSS-focusscrollen</string>
+    <string name="advanced_twss_focus_scroll_subtitle">Gebruik de eigen globale focus-scrollanimatie en -positionering van TWSS.</string>
     <string name="advanced_memory_only_vertical_scroll">Verticaal scrollen alleen uit geheugen</string>
     <string name="advanced_memory_only_vertical_scroll_subtitle">Sla schijf- en netwerkverzoeken voor afbeeldingen over tijdens verticaal scrollen door startrijen.</string>
     <string name="advanced_compose_highlighter">Compose-highlighter</string>
@@ -2061,13 +2061,13 @@
     <string name="trakt_watch_progress_dialog_title">Kijkvoortgang</string>
     <string name="trakt_watch_progress_dialog_subtitle">Kies of hervatten en Verder kijken Trakt of TWSS Sync gebruiken, terwijl Trakt-scrobbelen actief blijft.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">TWSS Sync</string>
+    <string name="trakt_watch_progress_source_twss">TWSS Sync</string>
     <string name="trakt_library_source_dialog_title">Bibliotheekbron</string>
     <string name="trakt_library_source_dialog_subtitle">Kies waar je bibliotheekitems worden opgeslagen en beheerd</string>
     <string name="trakt_library_source_trakt">Trakt</string>
-    <string name="trakt_library_source_nuvio">TWSS-bibliotheek</string>
+    <string name="trakt_library_source_twss">TWSS-bibliotheek</string>
     <string name="trakt_library_source_trakt_selected">Trakt-bibliotheek geselecteerd</string>
-    <string name="trakt_library_source_nuvio_selected">TWSS-bibliotheek geselecteerd</string>
+    <string name="trakt_library_source_twss_selected">TWSS-bibliotheek geselecteerd</string>
     <string name="trakt_setting_on">Aan</string>
     <string name="trakt_setting_off">Uit</string>
     <string name="mdblist_name">MDBList</string>
@@ -2088,7 +2088,7 @@
     <string name="tracking_ratings_simkl_description">Beoordeel films en series. Als je een titel beoordeelt die nog niet in je Simkl-lijsten staat, wordt die eraan toegevoegd.</string>
     <string name="tracking_ratings_mdblist_description">Beoordeel films, series en afleveringen.</string>
     <string name="trakt_watch_progress_trakt_selected">Bron voor kijkvoortgang ingesteld op Trakt</string>
-    <string name="trakt_watch_progress_nuvio_selected">Bron voor kijkvoortgang ingesteld op TWSS Sync</string>
+    <string name="trakt_watch_progress_twss_selected">Bron voor kijkvoortgang ingesteld op TWSS Sync</string>
     <string name="trakt_unaired_now_shown">Nog niet uitgezonden afleveringen in Volgende worden nu getoond</string>
     <string name="trakt_unaired_now_hidden">Nog niet uitgezonden afleveringen in Volgende worden nu verborgen</string>
     <string name="trakt_comments_dialog_title">Reacties</string>
@@ -2325,7 +2325,7 @@
     <string name="library_sort_title_asc">Titel A-Z</string>
     <string name="library_sort_title_desc">Titel Z-A</string>
     <string name="library_error_list_name_required">Een lijstnaam is verplicht</string>
-    <string name="library_source_nuvio">TWSS</string>
+    <string name="library_source_twss">TWSS</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_watchlist">Kijklijst</string>
     <string name="library_syncing_library">Bibliotheek synchroniseren\u2026</string>
@@ -2435,7 +2435,7 @@
     <string name="cd_preview">Voorbeeld</string>
     <string name="cd_test">Testen</string>
     <string name="cd_unlink">Ontkoppelen</string>
-    <string name="cd_nuvio_logo">TWSS</string>
+    <string name="cd_twss_logo">TWSS</string>
     <string name="cd_trakt_logo">Trakt-logo</string>
     <string name="cd_trakt_qr">QR-code voor Trakt-activering</string>
     <string name="cd_imdb">IMDb</string>
@@ -2446,7 +2446,7 @@
     <string name="cd_expand">%1$s uitvouwen</string>
     <string name="cd_collapse">%1$s samenvouwen</string>
     <string name="cd_qr_login">QR-aanmeldcode</string>
-    <string name="cd_nuvio">TWSS</string>
+    <string name="cd_twss">TWSS</string>
     <string name="debug_signin_success">Aanmelden gelukt</string>
     <string name="debug_generate_description">Door debug gegenereerd %1$s-item #%2$d</string>
     <string name="debug_generate_result_failed">Mislukt: %1$s</string>
@@ -2478,7 +2478,7 @@
     <string name="collections_paste_clipboard">Plakken vanaf klembord</string>
     <string name="collections_validate">Valideren</string>
     <string name="collections_paste_hint">Plak hier de JSON met collecties…</string>
-    <string name="collections_file_description">Leest nuvio-collections.json uit de map Downloads.</string>
+    <string name="collections_file_description">Leest twss-collections.json uit de map Downloads.</string>
     <string name="collections_load_file">Bestand laden</string>
     <string name="collections_file_loaded">Bestand geladen (%1$d tekens)</string>
     <string name="collections_fetch_url">URL ophalen</string>
@@ -3003,9 +3003,9 @@
     <string name="tracking_removal_impact_rating">beoordeling</string>
     <string name="tracking_removal_impact_history_rating">kijkgeschiedenis en beoordeling</string>
     <string name="playback_net_device_memory_info">Apparaatgeheugen: %1$s | Aanbevolen veilige limiet: %2$d MB</string>
-    <string name="playback_net_nuvio_performance_mode">Native geheugen van ExoPlayer</string>
-    <string name="playback_net_nuvio_performance_mode_sub">Schakel de native off-heap-allocator en scrub-optimalisaties in.</string>
-    <string name="playback_net_nuvio_performance_mode_not_supported">Deze functie wordt niet ondersteund door je apparaat.</string>
+    <string name="playback_net_twss_performance_mode">Native geheugen van ExoPlayer</string>
+    <string name="playback_net_twss_performance_mode_sub">Schakel de native off-heap-allocator en scrub-optimalisaties in.</string>
+    <string name="playback_net_twss_performance_mode_not_supported">Deze functie wordt niet ondersteund door je apparaat.</string>
     <string name="playback_buffer_target_danger_warning">Gevaar: boven de waarschuwingslimiet (%1$d MB). Hoog risico op crashes.</string>
     <string name="playback_estimated_memory_usage">Geschat geheugengebruik: %1$d / %2$d MB</string>
     <string name="licenses_attributions_simkl_body">TWSS maakt verbinding met Simkl voor accountverificatie, kijklijsten, kijkgeschiedenis, afspeelvoortgang en scrobbelen. Trackinggegevens voor films, series en anime worden geleverd door Simkl. TWSS is niet verbonden aan of onderschreven door Simkl.</string>

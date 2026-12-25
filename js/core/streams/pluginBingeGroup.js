@@ -1,4 +1,4 @@
-// Plugin binge groups and variant matching, ported from Android NuvioTV domain/model/Plugin.kt.
+// Plugin binge groups and variant matching, ported from Android TwssTV domain/model/Plugin.kt.
 // A plugin stream carries `local-plugin-{scraperId}|{sorted identity tokens}` so the next
 // episode can continue the same provider variant even when the episode title changes.
 

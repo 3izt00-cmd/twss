@@ -102,7 +102,7 @@ export function createMetaDetailsScreenMethods01() {
       this.trailerProxyMessageHandler = (event) => {
         const frameWindow = this.trailerUiRefs?.frame?.contentWindow;
         const data = event?.data;
-        if (!data || typeof data !== "object" || data.source !== "nuvio-youtube-proxy") {
+        if (!data || typeof data !== "object" || data.source !== "twss-youtube-proxy") {
           return;
         }
         const eventOrigin = String(event?.origin || "").trim();
@@ -220,7 +220,7 @@ export function createMetaDetailsScreenMethods01() {
       try {
         frameWindow.postMessage(
           {
-            source: "nuvio-detail-trailer",
+            source: "twss-detail-trailer",
             type: "command",
             command: String(command || ""),
             payload: payload && typeof payload === "object" ? payload : {}

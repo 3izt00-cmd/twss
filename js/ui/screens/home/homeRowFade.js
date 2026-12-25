@@ -1,4 +1,4 @@
-// Android NuvioTV PR #5247 fades Modern rows as they scroll under the hero
+// Android TwssTV PR #5247 fades Modern rows as they scroll under the hero
 // edge: the row's alpha is based on how far its bottom sits below that edge
 // over the last 160dp, following a quadratic curve so the row stays mostly
 // visible at first and turns transparent quickly near the edge.

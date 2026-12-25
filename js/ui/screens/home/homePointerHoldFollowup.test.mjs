@@ -24,7 +24,7 @@ test("FolderDetail owns its pointer mouseup/mouseout handlers instead of inherit
 
 test("hold dialogs skip Enter suppression for pointer holds and keep it for keyboard holds", async () => {
   const dialogs = [];
-  class NuvioDialog {
+  class TwssDialog {
     constructor(options) {
       this.options = options;
       dialogs.push(this);
@@ -37,7 +37,7 @@ test("hold dialogs skip Enter suppression for pointer holds and keep it for keyb
     "./homeScreenMethods-07-mount-continue-watching-dialog.js",
     "createHomeScreenMethods07",
     {
-      NuvioDialog,
+      TwssDialog,
       t: (_key, _params, fallback) => fallback
     },
     { document: { body: {} } }

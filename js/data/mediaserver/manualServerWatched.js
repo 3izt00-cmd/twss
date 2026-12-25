@@ -140,7 +140,7 @@ export function finishManualWatched(operation, items, succeeded, played) {
 }
 function notice(pid) {
   if (String(ProfileManager.getActiveProfileId() || "1") !== pid) return;
-  globalThis.document?.dispatchEvent(new CustomEvent("nuvio:server-watched-failed"));
+  globalThis.document?.dispatchEvent(new CustomEvent("twss:server-watched-failed"));
 }
 function enqueue(target, played, operation, snapshot, item) {
   const key = `${operation.pid}:${target.connectionId}:${target.itemId}`;

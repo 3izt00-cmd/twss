@@ -77,7 +77,7 @@ const fakeIndexedDb = {
 globalThis.indexedDB = fakeIndexedDb;
 
 function storedRecord() {
-  const stores = databases.get("nuvio_profile_scoped_store");
+  const stores = databases.get("twss_profile_scoped_store");
   if (!stores) return null;
   const store = stores.get("envelopes");
   return store ? store.get("collectionsState") || null : null;

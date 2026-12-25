@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-globalThis.__NUVIO_ENV__ = {
-  NUVIO_SUPABASE_URL: "https://primary.supabase.co",
-  NUVIO_SUPABASE_FALLBACK_URL: "https://fallback.supabase.co",
-  NUVIO_SUPABASE_ANON_KEY: "anon-key"
+globalThis.__TWSS_ENV__ = {
+  TWSS_SUPABASE_URL: "https://primary.supabase.co",
+  TWSS_SUPABASE_FALLBACK_URL: "https://fallback.supabase.co",
+  TWSS_SUPABASE_ANON_KEY: "anon-key"
 };
 const storage = new Map();
 globalThis.localStorage = {

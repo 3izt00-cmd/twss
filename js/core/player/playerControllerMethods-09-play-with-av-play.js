@@ -179,8 +179,8 @@ export function createPlayerControllerMethods09() {
             const diagnosticSelectionAt = Number(this.avplaySubtitleDiagnosticCallbackPendingAt || 0);
             if (diagnosticSelectionAt > 0) {
               this.avplaySubtitleDiagnosticCallbackPendingAt = 0;
-              const captureStartedAt = Number(globalThis.__NUVIO_DEBUG_TIZEN_AVPLAY_STARTED_AT__ || 0);
-              if (globalThis.__NUVIO_DEBUG_TIZEN_AVPLAY__ === true && diagnosticSelectionAt >= captureStartedAt) {
+              const captureStartedAt = Number(globalThis.__TWSS_DEBUG_TIZEN_AVPLAY_STARTED_AT__ || 0);
+              if (globalThis.__TWSS_DEBUG_TIZEN_AVPLAY__ === true && diagnosticSelectionAt >= captureStartedAt) {
                 const subtitlePayload = String(subtitles || "");
                 logTizenAvPlayDebug("Tizen AVPlay subtitle callback received", {
                   elapsedSinceSelectionMs: Math.max(0, Date.now() - diagnosticSelectionAt),
@@ -250,7 +250,7 @@ export function createPlayerControllerMethods09() {
             const detail = this.normalizeAvPlayErrorDiagnostic(errorType, errorMessage);
             this.avplayLastErrorDiagnostic = detail;
             if (Platform.isTizen() && detail) {
-              console.warn("[Nuvio AVPlay error detail]", detail);
+              console.warn("[TWSS AVPlay error detail]", detail);
             }
           }
         });

@@ -68,7 +68,7 @@ export function parseWebosPackage(release, tag) {
   return findWebosPackage(
     release,
     tag,
-    globalThis.__NUVIO_WEBOS_UI_PLANE__ ? "TWSS-webOS-FullHD-" : "TWSS-webOS-"
+    globalThis.__TWSS_WEBOS_UI_PLANE__ ? "TWSS-webOS-FullHD-" : "TWSS-webOS-"
   );
 }
 
@@ -147,7 +147,7 @@ export function parseLatestRelease(release) {
 export function hasVegaPackage(release) {
   const tag = releaseTag(release);
   if (!/^v?\d+\.\d+\.\d+$/.test(tag) || !Array.isArray(release.assets)) return false;
-  const name = "NuvioTV-Vega-armv7-" + tag + ".vpkg";
+  const name = "TwssTV-Vega-armv7-" + tag + ".vpkg";
   const url = "https://github.com/3izt00-cmd/twss/releases/download/" + tag + "/" + name;
   return release.assets.some(
     (asset) =>
@@ -161,7 +161,7 @@ export function hasVegaPackage(release) {
 
 export async function getLatestAppUpdate({
   currentVersion,
-  platform = globalThis.__NUVIO_PLATFORM__,
+  platform = globalThis.__TWSS_PLATFORM__,
   fetchImpl = globalThis.fetch,
   timeoutMs = DEFAULT_TIMEOUT_MS
 } = {}) {
@@ -193,11 +193,11 @@ export async function getLatestAppUpdate({
         return null;
       }
       // The release workflow uploads the packages a few minutes after publishing,
-      // and both self-update and Nuvio TV Installer need them.
+      // and both self-update and TWSS TV Installer need them.
       if (platform === "tizen" && !release.tizenPackage) return null;
       if (platform === "webos" && !release.webosPackage) return null;
       if (platform === "vega") {
-        release.vegaPackage = globalThis.__NUVIO_VEGA_UPDATE__?.packageFor(payload) || null;
+        release.vegaPackage = globalThis.__TWSS_VEGA_UPDATE__?.packageFor(payload) || null;
         release.assetSizeBytes = release.vegaPackage?.size || 0;
       }
       return release;
@@ -213,7 +213,7 @@ function isRetryableUpdateCheckError(error) {
 
 export async function getLatestAppUpdateWithRetry({
   currentVersion,
-  platform = globalThis.__NUVIO_PLATFORM__,
+  platform = globalThis.__TWSS_PLATFORM__,
   fetchImpl = globalThis.fetch,
   timeoutMs = DEFAULT_TIMEOUT_MS,
   retryDelayMs = DEFAULT_RETRY_DELAY_MS,

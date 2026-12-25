@@ -56,7 +56,7 @@ function buildSeeds({ withinWindow = 40, older = 5 } = {}) {
 }
 
 function createScreen({
-  sourceType = "nuvio_sync",
+  sourceType = "twss_sync",
   daysCap = 0,
   seeds,
   continueWatchingEnabled = true,
@@ -110,7 +110,7 @@ function createScreen({
         isCurrentProfilePullPending: () => false,
         getCurrentProfilePullPromise: () => null
       },
-      WatchProgressSource: { NUVIO_SYNC: "nuvio_sync", TRAKT: "trakt" },
+      WatchProgressSource: { TWSS_SYNC: "twss_sync", TRAKT: "trakt" },
       buildWatchedTitleIdSet: () => new Set(),
       shouldApplyLateContinueWatchingFocus: () => false,
       shouldProtectContinueWatchingDisplay: () => false,

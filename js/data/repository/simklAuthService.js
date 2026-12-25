@@ -1,4 +1,4 @@
-/* global __NUVIO_APP_VERSION__ */
+/* global __TWSS_APP_VERSION__ */
 import { SIMKL_API_URL, SIMKL_APP_NAME, SIMKL_CLIENT_ID } from "../../config.js";
 import { AuthManager } from "../../core/auth/authManager.js";
 import { withRequestTimeout } from "../../core/network/requestTimeout.js";
@@ -18,7 +18,7 @@ let nextGetAt = 0;
 let nextWriteAt = 0;
 
 function appVersion() {
-  return typeof __NUVIO_APP_VERSION__ !== "undefined" ? __NUVIO_APP_VERSION__ : "0.0.0";
+  return typeof __TWSS_APP_VERSION__ !== "undefined" ? __TWSS_APP_VERSION__ : "0.0.0";
 }
 
 function activeProfileId() {
@@ -112,7 +112,7 @@ async function executeSimklRequest(
   throwIfAborted(requestSignal);
   const url = new URL(`${apiBaseUrl()}${path.startsWith("/") ? path : `/${path}`}`);
   url.searchParams.set("client_id", SIMKL_CLIENT_ID);
-  url.searchParams.set("app-name", SIMKL_APP_NAME || "nuvio");
+  url.searchParams.set("app-name", SIMKL_APP_NAME || "twss");
   url.searchParams.set("app-version", appVersion());
   const token = authenticated ? authorizationToken : null;
   if (authenticated && !token) throw new Error("Simkl authentication required");

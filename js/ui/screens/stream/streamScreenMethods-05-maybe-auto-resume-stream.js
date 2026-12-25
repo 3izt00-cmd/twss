@@ -325,7 +325,7 @@ export function createStreamScreenMethods05() {
                     ? `<div class="player-loading-logo-stack"><img class="player-loading-logo player-loading-logo-base" src="${escapeHtml(logo)}" alt="${escapeHtml(title || "logo")}" /></div>`
                     : ""
                 }
-                <div class="player-loading-title">${escapeHtml(title || "Nuvio")}</div>
+                <div class="player-loading-title">${escapeHtml(title || "TWSS")}</div>
               </div>
               ${message ? `<div class="player-loading-status">${escapeHtml(message)}</div>` : ""}
             </div>

@@ -34,7 +34,7 @@ test("webOS service answers with its own port when another app holds the first o
   assert.equal(await probe(), null, "another app's server is not ours");
 
   // Same fallback as the packaged runtime: try the next port on EADDRINUSE.
-  const runtime = path.join(mkdtempSync(path.join(os.tmpdir(), "nuvio-port-")), "runtime.cjs");
+  const runtime = path.join(mkdtempSync(path.join(os.tmpdir(), "twss-port-")), "runtime.cjs");
   writeFileSync(
     runtime,
     `var server = require("http").createServer(function (req, res) { res.end("own"); });

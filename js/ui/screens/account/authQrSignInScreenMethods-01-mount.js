@@ -38,8 +38,8 @@ export function createAuthQrSignInScreenMethods01() {
       this.focusAfterRender = null;
       this.showSignOutConfirmation = false;
       this.lastActivation = null;
-      if (!this.container.__nuvioActivationDedupe) {
-        this.container.__nuvioActivationDedupe = true;
+      if (!this.container.__twssActivationDedupe) {
+        this.container.__twssActivationDedupe = true;
         this.container.addEventListener(
           "click",
           (event) => {

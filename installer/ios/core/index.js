@@ -170,7 +170,7 @@ async function validateSamsungPluginWebServicePackage(zip, logs) {
     (entry) => entry && !entry.dir
   );
   const hasLegacyPluginBridge = pluginBridgeEntry && !pluginBridgeEntry.dir;
-  const pluginEnabled = /__NUVIO_TIZEN_PLUGIN_SERVICE_ENABLED__\s*=\s*true\b/.test(mainJs);
+  const pluginEnabled = /__TWSS_TIZEN_PLUGIN_SERVICE_ENABLED__\s*=\s*true\b/.test(mainJs);
   if (!pluginEnabled && !hasPluginFiles && !hasLegacyPluginBridge) {
     return;
   }
@@ -228,7 +228,7 @@ async function validateSamsungPluginWebServicePackage(zip, logs) {
   if (pluginBridgeEntry && !pluginBridgeEntry.dir) {
     missing.push(`${pluginBridgePath} must not be packaged; use the inline wrt:service bridge`);
   }
-  if (!/__NUVIO_TIZEN_PLUGIN_SERVICE_ENABLED__\s*=\s*true\b/.test(mainJs)) {
+  if (!/__TWSS_TIZEN_PLUGIN_SERVICE_ENABLED__\s*=\s*true\b/.test(mainJs)) {
     missing.push("main.js PluginService enable flag");
   }
   const declaredPluginServiceId = declaredPluginService?.getAttribute("id") || "";
@@ -300,7 +300,7 @@ function pkcs12From(base64, password) {
   return forge.pkcs12.pkcs12FromAsn1(forge.asn1.fromDer(der), false, password);
 }
 
-globalThis.__nuvioCore = {
+globalThis.__twssCore = {
   config,
 
   async inspect(entries) {
@@ -370,7 +370,7 @@ globalThis.__nuvioCore = {
 
   // caFiles: { fileName: text } from ~/share/.samsung-cert equivalent.
   buildPkcs12(requests, authorCertVD, distributorCertVD, authorInfo, caFiles) {
-    globalThis.__nuvioFiles = caFiles;
+    globalThis.__twssFiles = caFiles;
     const creator = new SamsungCertificateCreator();
     const author = creator._generateAuthorPKCS12(requests.author, authorCertVD, authorInfo);
     const distributor = creator._generateDistributorPKCS12(requests.distributor, distributorCertVD, authorInfo);

@@ -47,7 +47,7 @@
   justify-content: center;
 }
 
-.supporters-qr-loading .nuvio-loading-indicator {
+.supporters-qr-loading .twss-loading-indicator {
   width: min(4.17vw, 80px); /* ATV 40dp -> 80px */
   height: min(4.17vw, 80px);
 }
@@ -448,10 +448,10 @@
   }
 }
 
-@keyframes nuvioRouteSlideEnter {
+@keyframes twssRouteSlideEnter {
   0% {
     opacity: 0;
-    transform: translateX(var(--nuvio-route-slide-distance, 8.333vw));
+    transform: translateX(var(--twss-route-slide-distance, 8.333vw));
   }
   100% {
     opacity: 1;

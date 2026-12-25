@@ -28,7 +28,7 @@ async function createRefreshHarness(state) {
     currentState: () => state,
     PLUGIN_REPOSITORY_TYPES: {
       UNKNOWN: "UNKNOWN",
-      NUVIO_JS: "NUVIO_JS",
+      TWSS_JS: "TWSS_JS",
       EXTERNAL_DEX: "EXTERNAL_DEX"
     },
     logPluginDiagnostic: () => {},
@@ -58,7 +58,7 @@ function scraper(repositoryId, type, codeAvailable) {
 test("startup refresh iterates every installed repository with its profile", async () => {
   const { ctx, calls } = await createRefreshHarness({
     repositories: [
-      { id: "repo-js", type: "NUVIO_JS", lastUpdated: 0, scraperCount: 0 },
+      { id: "repo-js", type: "TWSS_JS", lastUpdated: 0, scraperCount: 0 },
       { id: "repo-dex", type: "EXTERNAL_DEX", lastUpdated: 0, scraperCount: 0 },
       { id: "repo-unknown", type: "UNKNOWN", lastUpdated: 0, scraperCount: 0 }
     ],
@@ -76,9 +76,9 @@ test("startup refresh iterates every installed repository with its profile", asy
 test("startup refresh skips a recent complete JS repository", async () => {
   const { ctx, calls } = await createRefreshHarness({
     repositories: [
-      { id: "repo-recent", type: "NUVIO_JS", lastUpdated: Date.now(), scraperCount: 1 }
+      { id: "repo-recent", type: "TWSS_JS", lastUpdated: Date.now(), scraperCount: 1 }
     ],
-    scrapers: [scraper("repo-recent", "NUVIO_JS", true)]
+    scrapers: [scraper("repo-recent", "TWSS_JS", true)]
   });
 
   await ctx.manager.refreshInstalledRepositories();
@@ -89,9 +89,9 @@ test("startup refresh skips a recent complete JS repository", async () => {
 test("startup refresh retries a recent JS repository with missing code", async () => {
   const { ctx, calls } = await createRefreshHarness({
     repositories: [
-      { id: "repo-missing", type: "NUVIO_JS", lastUpdated: Date.now(), scraperCount: 1 }
+      { id: "repo-missing", type: "TWSS_JS", lastUpdated: Date.now(), scraperCount: 1 }
     ],
-    scrapers: [scraper("repo-missing", "NUVIO_JS", false)]
+    scrapers: [scraper("repo-missing", "TWSS_JS", false)]
   });
 
   await ctx.manager.refreshInstalledRepositories();
@@ -102,9 +102,9 @@ test("startup refresh retries a recent JS repository with missing code", async (
 test("startup refresh retries a recent repository with missing scraper rows", async () => {
   const { ctx, calls } = await createRefreshHarness({
     repositories: [
-      { id: "repo-partial", type: "NUVIO_JS", lastUpdated: Date.now(), scraperCount: 2 }
+      { id: "repo-partial", type: "TWSS_JS", lastUpdated: Date.now(), scraperCount: 2 }
     ],
-    scrapers: [scraper("repo-partial", "NUVIO_JS", true)]
+    scrapers: [scraper("repo-partial", "TWSS_JS", true)]
   });
 
   await ctx.manager.refreshInstalledRepositories();

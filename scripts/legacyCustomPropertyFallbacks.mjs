@@ -10,13 +10,13 @@
 // class or id with the using rule, :root/html/body, the var() fallback, then
 // the first definition in the stylesheet. Other definitions on ancestors are
 // emitted as `ancestor using-selector` rules inside
-// `@supports not (--nuvio-legacy-probe: 0)`, which only engines without
+// `@supports not (--twss-legacy-probe: 0)`, which only engines without
 // custom properties apply. Per-element values set from JavaScript cannot be
 // known here: those need a default definition in the stylesheet.
 
 const ROOT_SELECTOR = /^(?::root|html|body)$/i;
 const VAR_PATTERN = /var\(\s*(--[\w-]+)\s*(?:,\s*((?:[^()]|\([^()]*\))*))?\)/;
-const LEGACY_ONLY_CONDITION = "not (--nuvio-legacy-probe: 0)";
+const LEGACY_ONLY_CONDITION = "not (--twss-legacy-probe: 0)";
 
 function selectorTokens(selector) {
   return new Set(String(selector).match(/[.#][\w-]+/g) || []);
@@ -57,7 +57,7 @@ function scopeSelector(ancestor, own) {
 
 export default function legacyCustomPropertyFallbacks() {
   return {
-    postcssPlugin: "nuvio-legacy-custom-property-fallbacks",
+    postcssPlugin: "twss-legacy-custom-property-fallbacks",
     OnceExit(root, { AtRule }) {
       const definitions = new Map();
       root.walkDecls(/^--/, (decl) => {

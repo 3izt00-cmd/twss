@@ -4,7 +4,7 @@
 // Keep injected code ES5 for Tizen 5/Node 4.
 module.exports = function patchUsenetProviderTune(source) {
   var code = String(source || "");
-  if (code.indexOf("/* NUVIO_USENET_PROVIDER_TUNE */") !== -1) {
+  if (code.indexOf("/* TWSS_USENET_PROVIDER_TUNE */") !== -1) {
     return code;
   }
   var target = 'enginefs.router.use("/nzb",nzbHttp.router())';
@@ -13,14 +13,14 @@ module.exports = function patchUsenetProviderTune(source) {
     throw new Error("Unsupported Usenet provider tune runtime layout");
   }
   var handler = [
-    "/* NUVIO_USENET_PROVIDER_TUNE */",
+    "/* TWSS_USENET_PROVIDER_TUNE */",
     "(function(){",
     "function core(){",
     "try{return require(\"./usenet-provider-tune.cjs\");}catch(e){return require(\"../../tizen/runtime/usenet-provider-tune.cjs\");}",
     "}",
     "function tuner(){",
-    "if(!global.__nuvioUsenetProviderTuner)global.__nuvioUsenetProviderTuner=core().createTuner();",
-    "return global.__nuvioUsenetProviderTuner;",
+    "if(!global.__twssUsenetProviderTuner)global.__twssUsenetProviderTuner=core().createTuner();",
+    "return global.__twssUsenetProviderTuner;",
     "}",
     "function reply(res,value){",
     "if(res.headersSent)return;",
@@ -41,5 +41,5 @@ module.exports = function patchUsenetProviderTune(source) {
     "});",
     "})();"
   ].join("");
-  return code.replace(target, handler + target) + "\n/* NUVIO_USENET_PROVIDER_TUNE */\n";
+  return code.replace(target, handler + target) + "\n/* TWSS_USENET_PROVIDER_TUNE */\n";
 };

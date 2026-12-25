@@ -55,7 +55,7 @@ test("the IP of this device is refused as TV IP", () => {
   assert.equal(requireTvIp("192.168.4.60", ["192.168.4.52"]), "192.168.4.60");
 });
 
-test("a rejected signature asks to delete Nuvio TV only when it is installed", () => {
-  assert.match(samsungSigningRejectedAdvice(true), /delete Nuvio TV from the TV/);
-  assert.doesNotMatch(samsungSigningRejectedAdvice(false), /delete Nuvio TV/);
+test("a rejected signature asks to delete TWSS TV only when it is installed", () => {
+  assert.match(samsungSigningRejectedAdvice(true), /delete TWSS TV from the TV/);
+  assert.doesNotMatch(samsungSigningRejectedAdvice(false), /delete TWSS TV/);
 });

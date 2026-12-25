@@ -156,13 +156,13 @@ const TRANSIENT_HLS_BUFFER_ERROR_DETAILS = new Set(["bufferStalledError", "buffe
 const WEBOS_MEDIA_TYPE_PROBE_TIMEOUT_MS = 2_500;
 
 function logEngineFsDebug(...args) {
-  if (globalThis.__NUVIO_DEBUG_ENGINEFS__) {
+  if (globalThis.__TWSS_DEBUG_ENGINEFS__) {
     console.info(...args);
   }
 }
 
 function isTizenAvPlayDebugEnabled() {
-  return Boolean(globalThis.__NUVIO_DEBUG_TIZEN_AVPLAY__ || globalThis.__NUVIO_DEBUG_ENGINEFS__);
+  return Boolean(globalThis.__TWSS_DEBUG_TIZEN_AVPLAY__ || globalThis.__TWSS_DEBUG_ENGINEFS__);
 }
 
 function logTizenAvPlayDebug(...args) {
@@ -172,7 +172,7 @@ function logTizenAvPlayDebug(...args) {
 }
 
 function logWebOsPlaybackDebug(...args) {
-  if (globalThis.__NUVIO_DEBUG_WEBOS_PLAYBACK__ || globalThis.__NUVIO_DEBUG_ENGINEFS__) {
+  if (globalThis.__TWSS_DEBUG_WEBOS_PLAYBACK__ || globalThis.__TWSS_DEBUG_ENGINEFS__) {
     console.info(...args);
   }
 }

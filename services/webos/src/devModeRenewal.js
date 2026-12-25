@@ -10,7 +10,7 @@ var path = require("path");
 var trustedCa = require("./trustedCa");
 
 var TOKEN_PATH = "/var/luna/preferences/devmode_enabled";
-var DEFAULT_STATE_PATH = "/tmp/nuvio-webos-devmode-renewal.json";
+var DEFAULT_STATE_PATH = "/tmp/twss-webos-devmode-renewal.json";
 // LG sessions last 1000 hours; renewing below 40 days keeps them close to full,
 // so the TV can stay off for weeks without the app being removed.
 var RENEW_WINDOW_SECONDS = 40 * 24 * 60 * 60;

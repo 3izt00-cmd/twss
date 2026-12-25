@@ -20,9 +20,9 @@ test("provider tune runtime patches stay idempotent on both platforms", async ()
     patched = tunePatch(patched);
     assert.notEqual(patched, bundle);
     for (const marker of [
-      "/* NUVIO_USENET_STATS */",
-      "/* NUVIO_USENET_STATS_ROUTE */",
-      "/* NUVIO_USENET_PROVIDER_TUNE */"
+      "/* TWSS_USENET_STATS */",
+      "/* TWSS_USENET_STATS_ROUTE */",
+      "/* TWSS_USENET_PROVIDER_TUNE */"
     ]) {
       assert.ok(patched.includes(marker), `${platform} patch must include ${marker}`);
     }

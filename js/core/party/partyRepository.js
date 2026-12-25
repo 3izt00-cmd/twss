@@ -30,7 +30,7 @@ import {
   sameJson
 } from "./partyModels.js";
 
-const DEFAULT_NAME = "Nuvio";
+const DEFAULT_NAME = "TWSS";
 const COLOR_PATTERN = /^#[0-9A-Fa-f]{6}$/;
 const HEARTBEAT_INTERVAL_MS = 2 * 60 * 1000;
 const PERSIST_DELAY_MS = 1500;
@@ -299,8 +299,8 @@ export function createPartyRepository({
       hostOnly: info.host_only,
       sharing: false,
       inviteLink: isCustomServer()
-        ? `nuvio://party/${info.code}`
-        : `https://nuvio.tv/party/${info.code}`
+        ? `twss://party/${info.code}`
+        : `https://github.com/3izt00-cmd/twss/party/${info.code}`
     };
     return withMedia(party, info.media);
   }

@@ -5,7 +5,7 @@
    static Android-equivalent faces for the HTML overlay instead. */
 
 @font-face {
-  font-family: "NuvioSubtitleRegular";
+  font-family: "TwssSubtitleRegular";
   src: url("../assets/fonts/Roboto-Regular.ttf") format("truetype");
   font-style: normal;
   font-weight: 400;
@@ -15,7 +15,7 @@
 }
 
 @font-face {
-  font-family: "NuvioSubtitleRegular";
+  font-family: "TwssSubtitleRegular";
   src: url("../assets/fonts/NotoNaskhArabicUI-Regular.ttf") format("truetype");
   font-style: normal;
   font-weight: 400;
@@ -24,7 +24,7 @@
 }
 
 @font-face {
-  font-family: "NuvioSubtitleBold";
+  font-family: "TwssSubtitleBold";
   src: url("../assets/fonts/Roboto-Bold.ttf") format("truetype");
   font-style: normal;
   font-weight: 800;
@@ -34,7 +34,7 @@
 }
 
 @font-face {
-  font-family: "NuvioSubtitleBold";
+  font-family: "TwssSubtitleBold";
   src: url("../assets/fonts/NotoNaskhArabicUI-Bold.ttf") format("truetype");
   font-style: normal;
   font-weight: 800;
@@ -100,8 +100,8 @@
 
 /* Paused, not removed: without its animation the arc is a full ring, and that
    ring stayed visible for the whole fade-out after every seek. */
-.player-loading-spinner.hidden .nuvio-loading-indicator-arc,
-.player-loading-overlay.hidden .nuvio-loading-indicator-arc,
+.player-loading-spinner.hidden .twss-loading-indicator-arc,
+.player-loading-overlay.hidden .twss-loading-indicator-arc,
 .player-loading-spinner.hidden .has-loader-sprite::before {
   animation-play-state: paused;
 }
@@ -521,7 +521,7 @@
 .player-hdr-dim .player-stream-info-overlay,
 .player-hdr-dim .player-post-play-manual-dialog,
 .player-hdr-dim .player-post-play-synopsis-overlay,
-.player-hdr-dim .nuvio-dialog-backdrop {
+.player-hdr-dim .twss-dialog-backdrop {
   filter: brightness(var(--player-controls-brightness, 1));
 }
 

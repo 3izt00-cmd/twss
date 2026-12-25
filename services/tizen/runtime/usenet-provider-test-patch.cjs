@@ -3,7 +3,7 @@
 // own Node runtime. Keep injected code ES5 for Tizen 5/Node 4.
 module.exports = function patchUsenetProviderTest(source) {
   var code = String(source || "");
-  if (code.indexOf("/* NUVIO_USENET_PROVIDER_TEST */") !== -1) {
+  if (code.indexOf("/* TWSS_USENET_PROVIDER_TEST */") !== -1) {
     return code;
   }
   var target = 'enginefs.router.use("/nzb",nzbHttp.router())';
@@ -12,7 +12,7 @@ module.exports = function patchUsenetProviderTest(source) {
     throw new Error("Unsupported Usenet provider test runtime layout");
   }
   var handler = [
-    "/* NUVIO_USENET_PROVIDER_TEST */",
+    "/* TWSS_USENET_PROVIDER_TEST */",
     "(function(){",
     "function reply(res,result){if(res.headersSent)return;var body=JSON.stringify({result:result});res.writeHead(200,{\"Content-Type\":\"application/json; charset=utf-8\",\"Cache-Control\":\"no-store\"});res.end(body);}",
     "function isBlocked(addr,allowPrivate){",
@@ -118,5 +118,5 @@ module.exports = function patchUsenetProviderTest(source) {
     "});",
     "})();"
   ].join("");
-  return code.replace(target, handler + target) + "\n/* NUVIO_USENET_PROVIDER_TEST */\n";
+  return code.replace(target, handler + target) + "\n/* TWSS_USENET_PROVIDER_TEST */\n";
 };

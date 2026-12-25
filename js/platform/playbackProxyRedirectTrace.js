@@ -9,7 +9,7 @@ export function createPlaybackProxyRedirectTrace(baseUrl) {
       return null;
     const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
     const id = Array.from(bytes, (value) => value.toString(16).padStart(2, "0")).join("");
-    const options = new URLSearchParams({ nuvioReport: "1", nuvioTrace: id });
+    const options = new URLSearchParams({ twssReport: "1", twssTrace: id });
     return { id, reportUrl: `${base.origin}/proxy/${options.toString()}/` };
   } catch (_) {
     // Observability is optional; never prevent an otherwise valid playback.

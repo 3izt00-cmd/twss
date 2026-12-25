@@ -241,7 +241,7 @@
   letter-spacing: 1.6px;
 }
 
-/* Mirror the responsive card tiers in NuvioTV EpisodesSection.kt. The Web
+/* Mirror the responsive card tiers in TwssTV EpisodesSection.kt. The Web
    detail port uses a 2x Android dp-to-CSS-pixel mapping. */
 
 @media (min-width: 1520px) {

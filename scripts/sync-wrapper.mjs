@@ -9,7 +9,7 @@ import { writeRuntimeEnvScriptFile } from "./envProperties.mjs";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
 const distDir = path.join(rootDir, "dist");
-const appName = "Nuvio";
+const appName = "TWSS";
 const bundledCssFile = "bundle.css";
 const webOsRuntimeScriptPath = "assets/libs/webOSTV.js";
 const legacyWebOsServiceSourceDirName = "app.twss.tv.service";
@@ -30,7 +30,7 @@ function buildTizenServiceBridgeMarkup() {
   return `  <script type="module">
     import * as service from "wrt:service";
     if (typeof window !== "undefined") {
-      window.__NUVIO_TIZEN_WRT_SERVICE__ = service;
+      window.__TWSS_TIZEN_WRT_SERVICE__ = service;
     }
   </script>\n`;
 }
@@ -198,10 +198,10 @@ async function syncBuild(targetDir) {
   await cp(path.join(distDir, "boot-guard.js"), path.join(targetDir, "boot-guard.js"));
   await cp(path.join(distDir, "youtube-proxy.html"), path.join(targetDir, "youtube-proxy.html"));
   try {
-    await cp(path.join(distDir, "nuvio.env.js"), path.join(targetDir, "nuvio.env.js"));
+    await cp(path.join(distDir, "twss.env.js"), path.join(targetDir, "twss.env.js"));
   } catch (error) {
     if (error?.code === "ENOENT") {
-      await writeRuntimeEnvScriptFile(path.join(targetDir, "nuvio.env.js"), { rootDir });
+      await writeRuntimeEnvScriptFile(path.join(targetDir, "twss.env.js"), { rootDir });
       return;
     }
     if (error?.code !== "ENOENT") {
@@ -241,12 +241,12 @@ function buildWebOsIndexHtml({ webOsScriptPath = "" } = {}) {
 </head>
 <body>
   <script src="boot-guard.js"></script>
-  <script>window.NuvioBootGuard.writeCoreJsScript(false);</script>
-  <script>window.__NUVIO_PLATFORM__ = "webos";</script>
-  <script src="nuvio.env.js"></script>
+  <script>window.TwssBootGuard.writeCoreJsScript(false);</script>
+  <script>window.__TWSS_PLATFORM__ = "webos";</script>
+  <script src="twss.env.js"></script>
 ${webOsScriptTag}  <script>
-    window.NuvioBootGuard.runCompatibilityGate(${compatibilityOptions}, function startNuvioApp() {
-      window.NuvioBootGuard.loadScript(window.NuvioBootGuard.resolveAppBundle());
+    window.TwssBootGuard.runCompatibilityGate(${compatibilityOptions}, function startTwssApp() {
+      window.TwssBootGuard.loadScript(window.TwssBootGuard.resolveAppBundle());
     });
   </script>
 </body>
@@ -268,8 +268,8 @@ ${buildTizenServiceBridgeMarkup()}  <link rel="stylesheet" href="css/${bundledCs
 </head>
 <body>
   <script src="boot-guard.js"></script>
-  <script>window.NuvioBootGuard.writeCoreJsScript(true);</script>
-  <script defer src="main.js" onerror="window.NuvioBootGuard &amp;&amp; window.NuvioBootGuard.scriptFailed(this.src)"></script>
+  <script>window.TwssBootGuard.writeCoreJsScript(true);</script>
+  <script defer src="main.js" onerror="window.TwssBootGuard &amp;&amp; window.TwssBootGuard.scriptFailed(this.src)"></script>
 </body>
 </html>
 `;
@@ -287,11 +287,11 @@ function buildTizenMainJs({ engineFsServiceId = "", pluginServiceId = "" } = {})
 (function bootstrapTizen() {
   "use strict";
 
-  window.__NUVIO_PLATFORM__ = "tizen";
-  window.__NUVIO_TIZEN_ENGINEFS_SERVICE_ENABLED__ = ${Boolean(engineFsServiceId)};
-  window.__NUVIO_TIZEN_ENGINEFS_SERVICE_ID__ = ${JSON.stringify(engineFsServiceId)};
-  window.__NUVIO_TIZEN_PLUGIN_SERVICE_ENABLED__ = ${Boolean(pluginServiceId)};
-  window.__NUVIO_TIZEN_PLUGIN_SERVICE_ID__ = ${JSON.stringify(pluginServiceId)};
+  window.__TWSS_PLATFORM__ = "tizen";
+  window.__TWSS_TIZEN_ENGINEFS_SERVICE_ENABLED__ = ${Boolean(engineFsServiceId)};
+  window.__TWSS_TIZEN_ENGINEFS_SERVICE_ID__ = ${JSON.stringify(engineFsServiceId)};
+  window.__TWSS_TIZEN_PLUGIN_SERVICE_ENABLED__ = ${Boolean(pluginServiceId)};
+  window.__TWSS_TIZEN_PLUGIN_SERVICE_ID__ = ${JSON.stringify(pluginServiceId)};
 
   function registerRemoteKeys() {
     var tvInput = window.tizen && window.tizen.tvinputdevice;
@@ -323,28 +323,28 @@ function buildTizenMainJs({ engineFsServiceId = "", pluginServiceId = "" } = {})
     script.src = src;
     script.defer = false;
     script.onerror = function handleStartupScriptError() {
-      if (window.NuvioBootGuard) {
-        window.NuvioBootGuard.scriptFailed(src);
+      if (window.TwssBootGuard) {
+        window.TwssBootGuard.scriptFailed(src);
       }
     };
-    if (window.NuvioBootGuard) {
-      window.NuvioBootGuard.stage("Loading " + src);
+    if (window.TwssBootGuard) {
+      window.TwssBootGuard.stage("Loading " + src);
     }
     document.body.appendChild(script);
   }
 
-  function startNuvioApp() {
-    loadScript("nuvio.env.js");
+  function startTwssApp() {
+    loadScript("twss.env.js");
     // assets/libs/qrcode-generator.js is loaded on demand by the QR screens.
-    loadScript(window.NuvioBootGuard.resolveAppBundle());
+    loadScript(window.TwssBootGuard.resolveAppBundle());
   }
 
   registerRemoteKeys();
 
-  if (window.NuvioBootGuard && typeof window.NuvioBootGuard.runCompatibilityGate === "function") {
-    window.NuvioBootGuard.runCompatibilityGate(${compatibilityOptions}, startNuvioApp);
+  if (window.TwssBootGuard && typeof window.TwssBootGuard.runCompatibilityGate === "function") {
+    window.TwssBootGuard.runCompatibilityGate(${compatibilityOptions}, startTwssApp);
   } else {
-    startNuvioApp();
+    startTwssApp();
   }
 }());
 `;
@@ -556,8 +556,8 @@ function upsertTizenEngineFsService(xml, serviceId) {
   // known-good EngineFS package and its Tizen launch path.
   const serviceSnippet = `<tizen:service id="${serviceId}" auto-restart="false" on-boot="false">
     <tizen:content src="${tizenEngineFsServiceRelativePath}"/>
-    <tizen:name>Nuvio EngineFS Service</tizen:name>
-    <tizen:description>Local torrent streaming service for Nuvio Tizen playback</tizen:description>
+    <tizen:name>TWSS EngineFS Service</tizen:name>
+    <tizen:description>Local torrent streaming service for TWSS Tizen playback</tizen:description>
   </tizen:service>`;
   const withoutOldService = removeTizenEngineFsService(xml);
   if (/<tizen:profile\b/.test(withoutOldService)) {
@@ -571,8 +571,8 @@ function upsertTizenPluginService(xml, serviceId) {
   // EngineFS. PluginService remains a separate service and port.
   const serviceSnippet = `<tizen:service id="${serviceId}" auto-restart="false" on-boot="false">
     <tizen:content src="${tizenPluginServiceRelativePath}"/>
-    <tizen:name>Nuvio Plugin Network Service</tizen:name>
-    <tizen:description>Bounded network service for Nuvio JavaScript plugins</tizen:description>
+    <tizen:name>TWSS Plugin Network Service</tizen:name>
+    <tizen:description>Bounded network service for TWSS JavaScript plugins</tizen:description>
   </tizen:service>`;
   const withoutOldService = removeTizenPluginService(xml);
   if (/<tizen:profile\b/.test(withoutOldService)) {

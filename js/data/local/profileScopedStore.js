@@ -259,7 +259,7 @@ export function queueProfileSettingsCloudSync(
   if (!AuthManager.isAuthenticated) {
     if (!loggedSignedOutSettingsEdit) {
       loggedSignedOutSettingsEdit = true;
-      console.info("[Nuvio] Settings changed while signed out stay on this TV");
+      console.info("[TWSS] Settings changed while signed out stay on this TV");
     }
     return;
   }
@@ -355,7 +355,7 @@ export function createProfileScopedStore({
       : (current, partial) => ({ ...(current || {}), ...(partial || {}) });
   const dbHandle = indexedDbStorage
     ? createIndexedDbHandle({
-        databaseName: "nuvio_profile_scoped_store",
+        databaseName: "twss_profile_scoped_store",
         databaseVersion: 1,
         storeName: "envelopes",
         keyPath: "key",

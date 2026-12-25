@@ -66,7 +66,7 @@ export function createPlayerScreenMethods05() {
             return;
           }
           const data = event?.data;
-          if (!data || typeof data !== "object" || data.source !== "nuvio-youtube-proxy") {
+          if (!data || typeof data !== "object" || data.source !== "twss-youtube-proxy") {
             return;
           }
           if (data.type === "ended" || (data.type === "state" && data.state?.ended)) {
@@ -123,7 +123,7 @@ export function createPlayerScreenMethods05() {
         try {
           node.contentWindow?.postMessage(
             {
-              source: "nuvio-detail-trailer",
+              source: "twss-detail-trailer",
               type: "command",
               command: "pause",
               payload: {}

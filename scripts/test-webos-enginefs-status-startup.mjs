@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-globalThis.__NUVIO_PLATFORM__ = "webos";
+globalThis.__TWSS_PLATFORM__ = "webos";
 globalThis.localStorage = {
   getItem: (key) => (key === "torrentSettings" ? JSON.stringify({ p2pEnabled: true }) : null),
   setItem() {},

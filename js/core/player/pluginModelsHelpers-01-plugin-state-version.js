@@ -1,7 +1,7 @@
 export const PLUGIN_STATE_VERSION = 2;
 
 export const PLUGIN_REPOSITORY_TYPES = Object.freeze({
-  NUVIO_JS: "NUVIO_JS",
+  TWSS_JS: "TWSS_JS",
   EXTERNAL_DEX: "EXTERNAL_DEX",
   LEGACY: "LEGACY",
   UNKNOWN: "UNKNOWN"
@@ -123,8 +123,8 @@ export function normalizePluginRepositoryType(value, fallback = PLUGIN_REPOSITOR
   const normalized = text(value)
     .toUpperCase()
     .replace(/[\s-]+/g, "_");
-  if (normalized === PLUGIN_REPOSITORY_TYPES.NUVIO_JS || normalized === "JS") {
-    return PLUGIN_REPOSITORY_TYPES.NUVIO_JS;
+  if (normalized === PLUGIN_REPOSITORY_TYPES.TWSS_JS || normalized === "JS") {
+    return PLUGIN_REPOSITORY_TYPES.TWSS_JS;
   }
   if (
     normalized === PLUGIN_REPOSITORY_TYPES.EXTERNAL_DEX ||

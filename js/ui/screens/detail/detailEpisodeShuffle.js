@@ -12,7 +12,7 @@ import {
   RandomEpisodePicker,
   episodeKey
 } from "../../../core/player/episodeShuffle.js";
-import { NuvioDialog } from "../../components/nuvioDialog.js";
+import { TwssDialog } from "../../components/twssDialog.js";
 import { I18n } from "../../../i18n/index.js";
 import { watchedItemsShareIdentity } from "../../../data/repository/watchedIdentity.js";
 import { isSeriesDetailMeta } from "./metaDetailsScreenHelpers-02-has-in-progress-simkl-movie-progress.js";
@@ -189,7 +189,7 @@ export function openDetailShuffle(screen) {
             return image;
           }
         : null;
-    screen.shuffleDialog = new NuvioDialog({
+    screen.shuffleDialog = new TwssDialog({
       title: t("random_episode_title"),
       error,
       content,

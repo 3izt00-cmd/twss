@@ -318,7 +318,7 @@ export function registerPlaybackActionsPart01(model) {
   if (arePluginsSupported()) {
     this.actionMap.set("playback:autoStreamPlugins", () => {
       const options = (PluginManager.pluginsEnabled ? PluginManager.listScrapers() : [])
-        .filter((scraper) => scraper?.type === "NUVIO_JS" && scraper?.enabled !== false)
+        .filter((scraper) => scraper?.type === "TWSS_JS" && scraper?.enabled !== false)
         .map((scraper) => String(scraper?.name || "").trim())
         .filter(Boolean)
         .filter((name, index, names) => names.indexOf(name) === index)

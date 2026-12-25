@@ -105,7 +105,7 @@ test("phone pages and Usenet use the services of the Vega shell", async (t) => {
         method === "mediaService"
           ? { url: "http://127.0.0.1:4000/token" }
           : { status: 410, json: { returnValue: false } };
-      queueMicrotask(() => globalThis.__NUVIO_VEGA_COMPANION_REPLY__(id, answer));
+      queueMicrotask(() => globalThis.__TWSS_VEGA_COMPANION_REPLY__(id, answer));
     }
   };
   const created = [];
@@ -141,5 +141,5 @@ test("phone pages and Usenet use the services of the Vega shell", async (t) => {
   assert.deepEqual([request.season, request.episode], [1, 2]);
   assert.equal(request.config.profile, "balanced");
   assert.equal(request.config.cacheNzb, true);
-  assert.match(request.headers["User-Agent"], /^Nuvio/);
+  assert.match(request.headers["User-Agent"], /^Twss/);
 });

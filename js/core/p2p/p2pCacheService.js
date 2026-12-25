@@ -113,7 +113,7 @@ export const P2pCacheService = {
       }
       const [settings, usage] = await Promise.all([
         requestJson(baseUrl, "/settings"),
-        requestJson(baseUrl, "/nuvio-cache/status")
+        requestJson(baseUrl, "/twss-cache/status")
       ]);
       const cacheSizeBytes = Number(settings?.values?.cacheSize);
       return {
@@ -154,7 +154,7 @@ export const P2pCacheService = {
     if (!baseUrl) {
       return { cleared: false, reclaimedBytes: 0 };
     }
-    const result = await requestJson(baseUrl, "/nuvio-cache/clear");
+    const result = await requestJson(baseUrl, "/twss-cache/clear");
     return {
       cleared: Boolean(result?.cleared),
       reclaimedBytes: Math.max(0, Number(result?.reclaimedBytes) || 0)

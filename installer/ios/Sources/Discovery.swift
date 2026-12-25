@@ -13,7 +13,7 @@ enum Discovery {
     private static let lgRemotePort: UInt16 = 3001
     private static let batchSize = 48
     private static let probeTimeoutMs = 280
-    private static let queue = DispatchQueue(label: "com.nuvio.installer.discovery", attributes: .concurrent)
+    private static let queue = DispatchQueue(label: "com.twss.installer.discovery", attributes: .concurrent)
 
     static func discover(timeoutMs: Int = 8000) async -> [[String: Any]] {
         // shortcut: only the /24 around the phone is scanned; wider subnets need a manual IP.

@@ -97,7 +97,7 @@ export function createStreamScreenMethods04() {
           .filter((scraper) => {
             const repository = repositoriesById.get(scraper?.repositoryId);
             return (
-              scraper?.type === PLUGIN_REPOSITORY_TYPES.NUVIO_JS &&
+              scraper?.type === PLUGIN_REPOSITORY_TYPES.TWSS_JS &&
               isExecutableScraper(scraper, repository) &&
               pluginSupportsType(scraper.supportedTypes, itemType)
             );

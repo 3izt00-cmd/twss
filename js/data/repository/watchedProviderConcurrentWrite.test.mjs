@@ -139,8 +139,8 @@ test("returns false when MDBList write fails and MDBList is the authoritative pr
   assert.equal(simklFinished, true);
 });
 
-test("still returns true when secondary MDBList write fails while Nuvio Sync is selected", async () => {
-  TraktSettingsStore.setWatchProgressSource(WatchProgressSource.NUVIO_SYNC);
+test("still returns true when secondary MDBList write fails while TWSS Sync is selected", async () => {
+  TraktSettingsStore.setWatchProgressSource(WatchProgressSource.TWSS_SYNC);
   SimklAuthStore.isAuthenticated = () => true;
   LocalStore.set("mdbListAccounts", {
     1: {

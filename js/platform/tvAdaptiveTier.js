@@ -5,11 +5,11 @@
 // a network hiccup) only demotes that session: the tier sticks across launches
 // once two sessions in a row were slow, and even then the TV is measured again
 // after a week. A session that holds its frame rate clears the record.
-const STORAGE_KEY = "nuvio.tvMeasuredTier";
+const STORAGE_KEY = "twss.tvMeasuredTier";
 const CONFIRMING_SLOW_SESSIONS = 2;
 const RECHECK_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
 // Test hook: "full" or "constrained" pins the tier whatever the TV reports.
-const FORCED_TIER_KEY = "nuvio.debug.forceTvTier";
+const FORCED_TIER_KEY = "twss.debug.forceTvTier";
 
 export const TV_FRAME_PACE_POLICY = Object.freeze({
   // One sample is the time lost to late frames in this window after a key.

@@ -45,8 +45,8 @@ function supports(profile, container, video, audio) {
 for (const name of ["webos", "tizen"]) {
   test(`${name}: native MKV/HEVC and Dolby audio are not limited to the browser profile`, () => {
     Platform.current = { name };
-    globalThis.__NUVIO_PLATFORM__ = name;
-    globalThis.__NUVIO_TIZEN_VERSION__ = name === "tizen" ? "9.0" : "";
+    globalThis.__TWSS_PLATFORM__ = name;
+    globalThis.__TWSS_TIZEN_VERSION__ = name === "tizen" ? "9.0" : "";
     resetTizenCapabilitiesCache();
     const profile = buildServerDeviceProfile();
     for (const container of ["mkv", "mp4", "ts"]) {
@@ -74,14 +74,14 @@ for (const name of ["webos", "tizen"]) {
     assert.equal(supports(fallback, "mp4", "hevc", "eac3"), false);
     assert.equal(supports(fallback, "mp4", "h264", "aac"), true);
     resetTizenCapabilitiesCache();
-    delete globalThis.__NUVIO_PLATFORM__;
-    delete globalThis.__NUVIO_TIZEN_VERSION__;
+    delete globalThis.__TWSS_PLATFORM__;
+    delete globalThis.__TWSS_TIZEN_VERSION__;
   });
 }
 test("vega: original files play directly, HEVC only where the device decodes it", () => {
   Platform.current = { name: "vega" };
   for (const hevc of [true, false, undefined]) {
-    globalThis.__NUVIO_VEGA_HEVC__ = hevc;
+    globalThis.__TWSS_VEGA_HEVC__ = hevc;
     const profile = buildServerDeviceProfile();
     for (const container of ["mkv", "mp4"]) {
       for (const audio of ["aac", "mp3", "ac3", "eac3"]) {
@@ -93,7 +93,7 @@ test("vega: original files play directly, HEVC only where the device decodes it"
     const fallback = buildServerDeviceProfile({ allowDirectPlay: false });
     assert.equal(supports(fallback, "mkv", "h264", "aac"), false);
   }
-  delete globalThis.__NUVIO_VEGA_HEVC__;
+  delete globalThis.__TWSS_VEGA_HEVC__;
 });
 test("browser and unknown platforms keep the original negotiation profile", () => {
   for (const name of ["browser", "unknown"]) {
@@ -107,8 +107,8 @@ test("browser and unknown platforms keep the original negotiation profile", () =
 test("Tizen 6+ advertises AV1; older Tizen and webOS keep the existing profile", () => {
   const originalPlatform = Platform.current;
   try {
-    globalThis.__NUVIO_PLATFORM__ = "tizen";
-    globalThis.__NUVIO_TIZEN_VERSION__ = "9.0";
+    globalThis.__TWSS_PLATFORM__ = "tizen";
+    globalThis.__TWSS_TIZEN_VERSION__ = "9.0";
     resetTizenCapabilitiesCache();
     Platform.current = { name: "tizen" };
     const profile = buildServerDeviceProfile();
@@ -122,18 +122,18 @@ test("Tizen 6+ advertises AV1; older Tizen and webOS keep the existing profile",
       "the transcode fallback must not advertise AV1"
     );
 
-    globalThis.__NUVIO_TIZEN_VERSION__ = "5.5";
+    globalThis.__TWSS_TIZEN_VERSION__ = "5.5";
     resetTizenCapabilitiesCache();
     assert.equal(supports(buildServerDeviceProfile(), "mkv", "av1", "aac"), false);
 
-    globalThis.__NUVIO_PLATFORM__ = "webos";
-    globalThis.__NUVIO_TIZEN_VERSION__ = "9.0";
+    globalThis.__TWSS_PLATFORM__ = "webos";
+    globalThis.__TWSS_TIZEN_VERSION__ = "9.0";
     resetTizenCapabilitiesCache();
     Platform.current = { name: "webos" };
     assert.equal(supports(buildServerDeviceProfile(), "mkv", "av1", "aac"), false);
   } finally {
-    delete globalThis.__NUVIO_PLATFORM__;
-    delete globalThis.__NUVIO_TIZEN_VERSION__;
+    delete globalThis.__TWSS_PLATFORM__;
+    delete globalThis.__TWSS_TIZEN_VERSION__;
     resetTizenCapabilitiesCache();
     Platform.current = originalPlatform;
   }

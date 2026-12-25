@@ -14,7 +14,7 @@ export function createHomeScreenMethods07() {
     toggleMembershipSelection,
     membershipHasSavedItemForSource,
     isTitleItemWatched,
-    NuvioDialog,
+    TwssDialog,
     t,
     normalizeCatalogItem
   } = internals;
@@ -53,7 +53,7 @@ export function createHomeScreenMethods07() {
       const options = this.getContinueWatchingMenuOptions();
       // A pointer hold has no Enter keyup to release the suppression.
       const suppressEnter = !this.continueWatchingMenu?.fromPointer;
-      this._homeHoldDialog = new NuvioDialog({
+      this._homeHoldDialog = new TwssDialog({
         title: item.title || "Untitled",
         subtitle: t("cw_dialog_subtitle", {}, "Choose what you want to do with this item."),
         widthVw: 37.5,
@@ -88,7 +88,7 @@ export function createHomeScreenMethods07() {
       this.destroyHomeHoldDialog();
       const options = this.getPosterHoldMenuOptions();
       const suppressEnter = !this.posterHoldMenu?.fromPointer;
-      this._homeHoldDialog = new NuvioDialog({
+      this._homeHoldDialog = new TwssDialog({
         title: item.name || "Untitled",
         subtitle: t("home_poster_dialog_subtitle", {}, "Title actions"),
         widthVw: 37.5,

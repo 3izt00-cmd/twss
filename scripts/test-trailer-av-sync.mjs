@@ -255,7 +255,7 @@ function runYoutubeProxyHarness({ search = "?v=dQw4w9WgXcQ&muted=0&autoplay=1", 
         messageHandler({
           source: parentWin,
           data: {
-            source: "nuvio-detail-trailer",
+            source: "twss-detail-trailer",
             type: "command",
             command,
             payload
@@ -452,7 +452,7 @@ test("home mountTrailerLayer holds YouTube audio until the chrome-settled reveal
 
   messageListener({
     source: frame.contentWindow,
-    data: { source: "nuvio-youtube-proxy", type: "firstFrame", videoId: "abc123", currentTime: 0.2 }
+    data: { source: "twss-youtube-proxy", type: "firstFrame", videoId: "abc123", currentTime: 0.2 }
   });
   assert.equal(scheduledTimeouts.length, 1, "firstFrame must schedule the chrome-settled reveal");
   assert.equal(scheduledTimeouts[0].ms, 4500, "reveal must wait for YouTube's startup chrome");
@@ -471,7 +471,7 @@ test("home mountTrailerLayer holds YouTube audio until the chrome-settled reveal
     JSON.stringify(posted),
     JSON.stringify([
       {
-        source: "nuvio-detail-trailer",
+        source: "twss-detail-trailer",
         type: "command",
         command: "setMuted",
         payload: { muted: false }

@@ -6,7 +6,7 @@ globalThis.localStorage = {
   setItem: (key, value) => storage.set(key, String(value)),
   removeItem: (key) => storage.delete(key)
 };
-globalThis.__NUVIO_ENV__ = { TRAILER_API_URL: "https://trailer.example.test/api" };
+globalThis.__TWSS_ENV__ = { TRAILER_API_URL: "https://trailer.example.test/api" };
 
 const requests = [];
 let responseBody = { url: "https://cdn.example.test/trailer.mp4" };

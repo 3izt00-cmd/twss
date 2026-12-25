@@ -1,5 +1,5 @@
 // Episode numbering translation between an add-on's list and a tracking provider's list.
-// Ported from Android NuvioTV data/repository/TraktEpisodeMapping.kt so anime split into
+// Ported from Android TwssTV data/repository/TraktEpisodeMapping.kt so anime split into
 // different seasons (TMDB S1E35 = add-on S2E11) keeps watched marks, resume and scrobbles aligned.
 
 const NON_ALPHANUMERIC = /[^a-z0-9]+/g;

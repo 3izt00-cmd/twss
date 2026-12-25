@@ -422,7 +422,7 @@
 /* ATV CommentsSection.kt CommentOverlay: full-screen reader with the Trakt
    wordmark on the top end and the comment body scrolled by the D-pad. */
 
-.nuvio-dialog-panel.detail-comment-dialog {
+.twss-dialog-panel.detail-comment-dialog {
   position: fixed;
   inset: 0;
   width: auto;
@@ -436,7 +436,7 @@
   gap: 12px;
 }
 
-.detail-comment-dialog .nuvio-dialog-title {
+.detail-comment-dialog .twss-dialog-title {
   color: rgba(255, 255, 255, 0.82);
   font-size: 32px;
   line-height: 1.25;

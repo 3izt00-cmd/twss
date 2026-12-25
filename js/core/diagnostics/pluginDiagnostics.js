@@ -99,7 +99,7 @@ export function emitPluginDiagnostic(
   level,
   event,
   details = {},
-  { prefix = "[Nuvio Plugin]" } = {}
+  { prefix = "[TWSS Plugin]" } = {}
 ) {
   const normalizedLevel = level === "error" ? "error" : "warn";
   return log(normalizedLevel, prefix, event, details);
@@ -108,7 +108,7 @@ export function emitPluginDiagnostic(
 export function emitPluginDiagnosticEvent(
   event,
   details = {},
-  { prefix = "[Nuvio Plugin]", level = "" } = {}
+  { prefix = "[TWSS Plugin]", level = "" } = {}
 ) {
   const severity = level || severityForEvent(event, details);
   if (!severity) return false;
@@ -160,7 +160,7 @@ export function emitPluginServiceDiagnostics(payload) {
       remoteDiagnosticKeys.delete(first);
     }
     emitPluginDiagnosticEvent(entry.event, entry.details || {}, {
-      prefix: "[Nuvio PluginService]"
+      prefix: "[TWSS PluginService]"
     });
   });
 }

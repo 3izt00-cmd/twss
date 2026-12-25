@@ -176,7 +176,7 @@ api.createHomeScreenMethods13().mountTrailerLayer.call({ clearTrailerLayer() {} 
   embedUrl: "http://localhost/fixture"
 });
 const message = (data, source = frame.contentWindow) =>
-  messageListener({ source, data: { source: "nuvio-youtube-proxy", ...data } });
+  messageListener({ source, data: { source: "twss-youtube-proxy", ...data } });
 message({ type: "state", state: { paused: false, loading: false } }, {});
 assert.equal(frame.dataset.ambientTrailerPlaying, undefined, "ignore another frame");
 message({ type: "state", state: { paused: false, loading: false } });

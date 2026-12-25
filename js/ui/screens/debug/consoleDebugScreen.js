@@ -38,7 +38,7 @@ function eventCountLabel(count) {
 }
 
 function isTizenSubtitleDiagnosticsEnabled() {
-  return globalThis.__NUVIO_DEBUG_TIZEN_AVPLAY__ === true;
+  return globalThis.__TWSS_DEBUG_TIZEN_AVPLAY__ === true;
 }
 
 function focusNode(node) {
@@ -293,8 +293,8 @@ export const ConsoleDebugScreen = {
 
   toggleTizenSubtitleDiagnostics() {
     const enabled = !isTizenSubtitleDiagnosticsEnabled();
-    globalThis.__NUVIO_DEBUG_TIZEN_AVPLAY__ = enabled;
-    globalThis.__NUVIO_DEBUG_TIZEN_AVPLAY_STARTED_AT__ = enabled ? Date.now() : 0;
+    globalThis.__TWSS_DEBUG_TIZEN_AVPLAY__ = enabled;
+    globalThis.__TWSS_DEBUG_TIZEN_AVPLAY_STARTED_AT__ = enabled ? Date.now() : 0;
     this.focusKey = "diagnostics";
     void this.render({ stickToBottom: enabled });
   },

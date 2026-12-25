@@ -13,7 +13,7 @@ globalThis.localStorage = {
 
 const { DEFAULT_TORRENT_TRACKERS } = await import("../js/core/p2p/defaultTorrentTrackers.js");
 const { buildPeerSearchSources } = await import("../js/core/p2p/tizenStreamingServerResolver.js");
-const { buildNuvioPeerSearchSources, buildDirectCreateBody } =
+const { buildTwssPeerSearchSources, buildDirectCreateBody } =
   await import("../js/core/p2p/webOsEngineFsResolverHelpers-02-describe-error.js");
 
 const infoHash = "a".repeat(40);
@@ -29,7 +29,7 @@ test("Tizen create sources keep DHT, the default trackers and the addon trackers
 });
 
 test("webOS create sources keep the default trackers next to the addon trackers", () => {
-  assert.deepEqual(buildNuvioPeerSearchSources(infoHash, [addonTracker]), [
+  assert.deepEqual(buildTwssPeerSearchSources(infoHash, [addonTracker]), [
     `dht:${infoHash}`,
     ...defaults,
     `tracker:${addonTracker}`
@@ -45,7 +45,7 @@ test("a webOS profile override without addon trackers does not fall back to DHT 
 
 test("a Tizen stream with its own file index still announces the default trackers", async () => {
   // Same firmware as the #1609 reports: Tizen 6 reports web.service as absent.
-  globalThis.__NUVIO_PLATFORM__ = "tizen";
+  globalThis.__TWSS_PLATFORM__ = "tizen";
   globalThis.tizen = {
     systeminfo: {
       getCapability(name) {

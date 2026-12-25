@@ -6,7 +6,7 @@ const RECOVERY_RETRY_DELAY_MS = 100;
 function assertAvailable() {
   if (
     !WebOsLunaService.isAvailable() ||
-    globalThis.__NUVIO_WEBOS_PLUGIN_SERVICE_ENABLED__ === false
+    globalThis.__TWSS_WEBOS_PLUGIN_SERVICE_ENABLED__ === false
   ) {
     throw new Error("webOS plugin service unavailable");
   }
@@ -45,7 +45,7 @@ async function request(
 export const WebOsPluginService = {
   isAvailable() {
     return (
-      WebOsLunaService.isAvailable() && globalThis.__NUVIO_WEBOS_PLUGIN_SERVICE_ENABLED__ !== false
+      WebOsLunaService.isAvailable() && globalThis.__TWSS_WEBOS_PLUGIN_SERVICE_ENABLED__ !== false
     );
   },
 

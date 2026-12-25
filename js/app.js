@@ -7,7 +7,7 @@ import { getHomeArtworkJobStats } from "./ui/images/tvPosterRescaler.js";
 import { installFrameBudgetSampler } from "./core/diagnostics/frameBudget.js";
 import { AmbientMode } from "./ui/ambient/ambientMode.js";
 import { isAmbientTrailerPlaying } from "./ui/ambient/ambientPlaybackPolicy.js";
-/* global __NUVIO_APP_VERSION__ */
+/* global __TWSS_APP_VERSION__ */
 
 import "./core/diagnostics/consoleDebugBuffer.js";
 import { markBootTiming } from "./core/diagnostics/bootTiming.js";
@@ -115,7 +115,7 @@ let hasSelectedProfileThisSession = false;
 let appShellRendered = false;
 let updateCheckStarted = false;
 
-const APP_VERSION = typeof __NUVIO_APP_VERSION__ !== "undefined" ? __NUVIO_APP_VERSION__ : "0.0.0";
+const APP_VERSION = typeof __TWSS_APP_VERSION__ !== "undefined" ? __TWSS_APP_VERSION__ : "0.0.0";
 const UPDATE_DISMISSED_TAG_KEY = "app_update_dismissed_tag";
 const UPDATE_ROUTE_WAIT_TIMEOUT_MS = 60_000;
 
@@ -143,7 +143,7 @@ function preloadMaterialIconFont() {
 
 function markBootStage(stage) {
   markBootTiming(stage);
-  const guard = globalThis.NuvioBootGuard;
+  const guard = globalThis.TwssBootGuard;
   if (guard && typeof guard.stage === "function") {
     guard.stage(stage);
   }
@@ -151,7 +151,7 @@ function markBootStage(stage) {
 
 function loginTrace(event, data) {
   try {
-    globalThis.__NUVIO_TIZEN_LOGIN_TRACE__?.(event, data);
+    globalThis.__TWSS_TIZEN_LOGIN_TRACE__?.(event, data);
   } catch (_) {
     // Login diagnostics must never change the application flow.
   }
@@ -245,7 +245,7 @@ function renderFatalError(error) {
     /[&<>"']/g,
     (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]
   );
-  const guard = globalThis.NuvioBootGuard;
+  const guard = globalThis.TwssBootGuard;
   if (guard && typeof guard.fail === "function" && guard.isActive?.()) {
     guard.fail(
       "Something went wrong while the application was starting.",
@@ -423,7 +423,7 @@ function watchTvFramePace() {
       },
       onSteady: () => clearMeasuredTvTier()
     });
-    globalThis.__NUVIO_FRAME_PACE__ = monitor;
+    globalThis.__TWSS_FRAME_PACE__ = monitor;
   };
   const watchRecovery = () => {
     const recovery = createFramePaceMonitor({
@@ -446,7 +446,7 @@ function watchTvFramePace() {
       }
     });
     monitor = recovery;
-    globalThis.__NUVIO_FRAME_PACE__ = monitor;
+    globalThis.__TWSS_FRAME_PACE__ = monitor;
     scheduleRecoveryTrial();
   };
   if (profile.isPerformanceConstrained) {
@@ -898,7 +898,7 @@ function setupPluginRuntimeLifecycle() {
   });
   window.addEventListener("pagehide", cancel);
   window.addEventListener("beforeunload", cancel);
-  document.addEventListener("nuvio:beforeExitApp", cancel);
+  document.addEventListener("twss:beforeExitApp", cancel);
 }
 
 function setupPluginServiceLifecycle() {
@@ -1012,7 +1012,7 @@ async function bootstrapApp() {
   if (!getTvRuntimePerformanceProfile().isPerformanceConstrained) {
     // Avoid parsing optional HLS/DASH scripts during the launch animation.
     // Playback can still load either library on demand.
-    if (globalThis.NuvioBootGuard?.isSplashVisible?.()) {
+    if (globalThis.TwssBootGuard?.isSplashVisible?.()) {
       runAfterFirstHomePaint(() => warmStreamingLibs({ delayMs: 2000 }));
     } else {
       warmStreamingLibs({ delayMs: 1400 });
@@ -1088,7 +1088,7 @@ async function bootstrapApp() {
 
 async function bootstrapAddonRemoteMode() {
   await renderAddonRemotePage();
-  globalThis.NuvioBootGuard?.ready();
+  globalThis.TwssBootGuard?.ready();
   appShellRendered = true;
 }
 

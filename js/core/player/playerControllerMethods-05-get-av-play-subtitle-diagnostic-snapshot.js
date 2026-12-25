@@ -45,7 +45,7 @@ export function createPlayerControllerMethods05() {
       if (stage !== "select-error" || !Platform.isTizen() || !this.isUsingAvPlay()) {
         return;
       }
-      console.warn("[Nuvio AVPlay subtitle selection failed]", {
+      console.warn("[TWSS AVPlay subtitle selection failed]", {
         stage,
         ...detail,
         current: this.getAvPlaySubtitleDiagnosticSnapshot(),
@@ -119,9 +119,9 @@ export function createPlayerControllerMethods05() {
       // Bitmap tracks pass keepSilent so AVPlay never flashes its own output
       // during selection; they own the presentation through the local decoder.
       const preselectSilent = keepSilent || mode === "native";
-      const debugCaptureStartedAt = Number(globalThis.__NUVIO_DEBUG_TIZEN_AVPLAY_STARTED_AT__ || 0);
+      const debugCaptureStartedAt = Number(globalThis.__TWSS_DEBUG_TIZEN_AVPLAY_STARTED_AT__ || 0);
       this.avplaySubtitleDiagnosticCallbackPendingAt =
-        globalThis.__NUVIO_DEBUG_TIZEN_AVPLAY__ === true ? Math.max(Date.now(), debugCaptureStartedAt) : 0;
+        globalThis.__TWSS_DEBUG_TIZEN_AVPLAY__ === true ? Math.max(Date.now(), debugCaptureStartedAt) : 0;
       try {
         avplay.setSilentSubtitle?.(preselectSilent);
       } catch (_) {

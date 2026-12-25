@@ -12,7 +12,7 @@ import { LayoutPreferences } from "../../../data/local/layoutPreferences.js";
 export function createMetaDetailsScreenMethods12() {
   const {
     libraryRepository,
-    NuvioDialog,
+    TwssDialog,
     isWatchProgressInProgress,
     t,
     resolveMetaImdbId,
@@ -224,7 +224,7 @@ export function createMetaDetailsScreenMethods12() {
       const overlayTitle = episode.title || this.meta?.name || this.params?.fallbackTitle || this.params?.itemId || "Untitled";
       const overlayDescription = String(episode.overview || "").trim();
       this.destroyDetailHoldDialog();
-      this.detailHoldDialog = new NuvioDialog({
+      this.detailHoldDialog = new TwssDialog({
         title: overlayTitle,
         subtitle: [episodeLabel, episode.title || ""].filter(Boolean).join(" - "),
         widthVw: 37.5,
@@ -291,7 +291,7 @@ export function createMetaDetailsScreenMethods12() {
       }
       const focusRestore = { selector: `.series-season-btn[data-season="${season}"]` };
       this.destroyDetailHoldDialog();
-      this.detailHoldDialog = new NuvioDialog({
+      this.detailHoldDialog = new TwssDialog({
         title: seasonDisplayName(this.episodes, season) ??
           (season === 0 ? t("episodes_specials", {}, "Specials") : t("detail.seasonLabel", { season }, "Season {{season}}")),
         subtitle: t("episodes_season_actions", {}, "Season actions"),
@@ -352,7 +352,7 @@ export function createMetaDetailsScreenMethods12() {
             }
           ];
       this.destroyDetailHoldDialog();
-      this.detailHoldDialog = new NuvioDialog({
+      this.detailHoldDialog = new TwssDialog({
         title: this.meta?.name || this.params?.fallbackTitle || "Untitled",
         subtitle: t("detail.playOptions", {}, "Play options"),
         widthVw: 37.5,

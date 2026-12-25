@@ -10,7 +10,7 @@ globalThis.localStorage = {
   setItem: (key, value) => storage.set(key, String(value)),
   removeItem: (key) => storage.delete(key)
 };
-globalThis.__NUVIO_PLATFORM__ = "tizen";
+globalThis.__TWSS_PLATFORM__ = "tizen";
 
 const { PlayerController } = await import("../js/core/player/playerController.js");
 const { ASPECT_MODE_DEFINITIONS } = await import("../js/core/player/playerAspect.js");

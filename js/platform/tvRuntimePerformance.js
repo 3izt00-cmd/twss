@@ -1,4 +1,4 @@
-/* global __NUVIO_APP_VERSION__ */
+/* global __TWSS_APP_VERSION__ */
 import { Platform } from "./index.js";
 import { readForcedTvTier, readMeasuredTvTier } from "./tvAdaptiveTier.js";
 import { TizenCapabilities } from "./tizen/tizenCapabilities.js";
@@ -170,7 +170,7 @@ export function getTvRuntimePerformanceProfile({ forceRefresh = false } = {}) {
   // see tvAdaptiveTier.js. The forced tier is a test hook; "full" only drops
   // the generation and RAM rules, so a slow set is still measured and moved back.
   const forcedTier = readForcedTvTier();
-  const appVersion = typeof __NUVIO_APP_VERSION__ !== "undefined" ? __NUVIO_APP_VERSION__ : "0.0.0";
+  const appVersion = typeof __TWSS_APP_VERSION__ !== "undefined" ? __TWSS_APP_VERSION__ : "0.0.0";
   const isMeasuredSlow =
     sessionTier === "constrained" ||
     (sessionTier !== "full" && readMeasuredTvTier(appVersion) === "constrained");

@@ -63,7 +63,7 @@ export function createLibraryScreenMethods07() {
         const library = connection?.libraries.find((entry) => entry.id === node.dataset.libraryId && entry.selected);
         if (!connection?.enabled || !library) return;
         await Router.navigate("catalogSeeAll", {
-          addonBaseUrl: `nuvio-server://${connection.id}`,
+          addonBaseUrl: `twss-server://${connection.id}`,
           catalogId: `library-${library.id}`,
           type: library.kind,
           catalogName: library.name,

@@ -69,13 +69,13 @@ function normalizePayload(payload) {
 
 function buildInstallScript() {
   return [
-    'LUNA="$NUVIO_LUNA_SEND"',
+    'LUNA="$TWSS_LUNA_SEND"',
     'if [ ! -x "$LUNA" ]; then LUNA=luna-send-pub; fi',
-    'OUT="$NUVIO_UPDATE_LOG"',
-    'STATUS="$NUVIO_UPDATE_STATUS"',
+    'OUT="$TWSS_UPDATE_LOG"',
+    'STATUS="$TWSS_UPDATE_STATUS"',
     'rm -f "$OUT" "$STATUS" "$STATUS.tmp"',
     'printf "installing\\n" > "$STATUS"',
-    '"$LUNA" -i -w 300000 luna://com.webos.appInstallService/dev/install "$NUVIO_UPDATE_PAYLOAD" > "$OUT" 2>&1 </dev/null &',
+    '"$LUNA" -i -w 300000 luna://com.webos.appInstallService/dev/install "$TWSS_UPDATE_PAYLOAD" > "$OUT" 2>&1 </dev/null &',
     "PID=$!",
     "RESULT=failed",
     "i=0",
@@ -93,10 +93,10 @@ function buildInstallScript() {
     "wait $PID 2>/dev/null",
     'printf "%s\\n" "$RESULT" > "$STATUS.tmp"',
     'mv "$STATUS.tmp" "$STATUS"',
-    'rm -f "$NUVIO_UPDATE_IPK"',
+    'rm -f "$TWSS_UPDATE_IPK"',
     'if [ "$RESULT" = installed ]; then',
     "  sleep 2",
-    '  "$LUNA" -n 1 -w 5000 luna://com.webos.applicationManager/launch "$NUVIO_UPDATE_LAUNCH" >/dev/null 2>&1',
+    '  "$LUNA" -n 1 -w 5000 luna://com.webos.applicationManager/launch "$TWSS_UPDATE_LAUNCH" >/dev/null 2>&1',
     "fi",
     "exit 0"
   ].join("\n");
@@ -211,7 +211,7 @@ function createAppUpdateInstaller(options) {
       var staged = openStagingFile(
         fsImpl,
         stagingDirs,
-        "nuvio-update-" + job.stamp + "-" + job.id + ".ipk"
+        "twss-update-" + job.stamp + "-" + job.id + ".ipk"
       );
       if (!staged) {
         reject(new Error("Update staging unavailable"));
@@ -286,7 +286,7 @@ function createAppUpdateInstaller(options) {
           rejectUnauthorized: true,
           headers: {
             Accept: "*/*",
-            "User-Agent": "NuvioTV webOS updater"
+            "User-Agent": "TwssTV webOS updater"
           }
         };
         if (caList.length) requestOptions.ca = caList;
@@ -395,12 +395,12 @@ function createAppUpdateInstaller(options) {
       Object.keys(process.env || {}).forEach(function (key) {
         env[key] = process.env[key];
       });
-      env.NUVIO_LUNA_SEND = lunaSendPath;
-      env.NUVIO_UPDATE_PAYLOAD = installPayload;
-      env.NUVIO_UPDATE_LAUNCH = launchPayload;
-      env.NUVIO_UPDATE_IPK = job.file;
-      env.NUVIO_UPDATE_STATUS = job.statusFile;
-      env.NUVIO_UPDATE_LOG = job.logFile;
+      env.TWSS_LUNA_SEND = lunaSendPath;
+      env.TWSS_UPDATE_PAYLOAD = installPayload;
+      env.TWSS_UPDATE_LAUNCH = launchPayload;
+      env.TWSS_UPDATE_IPK = job.file;
+      env.TWSS_UPDATE_STATUS = job.statusFile;
+      env.TWSS_UPDATE_LOG = job.logFile;
       var child;
       try {
         child = spawnImpl("/bin/sh", ["-c", installScript], {
@@ -529,8 +529,8 @@ function createAppUpdateInstaller(options) {
       url: normalized.url,
       sha256: normalized.sha256,
       file: null,
-      statusFile: path.join(runtimeDir, "nuvio-webos-update-" + stamp + "-" + id + ".status"),
-      logFile: path.join(runtimeDir, "nuvio-webos-update-" + stamp + "-" + id + ".log")
+      statusFile: path.join(runtimeDir, "twss-webos-update-" + stamp + "-" + id + ".status"),
+      logFile: path.join(runtimeDir, "twss-webos-update-" + stamp + "-" + id + ".log")
     };
     currentJob = job;
     runJob(job);

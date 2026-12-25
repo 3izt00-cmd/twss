@@ -41,10 +41,10 @@ function makeResponse(status, body = {}, headers = {}) {
   };
 }
 
-globalThis.__NUVIO_ENV__ = {
-  NUVIO_SUPABASE_URL: "https://primary.supabase.co",
-  NUVIO_SUPABASE_FALLBACK_URL: "https://primary.supabase.co",
-  NUVIO_SUPABASE_ANON_KEY: "anon-key"
+globalThis.__TWSS_ENV__ = {
+  TWSS_SUPABASE_URL: "https://primary.supabase.co",
+  TWSS_SUPABASE_FALLBACK_URL: "https://primary.supabase.co",
+  TWSS_SUPABASE_ANON_KEY: "anon-key"
 };
 globalThis.localStorage = makeMemoryStorage();
 

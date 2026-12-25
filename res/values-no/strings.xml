@@ -5,7 +5,7 @@
     <string name="type_unknown">Ukjent</string>
     <string name="home_no_addons">Ingen tillegg installert. Legg til et for å komme i gang.</string>
     <string name="home_no_catalog_addons">Ingen katalogtillegg installert. Installer et katalogtillegg for å se innhold.</string>
-    <string name="auth_notice_nuvio_logged_out">Du har blitt logget ut av TWSS. Logg inn igjen.</string>
+    <string name="auth_notice_twss_logged_out">Du har blitt logget ut av TWSS. Logg inn igjen.</string>
     <string name="auth_notice_trakt_logged_out">Du har blitt logget ut av Trakt. Koble til igjen.</string>
     <string name="error_generic">En feil har oppstått</string>
         <string name="action_retry">Prøv igjen</string>
@@ -567,11 +567,11 @@
     <string name="trakt_watch_progress_dialog_title">Seeframgang</string>
     <string name="trakt_watch_progress_dialog_subtitle">Velg om gjenopptagelse og fortsett å se skal bruke Trakt eller TWSS Sync mens Trakt-skrobletmeldinger forblir aktive.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">TWSS Sync</string>
+    <string name="trakt_watch_progress_source_twss">TWSS Sync</string>
     <string name="trakt_setting_on">På</string>
     <string name="trakt_setting_off">Av</string>
     <string name="trakt_watch_progress_trakt_selected">Seeframgangskilden satt til Trakt</string>
-    <string name="trakt_watch_progress_nuvio_selected">Seeframgangskilden satt til TWSS Sync</string>
+    <string name="trakt_watch_progress_twss_selected">Seeframgangskilden satt til TWSS Sync</string>
     <string name="trakt_continue_watching_window">Fortsett å se vindu</string>
     <string name="trakt_continue_watching_subtitle">Trakt-historikk vurdert for fortsett å se</string>
     <string name="trakt_unaired_next_up">Usendte neste episoder</string>
@@ -1307,7 +1307,7 @@
     <string name="plugin_tv_model_unsupported">Programtillegg er ikke tilgjengelige på denne TV-modellen. Tillegg, avspilling, bibliotek og synkronisering er fortsatt tilgjengelig.</string>
     <string name="plugin_dex_unsupported">CloudStream/DEX-programtillegg støttes ikke på Web TV.</string>
     <string name="plugin_unknown_preserved">Typen til depotet er ukjent; det beholdes og deaktiveres til det kan identifiseres på en trygg måte.</string>
-    <string name="plugin_type_nuvio_js">JS · kjørbar</string>
+    <string name="plugin_type_twss_js">JS · kjørbar</string>
     <string name="plugin_type_external_dex">CloudStream DEX · bare metadata</string>
     <string name="plugin_type_legacy">Gammel URL-mal · bare bevart</string>
     <string name="plugin_type_unknown">Ukjent type · deaktivert</string>
@@ -1389,8 +1389,8 @@
 <string name="official_server_description">Du blir logget ut av den tilpassede serveren, og appen starter på nytt med den offisielle tjenesten.</string>
 <string name="official_server_action">Bruk offisiell server</string>
 <string name="custom_server_error_invalid_url">Skriv inn en gyldig HTTP- eller HTTPS-URL for backend.</string>
-<string name="custom_server_error_official_active">api.nuvio.tv er den offisielle serveren og er allerede valgt.</string>
-<string name="custom_server_error_official_available">api.nuvio.tv er den offisielle serveren. Lukk denne dialogboksen og velg «Bruk offisiell server» for å bytte tilbake.</string>
+<string name="custom_server_error_official_active">TWSS er den offisielle serveren og er allerede valgt.</string>
+<string name="custom_server_error_official_available">TWSS er den offisielle serveren. Lukk denne dialogboksen og velg «Bruk offisiell server» for å bytte tilbake.</string>
 <string name="custom_server_error_connection">Kunne ikke nå oppdagelsespunktet. Sjekk URL-adressen og serverens tilgjengelighet.</string>
 <string name="custom_server_error_http">Oppdagelsespunktet returnerte HTTP-feilen %1$d.</string>
 <string name="custom_server_error_response_too_large">Oppdagelsesdokumentet er større enn tillatt.</string>
@@ -1712,8 +1712,8 @@
     <string name="licenses_attributions_section_app">APP-LISENS</string>
     <string name="licenses_attributions_section_data">DATA OG TJENESTER</string>
     <string name="licenses_attributions_section_playback">ANDROID-AVSPILLINGSLISENSER</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio (GPL-3.0)</string>
-    <string name="licenses_attributions_nuvio_body">Kildekoden og lisensvilkårene er tilgjengelige i prosjektets arkiv. Lisensiert under GNU General Public License v3.0.</string>
+    <string name="licenses_attributions_twss_title">TWSS (GPL-3.0)</string>
+    <string name="licenses_attributions_twss_body">Kildekoden og lisensvilkårene er tilgjengelige i prosjektets arkiv. Lisensiert under GNU General Public License v3.0.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">TWSS bruker TMDB-API-et for metadata om filmer og TV-serier, illustrasjoner, trailere, rollebesetning, produksjonsdetaljer, samlinger og anbefalinger. Dette produktet bruker TMDB-API-et, men er ikke godkjent eller sertifisert av TMDB.</string>
     <string name="licenses_attributions_trakt_title">Trakt</string>
@@ -1802,8 +1802,8 @@
     <string name="advanced_section_dv_diagnostics">DV Diagnostics</string>
     <string name="advanced_fast_horizontal_navigation">Rask horisontal navigering</string>
     <string name="advanced_fast_horizontal_navigation_subtitle">Øk gjentakshastigheten for D-pad i rader, samtidig som begrensningen på gjentakelser forblir aktivert.</string>
-    <string name="advanced_nuvio_focus_scroll">TWSS-fokusrulling</string>
-    <string name="advanced_nuvio_focus_scroll_subtitle">Bruk TWSSs tilpassede globale fokus-rulleanimasjon og posisjonering.</string>
+    <string name="advanced_twss_focus_scroll">TWSS-fokusrulling</string>
+    <string name="advanced_twss_focus_scroll_subtitle">Bruk TWSSs tilpassede globale fokus-rulleanimasjon og posisjonering.</string>
     <string name="advanced_memory_only_vertical_scroll">Vertikal rulling kun i minnet</string>
     <string name="advanced_memory_only_vertical_scroll_subtitle">Hopp over forespørsler om disk- og nettverksbilder mens du ruller vertikalt gjennom hjemmesidens rader.</string>
     <string name="advanced_compose_highlighter">Compose Highlighter</string>
@@ -2018,9 +2018,9 @@
     <string name="trakt_library_source_dialog_title">Bibliotekkilde</string>
     <string name="trakt_library_source_dialog_subtitle">Velg hvor du vil lagre og administrere bibliotekelementer</string>
     <string name="trakt_library_source_trakt">Trakt</string>
-    <string name="trakt_library_source_nuvio">TWSS-bibliotek</string>
+    <string name="trakt_library_source_twss">TWSS-bibliotek</string>
     <string name="trakt_library_source_trakt_selected">Trakt-bibliotek valgt</string>
-    <string name="trakt_library_source_nuvio_selected">TWSS-bibliotek valgt</string>
+    <string name="trakt_library_source_twss_selected">TWSS-bibliotek valgt</string>
     <string name="trakt_more_like_this_source_title">Kilde for Mer som dette</string>
     <string name="trakt_more_like_this_source_subtitle">Velg hvor anbefalinger kommer fra på detaljsider</string>
     <string name="trakt_more_like_this_source_dialog_title">Kilde for Mer som dette</string>
@@ -2218,7 +2218,7 @@ Du bruker denne funksjonen helt på eget ansvar. P2P kan deaktiveres når som he
     <string name="genre_superhero">Superhelt</string>
     <string name="genre_suspense">Suspense</string>
     <string name="library_error_list_name_required">Listenavn er obligatorisk</string>
-    <string name="library_source_nuvio">TWSS</string>
+    <string name="library_source_twss">TWSS</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_watchlist">Overvåkningsliste</string>
     <string name="library_syncing_library">Synkronisering av biblioteket\u2026</string>
@@ -2325,7 +2325,7 @@ Du bruker denne funksjonen helt på eget ansvar. P2P kan deaktiveres når som he
     <string name="cd_preview">Forhåndsvisning</string>
     <string name="cd_test">Test</string>
     <string name="cd_unlink">Koble fra</string>
-    <string name="cd_nuvio_logo">TWSS</string>
+    <string name="cd_twss_logo">TWSS</string>
     <string name="cd_trakt_logo">Trakt-logo</string>
     <string name="cd_trakt_qr">QR-kode for aktivering av Trakt</string>
     <string name="cd_imdb">IMDb</string>
@@ -2337,7 +2337,7 @@ Du bruker denne funksjonen helt på eget ansvar. P2P kan deaktiveres når som he
     <string name="cd_expand">Utvid %1$s</string>
     <string name="cd_collapse">Skjul %1$s</string>
     <string name="cd_qr_login">QR-innloggingskode</string>
-    <string name="cd_nuvio">TWSS</string>
+    <string name="cd_twss">TWSS</string>
     <string name="debug_signin_success">Logg inn vellykket</string>
     <string name="debug_generate_description">Debug-generert %1$s-element nr. %2$d</string>
     <string name="debug_generate_result_failed">Mislykket: %1$s</string>
@@ -2369,7 +2369,7 @@ Du bruker denne funksjonen helt på eget ansvar. P2P kan deaktiveres når som he
     <string name="collections_paste_clipboard">Lim inn fra utklippstavlen</string>
     <string name="collections_validate">Valider</string>
     <string name="collections_paste_hint">Lim inn JSON-filer for samlinger her…</string>
-    <string name="collections_file_description">Leser inn filen nuvio-collections.json fra mappen «Nedlastinger».</string>
+    <string name="collections_file_description">Leser inn filen twss-collections.json fra mappen «Nedlastinger».</string>
     <string name="collections_load_file">Last inn fil</string>
     <string name="collections_file_loaded">Fil lastet inn (%1$d tegn)</string>
     <string name="collections_fetch_url">Hent URL</string>
@@ -3099,9 +3099,9 @@ Du bruker denne funksjonen helt på eget ansvar. P2P kan deaktiveres når som he
     <string name="tracking_removal_impact_rating">vurdering</string>
     <string name="tracking_removal_impact_history_rating">Seerhistorikk og vurdering</string>
     <string name="playback_net_device_memory_info">Enhetsminne: %1$s | Anbefalt sikkerhetsgrense: %2$d MB</string>
-    <string name="playback_net_nuvio_performance_mode">ExoPlayer Native Memory</string>
-    <string name="playback_net_nuvio_performance_mode_sub">Aktiver innebygd off-heap-allokator og optimaliseringer for skrubbing.</string>
-    <string name="playback_net_nuvio_performance_mode_not_supported">Denne funksjonen støttes ikke av enheten din.</string>
+    <string name="playback_net_twss_performance_mode">ExoPlayer Native Memory</string>
+    <string name="playback_net_twss_performance_mode_sub">Aktiver innebygd off-heap-allokator og optimaliseringer for skrubbing.</string>
+    <string name="playback_net_twss_performance_mode_not_supported">Denne funksjonen støttes ikke av enheten din.</string>
     <string name="playback_buffer_target_danger_warning">Fare: Over varslingsgrensen (%1$d MB). Høy risiko for krasj.</string>
     <string name="playback_net_http2">Aktiver HTTP/2</string>
     <string name="playback_net_http2_sub">Aktiver HTTP/2-protokollen for nettverkstilkoblinger, noe som muliggjør multiplexing av forespørsler og raskere håndtrykkstider.</string>

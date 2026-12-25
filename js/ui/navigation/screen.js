@@ -56,7 +56,7 @@ export const ScreenUtils = {
   },
 
   setInitialFocus(container, selector = ".focusable") {
-    const modalOpen = Boolean(globalThis?.document?.body?.classList?.contains("nuvio-modal-open"));
+    const modalOpen = Boolean(globalThis?.document?.body?.classList?.contains("twss-modal-open"));
     if (modalOpen) {
       const existingFocused = container?.querySelector?.(".focusable.focused") || null;
       if (existingFocused instanceof HTMLElement && container?.contains(existingFocused)) {
@@ -79,7 +79,7 @@ export const ScreenUtils = {
   },
 
   moveFocus(container, direction, selector = ".focusable") {
-    if (globalThis?.document?.body?.classList?.contains("nuvio-modal-open")) {
+    if (globalThis?.document?.body?.classList?.contains("twss-modal-open")) {
       return;
     }
     const list = Array.from(container?.querySelectorAll(selector) || []);
@@ -100,7 +100,7 @@ export const ScreenUtils = {
   },
 
   moveFocusDirectional(container, direction, selector = ".focusable") {
-    if (globalThis?.document?.body?.classList?.contains("nuvio-modal-open")) {
+    if (globalThis?.document?.body?.classList?.contains("twss-modal-open")) {
       return;
     }
     // Reuse geometry only within this event, before any focus classes change.
@@ -218,7 +218,7 @@ export const ScreenUtils = {
   },
 
   handleDpadNavigation(event, container, selector = ".focusable") {
-    if (globalThis?.document?.body?.classList?.contains("nuvio-modal-open")) {
+    if (globalThis?.document?.body?.classList?.contains("twss-modal-open")) {
       return false;
     }
     const code = Number(event?.keyCode || 0);

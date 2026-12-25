@@ -155,7 +155,7 @@ export function createVideoAudioSpeechSampler(
   getVideo,
   { fftSize = 1024, sampleIntervalMs = DEFAULT_FRAME_INTERVAL_MS } = {}
 ) {
-  if (globalThis.__NUVIO_PLATFORM__ === "vega") {
+  if (globalThis.__TWSS_PLATFORM__ === "vega") {
     let source = null;
     let levels = [];
     return {

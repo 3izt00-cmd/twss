@@ -259,7 +259,7 @@ export function createPlayerScreenMethods70() {
         this.audioDialogVisible ||
         this.speedDialogVisible ||
         overlayButtonFocused ||
-        document.activeElement?.closest?.(".nuvio-dialog-panel")
+        document.activeElement?.closest?.(".twss-dialog-panel")
       );
     },
     consumeBackRequest() {

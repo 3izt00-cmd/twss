@@ -61,7 +61,7 @@ function reportLifecycleFailure(error) {
     return;
   }
   lifecycleLastFailure = detail;
-  console.warn("[Nuvio PluginService] lifecycle watchdog recovery failed", detail);
+  console.warn("[TWSS PluginService] lifecycle watchdog recovery failed", detail);
 }
 
 function reportHealthFailure(error) {
@@ -71,7 +71,7 @@ function reportHealthFailure(error) {
   emitPluginDiagnosticEvent(
     "plugin service health check failed",
     { error: diagnosticError(error) },
-    { prefix: "[Nuvio PluginService]", level: "error" }
+    { prefix: "[TWSS PluginService]", level: "error" }
   );
 }
 
@@ -349,9 +349,9 @@ export const PluginServiceClient = {
     const service = serviceForPlatform();
     if (!service) {
       cachedHealth = {
-        returnValue: globalThis.__NUVIO_ALLOW_BROWSER_PLUGIN_RUNTIME__ === true,
+        returnValue: globalThis.__TWSS_ALLOW_BROWSER_PLUGIN_RUNTIME__ === true,
         status:
-          globalThis.__NUVIO_ALLOW_BROWSER_PLUGIN_RUNTIME__ === true ? "browser" : "unsupported",
+          globalThis.__TWSS_ALLOW_BROWSER_PLUGIN_RUNTIME__ === true ? "browser" : "unsupported",
         detail: "No packaged TV plugin service"
       };
       cachedHealthAt = now;
@@ -422,7 +422,7 @@ export const PluginServiceClient = {
       }
       ensureLifecycleMonitorRunning();
       if (Platform.isBrowser()) {
-        if (globalThis.__NUVIO_ALLOW_BROWSER_PLUGIN_RUNTIME__ !== true)
+        if (globalThis.__TWSS_ALLOW_BROWSER_PLUGIN_RUNTIME__ !== true)
           throw new Error("Plugin execution is TV-only");
         const result = await directBrowserFetch(request);
         if (!result.ok || result.truncated || result.returnValue === false) {
@@ -436,7 +436,7 @@ export const PluginServiceClient = {
               truncated: result.truncated
             },
             {
-              prefix: "[Nuvio PluginService]",
+              prefix: "[TWSS PluginService]",
               level: result.status >= 500 || result.status === 0 ? "error" : "warn"
             }
           );
@@ -485,7 +485,7 @@ export const PluginServiceClient = {
             truncated: normalized.truncated
           },
           {
-            prefix: "[Nuvio PluginService]",
+            prefix: "[TWSS PluginService]",
             level: normalized.status >= 500 || normalized.status === 0 ? "error" : "warn"
           }
         );
@@ -495,7 +495,7 @@ export const PluginServiceClient = {
       emitPluginDiagnosticEvent(
         "plugin service fetch failed",
         { ...requestDetails, error: diagnosticError(error) },
-        { prefix: "[Nuvio PluginService]", level: "error" }
+        { prefix: "[TWSS PluginService]", level: "error" }
       );
       // Android's native fetch resolves transport failures as a normal
       // response with status 0. Keep management/API calls throwing, and apply
@@ -525,7 +525,7 @@ export const PluginServiceClient = {
       emitPluginDiagnosticEvent(
         "plugin service diagnostics request failed",
         { error: diagnosticError(error) },
-        { prefix: "[Nuvio PluginService]", level: "error" }
+        { prefix: "[TWSS PluginService]", level: "error" }
       );
       throw error;
     }

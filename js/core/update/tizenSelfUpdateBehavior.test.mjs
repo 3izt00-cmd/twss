@@ -25,7 +25,7 @@ function makeLoader({
   writeResult = true
 } = {}) {
   let current = JSON.parse(JSON.stringify(state));
-  globalThis.NuvioUpdateLoader = {
+  globalThis.TwssUpdateLoader = {
     shell: 2,
     persisted,
     packageBase: "file:///pkg/",
@@ -97,7 +97,7 @@ test("automatic installs default off and the toggle persists while keeping a rea
   const events = [];
   globalThis.dispatchEvent = (event) => events.push(event.type);
   t.after(() => {
-    delete globalThis.NuvioUpdateLoader;
+    delete globalThis.TwssUpdateLoader;
     delete globalThis.dispatchEvent;
   });
   const loader = makeLoader({
@@ -108,43 +108,43 @@ test("automatic installs default off and the toggle persists while keeping a rea
   assert.equal(automaticUpdatesEnabled(), true);
   assert.equal(loader.get().autoInstall, true);
   assert.equal(loader.get().ready.version, "1.7.1");
-  assert.deepEqual(events, ["nuvio-update-preference"]);
+  assert.deepEqual(events, ["twss-update-preference"]);
   setAutomaticUpdates(false);
   assert.equal(automaticUpdatesEnabled(), false);
   assert.equal(loader.get().autoInstall, false);
   assert.equal(loader.get().ready.version, "1.7.1");
-  assert.deepEqual(events, ["nuvio-update-preference", "nuvio-update-preference"]);
+  assert.deepEqual(events, ["twss-update-preference", "twss-update-preference"]);
 });
 
 test("self-update needs Tizen, shell 2, persisted state and filesystem access", (t) => {
   const previous = Platform.current;
   t.after(() => {
     Platform.current = previous;
-    delete globalThis.NuvioUpdateLoader;
+    delete globalThis.TwssUpdateLoader;
     delete globalThis.tizen;
   });
   Platform.current = { name: "tizen" };
   globalThis.tizen = { filesystem: { openFile() {} } };
   makeLoader({ state: {} });
   assert.equal(isSelfUpdateSupported(), true);
-  globalThis.NuvioUpdateLoader.persisted = false;
+  globalThis.TwssUpdateLoader.persisted = false;
   assert.equal(isSelfUpdateSupported(), false);
-  globalThis.NuvioUpdateLoader.persisted = true;
+  globalThis.TwssUpdateLoader.persisted = true;
   Platform.current = { name: "webos" };
   assert.equal(isSelfUpdateSupported(), false);
 });
 
 test("the applied update notice is shown once and not persisted when storage fails", (t) => {
-  t.after(() => delete globalThis.NuvioUpdateLoader);
+  t.after(() => delete globalThis.TwssUpdateLoader);
   const loader = makeLoader({
     fromUpdate: true,
     running: "1.7.1",
     dir: "file:///p/1.7.1/",
-    state: { next: { version: "1.7.1", title: "Nuvio 1.7.1", notes: "notes" }, announced: null }
+    state: { next: { version: "1.7.1", title: "TWSS 1.7.1", notes: "notes" }, announced: null }
   });
   const notice = takeAppliedUpdateNotice();
   assert.equal(notice.tag, "1.7.1");
-  assert.equal(notice.title, "Nuvio 1.7.1");
+  assert.equal(notice.title, "TWSS 1.7.1");
   assert.equal(notice.auto, false);
   assert.equal(loader.get().announced, "1.7.1");
   assert.equal(takeAppliedUpdateNotice(), null);
@@ -158,7 +158,7 @@ test("the applied update notice is shown once and not persisted when storage fai
 });
 
 test("periodic checks run every 12 hours and back off after errors", async (t) => {
-  t.after(() => delete globalThis.NuvioUpdateLoader);
+  t.after(() => delete globalThis.TwssUpdateLoader);
   const warn = console.warn;
   console.warn = () => {};
   t.after(() => {
@@ -197,7 +197,7 @@ test("periodic checks run every 12 hours and back off after errors", async (t) =
 });
 
 test("checks wait for playback, foreground, connectivity and the automatic updates flag", async (t) => {
-  t.after(() => delete globalThis.NuvioUpdateLoader);
+  t.after(() => delete globalThis.TwssUpdateLoader);
   const loader = makeLoader({ state: { autoInstall: true } });
   let calls = 0;
   const count = async () => {
@@ -239,7 +239,7 @@ test("checks wait for playback, foreground, connectivity and the automatic updat
   assert.equal(calls, 3);
   assert.equal(paused.pending(), null);
   loader.set({ autoInstall: true });
-  paused.listeners["nuvio-update-preference"]();
+  paused.listeners["twss-update-preference"]();
   assert.equal(paused.pending().delay, 1000);
   await paused.firePending();
   assert.equal(calls, 4);
@@ -253,8 +253,8 @@ function createStageFixture({
   const store = {};
   const dirs = new Set([
     "wgt-private",
-    "wgt-private/nuvio-update",
-    `wgt-private/nuvio-update/${remoteVersion}`
+    "wgt-private/twss-update",
+    `wgt-private/twss-update/${remoteVersion}`
   ]);
   const copies = [];
   const put = (path, text) => {
@@ -290,11 +290,11 @@ function createStageFixture({
   const manifestDigest = sha256(manifestBytes);
   const manifestUrl = `https://updates.example/${remoteVersion}/update.json`;
   if (corruptResume) {
-    put(`wgt-private/nuvio-update/${remoteVersion}/res/bad.json`, "bad");
-    dirs.add(`wgt-private/nuvio-update/${remoteVersion}/res`);
+    put(`wgt-private/twss-update/${remoteVersion}/res/bad.json`, "bad");
+    dirs.add(`wgt-private/twss-update/${remoteVersion}/res`);
   }
   if (existingGoodMain) {
-    put(`wgt-private/nuvio-update/${remoteVersion}/main.js`, payload["main.js"]);
+    put(`wgt-private/twss-update/${remoteVersion}/main.js`, payload["main.js"]);
   }
   const state = {
     packageVersion: "1.7.0",
@@ -406,7 +406,7 @@ function setupStageTest(t) {
     Platform.current = previousPlatform;
     if (previousXHR === undefined) delete globalThis.XMLHttpRequest;
     else globalThis.XMLHttpRequest = previousXHR;
-    delete globalThis.NuvioUpdateLoader;
+    delete globalThis.TwssUpdateLoader;
     delete globalThis.tizen;
   });
   Platform.current = { name: "tizen" };
@@ -429,12 +429,12 @@ test("a resumed update rechecks saved files and rewrites a corrupted one", async
   assert.equal(fixture.loader.get().ready, null);
   assert.equal(fixture.loader.get().next.version, "1.7.1");
   assert.equal(fixture.loader.get().next.auto, false);
-  const target = "wgt-private/nuvio-update/1.7.1/res/bad.json";
+  const target = "wgt-private/twss-update/1.7.1/res/bad.json";
   assert.equal(new TextDecoder().decode(fixture.store[target]), "ok!");
   assert.ok(fixture.copies.includes(target));
-  assert.ok(!fixture.copies.includes("wgt-private/nuvio-update/1.7.1/main.js"));
+  assert.ok(!fixture.copies.includes("wgt-private/twss-update/1.7.1/main.js"));
   assert.equal(
-    sha256(fixture.store["wgt-private/nuvio-update/1.7.1/update.json"]),
+    sha256(fixture.store["wgt-private/twss-update/1.7.1/update.json"]),
     fixture.manifestDigest
   );
 });
@@ -443,11 +443,11 @@ test("a staged update records the bundle runtime the next boot will load", async
   setupStageTest(t);
   const fixture = createStageFixture();
   globalThis.XMLHttpRequest = fixture.FakeXHR;
-  globalThis.NuvioBootGuard = {
+  globalThis.TwssBootGuard = {
     isLegacyBundleRuntime: () => true,
     isLegacyBundleRuntimeForEngine: () => false
   };
-  t.after(() => delete globalThis.NuvioBootGuard);
+  t.after(() => delete globalThis.TwssBootGuard);
   await stageSelfUpdate(fixture.update, { isBusy: () => false, fs: fixture.fakeFs });
   assert.equal(fixture.loader.get().ready.bundleRuntime, "modern");
 });
@@ -472,7 +472,7 @@ test("stage rejects downgrades so only the installer can install them", async (t
 
 test("scheduled checks still install automatically when the update banner is off", async (t) => {
   const previousPlatform = Platform.current;
-  const previousLoader = globalThis.NuvioUpdateLoader;
+  const previousLoader = globalThis.TwssUpdateLoader;
   const previousTizen = globalThis.tizen;
   const previousFetch = globalThis.fetch;
   const previousDocument = globalThis.document;
@@ -542,7 +542,7 @@ test("scheduled checks still install automatically when the update banner is off
     };
   };
   const state = { autoInstall: true };
-  globalThis.NuvioUpdateLoader = {
+  globalThis.TwssUpdateLoader = {
     shell: 2,
     persisted: true,
     fromUpdate: false,
@@ -576,9 +576,9 @@ test("scheduled checks still install automatically when the update banner is off
     globalThis.document = previousDocument;
     globalThis.addEventListener = previousAddEventListener;
     globalThis.tizen = previousTizen;
-    globalThis.NuvioUpdateLoader = previousLoader;
+    globalThis.TwssUpdateLoader = previousLoader;
     if (previousTizen === undefined) delete globalThis.tizen;
-    if (previousLoader === undefined) delete globalThis.NuvioUpdateLoader;
+    if (previousLoader === undefined) delete globalThis.TwssUpdateLoader;
     delete globalThis.localStorage;
   });
 

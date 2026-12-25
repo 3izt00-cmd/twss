@@ -125,7 +125,7 @@ test("observe drops removed rows; destroy leaves rows parked for the next window
 test("the kill switch and missing IntersectionObserver disable the window", () => {
   assert.equal(isHomeRowWindowSupported({}), false);
   assert.equal(
-    isHomeRowWindowSupported({ IntersectionObserver() {}, __NUVIO_HOME_ROW_WINDOW__: false }),
+    isHomeRowWindowSupported({ IntersectionObserver() {}, __TWSS_HOME_ROW_WINDOW__: false }),
     false
   );
   assert.equal(isHomeRowWindowSupported({ IntersectionObserver() {} }), true);

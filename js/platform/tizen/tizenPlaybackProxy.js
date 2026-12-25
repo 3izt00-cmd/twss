@@ -45,7 +45,7 @@ export function buildTizenPlaybackProxyUrl(baseUrl, sourceUrl, headers = {}, tra
 
   const options = new URLSearchParams();
   options.set("d", `${source.protocol}//${source.host}`);
-  if (/^[0-9a-f]{32}$/.test(traceId || "")) options.set("nuvioTrace", traceId);
+  if (/^[0-9a-f]{32}$/.test(traceId || "")) options.set("twssTrace", traceId);
   entries.forEach(([key, value]) => {
     // The router decodes its path parameter before parsing the query options.
     // Protect reserved characters inside the value through both decoding steps.

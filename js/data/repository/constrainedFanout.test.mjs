@@ -9,7 +9,7 @@ globalThis.localStorage = {
 };
 // Make the shared runtime profile detect a TV runtime so the default
 // constrained request budgets are exercised in Node.
-globalThis.__NUVIO_PLATFORM__ = "tizen";
+globalThis.__TWSS_PLATFORM__ = "tizen";
 
 const { addonRepository } = await import("./addonRepository.js");
 const { streamRepository } = await import("./streamRepository.js");

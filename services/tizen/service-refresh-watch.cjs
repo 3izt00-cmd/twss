@@ -56,7 +56,7 @@ module.exports = function watchServiceRefresh(options) {
       if (!directory) return;
       var names = fs.readdirSync(directory);
       for (var index = 0; index < names.length; index += 1) {
-        if (!/^nuvio-services-.*\.json$/.test(names[index])) continue;
+        if (!/^twss-services-.*\.json$/.test(names[index])) continue;
         var pointerPath = path.join(directory, names[index]);
         appendFileStamp(out, pointerPath);
         try {

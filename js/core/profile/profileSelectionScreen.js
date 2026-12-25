@@ -9,7 +9,7 @@ import { ProfileBackgroundRepository } from "../../data/remote/supabase/profileB
 import { ThemeManager } from "../../ui/theme/themeManager.js";
 import { renderMemberBrandWordmark } from "../../ui/components/memberBrandWordmark.js";
 import { I18n } from "../../i18n/index.js";
-import { NuvioDialog } from "../../ui/components/nuvioDialog.js";
+import { TwssDialog } from "../../ui/components/twssDialog.js";
 import { detailWatchedEnrichmentService } from "../../data/repository/detailWatchedEnrichmentService.js";
 import { resolveExperienceRoute } from "./experienceModeRouting.js";
 import { getTvRuntimePerformanceProfile } from "../../platform/tvRuntimePerformance.js";
@@ -41,7 +41,7 @@ export {
   ThemeManager,
   renderMemberBrandWordmark,
   I18n,
-  NuvioDialog,
+  TwssDialog,
   detailWatchedEnrichmentService,
   resolveExperienceRoute,
   getTvRuntimePerformanceProfile,
@@ -103,7 +103,7 @@ const PROFILE_PIN_TEXT = {
   supportVerifyRemove: "Enter the current 4-digit PIN to remove this lock.",
   supportVerifyDelete: "Enter the current 4-digit PIN before deleting this profile.",
   mismatch: "PINs did not match. Enter a new PIN again.",
-  forgot: "Forgot PIN? Reset it from your Nuvio account page.",
+  forgot: "Forgot PIN? Reset it from your TWSS account page.",
   back: "Press back to cancel",
   verifying: "Verifying…",
   saving: "Saving…",

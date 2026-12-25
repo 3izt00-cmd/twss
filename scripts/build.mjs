@@ -32,9 +32,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
 const distDir = path.join(rootDir, "dist");
 const requireConfiguredRuntimeEnv = /^(1|true|yes|on)$/i.test(
-  String(process.env.NUVIO_REQUIRE_LOCAL_PROPERTIES || "")
+  String(process.env.TWSS_REQUIRE_LOCAL_PROPERTIES || "")
 );
-const debugBundle = /^(1|true|yes|on)$/i.test(String(process.env.NUVIO_DEBUG_BUNDLE || ""));
+const debugBundle = /^(1|true|yes|on)$/i.test(String(process.env.TWSS_DEBUG_BUNDLE || ""));
 const legacyViewport = {
   width: 1920,
   height: 1080,
@@ -292,7 +292,7 @@ function legacyDeclarationFallbackPlugin(seenSupportsRootBlocks = new Set()) {
   const guardedDeclarations = new WeakSet();
   const lastGuardByRule = new WeakMap();
   return {
-    postcssPlugin: "nuvio-legacy-declaration-fallbacks",
+    postcssPlugin: "twss-legacy-declaration-fallbacks",
     Declaration(decl) {
       if (guardedDeclarations.has(decl)) return;
       insertInsetFallbacks(decl);
@@ -345,7 +345,7 @@ legacyDeclarationFallbackPlugin.postcss = true;
 
 function unsupportedSelectorFallbackPlugin() {
   return {
-    postcssPlugin: "nuvio-unsupported-selector-fallbacks",
+    postcssPlugin: "twss-unsupported-selector-fallbacks",
     Rule(rule) {
       if (!rule.selector || !rule.selectors?.length) {
         return;
@@ -371,7 +371,7 @@ unsupportedSelectorFallbackPlugin.postcss = true;
 
 function flexGapFallbackPlugin() {
   return {
-    postcssPlugin: "nuvio-flex-gap-fallback",
+    postcssPlugin: "twss-flex-gap-fallback",
     Rule(rule) {
       if (
         !rule.selector ||
@@ -472,7 +472,7 @@ flexGapFallbackPlugin.postcss = true;
 
 function gridFallbackPlugin() {
   return {
-    postcssPlugin: "nuvio-grid-fallback",
+    postcssPlugin: "twss-grid-fallback",
     Rule(rule) {
       if (!rule.selector) {
         return;
@@ -538,7 +538,7 @@ function gridGapAliasPlugin() {
     "column-gap": "grid-column-gap"
   };
   return {
-    postcssPlugin: "nuvio-grid-gap-aliases",
+    postcssPlugin: "twss-grid-gap-aliases",
     Declaration(decl) {
       const alias = aliases[decl.prop.toLowerCase()];
       if (!alias) {
@@ -585,7 +585,7 @@ function logicalPropertyFallbackPlugin() {
   };
 
   return {
-    postcssPlugin: "nuvio-logical-property-fallbacks",
+    postcssPlugin: "twss-logical-property-fallbacks",
     Declaration(decl) {
       const prop = decl.prop.toLowerCase();
       if (decl.value.includes("var(")) {
@@ -845,7 +845,7 @@ async function buildPluginRuntimeAssets() {
     minify: !debugBundle,
     legalComments: "none",
     define: {
-      __NUVIO_CRYPTO_JS_SOURCE__: JSON.stringify(cryptoJsSource)
+      __TWSS_CRYPTO_JS_SOURCE__: JSON.stringify(cryptoJsSource)
     }
   });
   await cp(
@@ -988,7 +988,7 @@ async function buildBundle() {
   const { version } = await readAppMetadata();
   const define = {
     "process.env.NODE_ENV": '"production"',
-    __NUVIO_APP_VERSION__: JSON.stringify(version)
+    __TWSS_APP_VERSION__: JSON.stringify(version)
   };
   const commonOptions = {
     bundle: true,
@@ -1054,7 +1054,7 @@ async function buildBundle() {
     ? {
         stdin: {
           resolveDir: rootDir,
-          sourcefile: "nuvio-eager-entry.js",
+          sourcefile: "twss-eager-entry.js",
           loader: "js",
           // The app comes first so its modules keep their usual evaluation order.
           contents: ["js/app.js", ...hoistedModuleIds]
@@ -1158,7 +1158,7 @@ async function buildBundle() {
     // Registry proxies share a virtual module id per externalized module in
     // every chunk that imports it; they are glue, not duplicated module bodies.
     const chunkModuleIds = [...chunkInputs.keys()].filter(
-      (moduleId) => !moduleId.startsWith("nuvio-shared:")
+      (moduleId) => !moduleId.startsWith("twss-shared:")
     );
     const duplicated = chunkModuleIds.filter((moduleId) => eagerInputs.has(moduleId));
     if (duplicated.length) {
@@ -1221,7 +1221,7 @@ function legacyBabelPlugin() {
   };
 
   return {
-    name: "nuvio-legacy-babel",
+    name: "twss-legacy-babel",
     setup(build) {
       build.onLoad({ filter: /\.js$/ }, async (args) => {
         const source = await readFile(args.path, "utf8");
@@ -1239,7 +1239,7 @@ function legacyRouteChunkPlugin() {
   const runtimeDescriptors = path.resolve(rootDir, ROUTE_CHUNK_DESCRIPTOR_MODULE);
   const legacyDescriptors = path.resolve(rootDir, ROUTE_CHUNK_LEGACY_DESCRIPTOR_MODULE);
   return {
-    name: "nuvio-legacy-route-chunks",
+    name: "twss-legacy-route-chunks",
     setup(build) {
       build.onResolve({ filter: /\.js$/ }, (args) => {
         if (
@@ -1287,7 +1287,7 @@ async function buildLegacyBundle() {
     plugins: [legacyBabelPlugin(), legacyRouteChunkPlugin()],
     define: {
       "process.env.NODE_ENV": '"production"',
-      __NUVIO_APP_VERSION__: JSON.stringify(version)
+      __TWSS_APP_VERSION__: JSON.stringify(version)
     },
     legalComments: "none"
   });
@@ -1378,7 +1378,7 @@ async function runBuild() {
     await writeFile(path.join(distDir, "index.html"), bundledIndex);
 
     console.log("configuring runtime env from local.properties...");
-    const envResult = await writeRuntimeEnvScriptFile(path.join(distDir, "nuvio.env.js"), {
+    const envResult = await writeRuntimeEnvScriptFile(path.join(distDir, "twss.env.js"), {
       rootDir
     });
     const envSourceBaseName = path.basename(envResult.sourcePath || "");

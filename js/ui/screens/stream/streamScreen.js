@@ -66,7 +66,7 @@ import {
 } from "../../../core/streams/streamBadgeRules.js";
 import { normalizeMathematicalAlphanumericSymbols } from "../../../core/streams/streamDisplayText.js";
 import { renderLoadingIndicator } from "../../components/loadingIndicator.js";
-import { NuvioDialog } from "../../components/nuvioDialog.js";
+import { TwssDialog } from "../../components/twssDialog.js";
 import {
   buildStreamVirtualModel,
   findStreamVirtualIndex,
@@ -144,7 +144,7 @@ export {
   normalizeStreamBadgeRules,
   normalizeMathematicalAlphanumericSymbols,
   renderLoadingIndicator,
-  NuvioDialog,
+  TwssDialog,
   buildStreamVirtualModel,
   findStreamVirtualIndex,
   getStreamScrollTopForIndex,

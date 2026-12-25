@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.19)
-project(NuvioEngine VERSION 1.0 LANGUAGES CXX C)
+project(TwssEngine VERSION 1.0 LANGUAGES CXX C)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -16,26 +16,26 @@ kepler_add_idl_import_library(video-viewport-idl PACKAGES
   com.amazon.kepler.uitoolkit.view
   com.amazon.kepler.graphics
 )
-kepler_add_turbo_module_library(NuvioEngine SHARED
-  kepler/turbo-modules/generated/NuvioEngineSpec.h
-  kepler/turbo-modules/NuvioEngine.h
-  kepler/turbo-modules/generated/NuvioEngineSpec.cpp
-  kepler/turbo-modules/NuvioEngine.cpp
+kepler_add_turbo_module_library(TwssEngine SHARED
+  kepler/turbo-modules/generated/TwssEngineSpec.h
+  kepler/turbo-modules/TwssEngine.h
+  kepler/turbo-modules/generated/TwssEngineSpec.cpp
+  kepler/turbo-modules/TwssEngine.cpp
   kepler/AutoLinkInit.cpp
 )
-target_include_directories(NuvioEngine PRIVATE "${NATIVE}/include" "${NATIVE}/audio/include")
-target_link_libraries(NuvioEngine PRIVATE
+target_include_directories(TwssEngine PRIVATE "${NATIVE}/include" "${NATIVE}/audio/include")
+target_link_libraries(TwssEngine PRIVATE
   video-viewport-idl
   "${NATIVE}/audio/lib/libavcodec.a"
   "${NATIVE}/audio/lib/libswresample.a"
   "${NATIVE}/audio/lib/libavutil.a"
   m
-  "${NATIVE}/lib/libnuvio_engine.a"
+  "${NATIVE}/lib/libtwss_engine.a"
   "${NATIVE}/lib/libtorrent-rasterbar.a"
   "${NATIVE}/lib/libssl.a"
   "${NATIVE}/lib/libcrypto.a"
   pthread
   dl
 )
-install(TARGETS NuvioEngine)
-install(FILES "${NATIVE}/local/libnuvio_local.so" DESTINATION lib)
+install(TARGETS TwssEngine)
+install(FILES "${NATIVE}/local/libtwss_local.so" DESTINATION lib)

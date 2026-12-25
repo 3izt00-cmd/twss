@@ -6,7 +6,7 @@ globalThis.localStorage = {
   setItem: (key, value) => storage.set(key, String(value)),
   removeItem: (key) => storage.delete(key)
 };
-globalThis.__NUVIO_ENV__ = {};
+globalThis.__TWSS_ENV__ = {};
 globalThis.fetch = async () => {
   throw new Error("the trailer resolver must stay disabled when TRAILER_API_URL is unset");
 };

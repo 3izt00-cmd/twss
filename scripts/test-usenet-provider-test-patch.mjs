@@ -24,7 +24,7 @@ for (const platform of ["tizen", "webos"]) {
     );
     const patched = patch(bundle);
     assert.notEqual(patched, bundle);
-    assert.ok(patched.includes("/* NUVIO_USENET_PROVIDER_TEST */"));
+    assert.ok(patched.includes("/* TWSS_USENET_PROVIDER_TEST */"));
     assert.ok(patched.includes("/nzb/provider-test"));
     assert.doesNotThrow(() => new Function(patched));
     assert.equal(patch(patched), patched);
@@ -48,8 +48,8 @@ test("the Tizen runtime prepares its app directory before the vendored mkdir", (
   const {
     ensureRuntimeAppDirectory
   } = require("../services/tizen/runtime/tizen-media-runtime-patch.cjs");
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "nuvio-runtime-dir-"));
-  const appPath = path.join(root, "nested", "nuvio-enginefs-runtime");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "twss-runtime-dir-"));
+  const appPath = path.join(root, "nested", "twss-enginefs-runtime");
   const previousAppPath = process.env.APP_PATH;
   try {
     process.env.APP_PATH = appPath;
@@ -71,15 +71,15 @@ test("the prepatched Tizen runtime bundle carries every EngineFS patch idempoten
   const once = buildTizenMediaRuntimeSource(raw, filename);
   assert.notEqual(once, raw);
   for (const marker of [
-    "/* NUVIO_CACHE_ROUTES */",
-    "/* NUVIO_ENGINEFS_SEEDS */",
-    "/* NUVIO_USENET_NZB_SELECTION */",
-    "/* NUVIO_USENET_PROVIDER_TEST */",
-    "/* NUVIO_USENET_STATS */",
-    "/* NUVIO_USENET_STATS_ROUTE */",
-    "/* NUVIO_USENET_PROVIDER_TUNE */",
-    "/* NUVIO_TRACKS_READER_FIXES */",
-    "/* NUVIO_FIX_PROXY */"
+    "/* TWSS_CACHE_ROUTES */",
+    "/* TWSS_ENGINEFS_SEEDS */",
+    "/* TWSS_USENET_NZB_SELECTION */",
+    "/* TWSS_USENET_PROVIDER_TEST */",
+    "/* TWSS_USENET_STATS */",
+    "/* TWSS_USENET_STATS_ROUTE */",
+    "/* TWSS_USENET_PROVIDER_TUNE */",
+    "/* TWSS_TRACKS_READER_FIXES */",
+    "/* TWSS_FIX_PROXY */"
   ]) {
     assert.ok(once.includes(marker), `prepatched runtime must include ${marker}`);
   }

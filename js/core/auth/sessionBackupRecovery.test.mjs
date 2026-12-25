@@ -5,7 +5,7 @@ const originalLocalStorage = globalThis.localStorage;
 const originalSessionStorage = globalThis.sessionStorage;
 const originalFetch = globalThis.fetch;
 const originalIndexedDb = globalThis.indexedDB;
-const originalEnv = globalThis.__NUVIO_ENV__;
+const originalEnv = globalThis.__TWSS_ENV__;
 
 function makeMemoryStorage() {
   const store = new Map();
@@ -125,10 +125,10 @@ function makeResponse(status, body = {}) {
   };
 }
 
-globalThis.__NUVIO_ENV__ = {
-  NUVIO_SUPABASE_URL: "https://primary.supabase.co",
-  NUVIO_SUPABASE_FALLBACK_URL: "https://primary.supabase.co",
-  NUVIO_SUPABASE_ANON_KEY: "anon-key"
+globalThis.__TWSS_ENV__ = {
+  TWSS_SUPABASE_URL: "https://primary.supabase.co",
+  TWSS_SUPABASE_FALLBACK_URL: "https://primary.supabase.co",
+  TWSS_SUPABASE_ANON_KEY: "anon-key"
 };
 globalThis.localStorage = makeMemoryStorage();
 globalThis.sessionStorage = makeMemoryStorage();
@@ -156,10 +156,10 @@ function resetState() {
 }
 
 beforeEach(() => {
-  globalThis.__NUVIO_ENV__ = {
-    NUVIO_SUPABASE_URL: "https://primary.supabase.co",
-    NUVIO_SUPABASE_FALLBACK_URL: "https://primary.supabase.co",
-    NUVIO_SUPABASE_ANON_KEY: "anon-key"
+  globalThis.__TWSS_ENV__ = {
+    TWSS_SUPABASE_URL: "https://primary.supabase.co",
+    TWSS_SUPABASE_FALLBACK_URL: "https://primary.supabase.co",
+    TWSS_SUPABASE_ANON_KEY: "anon-key"
   };
   globalThis.localStorage = makeMemoryStorage();
   globalThis.sessionStorage = makeMemoryStorage();
@@ -177,7 +177,7 @@ afterEach(async () => {
   globalThis.localStorage = originalLocalStorage;
   globalThis.sessionStorage = originalSessionStorage;
   globalThis.indexedDB = originalIndexedDb;
-  globalThis.__NUVIO_ENV__ = originalEnv;
+  globalThis.__TWSS_ENV__ = originalEnv;
 });
 
 test("bootstrap restores authenticated session from IndexedDB backup when localStorage opens empty", async () => {

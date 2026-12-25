@@ -10,7 +10,7 @@ const {
 } = require("../services/tizen/runtime/tizen-media-runtime-patch.cjs");
 const { patchWebOsMediaRuntimeCode } = require("../services/webos/src/serverHost.js");
 
-const MARKER = "/* NUVIO_ENGINEFS_SEEDS */";
+const MARKER = "/* TWSS_ENGINEFS_SEEDS */";
 
 function extractGetStatistics(source) {
   const start = source.indexOf("function getStatistics(e,idx){");
@@ -135,7 +135,7 @@ globalThis.localStorage = {
   setItem() {},
   removeItem() {}
 };
-globalThis.__NUVIO_PLATFORM__ = "tizen";
+globalThis.__TWSS_PLATFORM__ = "tizen";
 const { Platform } = await import("../js/platform/index.js");
 Platform.current = null;
 const { createPlayerScreenMethods16 } =

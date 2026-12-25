@@ -74,7 +74,7 @@ import { contentTextDirection } from "../../../core/util/contentTextDirection.js
 
 import { mdbListRatingIcon } from "../../../core/util/mdbListRatingStatus.js";
 
-import { NuvioDialog } from "../../components/nuvioDialog.js";
+import { TwssDialog } from "../../components/twssDialog.js";
 
 import { renderLoadingIndicator } from "../../components/loadingIndicator.js";
 
@@ -361,7 +361,7 @@ export {
   localizedGenreLabel,
   contentTextDirection,
   mdbListRatingIcon,
-  NuvioDialog,
+  TwssDialog,
   renderLoadingIndicator,
   resolveMovieStreamIdentity,
   posterItemFromNode,

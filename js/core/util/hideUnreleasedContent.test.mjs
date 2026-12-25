@@ -37,8 +37,8 @@ if (!globalThis.document) {
     getElementById: () => null
   };
 }
-globalThis.__NUVIO_ENV__ = {
-  ...(globalThis.__NUVIO_ENV__ || {}),
+globalThis.__TWSS_ENV__ = {
+  ...(globalThis.__TWSS_ENV__ || {}),
   TMDB_API_KEY: "test-key",
   TRAKT_CLIENT_ID: "test-client"
 };

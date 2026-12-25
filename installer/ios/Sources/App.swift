@@ -5,7 +5,7 @@ import SafariServices
 import UniformTypeIdentifiers
 
 @main
-struct NuvioTVInstallerApp: App {
+struct TwssTVInstallerApp: App {
     var body: some Scene {
         WindowGroup {
             InstallerView().ignoresSafeArea().background(Color(red: 13 / 255, green: 13 / 255, blue: 13 / 255))
@@ -39,7 +39,7 @@ final class InstallerViewController: UIViewController, WKScriptMessageHandlerWit
         view.backgroundColor = UIColor(red: 13 / 255, green: 13 / 255, blue: 13 / 255, alpha: 1)
         let web = Bundle.main.url(forResource: "web", withExtension: nil)!
         let controller = WKUserContentController()
-        for (file, time) in [("ios-bridge.js", WKUserScriptInjectionTime.atDocumentStart), ("nuvio-core.js", .atDocumentStart)] {
+        for (file, time) in [("ios-bridge.js", WKUserScriptInjectionTime.atDocumentStart), ("twss-core.js", .atDocumentStart)] {
             let source = try! String(contentsOf: web.appendingPathComponent(file), encoding: .utf8)
             controller.addUserScript(WKUserScript(source: source, injectionTime: time, forMainFrameOnly: true))
         }
@@ -68,8 +68,8 @@ final class InstallerViewController: UIViewController, WKScriptMessageHandlerWit
             webView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor)
         ])
         #if DEBUG
-        // Simulator test hook: `simctl launch <udid> <bundle> -nuvioTestScript /path/script.js`
-        if let i = CommandLine.arguments.firstIndex(of: "-nuvioTestScript"), i + 1 < CommandLine.arguments.count,
+        // Simulator test hook: `simctl launch <udid> <bundle> -twssTestScript /path/script.js`
+        if let i = CommandLine.arguments.firstIndex(of: "-twssTestScript"), i + 1 < CommandLine.arguments.count,
            let script = try? String(contentsOfFile: CommandLine.arguments[i + 1], encoding: .utf8) {
             controller.addUserScript(WKUserScript(source: "window.addEventListener('load', () => setTimeout(async () => { \(script) }, 500));",
                                                   injectionTime: .atDocumentEnd, forMainFrameOnly: true))
@@ -84,7 +84,7 @@ final class InstallerViewController: UIViewController, WKScriptMessageHandlerWit
     private func emit(_ type: String, _ text: String) {
         Task { @MainActor in
             let payload = try! JSONSerialization.data(withJSONObject: ["type": type, "text": text])
-            _ = try? await webView.evaluateJavaScript("window.__nuvioEmitLog(\(String(decoding: payload, as: UTF8.self)))")
+            _ = try? await webView.evaluateJavaScript("window.__twssEmitLog(\(String(decoding: payload, as: UTF8.self)))")
         }
     }
 
@@ -138,7 +138,7 @@ final class InstallerViewController: UIViewController, WKScriptMessageHandlerWit
                 } else if platform == "samsung" {
                     try await samsung.run(action: action, options: options)
                     // The TV the Shortcuts actions use when no IP is given.
-                    UserDefaults.standard.set(LG.str(options["ip"]).trimmed, forKey: NuvioTV.ipKey)
+                    UserDefaults.standard.set(LG.str(options["ip"]).trimmed, forKey: TwssTV.ipKey)
                 } else {
                     throw InstallerError("Unsupported platform: \(platform)")
                 }
@@ -177,7 +177,7 @@ final class InstallerViewController: UIViewController, WKScriptMessageHandlerWit
             defer { t.close() }
             var flags = SamsungTransport.ShellOptions()
             flags.logOutput = false
-            return try await t.shell(emit, ["loggingctl log -v com.nuvio.tv | tail -c 131072"], flags)
+            return try await t.shell(emit, ["loggingctl log -v com.twss.tv | tail -c 131072"], flags)
         case "vegaStatus":
             return await vegaStatus(LG.str(args.first))
         case "findVega":
@@ -203,7 +203,7 @@ final class InstallerViewController: UIViewController, WKScriptMessageHandlerWit
                 return ["ok": false, "error": errorMessage(error)]
             }
         case "saveText":
-            return await saveText(args.first as? String ?? "", args.count > 1 ? args[1] as? String ?? "nuvio-log.txt" : "nuvio-log.txt")
+            return await saveText(args.first as? String ?? "", args.count > 1 ? args[1] as? String ?? "twss-log.txt" : "twss-log.txt")
         case "copyText":
             UIPasteboard.general.string = args.first as? String ?? ""
             return true

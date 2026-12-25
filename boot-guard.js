@@ -1,19 +1,19 @@
-(function installNuvioBootGuard(window, document) {
+(function installTwssBootGuard(window, document) {
   "use strict";
 
   if (typeof window.globalThis === "undefined") {
     window.globalThis = window;
   }
 
-  if (window.NuvioBootGuard) {
+  if (window.TwssBootGuard) {
     return;
   }
 
-  var OVERLAY_ID = "nuvio-boot-error";
+  var OVERLAY_ID = "twss-boot-error";
   // The application shell is empty while authentication and profile locks load.
   var splash = document.body && document.createElement("div");
   if (splash) {
-    splash.id = "nuvio-startup-splash";
+    splash.id = "twss-startup-splash";
     splash.setAttribute("aria-hidden", "true");
     splash.innerHTML =
       '<img src="assets/brand/app_logo_wordmark.png" data-theme-brand-wordmark alt="">';
@@ -86,7 +86,7 @@
           return true;
         }
       }
-      return /^nuvio:\/\//i.test(String(appControl.uri || ""));
+      return /^twss:\/\//i.test(String(appControl.uri || ""));
     } catch (error) {
       return false;
     }
@@ -112,14 +112,14 @@
       if (launchOpensContent() || prefersReducedMotion()) {
         return "plain";
       }
-      var forcedTier = storage.getItem("nuvio.debug.forceTvTier");
+      var forcedTier = storage.getItem("twss.debug.forceTvTier");
       if (forcedTier === "full") {
         return "animate";
       }
       if (forcedTier === "constrained" || !splashEngineCanAnimate()) {
         return "static";
       }
-      var measured = JSON.parse(storage.getItem("nuvio.tvMeasuredTier") || "null");
+      var measured = JSON.parse(storage.getItem("twss.tvMeasuredTier") || "null");
       if (
         measured &&
         measured.tier === "constrained" &&
@@ -191,7 +191,7 @@
     var intro = { timer: null };
     launchIntro = intro;
     var image = new window.Image();
-    image.className = "nuvio-launch-animation";
+    image.className = "twss-launch-animation";
     image.alt = "";
     image.onerror = function failLaunchIntro() {
       finishLaunchIntro(intro, false);
@@ -349,7 +349,7 @@
   // Older builds staged only the bundle pair selected by the previous
   // Chrome-only rule. New updates record the pair they contain.
   function readStagedBundleRuntime() {
-    var loader = window.NuvioUpdateLoader;
+    var loader = window.TwssUpdateLoader;
     if (!loader || !loader.fromUpdate) {
       return "";
     }
@@ -377,7 +377,7 @@
     if (legacyBundleRuntimeCache !== undefined) {
       return legacyBundleRuntimeCache;
     }
-    var loader = window.NuvioUpdateLoader;
+    var loader = window.TwssUpdateLoader;
     if (loader && loader.fromUpdate) {
       var staged = readStagedBundleRuntime();
       if (staged === "legacy") {
@@ -655,7 +655,7 @@
 
     logo = document.createElement("img");
     logo.src = "assets/brand/app_logo_wordmark.png";
-    logo.alt = "Nuvio";
+    logo.alt = "TWSS";
     logo.style.cssText = "display:block;width:240px;max-width:38vw;height:auto;margin:0 auto 34px;";
 
     title = document.createElement("div");
@@ -832,7 +832,7 @@
       bypassStarted = true;
       active = true;
       // Keep this opt-in in memory only so the gate is shown again after reload.
-      window.__NUVIO_COMPATIBILITY_BYPASSED__ = true;
+      window.__TWSS_COMPATIBILITY_BYPASSED__ = true;
       removeOverlay();
       if (typeof onTryAnyway === "function") {
         onTryAnyway();
@@ -1043,7 +1043,7 @@
           source +
           '"' +
           (defer ? " defer" : "") +
-          ' onerror="window.NuvioBootGuard&&window.NuvioBootGuard.scriptFailed(this.src)"></script>'
+          ' onerror="window.TwssBootGuard&&window.TwssBootGuard.scriptFailed(this.src)"></script>'
       );
       return;
     }
@@ -1209,7 +1209,7 @@
     }
   };
 
-  window.NuvioBootGuard = guard;
+  window.TwssBootGuard = guard;
   startLaunchIntro();
 
   var previousOnError = window.onerror;

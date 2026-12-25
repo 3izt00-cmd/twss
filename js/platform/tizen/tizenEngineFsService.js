@@ -53,7 +53,7 @@ function withTimeout(promise, timeoutMs, message, onTimeout = null) {
 }
 
 function getServiceId() {
-  const configured = String(globalThis.__NUVIO_TIZEN_ENGINEFS_SERVICE_ID__ || "").trim();
+  const configured = String(globalThis.__TWSS_TIZEN_ENGINEFS_SERVICE_ID__ || "").trim();
   if (configured) {
     return configured;
   }
@@ -119,7 +119,7 @@ async function startViaWrtService(serviceId) {
   // The packaged index.html imports wrt:service in a module and exposes it
   // here; the runtime itself does not define a global wrt object. Accept both
   // the named namespace and a default export from the bridge.
-  const wrtBridge = globalThis.__NUVIO_TIZEN_WRT_SERVICE__;
+  const wrtBridge = globalThis.__TWSS_TIZEN_WRT_SERVICE__;
   const wrtService =
     (wrtBridge && typeof wrtBridge.startService === "function" ? wrtBridge : wrtBridge?.default) ||
     globalThis.wrt?.service ||

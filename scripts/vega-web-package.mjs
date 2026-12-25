@@ -80,22 +80,22 @@ const meta = { version, shell };
 add("manifest.json", JSON.stringify(meta));
 const index = new URL("index.html", assets);
 const html = await readFile(index, "utf8");
-const marker = /<script>\s*window\.NuvioBootGuard\.writeAppBundleScript\(true\);\s*<\/script>/;
+const marker = /<script>\s*window\.TwssBootGuard\.writeAppBundleScript\(true\);\s*<\/script>/;
 if (!marker.test(html)) throw Error("Vega boot entry missing");
 await writeFile(index, html.replace(marker, '<script defer src="vega-update.js"></script>'));
 await writeFile(
   new URL("vega-update.js", assets),
-  "window.__NUVIO_VEGA_BUILD__=" + JSON.stringify(meta) + ";\n" + loader.outputFiles[0].text
+  "window.__TWSS_VEGA_BUILD__=" + JSON.stringify(meta) + ";\n" + loader.outputFiles[0].text
 );
 const output = new URL("vega/build/", root);
 await mkdir(output, { recursive: true });
 for (const name of await readdir(output))
-  if (/^NuvioTV-Vega-UI-.*\.zip$/.test(name)) await rm(new URL(name, output));
+  if (/^TwssTV-Vega-UI-.*\.zip$/.test(name)) await rm(new URL(name, output));
 const bytes = await zip.generateAsync({
   type: "nodebuffer",
   compression: "DEFLATE",
   compressionOptions: { level: 6 }
 });
 if (bytes.length > 12 * 1024 * 1024) throw Error("Vega UI archive exceeds update size limit");
-await writeFile(new URL("NuvioTV-Vega-UI-" + version + "-" + shell + ".zip", output), bytes);
+await writeFile(new URL("TwssTV-Vega-UI-" + version + "-" + shell + ".zip", output), bytes);
 console.log("Vega web assets", version, shell, bytes.length);

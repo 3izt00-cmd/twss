@@ -1,6 +1,6 @@
-// Command nuvio-vega is the part of the Samsung and LG Node services that a
+// Command twss-vega is the part of the Samsung and LG Node services that a
 // Vega app cannot run: Usenet playback and the web pages opened from a phone.
-// scripts/prepare-vega-local.sh copies it into Nuvio Usenet Engine, whose
+// scripts/prepare-vega-local.sh copies it into TWSS Usenet Engine, whose
 // packages are internal, and builds it as a static library for the shell.
 
 //go:debug netdns=cgo
@@ -16,10 +16,10 @@ import (
 	"unsafe"
 )
 
-// nuvio_local_call runs one operation. Data and the answer are JSON.
+// twss_local_call runs one operation. Data and the answer are JSON.
 //
-//export nuvio_local_call
-func nuvio_local_call(operation, data *C.char) *C.char {
+//export twss_local_call
+func twss_local_call(operation, data *C.char) *C.char {
 	answer, err := call(C.GoString(operation), []byte(C.GoString(data)))
 	if err != nil {
 		answer = map[string]any{"error": err.Error(), "code": errorCode(err)}
@@ -31,8 +31,8 @@ func nuvio_local_call(operation, data *C.char) *C.char {
 	return C.CString(string(out))
 }
 
-//export nuvio_local_free
-func nuvio_local_free(text *C.char) {
+//export twss_local_free
+func twss_local_free(text *C.char) {
 	C.free(unsafe.Pointer(text))
 }
 

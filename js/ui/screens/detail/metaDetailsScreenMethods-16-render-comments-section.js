@@ -7,7 +7,7 @@ import { posterItemFromNode } from "../../components/posterOptionsMenu.js";
 import { buildWatchedTitleIdSet, renderTitleStatusBadge } from "../../components/watchedTitleBadge.js";
 
 function uiLayoutScale() {
-  return Number(globalThis.__NUVIO_WEBOS_UI_PLANE__?.scale) || 1;
+  return Number(globalThis.__TWSS_WEBOS_UI_PLANE__?.scale) || 1;
 }
 
 // ATV CommentsSection.kt readerCommentStyle(), converted from sp to 2x px.
@@ -51,7 +51,7 @@ export function createMetaDetailsScreenMethods16() {
   const {
     Router,
     ScreenUtils,
-    NuvioDialog,
+    TwssDialog,
     LayoutPreferences,
     I18n,
     contentTextDirection,
@@ -85,7 +85,7 @@ export function createMetaDetailsScreenMethods16() {
         this.synopsisDialog = null;
         this.focusDetailDescriptor({ selector: ".series-detail-description" });
       };
-      this.synopsisDialog = new NuvioDialog({
+      this.synopsisDialog = new TwssDialog({
         title: this.meta?.name || "",
         subtitle: t("hero_synopsis_dismiss_hint"),
         widthVw: 100,
@@ -254,7 +254,7 @@ export function createMetaDetailsScreenMethods16() {
         <div class="detail-comment-overlay-main"></div>
       `;
       overlay.mainEl = content.querySelector(".detail-comment-overlay-main");
-      this.commentOverlayDialog = new NuvioDialog({
+      this.commentOverlayDialog = new TwssDialog({
         title: t("detail_comments_title", {}, "Comments"),
         widthVw: 100,
         usePlatformDefaultWidth: false,

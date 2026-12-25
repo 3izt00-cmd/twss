@@ -103,18 +103,18 @@ function ensureRuntimeAppDirectory() {
   var appPath = process.env.APP_PATH;
   if (!appPath) {
     if (process.platform === "linux") {
-      appPath = path.join(process.env.HOME || ".", ".nuvio-enginefs-runtime");
+      appPath = path.join(process.env.HOME || ".", ".twss-enginefs-runtime");
     } else if (process.platform === "darwin") {
       appPath = path.join(
         process.env.HOME || ".",
         "Library",
         "Application Support",
-        "nuvio-enginefs-runtime"
+        "twss-enginefs-runtime"
       );
     } else if (process.platform === "win32") {
-      appPath = path.join(process.env.APPDATA || ".", "nuvio", "nuvio-enginefs-runtime");
+      appPath = path.join(process.env.APPDATA || ".", "twss", "twss-enginefs-runtime");
     } else {
-      appPath = path.join(require("os").tmpdir(), "nuvio-enginefs-runtime");
+      appPath = path.join(require("os").tmpdir(), "twss-enginefs-runtime");
     }
   }
   // The vendored runtime does a non-recursive mkdir for <appPath>/downloads.
@@ -124,7 +124,7 @@ function ensureRuntimeAppDirectory() {
   try {
     ensureDirectoryChain(appPath);
   } catch (_) {
-    appPath = path.join(require("os").tmpdir(), "nuvio-enginefs-runtime");
+    appPath = path.join(require("os").tmpdir(), "twss-enginefs-runtime");
     ensureDirectoryChain(appPath);
     process.env.APP_PATH = appPath;
   }

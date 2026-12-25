@@ -393,11 +393,11 @@
   font-size: min(1.406vw, 27px);
 }
 
-/* ─── NuvioDialog — reusable dialog matching ATV NuvioDialog.kt ─── */
+/* ─── TwssDialog — reusable dialog matching ATV TwssDialog.kt ─── */
 
 /* Backdrop / scrim — ATV dialogs dim the app heavily behind the focused panel. */
 
-.nuvio-dialog-backdrop-art {
+.twss-dialog-backdrop-art {
   position: absolute;
   top: 0;
   left: 0;
@@ -408,24 +408,24 @@
   pointer-events: none;
 }
 
-.nuvio-dialog-backdrop-art.is-blurred {
+.twss-dialog-backdrop-art.is-blurred {
   -webkit-filter: blur(24px);
   filter: blur(24px);
   -webkit-transform: scale(1.08);
   transform: scale(1.08);
 }
 
-.nuvio-episode-overlay {
+.twss-episode-overlay {
   display: block;
   padding: 0;
   background: #050505;
 }
 
-.nuvio-episode-overlay.is-none {
+.twss-episode-overlay.is-none {
   background: linear-gradient(90deg, #050505, #090909, #141414);
 }
 
-.nuvio-episode-overlay-art {
+.twss-episode-overlay-art {
   position: absolute;
   top: 0;
   left: 0;
@@ -436,14 +436,14 @@
   pointer-events: none;
 }
 
-.nuvio-episode-overlay-art.is-blurred {
+.twss-episode-overlay-art.is-blurred {
   -webkit-filter: blur(24px);
   filter: blur(24px);
   -webkit-transform: scale(1.08);
   transform: scale(1.08);
 }
 
-.nuvio-episode-overlay-gradient {
+.twss-episode-overlay-gradient {
   position: absolute;
   top: 0;
   right: 0;
@@ -459,7 +459,7 @@
   pointer-events: none;
 }
 
-.nuvio-episode-overlay-content {
+.twss-episode-overlay-content {
   position: relative;
   z-index: 1;
   width: 100%;
@@ -471,7 +471,7 @@
   padding: clamp(28px, 5vh, 60px) clamp(32px, 6.7vw, 128px);
 }
 
-.nuvio-episode-overlay-details {
+.twss-episode-overlay-details {
   flex: 1;
   min-width: 0;
   max-height: 100%;
@@ -481,7 +481,7 @@
   overflow-y: auto;
 }
 
-.nuvio-episode-overlay-meta {
+.twss-episode-overlay-meta {
   display: flex;
   align-items: center;
   gap: 28px;
@@ -489,22 +489,22 @@
   font-weight: 600;
 }
 
-.nuvio-episode-overlay-label {
+.twss-episode-overlay-label {
   color: var(--primary-color, #ffffff);
 }
 
-.nuvio-episode-overlay-rating {
+.twss-episode-overlay-rating {
   color: rgba(255, 255, 255, 0.72);
 }
 
-.nuvio-episode-overlay-title {
+.twss-episode-overlay-title {
   color: #ffffff;
   font-size: clamp(44px, 4.3vw, 82px);
   line-height: 1.08;
   font-weight: 600;
 }
 
-.nuvio-episode-overlay-description {
+.twss-episode-overlay-description {
   color: rgba(255, 255, 255, 0.72);
   font-size: clamp(24px, 2vw, 38px);
   line-height: 1.35;
@@ -512,15 +512,15 @@
   white-space: pre-wrap;
 }
 
-.nuvio-episode-overlay.is-none .nuvio-episode-overlay-title {
+.twss-episode-overlay.is-none .twss-episode-overlay-title {
   font-size: clamp(52px, 5.6vw, 108px);
 }
 
-.nuvio-episode-overlay.is-none .nuvio-episode-overlay-description {
+.twss-episode-overlay.is-none .twss-episode-overlay-description {
   font-size: clamp(28px, 2.5vw, 48px);
 }
 
-.nuvio-episode-overlay-actions {
+.twss-episode-overlay-actions {
   flex: 0 0 auto;
   width: clamp(300px, 37.5vw, 720px);
   max-height: 100%;
@@ -530,11 +530,11 @@
   overflow-y: auto;
 }
 
-.nuvio-dialog-backdrop.has-art .nuvio-dialog-panel {
+.twss-dialog-backdrop.has-art .twss-dialog-panel {
   position: relative;
 }
 
-.nuvio-dialog-backdrop {
+.twss-dialog-backdrop {
   position: fixed;
   top: 0;
   right: 0;
@@ -553,14 +553,14 @@
   pointer-events: none;
 }
 
-.nuvio-dialog-backdrop.nuvio-dialog-backdrop-enter {
+.twss-dialog-backdrop.twss-dialog-backdrop-enter {
   opacity: 1;
   pointer-events: auto;
   /* Compose Dialog fadeIn = tween(150ms) */
   transition: opacity 150ms linear;
 }
 
-.nuvio-dialog-backdrop.nuvio-dialog-backdrop-exit {
+.twss-dialog-backdrop.twss-dialog-backdrop-exit {
   opacity: 0;
   pointer-events: none;
   /* Compose Dialog fadeOut = tween(75ms) */
@@ -573,7 +573,7 @@
    Easing: tween default = FastOutSlowIn for enter, LinearOutSlowIn doesn't apply here
    — Compose tween() default easing = FastOutSlowIn */
 
-.nuvio-dialog-panel {
+.twss-dialog-panel {
   /* width driven by JS maxWidth (360dp=720px for options, etc.)
      — no fixed width here so maxWidth controls size */
   width: 100%;

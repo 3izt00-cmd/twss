@@ -1,7 +1,7 @@
 import * as internals from "./profileSelectionScreen.js";
 
 export function createProfileSelectionScreenMethods09() {
-  const { NuvioDialog, ProfileSettingsCopyService, t } = internals;
+  const { TwssDialog, ProfileSettingsCopyService, t } = internals;
 
   return {
     closeCopySettingsDialogs() {
@@ -39,7 +39,7 @@ export function createProfileSelectionScreenMethods09() {
       const selectedId = String(this._copySettingsSelectedSourceId || "");
       const sourceProfile = profiles.find((profile) => String(profile.id) === selectedId) || null;
       this._copySettingsDialog?.destroy?.();
-      this._copySettingsDialog = new NuvioDialog({
+      this._copySettingsDialog = new TwssDialog({
         title: targetProfile
           ? t("profile_copy_settings_title", [targetProfile.name], `Copy Settings to ${targetProfile.name}`)
           : t("profile_copy_settings_setup_title", {}, "Profile Settings"),
@@ -164,7 +164,7 @@ export function createProfileSelectionScreenMethods09() {
       if (!this.isMounted) {
         return;
       }
-      this._copySettingsDialog = new NuvioDialog({
+      this._copySettingsDialog = new TwssDialog({
         title: success
           ? t("profile_copy_settings_success_title", {}, "Settings copied")
           : t("profile_copy_settings_error_title", {}, "Could not copy settings"),

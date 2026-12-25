@@ -5,7 +5,7 @@
 // and %25 or %2F silently became another path. Take the raw request path, and
 // percent-encode the bytes of a Location sent as raw UTF-8 (Node reads headers
 // as Latin-1, so escape() yields the original bytes).
-var MARKER = "/* NUVIO_PROXY_URL_ENCODING */";
+var MARKER = "/* TWSS_PROXY_URL_ENCODING */";
 
 module.exports = function patchPlaybackUrlEncoding(source) {
   if (source.indexOf(MARKER) >= 0) return source;

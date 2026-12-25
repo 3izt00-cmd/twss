@@ -1,6 +1,6 @@
 import { runAresCli } from "./aresCli.mjs";
 
-const defaultPatterns = ["nuvio", "com.nuvio", "app.bundle", "WebAppMgr", "WAM", "JS"];
+const defaultPatterns = ["twss", "com.twss", "app.bundle", "WebAppMgr", "WAM", "JS"];
 
 function parseArgs(args) {
   const passthrough = [];
@@ -147,7 +147,7 @@ ls -la /var/log 2>&1
 echo "[logs:webos] /tmp:"
 ls -la /tmp 2>&1
 echo "[logs:webos] process hints:"
-ps -ef 2>/dev/null | grep -Ei 'nuvio|wam|webapp|com.webos.app' | grep -v grep
+ps -ef 2>/dev/null | grep -Ei 'twss|wam|webapp|com.webos.app' | grep -v grep
 `;
   const command = `sh -c ${shellQuote(remoteScript)}`;
   await runAresCli("ares-novacom", ["--run", command, ...passthrough]);

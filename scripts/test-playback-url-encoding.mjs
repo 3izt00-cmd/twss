@@ -79,7 +79,7 @@ const boot = {
 };
 
 async function startRuntime(t, platform) {
-  const home = mkdtempSync(path.join(os.tmpdir(), "nuvio-url-encoding-"));
+  const home = mkdtempSync(path.join(os.tmpdir(), "twss-url-encoding-"));
   const child = spawn(process.execPath, ["-e", boot[platform]], {
     stdio: ["ignore", "pipe", "ignore"],
     env: {

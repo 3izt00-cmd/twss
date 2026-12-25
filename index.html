@@ -17,7 +17,7 @@
         ).toLowerCase();
         var webapis = root.webapis || {};
         var isTizenLaunch = Boolean(
-          root.__NUVIO_PLATFORM__ === "tizen" ||
+          root.__TWSS_PLATFORM__ === "tizen" ||
           root.tizen ||
           root.avplay ||
           webapis.avplay ||
@@ -31,7 +31,7 @@
           return;
         }
 
-        root.__NUVIO_PLATFORM__ = "tizen";
+        root.__TWSS_PLATFORM__ = "tizen";
         var viewport = document.querySelector("meta[name='viewport']");
         if (!viewport) {
           viewport = document.createElement("meta");
@@ -59,12 +59,12 @@
          parser-block first paint / focus-engine init on single-core TVs.
          The guard picks the ES5 bundles on Chromium below 56. -->
     <script>
-      window.NuvioBootGuard.writeCoreJsScript(true);
+      window.TwssBootGuard.writeCoreJsScript(true);
     </script>
-    <script defer src="nuvio.env.js"></script>
+    <script defer src="twss.env.js"></script>
 
     <script>
-      window.NuvioBootGuard.writeAppBundleScript(true);
+      window.TwssBootGuard.writeAppBundleScript(true);
     </script>
   </body>
 </html>

@@ -140,7 +140,7 @@ export function createPlayerScreenMethods35() {
             Object.assign(streamCandidate, {
               url: targetUrl,
               externalUrl: null,
-              // Android Stream.debridResolved: the URL came from Nuvio's resolver, not the add-on.
+              // Android Stream.debridResolved: the URL came from TWSS's resolver, not the add-on.
               debridResolved: true,
               mimeType: result.stream.mimeType || streamCandidate.mimeType,
               sourceType: result.stream.sourceType || streamCandidate.sourceType,

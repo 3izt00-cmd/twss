@@ -1,6 +1,6 @@
 {
   "id": "app.twss.tv.plugin.service",
-  "description": "Network boundary for Nuvio Web TV JavaScript plugins",
+  "description": "Network boundary for TWSS Web TV JavaScript plugins",
   "services": [
     {
       "name": "app.twss.tv.plugin.service",

@@ -5,7 +5,7 @@
     <string name="type_unknown">不明</string>
     <string name="home_no_addons">アドオンがインストールされていません。追加して始めましょう</string>
     <string name="home_no_catalog_addons">カタログアドオンがインストールされていません。コンテンツを表示するにはカタログアドオンをインストールしてください</string>
-    <string name="auth_notice_nuvio_logged_out">TWSSからサインアウトされました。再度サインインしてください</string>
+    <string name="auth_notice_twss_logged_out">TWSSからサインアウトされました。再度サインインしてください</string>
     <string name="auth_notice_trakt_logged_out">Traktからサインアウトされました。再接続してください</string>
     <string name="error_generic">エラーが発生しました</string>
         <string name="action_retry">再試行</string>
@@ -573,12 +573,12 @@
     <string name="trakt_watch_progress_dialog_title">視聴進行状況</string>
     <string name="trakt_watch_progress_dialog_subtitle">Traktのスクロブルが有効な間、再開と視聴を続けるにTraktとTWSS Syncのどちらを使用するか選択してください</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">TWSS Sync</string>
+    <string name="trakt_watch_progress_source_twss">TWSS Sync</string>
     <string name="trakt_setting_on">オン</string>
     <string name="trakt_setting_off">オフ</string>
     <string name="mdblist_name">MDBList</string>
     <string name="trakt_watch_progress_trakt_selected">視聴進行状況ソースをTraktに設定しました</string>
-    <string name="trakt_watch_progress_nuvio_selected">視聴進行状況ソースをTWSS Syncに設定しました</string>
+    <string name="trakt_watch_progress_twss_selected">視聴進行状況ソースをTWSS Syncに設定しました</string>
     <string name="trakt_continue_watching_window">視聴継続ウィンドウ</string>
     <string name="trakt_continue_watching_subtitle">「視聴を続ける」に表示するTraktの履歴期間</string>
     <string name="trakt_unaired_next_up">未放送の次のエピソード</string>
@@ -930,7 +930,7 @@
     <string name="library_delete_subtitle">Traktからリストとすべてのリストアイテムが削除されます</string>
     <string name="library_delete_confirm">削除</string>
     <string name="library_source_local">ローカル</string>
-    <string name="library_source_nuvio">TWSS</string>
+    <string name="library_source_twss">TWSS</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_syncing_library">ライブラリを同期中\u2026</string>
     <string name="library_type_all">すべて</string>
@@ -1520,9 +1520,9 @@
     <string name="trakt_library_source_dialog_title">ライブラリソース</string>
     <string name="trakt_library_source_dialog_subtitle">ライブラリアイテムの保存・管理先を選択</string>
     <string name="trakt_library_source_trakt">Trakt</string>
-    <string name="trakt_library_source_nuvio">TWSSライブラリ</string>
+    <string name="trakt_library_source_twss">TWSSライブラリ</string>
     <string name="trakt_library_source_trakt_selected">Traktライブラリを選択しました</string>
-    <string name="trakt_library_source_nuvio_selected">TWSSライブラリを選択しました</string>
+    <string name="trakt_library_source_twss_selected">TWSSライブラリを選択しました</string>
     <string name="trakt_more_like_this_source_title">関連作品ソース</string>
     <string name="trakt_more_like_this_source_subtitle">詳細ページのレコメンドの提供元を選択</string>
     <string name="trakt_more_like_this_source_dialog_title">関連作品ソース</string>
@@ -1693,8 +1693,8 @@
     <string name="licenses_attributions_section_app">アプリライセンス</string>
     <string name="licenses_attributions_section_data">データ &amp; サービス</string>
     <string name="licenses_attributions_section_playback">Android再生ライセンス</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio (GPL-3.0)</string>
-    <string name="licenses_attributions_nuvio_body">ソースコードとライセンス条項はプロジェクトリポジトリで入手可能です。GNU General Public License v3.0 の下でライセンスされています。</string>
+    <string name="licenses_attributions_twss_title">TWSS (GPL-3.0)</string>
+    <string name="licenses_attributions_twss_body">ソースコードとライセンス条項はプロジェクトリポジトリで入手可能です。GNU General Public License v3.0 の下でライセンスされています。</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">TWSSは映画・TVのメタデータ、アートワーク、予告編、キャスト、制作詳細、コレクション、レコメンドにTMDB APIを使用しています。この製品はTMDB APIを使用していますが、TMDBによって承認または認定されていません。</string>
     <string name="licenses_attributions_trakt_title">Trakt</string>
@@ -1791,7 +1791,7 @@
     <string name="plugin_tv_model_unsupported">このテレビモデルではプラグインを利用できません。アドオン、再生、ライブラリ、同期は引き続き利用できます。</string>
     <string name="plugin_dex_unsupported">CloudStream/DEX プラグインは Web TV でサポートされていません。</string>
     <string name="plugin_unknown_preserved">リポジトリの種類が不明です。安全に識別できるまで保持し、無効にします。</string>
-    <string name="plugin_type_nuvio_js">JS · 実行可能</string>
+    <string name="plugin_type_twss_js">JS · 実行可能</string>
     <string name="plugin_type_external_dex">CloudStream DEX · メタデータのみ</string>
     <string name="plugin_type_legacy">レガシーURLテンプレート · 保存のみ</string>
     <string name="plugin_type_unknown">不明な種類 · 無効</string>
@@ -1870,8 +1870,8 @@
 <string name="official_server_description">カスタムサーバーからサインアウトし、公式サービスでアプリが再起動します。</string>
 <string name="official_server_action">公式サーバーを使用</string>
 <string name="custom_server_error_invalid_url">有効なHTTPまたはHTTPSバックエンドURLを入力してください。</string>
-<string name="custom_server_error_official_active">api.nuvio.tvは公式サーバーであり、既に選択されています。</string>
-<string name="custom_server_error_official_available">api.nuvio.tvは公式サーバーです。このダイアログを閉じて「公式サーバーを使用」を選択して戻ってください。</string>
+<string name="custom_server_error_official_active">TWSSは公式サーバーであり、既に選択されています。</string>
+<string name="custom_server_error_official_available">TWSSは公式サーバーです。このダイアログを閉じて「公式サーバーを使用」を選択して戻ってください。</string>
 <string name="custom_server_error_connection">ディスカバリエンドポイントに到達できませんでした。URLとサーバーの可用性を確認してください。</string>
 <string name="custom_server_error_http">ディスカバリエンドポイントがHTTP %1$dを返しました。</string>
 <string name="custom_server_error_response_too_large">ディスカバリドキュメントが許可されたサイズを超えています。</string>
@@ -2184,8 +2184,8 @@
     <string name="advanced_section_dv_diagnostics" translatable="false">DV Diagnostics</string>
     <string name="advanced_fast_horizontal_navigation">高速水平ナビゲーション</string>
     <string name="advanced_fast_horizontal_navigation_subtitle">D-padのリピート速度を上げます(リピートスロットリングは有効のまま)。</string>
-    <string name="advanced_nuvio_focus_scroll">TWSSフォーカススクロール</string>
-    <string name="advanced_nuvio_focus_scroll_subtitle">TWSSのカスタムグローバルフォーカススクロールアニメーションと位置決めを使用します。</string>
+    <string name="advanced_twss_focus_scroll">TWSSフォーカススクロール</string>
+    <string name="advanced_twss_focus_scroll_subtitle">TWSSのカスタムグローバルフォーカススクロールアニメーションと位置決めを使用します。</string>
     <string name="advanced_memory_only_vertical_scroll">メモリのみの垂直スクロール</string>
     <string name="advanced_memory_only_vertical_scroll_subtitle">ホーム行を垂直スクロール中にディスクやネットワークの画像リクエストをスキップします。</string>
     <string name="advanced_compose_highlighter">Composeハイライター</string>
@@ -2419,7 +2419,7 @@
     <string name="cd_preview">プレビュー</string>
     <string name="cd_test">テスト</string>
     <string name="cd_unlink">リンク解除</string>
-    <string name="cd_nuvio_logo">TWSS</string>
+    <string name="cd_twss_logo">TWSS</string>
     <string name="cd_trakt_logo">Traktロゴ</string>
     <string name="cd_trakt_qr">Trakt認証QR</string>
     <string name="cd_imdb">IMDb</string>
@@ -2430,7 +2430,7 @@
     <string name="cd_expand">%1$sを展開</string>
     <string name="cd_collapse">%1$sを折りたたむ</string>
     <string name="cd_qr_login">QRログインコード</string>
-    <string name="cd_nuvio">TWSS</string>
+    <string name="cd_twss">TWSS</string>
     <string name="debug_signin_success">サインイン成功</string>
     <string name="debug_generate_description">デバッグ生成 %1$s アイテム #%2$d</string>
     <string name="debug_generate_result_failed">失敗: %1$s</string>
@@ -2462,7 +2462,7 @@
     <string name="collections_paste_clipboard">クリップボードから貼り付け</string>
     <string name="collections_validate">検証</string>
     <string name="collections_paste_hint">コレクションJSONをここに貼り付け…</string>
-    <string name="collections_file_description">ダウンロードフォルダの nuvio-collections.json を読み取ります。</string>
+    <string name="collections_file_description">ダウンロードフォルダの twss-collections.json を読み取ります。</string>
     <string name="collections_load_file">ファイルを読み込む</string>
     <string name="collections_file_loaded">ファイルを読み込みました (%1$d文字)</string>
     <string name="collections_fetch_url">URLを取得</string>
@@ -3105,9 +3105,9 @@
     <string name="tracking_removal_impact_rating">評価</string>
     <string name="tracking_removal_impact_history_rating">視聴履歴と評価</string>
     <string name="playback_net_device_memory_info">デバイスメモリ: %1$s | 推奨安全限界: %2$d MB</string>
-    <string name="playback_net_nuvio_performance_mode">ExoPlayerネイティブメモリ</string>
-    <string name="playback_net_nuvio_performance_mode_sub">ネイティブオフヒープアロケーターとシーク最適化を有効にします。</string>
-    <string name="playback_net_nuvio_performance_mode_not_supported">この機能はお使いのデバイスではサポートされていません。</string>
+    <string name="playback_net_twss_performance_mode">ExoPlayerネイティブメモリ</string>
+    <string name="playback_net_twss_performance_mode_sub">ネイティブオフヒープアロケーターとシーク最適化を有効にします。</string>
+    <string name="playback_net_twss_performance_mode_not_supported">この機能はお使いのデバイスではサポートされていません。</string>
     <string name="playback_buffer_target_danger_warning">危険: 警告限界(%1$d MB)を超えています。クラッシュリスクが高いです。</string>
     <string name="playback_net_http2">HTTP/2を有効にする</string>
     <string name="playback_net_http2_sub">ネットワーク接続でHTTP/2プロトコルを有効にし、リクエストの多重化とハンドシェイク時間の短縮を実現します。</string>

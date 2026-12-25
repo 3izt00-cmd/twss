@@ -146,16 +146,16 @@ export function getRouteChunkRegistrations(definition) {
   ];
 }
 
-const DEFAULT_EXPORT_ALIAS = "__nuvioDefaultExport";
+const DEFAULT_EXPORT_ALIAS = "__twssDefaultExport";
 const ALL_EXPORTS = "*";
 const SHARED_MODULE_EXPOSE_BANNER = [
-  "globalThis.__NUVIO_SHARED_MODULES__||(globalThis.__NUVIO_SHARED_MODULES__={});",
-  "globalThis.__NUVIO_SHARED_MODULES__.$d=function(e,n,g){Object.defineProperty(e,n,{enumerable:true,get:g})};",
-  "globalThis.__NUVIO_SHARED_MODULES__.$s=function(e,s,o){var r=globalThis.__NUVIO_SHARED_MODULES__[s];if(!r)throw Error('Nuvio shared module \"'+s+'\" was not registered before \"'+o+'\"');Object.keys(r).forEach(function(k){if(k!==\"default\"&&!Object.prototype.hasOwnProperty.call(e,k))Object.defineProperty(e,k,{enumerable:true,get:function(){return r[k]}})})};"
+  "globalThis.__TWSS_SHARED_MODULES__||(globalThis.__TWSS_SHARED_MODULES__={});",
+  "globalThis.__TWSS_SHARED_MODULES__.$d=function(e,n,g){Object.defineProperty(e,n,{enumerable:true,get:g})};",
+  "globalThis.__TWSS_SHARED_MODULES__.$s=function(e,s,o){var r=globalThis.__TWSS_SHARED_MODULES__[s];if(!r)throw Error('TWSS shared module \"'+s+'\" was not registered before \"'+o+'\"');Object.keys(r).forEach(function(k){if(k!==\"default\"&&!Object.prototype.hasOwnProperty.call(e,k))Object.defineProperty(e,k,{enumerable:true,get:function(){return r[k]}})})};"
 ].join("\n");
 const SHARED_MODULE_IMPORT_BANNER = [
-  "globalThis.__NUVIO_SHARED_MODULES__||(globalThis.__NUVIO_SHARED_MODULES__={});",
-  'globalThis.__NUVIO_SHARED_REQUIRE__=globalThis.__NUVIO_SHARED_REQUIRE__||function(i){var r=globalThis.__NUVIO_SHARED_MODULES__,m=r[i];if(!m)throw Error("Nuvio shared module is not loaded: "+i);return m};'
+  "globalThis.__TWSS_SHARED_MODULES__||(globalThis.__TWSS_SHARED_MODULES__={});",
+  'globalThis.__TWSS_SHARED_REQUIRE__=globalThis.__TWSS_SHARED_REQUIRE__||function(i){var r=globalThis.__TWSS_SHARED_MODULES__,m=r[i];if(!m)throw Error("TWSS shared module is not loaded: "+i);return m};'
 ].join("\n");
 
 function prependBanner(build, banner) {
@@ -530,7 +530,7 @@ export async function collectSharedModuleExportNeeds({
 function createExposeRegistration(id, source, resolveSource, neededExports) {
   const metadata = parseModuleMetadata(id, source, resolveSource);
   if (metadata.format !== "esm") {
-    return `${source}\n;(function () {\n  globalThis.__NUVIO_SHARED_MODULES__[${JSON.stringify(id)}] = module.exports;\n})();\n`;
+    return `${source}\n;(function () {\n  globalThis.__TWSS_SHARED_MODULES__[${JSON.stringify(id)}] = module.exports;\n})();\n`;
   }
 
   const includeAll = neededExports === null || neededExports === undefined;
@@ -572,7 +572,7 @@ function createExposeRegistration(id, source, resolveSource, neededExports) {
   const rewrittenSource = appendDefaultExportRewrite(source, metadata.rewrites);
   return `${rewrittenSource}
 ;(function () {
-  var registry = globalThis.__NUVIO_SHARED_MODULES__;
+  var registry = globalThis.__TWSS_SHARED_MODULES__;
   var entry = {};
   Object.defineProperty(entry, "__esModule", { value: true });
 ${defines.join("\n")}
@@ -589,7 +589,7 @@ export async function createSharedModuleExposePlugin({
   neededExportsByModule
 }) {
   return {
-    name: "nuvio-expose-shared-modules",
+    name: "twss-expose-shared-modules",
     setup(build) {
       prependBanner(build, SHARED_MODULE_EXPOSE_BANNER);
       build.onLoad({ filter: /\.js$/ }, async (args) => {
@@ -617,7 +617,7 @@ export function createSharedModuleImportPlugin({
   importMap
 }) {
   return {
-    name: "nuvio-shared-modules",
+    name: "twss-shared-modules",
     setup(build) {
       prependBanner(build, SHARED_MODULE_IMPORT_BANNER);
       build.onResolve({ filter: /.*/ }, (args) => {
@@ -638,14 +638,14 @@ export function createSharedModuleImportPlugin({
               `Route chunk imports shared module "${resolved}" without an eager registry entry.`
             );
           }
-          return { path: resolved, namespace: "nuvio-shared" };
+          return { path: resolved, namespace: "twss-shared" };
         }
         return null;
       });
-      build.onLoad({ filter: /.*/, namespace: "nuvio-shared" }, (args) => {
+      build.onLoad({ filter: /.*/, namespace: "twss-shared" }, (args) => {
         const id = args.path;
         return {
-          contents: `module.exports = globalThis.__NUVIO_SHARED_REQUIRE__(${JSON.stringify(id)});
+          contents: `module.exports = globalThis.__TWSS_SHARED_REQUIRE__(${JSON.stringify(id)});
 `,
           loader: "js",
           resolveDir: rootDir

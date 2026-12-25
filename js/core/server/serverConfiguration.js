@@ -100,7 +100,7 @@ export function createServerConfiguration({
   }
 
   const normalizedDiscoveryUrl = isCustom
-    ? normalizeDiscoveryBaseUrl(discoveryUrl) || `${normalizedBackendUrl}/.well-known/nuvio`
+    ? normalizeDiscoveryBaseUrl(discoveryUrl) || `${normalizedBackendUrl}/.well-known/twss`
     : "";
   const normalizedTvLoginWebBaseUrl = isCustom
     ? `${normalizedBackendUrl}/tv-login`

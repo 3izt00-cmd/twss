@@ -130,7 +130,7 @@ test("the exit layer clones the sidebar, strips focus, and slides out once", () 
   const transition = createSidebarExitLayer(document, sidebar, options);
   assert.ok(transition);
   assert.equal(document.body.children.length, 1);
-  assert.equal(transition.layer.className, "home-shell nuvio-sidebar-exit-layer");
+  assert.equal(transition.layer.className, "home-shell twss-sidebar-exit-layer");
   assert.equal(transition.clone.parentNode, transition.layer);
   assert.equal(transition.clone.attributes["aria-hidden"], "true");
   assert.equal(transition.clone.children[0].hasAttribute("tabindex"), false);
@@ -172,6 +172,6 @@ test("router calls the sidebar exit before hiding the previous root screen", asy
 test("sidebar exit CSS matches Android TV duration and translation", async () => {
   const css = await readFile(new URL("../../../css/components-07.css", import.meta.url), "utf8");
   assert.equal(SIDEBAR_EXIT_DURATION_MS, 520);
-  assert.match(css, /\.nuvio-sidebar-exit-layer\.is-leaving \.root-sidebar-legacy,\s*\.nuvio-sidebar-exit-layer\.is-leaving \.modern-sidebar-shell\s*\{[^}]*opacity:\s*0;[^}]*transform:\s*translateX\(-80px\);/);
+  assert.match(css, /\.twss-sidebar-exit-layer\.is-leaving \.root-sidebar-legacy,\s*\.twss-sidebar-exit-layer\.is-leaving \.modern-sidebar-shell\s*\{[^}]*opacity:\s*0;[^}]*transform:\s*translateX\(-80px\);/);
   assert.match(css, /transition:\s*opacity 520ms cubic-bezier\(0\.4, 0, 0\.2, 1\),\s*transform 520ms cubic-bezier\(0\.4, 0, 0\.2, 1\)/);
 });

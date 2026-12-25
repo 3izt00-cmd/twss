@@ -1434,10 +1434,10 @@ function createPluginHttpServer(options) {
       var memory = memoryUsage();
       send(response, 200, {
         returnValue: true,
-        service: "nuvio-plugin-network",
+        service: "twss-plugin-network",
         protocolVersion: PLUGIN_PROTOCOL_VERSION,
         serviceVersion: 1,
-        runtimeVersion: "nuvio-plugin-network/1",
+        runtimeVersion: "twss-plugin-network/1",
         quickjsVersion: "quickjs-emscripten/0.32.0 (app-worker)",
         workerSupport: true,
         maxConcurrency: MAX_ACTIVE_REQUESTS,
@@ -1456,7 +1456,7 @@ function createPluginHttpServer(options) {
         returnValue: true,
         protocolVersion: PLUGIN_PROTOCOL_VERSION,
         serviceVersion: 1,
-        runtimeVersion: "nuvio-plugin-network/1",
+        runtimeVersion: "twss-plugin-network/1",
         quickjsVersion: "quickjs-emscripten/0.32.0 (app-worker)",
         workerSupport: true,
         maxConcurrency: MAX_ACTIVE_REQUESTS,

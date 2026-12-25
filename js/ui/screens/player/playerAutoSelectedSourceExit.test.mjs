@@ -69,7 +69,7 @@ function createStreamScreen({ autoSelected = false, navigationCalls = [] } = {})
       get: () => ({ p2pEnabled: false }),
       setP2pEnabled() {}
     },
-    NuvioDialog: class {},
+    TwssDialog: class {},
     t: (key, _params, fallback) => fallback || key
   };
   const screen = {

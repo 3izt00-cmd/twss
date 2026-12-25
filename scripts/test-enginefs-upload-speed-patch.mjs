@@ -10,7 +10,7 @@ const {
 } = require("../services/tizen/runtime/tizen-media-runtime-patch.cjs");
 const { patchWebOsMediaRuntimeCode } = require("../services/webos/src/serverHost.js");
 
-const MARKER = "/* NUVIO_ENGINEFS_UPLOAD_SPEED */";
+const MARKER = "/* TWSS_ENGINEFS_UPLOAD_SPEED */";
 
 function extractGetStatistics(source) {
   const start = source.indexOf("function getStatistics(e,idx){");

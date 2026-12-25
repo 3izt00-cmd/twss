@@ -64,8 +64,8 @@ function dateLabel(value) {
 }
 
 function repositoryTypeLabel(type) {
-  if (type === PLUGIN_REPOSITORY_TYPES.NUVIO_JS) {
-    return t("plugin_type_nuvio_js", {}, "JS · executable");
+  if (type === PLUGIN_REPOSITORY_TYPES.TWSS_JS) {
+    return t("plugin_type_twss_js", {}, "JS · executable");
   }
   if (type === PLUGIN_REPOSITORY_TYPES.EXTERNAL_DEX) {
     return t("plugin_type_external_dex", {}, "CloudStream DEX · metadata only");
@@ -215,7 +215,7 @@ export const PluginsScreen = {
   render() {
     this.model = PluginManager.getSummary();
     const model = this.model;
-    const enterClass = this.routeEnterPending ? " nuvio-route-fade-enter" : "";
+    const enterClass = this.routeEnterPending ? " twss-route-fade-enter" : "";
     const repositories = Array.isArray(model.repositories) ? model.repositories : [];
     this.container.innerHTML = `
         <div class="plugins-route-shell">

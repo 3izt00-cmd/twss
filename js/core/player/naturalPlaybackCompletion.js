@@ -1,4 +1,4 @@
-// Ported from Android NuvioTV ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt
+// Ported from Android TwssTV ui/screens/player/PlayerRuntimeControllerPlaybackEvents.kt
 // (shouldTreatAsNaturalPlaybackCompletion / isShortPlaceholderDuration) so the web
 // player matches the app when a stream reaches its end.
 //

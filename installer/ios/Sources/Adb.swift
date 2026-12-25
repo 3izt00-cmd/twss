@@ -18,7 +18,7 @@ final class AdbClient {
         init(localId: UInt32) { self.localId = localId }
     }
 
-    let queue = DispatchQueue(label: "com.nuvio.installer.adb")
+    let queue = DispatchQueue(label: "com.twss.installer.adb")
     private let connection: NWConnection
     private var tcpConnected = false
     private var handshakeDone = false
@@ -383,17 +383,17 @@ func runVega(_ config: InstallerConfig, _ emit: @escaping Emit, _ action: String
     let t = try await SamsungTransport.connect(emit, ip: ip, vega: true)
     defer { t.close() }
     func checked(_ command: String) async throws {
-        let result = try await t.shell(emit, [command, "&& echo NUVIO_OK"])
-        guard result.trimmed.hasSuffix("NUVIO_OK") else { throw InstallerError("Vega command failed: \(result)") }
+        let result = try await t.shell(emit, [command, "&& echo TWSS_OK"])
+        guard result.trimmed.hasSuffix("TWSS_OK") else { throw InstallerError("Vega command failed: \(result)") }
     }
     switch action {
-    case "launch": try await checked("vmsgr send pkg://com.nuvio.tv.main")
-    case "uninstall": try await checked("vpm uninstall com.nuvio.tv")
+    case "launch": try await checked("vmsgr send pkg://com.twss.tv.main")
+    case "uninstall": try await checked("vpm uninstall com.twss.tv")
     case "install", "update":
         if action == "update" {
             var flags = SamsungTransport.ShellOptions()
             flags.logOutput = false
-            let info = try await t.shell(emit, ["vpm info com.nuvio.tv --package"], flags)
+            let info = try await t.shell(emit, ["vpm info com.twss.tv --package"], flags)
             let version = info.components(separatedBy: .newlines).first { $0.hasPrefix("version:") }
                 .map { String($0.dropFirst(8)).trimmed } ?? ""
             if try await Releases.isAlreadyUpToDate(config, emit, installed: version, releaseId: LG.str(options["releaseId"])) { return }
@@ -403,7 +403,7 @@ func runVega(_ config: InstallerConfig, _ emit: @escaping Emit, _ action: String
             ? try await Releases.resolveAsset(config, emit, platform: "vega", releaseId: LG.str(options["releaseId"]))
             : URL(fileURLWithPath: path)
         guard file.pathExtension.lowercased() == "vpkg" else { throw InstallerError("Expected a .vpkg file") }
-        let remote = "/tmp/nuvio-\(UUID().uuidString).vpkg"
+        let remote = "/tmp/twss-\(UUID().uuidString).vpkg"
         do {
             try await t.pushChecked(remote, Data(contentsOf: file), mode: 33152)
             try await checked("vpm install \(remote)")

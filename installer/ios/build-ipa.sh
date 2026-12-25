@@ -10,11 +10,11 @@ case "$OUTPUT" in /*) ;; *) OUTPUT="$PWD/../$OUTPUT" ;; esac
 
 ./sync-web.sh
 xcodegen generate --quiet
-mkdir -p NuvioTVInstaller.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
-cp Package.resolved NuvioTVInstaller.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+mkdir -p TwssTVInstaller.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
+cp Package.resolved TwssTVInstaller.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
 
 rm -rf build/Build/Products/Release-iphoneos
-xcodebuild -project NuvioTVInstaller.xcodeproj -scheme NuvioTVInstaller \
+xcodebuild -project TwssTVInstaller.xcodeproj -scheme TwssTVInstaller \
   -destination 'generic/platform=iOS' -configuration Release -derivedDataPath build \
   -disableAutomaticPackageResolution \
   MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$VERSION" \

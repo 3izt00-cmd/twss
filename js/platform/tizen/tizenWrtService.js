@@ -42,7 +42,7 @@ export function getTizenEngineFsStartMethods(options = {}) {
   return getTizenServiceStartMethods(options);
 }
 
-export function getWrtServiceClass(bridge = globalThis.__NUVIO_TIZEN_WRT_SERVICE__) {
+export function getWrtServiceClass(bridge = globalThis.__TWSS_TIZEN_WRT_SERVICE__) {
   // Tizen 6 also exports the class, but a service it starts is tied to the app:
   // after playback the exit stayed black for ~20 s (#1610). 1.4.1 launched it there.
   const major = TizenCapabilities.get().tizenMajorVersion || 0;

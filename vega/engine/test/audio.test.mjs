@@ -19,7 +19,7 @@ writeFileSync(
 #include <iostream>
 
 int main(int argc, char** argv) {
-  NuvioEngineTurboModule::AudioConverter converter;
+  TwssEngineTurboModule::AudioConverter converter;
   std::string line;
   std::getline(std::cin,line);
   if (argc != 4 || !converter.open(argv[1],line,std::stoi(argv[2]),std::string(argv[3]) == "meter")) return 1;

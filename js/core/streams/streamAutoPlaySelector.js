@@ -94,10 +94,10 @@ function externalUrlOf(stream = {}) {
   return String(stream?.externalUrl || stream?.raw?.externalUrl || "").trim();
 }
 
-// nuvio:// links open a page inside Nuvio, so they are playable; other external
+// twss:// links open a page inside TWSS, so they are playable; other external
 // links (error pages, websites) are not.
-export function isNuvioAppLink(stream = {}) {
-  return /^nuvio:\/\//i.test(externalUrlOf(stream));
+export function isTwssAppLink(stream = {}) {
+  return /^twss:\/\//i.test(externalUrlOf(stream));
 }
 
 // A stream is auto-playable when it can actually start playback. External-url
@@ -113,7 +113,7 @@ function isPlayableStream(stream = {}) {
   }
   return Boolean(
     stream &&
-    (isNuvioAppLink(stream) ||
+    (isTwssAppLink(stream) ||
       canResolveMediaServerStream(stream) ||
       stream.url ||
       stream.ytId ||
@@ -239,7 +239,7 @@ export function selectAutoPlayStream(streams, options = {}) {
   const filename = (stream) =>
     stream?.behaviorHints?.filename || stream?.raw?.behaviorHints?.filename;
   const preciseCandidates = list.filter(
-    (stream) => (!externalUrlOf(stream) || isNuvioAppLink(stream)) && isPlayableStream(stream)
+    (stream) => (!externalUrlOf(stream) || isTwssAppLink(stream)) && isPlayableStream(stream)
   );
   const group = String(options.preferredBingeGroup || "").trim();
   if (options.filenameOnlyFallback && options.preferredFilename) {

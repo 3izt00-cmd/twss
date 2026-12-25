@@ -4,7 +4,7 @@ export const WatchProgressSource = {
   MDBLIST: "mdblist",
   TRAKT: "trakt",
   SIMKL: "simkl",
-  NUVIO_SYNC: "nuvio_sync"
+  TWSS_SYNC: "twss_sync"
 };
 
 export const TraktLibrarySourceMode = {
@@ -61,7 +61,7 @@ const STORE_KEY = "traktSettings";
 
 function normalizeWatchProgressSource(value) {
   const normalized = String(value || WatchProgressSource.TRAKT).toLowerCase();
-  if (normalized === WatchProgressSource.NUVIO_SYNC) return WatchProgressSource.NUVIO_SYNC;
+  if (normalized === WatchProgressSource.TWSS_SYNC) return WatchProgressSource.TWSS_SYNC;
   if (normalized === WatchProgressSource.SIMKL) return WatchProgressSource.SIMKL;
   if (normalized === WatchProgressSource.MDBLIST) return WatchProgressSource.MDBLIST;
   return WatchProgressSource.TRAKT;
@@ -187,7 +187,7 @@ export const TraktSettingsStore = {
     const partial = {};
     if (current.watchProgressSource === provider) {
       partial.rememberedWatchProgressSource = provider;
-      partial.watchProgressSource = WatchProgressSource.NUVIO_SYNC;
+      partial.watchProgressSource = WatchProgressSource.TWSS_SYNC;
     }
     if (current.librarySourceMode === provider) {
       partial.rememberedLibrarySourceMode = provider;
@@ -202,7 +202,7 @@ export const TraktSettingsStore = {
     const partial = {};
     if (
       current.rememberedWatchProgressSource === provider &&
-      current.watchProgressSource === WatchProgressSource.NUVIO_SYNC
+      current.watchProgressSource === WatchProgressSource.TWSS_SYNC
     ) {
       partial.watchProgressSource = provider;
       partial.rememberedWatchProgressSource = null;

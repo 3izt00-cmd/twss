@@ -25,7 +25,7 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const distDir = path.join(rootDir, "dist");
 
 async function buildSplitFixture() {
-  const fixtureDir = await realpath(await mkdtemp(path.join(os.tmpdir(), "nuvio-classic-chunks-")));
+  const fixtureDir = await realpath(await mkdtemp(path.join(os.tmpdir(), "twss-classic-chunks-")));
   const srcDir = path.join(fixtureDir, "src");
   await mkdir(srcDir, { recursive: true });
   await Promise.all([
@@ -245,7 +245,7 @@ test("built modern artifacts split every route chunk from eager as classic scrip
       const createRoute = RouteChunkDescriptors[creatorName];
       assert.equal(typeof createRoute, "function", `${creatorName} should be exported`);
       const descriptor = createRoute();
-      assert.equal(descriptor.__nuvioChunkedRoute, true);
+      assert.equal(descriptor.__twssChunkedRoute, true);
       assert.equal(descriptor.routeName, registration.routeName);
       assert.equal(descriptor.chunkSrc, definition.output);
       assert.equal(descriptor.exportName, registration.exportName);
@@ -267,8 +267,8 @@ test("built modern artifacts split every route chunk from eager as classic scrip
   assert.equal(chunkSource.includes(playerOnlyMarker), true);
   assert.equal(legacySource.includes(playerOnlyMarker), true, "legacy bundle stays single-file");
   assert.match(chunkSource, /register\("player",\{PlayerScreen:/);
-  assert.match(eagerSource, /__NUVIO_SHARED_MODULES__/);
-  assert.match(chunkSource, /__NUVIO_SHARED_MODULES__/);
+  assert.match(eagerSource, /__TWSS_SHARED_MODULES__/);
+  assert.match(chunkSource, /__TWSS_SHARED_MODULES__/);
   assert.doesNotMatch(loaderSource, /type\s*=\s*["']module/);
   assert.doesNotMatch(loaderSource, /\bimport\s*\(/);
   assert.match(loaderSource, /createElement\("script"\)/);
@@ -278,11 +278,11 @@ test("built modern artifacts split every route chunk from eager as classic scrip
   assert.match(eagerSource, /\["js\/ui\/screens\/detail\/seasonNavigation\.js"\]=/);
   assert.match(
     chunkSources.get("chunks/detail.js"),
-    /__NUVIO_SHARED_REQUIRE__\("js\/ui\/screens\/detail\/seasonNavigation\.js"\)/
+    /__TWSS_SHARED_REQUIRE__\("js\/ui\/screens\/detail\/seasonNavigation\.js"\)/
   );
   assert.match(
     chunkSources.get("chunks/player.js"),
-    /__NUVIO_SHARED_REQUIRE__\("js\/ui\/screens\/detail\/seasonNavigation\.js"\)/
+    /__TWSS_SHARED_REQUIRE__\("js\/ui\/screens\/detail\/seasonNavigation\.js"\)/
   );
 
   // Compare against the equivalent unsplit modern bundle for this tree.
@@ -306,7 +306,7 @@ test("built modern artifacts split every route chunk from eager as classic scrip
     },
     define: {
       "process.env.NODE_ENV": '"production"',
-      __NUVIO_APP_VERSION__: JSON.stringify("1.6.3")
+      __TWSS_APP_VERSION__: JSON.stringify("1.6.3")
     }
   });
   const baselineBytes = baseline.outputFiles[0].text.length;
@@ -340,7 +340,7 @@ test("route chunk packaging and self-update wiring is present", async () => {
 });
 
 test("Tizen WGT includes the route chunk and update manifest", async () => {
-  const tempOut = await mkdtemp(path.join(os.tmpdir(), "nuvio-wgt-chunks-"));
+  const tempOut = await mkdtemp(path.join(os.tmpdir(), "twss-wgt-chunks-"));
   try {
     await execFileAsync(
       process.execPath,

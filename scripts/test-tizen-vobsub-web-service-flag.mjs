@@ -8,7 +8,7 @@ globalThis.document = {
   createElement: () => ({ getContext: () => ({ createImageData: () => ({ data: [] }) }) }),
   getElementById: () => null
 };
-globalThis.__NUVIO_PLATFORM__ = "tizen";
+globalThis.__TWSS_PLATFORM__ = "tizen";
 let platformVersion = "7.0";
 let webService = false;
 globalThis.tizen = {
@@ -82,10 +82,10 @@ test("a failed service start marks VobSub only when the TV reports no service su
 
 test("a package without the service and Tizen 3 keep VobSub disabled", () => {
   webService = false;
-  globalThis.__NUVIO_TIZEN_ENGINEFS_SERVICE_ENABLED__ = false;
+  globalThis.__TWSS_TIZEN_ENGINEFS_SERVICE_ENABLED__ = false;
   resetTizenCapabilitiesCache();
   assert.equal(supported(vobsub()), false);
-  delete globalThis.__NUVIO_TIZEN_ENGINEFS_SERVICE_ENABLED__;
+  delete globalThis.__TWSS_TIZEN_ENGINEFS_SERVICE_ENABLED__;
   platformVersion = "3.0";
   resetTizenCapabilitiesCache();
   assert.equal(supported(vobsub()), false);

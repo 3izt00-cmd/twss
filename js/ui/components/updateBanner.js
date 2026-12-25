@@ -1,7 +1,7 @@
 import { I18n } from "../../i18n/index.js";
 import { FocusEngine } from "../navigation/focusEngine.js";
 import { focusWithoutScroll } from "../navigation/focusWithoutScroll.js";
-import { NuvioDialog } from "./nuvioDialog.js";
+import { TwssDialog } from "./twssDialog.js";
 
 const AUTO_DISMISS_MS = 20000;
 const AUTO_DISMISS_RING = 2 * Math.PI * 20;
@@ -600,7 +600,7 @@ function openReleaseNotes() {
   scrollBox.addEventListener("blur", () => {
     scrollBox.classList.remove("is-focused");
   });
-  notesDialog = new NuvioDialog({
+  notesDialog = new TwssDialog({
     title: t("update_release_notes", "Release notes"),
     subtitle: update.title || update.tag || "",
     // Android asks for 680dp, but the platform default dialog width caps it at

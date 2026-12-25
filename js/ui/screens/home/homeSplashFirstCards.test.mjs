@@ -50,7 +50,7 @@ function buildHome({ bootActive = false } = {}) {
     `${releaseSource}\n${renderSource}\nreturn { ...createHomeScreenMethods04(), render: createHomeScreenMethods23().render };`
   )(
     internals,
-    { NuvioBootGuard: guard },
+    { TwssBootGuard: guard },
     () => false,
     () => false,
     (container, markup) => {

@@ -31,7 +31,7 @@ export function membershipHasSavedItemForSource(membership = {}, sourceMode = ""
 
 /**
  * Android toggleTrackingMembershipSelection: a tab with a selection group
- * (Simkl statuses, Nuvio library statuses) allows one choice in that group;
+ * (Simkl statuses, TWSS library statuses) allows one choice in that group;
  * other lists toggle on their own.
  */
 export function toggleMembershipSelection(tabs = [], membership = {}, key = "") {

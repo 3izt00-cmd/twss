@@ -1,4 +1,4 @@
-// Guided setup for Fire TV with Vega OS: turns on Developer Mode, finds the TV, installs and opens Nuvio.
+// Guided setup for Fire TV with Vega OS: turns on Developer Mode, finds the TV, installs and opens TWSS.
 // Shared by the desktop, Android and iOS installers; the host only provides window.installer.
 (function (root) {
   const LWA = "https://api.amazon.com/auth/o2";
@@ -117,7 +117,7 @@
 
   // --- Dialog ---
 
-  const t = (key, params) => root.NuvioI18n.t(`vega.${key}`, params);
+  const t = (key, params) => root.TwssI18n.t(`vega.${key}`, params);
 
   function el(tag, props = {}, ...children) {
     const node = document.createElement(tag);
@@ -346,7 +346,7 @@
         else error.replaceChildren(problem(t(state === "closed" ? "err.closed" : "err.notVega", { ip })));
       };
       input.addEventListener("keydown", (event) => { if (event.key === "Enter") connect(); });
-      help.append(el("p", {}, t("net.help", { path: menu(MENU_NETWORK) })), el("label", { htmlFor: "vega-ip" }, root.NuvioI18n.t("field.ip")),
+      help.append(el("p", {}, t("net.help", { path: menu(MENU_NETWORK) })), el("label", { htmlFor: "vega-ip" }, root.TwssI18n.t("field.ip")),
         el("div", { className: "device-picker-row" }, input, button(t("net.connect"), connect, "secondary")), error);
       show(3, t("net.title"), [problem(message), turnedOn && el("p", { className: "vega-success" }, t("net.on")),
         list, el("p", {}, t("net.step", { path: menu(MENU_CONNECTION) })), el("p", { className: "field-help" }, t("menuNote")),
@@ -382,7 +382,7 @@
         const outcome = await install(ip).catch((error) => ({ ok: false, error: error.message }));
         locked = false;
         if (outcome?.ok) break;
-        await ask(4, (choose) => [t("install.title"), [problem(root.NuvioI18n.t("logs.failed", { error: outcome?.error || "" }))],
+        await ask(4, (choose) => [t("install.title"), [problem(root.TwssI18n.t("logs.failed", { error: outcome?.error || "" }))],
           [button(t("retry"), () => choose())]]);
       }
       const opened = await launch(ip).catch(() => null);
@@ -429,5 +429,5 @@
 
   const api = { createClient, installVega, isIPv4 };
   if (typeof module === "object" && module.exports) module.exports = api;
-  else root.NuvioVegaSetup = api;
+  else root.TwssVegaSetup = api;
 })(typeof window === "undefined" ? globalThis : window);

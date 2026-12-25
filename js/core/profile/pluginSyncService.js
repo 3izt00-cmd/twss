@@ -127,7 +127,7 @@ function diagnosticState(state = {}) {
 // console.warn/error so they are visible in Inspector and in Settings >
 // Console debug, which captures those two console levels.
 function logPluginSyncDiagnostic(event, details = {}) {
-  emitPluginDiagnosticEvent(event, details, { prefix: "[Nuvio PluginSync]" });
+  emitPluginDiagnosticEvent(event, details, { prefix: "[TWSS PluginSync]" });
 }
 
 function normalizeProfileId(profileId = null) {
@@ -218,7 +218,7 @@ export function mapRemotePluginRows(rows = []) {
       // Missing, empty, and future repo_type values must remain auto-detectable,
       // matching Android's RepositoryType.valueOf() fallback to a null hint.
       // PluginManager still retains the raw row for diagnostics and sync
-      // bookkeeping, but it must not block a valid Nuvio JS manifest.
+      // bookkeeping, but it must not block a valid TWSS JS manifest.
       const normalizedType = hasExplicitType
         ? normalizePluginRepositoryType(
             row?.repo_type ?? row?.repoType ?? row?.type,
@@ -228,7 +228,7 @@ export function mapRemotePluginRows(rows = []) {
       const repoType = normalizedType === PLUGIN_REPOSITORY_TYPES.UNKNOWN ? null : normalizedType;
       return {
         url:
-          repoType === PLUGIN_REPOSITORY_TYPES.NUVIO_JS
+          repoType === PLUGIN_REPOSITORY_TYPES.TWSS_JS
             ? canonicalizePluginUrl(url, { manifest: true })
             : url,
         name: String(row?.name || "").trim(),
@@ -269,11 +269,11 @@ export function buildPluginPushRows(state) {
         : normalizePluginRepositoryType(repository.type)
     }))
     .filter(({ repoType }) =>
-      [PLUGIN_REPOSITORY_TYPES.NUVIO_JS, PLUGIN_REPOSITORY_TYPES.EXTERNAL_DEX].includes(repoType)
+      [PLUGIN_REPOSITORY_TYPES.TWSS_JS, PLUGIN_REPOSITORY_TYPES.EXTERNAL_DEX].includes(repoType)
     )
     .map(({ repository, repoType }, index) => ({
       url:
-        repoType === PLUGIN_REPOSITORY_TYPES.NUVIO_JS
+        repoType === PLUGIN_REPOSITORY_TYPES.TWSS_JS
           ? canonicalizePluginUrl(repository.url, { manifest: true })
           : canonicalizePluginUrl(repository.url),
       name: String(repository.name || ""),
@@ -288,7 +288,7 @@ function hasUnsupportedRepositoryState(state) {
     const repoType = isExternalDexRepository(repository)
       ? PLUGIN_REPOSITORY_TYPES.EXTERNAL_DEX
       : normalizePluginRepositoryType(repository.type);
-    return ![PLUGIN_REPOSITORY_TYPES.NUVIO_JS, PLUGIN_REPOSITORY_TYPES.EXTERNAL_DEX].includes(
+    return ![PLUGIN_REPOSITORY_TYPES.TWSS_JS, PLUGIN_REPOSITORY_TYPES.EXTERNAL_DEX].includes(
       repoType
     );
   });

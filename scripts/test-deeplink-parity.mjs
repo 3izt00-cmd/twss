@@ -50,59 +50,59 @@ test.beforeEach(() => {
 
 // The title cases of the Android TV app's DeepLinkParserTest, plus the other forms its parser accepts.
 test("title deep links match Android TV", () => {
-  assert.deepEqual(parseTitleDeepLink("nuvio://meta?type=series&id=tt0944947"), {
+  assert.deepEqual(parseTitleDeepLink("twss://meta?type=series&id=tt0944947"), {
     type: "series",
     id: "tt0944947"
   });
-  assert.deepEqual(parseTitleDeepLink("nuvio://series/tt0944947"), {
+  assert.deepEqual(parseTitleDeepLink("twss://series/tt0944947"), {
     type: "series",
     id: "tt0944947"
   });
-  assert.deepEqual(parseTitleDeepLink("nuvio://imdb/series/tt0944947"), {
+  assert.deepEqual(parseTitleDeepLink("twss://imdb/series/tt0944947"), {
     type: "series",
     id: "tt0944947"
   });
-  assert.deepEqual(parseTitleDeepLink("nuvio://tmdb/tv/1399"), { type: "series", id: "tmdb:1399" });
-  assert.deepEqual(parseTitleDeepLink("nuvio://tmdb/movie/603"), { type: "movie", id: "tmdb:603" });
-  assert.deepEqual(parseTitleDeepLink("nuvio://tmdb/603?type=movie"), {
+  assert.deepEqual(parseTitleDeepLink("twss://tmdb/tv/1399"), { type: "series", id: "tmdb:1399" });
+  assert.deepEqual(parseTitleDeepLink("twss://tmdb/movie/603"), { type: "movie", id: "tmdb:603" });
+  assert.deepEqual(parseTitleDeepLink("twss://tmdb/603?type=movie"), {
     type: "movie",
     id: "tmdb:603"
   });
-  assert.deepEqual(parseTitleDeepLink("nuvio://detail/movie/tt0133093"), {
+  assert.deepEqual(parseTitleDeepLink("twss://detail/movie/tt0133093"), {
     type: "movie",
     id: "tt0133093"
   });
-  assert.deepEqual(parseTitleDeepLink("nuvio://meta?type=movie&tmdb=603"), {
+  assert.deepEqual(parseTitleDeepLink("twss://meta?type=movie&tmdb=603"), {
     type: "movie",
     id: "tmdb:603"
   });
 });
 
 test("links that aren't titles, and malformed ones, are left alone", () => {
-  assert.equal(parseTitleDeepLink("nuvio://auth/trakt?code=abc"), null);
+  assert.equal(parseTitleDeepLink("twss://auth/trakt?code=abc"), null);
   assert.equal(parseTitleDeepLink("stremio://detail/series/tt0944947"), null);
-  assert.equal(parseTitleDeepLink("nuvio://party/abc234"), null);
-  assert.equal(parseTitleDeepLink("nuvio://free.nebulapro.xyz/sports/i/free/manifest.json"), null);
-  assert.equal(parseTitleDeepLink("nuvio://detail/movie"), null);
-  assert.equal(parseTitleDeepLink("nuvio://detail/podcast/tt0133093"), null);
-  assert.equal(parseTitleDeepLink("nuvio://tmdb/603"), null);
-  assert.equal(parseTitleDeepLink("nuvio:/detail/movie/tt0133093"), null);
-  assert.equal(parseTitleDeepLink("https://nuvio.tv/detail/movie/tt0133093"), null);
+  assert.equal(parseTitleDeepLink("twss://party/abc234"), null);
+  assert.equal(parseTitleDeepLink("twss://free.nebulapro.xyz/sports/i/free/manifest.json"), null);
+  assert.equal(parseTitleDeepLink("twss://detail/movie"), null);
+  assert.equal(parseTitleDeepLink("twss://detail/podcast/tt0133093"), null);
+  assert.equal(parseTitleDeepLink("twss://tmdb/603"), null);
+  assert.equal(parseTitleDeepLink("twss:/detail/movie/tt0133093"), null);
+  assert.equal(parseTitleDeepLink("https://github.com/3izt00-cmd/twss/detail/movie/tt0133093"), null);
   assert.equal(parseTitleDeepLink(""), null);
   assert.equal(parseTitleDeepLink(null), null);
 });
 
 test("webOS launch params carry the link as contentTarget", () => {
-  launch(JSON.stringify({ contentTarget: "nuvio://tmdb/movie/603" }));
+  launch(JSON.stringify({ contentTarget: "twss://tmdb/movie/603" }));
   assert.deepEqual(readWebOsLaunchDeepLink(), { type: "movie", id: "tmdb:603" });
-  launch({ contentTarget: "nuvio://series/tt0944947" });
+  launch({ contentTarget: "twss://series/tt0944947" });
   assert.deepEqual(readWebOsLaunchDeepLink(), { type: "series", id: "tt0944947" });
   for (const params of [
     "{}",
     "",
     "{not json",
     '{"contentTarget": 603}',
-    { contentTarget: "nuvio://party/abc234" }
+    { contentTarget: "twss://party/abc234" }
   ]) {
     launch(params);
     assert.equal(readWebOsLaunchDeepLink(), null, JSON.stringify(params));
@@ -111,18 +111,18 @@ test("webOS launch params carry the link as contentTarget", () => {
 
 test("Tizen app controls carry the link as contentTarget data or as the uri", () => {
   const data = (value) => ({ data: [{ key: "contentTarget", value: [value] }] });
-  assert.deepEqual(readTizenLaunchDeepLink(data("nuvio://tmdb/movie/603")), {
+  assert.deepEqual(readTizenLaunchDeepLink(data("twss://tmdb/movie/603")), {
     type: "movie",
     id: "tmdb:603"
   });
-  assert.deepEqual(readTizenLaunchDeepLink({ uri: "nuvio://series/tt0944947", data: [] }), {
+  assert.deepEqual(readTizenLaunchDeepLink({ uri: "twss://series/tt0944947", data: [] }), {
     type: "series",
     id: "tt0944947"
   });
   assert.deepEqual(
     readTizenLaunchDeepLink({
-      uri: "nuvio://series/tt0944947",
-      data: [{ key: "contentTarget", value: ["nuvio://party/abc234"] }]
+      uri: "twss://series/tt0944947",
+      data: [{ key: "contentTarget", value: ["twss://party/abc234"] }]
     }),
     { type: "series", id: "tt0944947" }
   );
@@ -132,12 +132,12 @@ test("Tizen app controls carry the link as contentTarget data or as the uri", ()
     { data: [] },
     { uri: "" },
     { data: { key: "contentTarget" } },
-    data("nuvio://party/abc234"),
+    data("twss://party/abc234"),
     data(603)
   ]) {
     assert.equal(readTizenLaunchDeepLink(control), null, JSON.stringify(control));
   }
-  const appControl = data("nuvio://tmdb/movie/603");
+  const appControl = data("twss://tmdb/movie/603");
   globalThis.tizen = {
     application: {
       getCurrentApplication: () => ({ getRequestedAppControl: () => ({ appControl }) })
@@ -152,7 +152,7 @@ test("Tizen app controls carry the link as contentTarget data or as the uri", ()
 
 test("a Tizen launch's link waits through startup and opens once", async () => {
   resetLaunchDeepLinkForTests();
-  takeTizenLaunchDeepLink({ appControl: { uri: "nuvio://tmdb/series/1396" } });
+  takeTizenLaunchDeepLink({ appControl: { uri: "twss://tmdb/series/1396" } });
   takeTizenLaunchDeepLink({ appControl: { data: [] } });
   const router = fakeRouter("profileSelection");
   assert.equal(await openPendingLaunchDeepLink(router, STARTUP_ROUTES), false);
@@ -172,7 +172,7 @@ test("a normal launch without params opens nothing", async () => {
 });
 
 test("the link waits through sign-in, profiles and setup, then opens once", async () => {
-  launch({ contentTarget: "nuvio://tmdb/series/1396" });
+  launch({ contentTarget: "twss://tmdb/series/1396" });
   takeWebOsLaunchDeepLink();
   const router = fakeRouter(null);
   assert.equal(await openPendingLaunchDeepLink(router, STARTUP_ROUTES), false);
@@ -187,7 +187,7 @@ test("the link waits through sign-in, profiles and setup, then opens once", asyn
 });
 
 test("repeated launch events for one launch open the title once", async () => {
-  launch({ contentTarget: "nuvio://tmdb/movie/603" });
+  launch({ contentTarget: "twss://tmdb/movie/603" });
   takeWebOsLaunchDeepLink();
   const router = fakeRouter("home");
   await openPendingLaunchDeepLink(router, STARTUP_ROUTES);
@@ -199,7 +199,7 @@ test("repeated launch events for one launch open the title once", async () => {
 });
 
 test("the same title launched again later opens again", async () => {
-  launch({ contentTarget: "nuvio://tmdb/movie/603" });
+  launch({ contentTarget: "twss://tmdb/movie/603" });
   takeWebOsLaunchDeepLink();
   const router = fakeRouter("home");
   await openPendingLaunchDeepLink(router, STARTUP_ROUTES);
@@ -211,9 +211,9 @@ test("the same title launched again later opens again", async () => {
 });
 
 test("another link during startup replaces the waiting one", async () => {
-  launch({ contentTarget: "nuvio://tmdb/movie/603" });
+  launch({ contentTarget: "twss://tmdb/movie/603" });
   takeWebOsLaunchDeepLink();
-  launch({ contentTarget: "nuvio://tmdb/series/1396" });
+  launch({ contentTarget: "twss://tmdb/series/1396" });
   takeWebOsLaunchDeepLink();
   const router = fakeRouter("profileSelection");
   assert.equal(await openPendingLaunchDeepLink(router, STARTUP_ROUTES), false);
@@ -223,11 +223,11 @@ test("another link during startup replaces the waiting one", async () => {
 });
 
 test("a launch without a link or with a malformed one keeps the waiting link", async () => {
-  launch({ contentTarget: "nuvio://tmdb/movie/603" });
+  launch({ contentTarget: "twss://tmdb/movie/603" });
   takeWebOsLaunchDeepLink();
   launch("{not json");
   takeWebOsLaunchDeepLink();
-  launch({ contentTarget: "nuvio://party/abc234" });
+  launch({ contentTarget: "twss://party/abc234" });
   takeWebOsLaunchDeepLink();
   const router = fakeRouter("home");
   await openPendingLaunchDeepLink(router, STARTUP_ROUTES);
@@ -235,7 +235,7 @@ test("a launch without a link or with a malformed one keeps the waiting link", a
 });
 
 test("a resident launch opens over the current screen and keeps the back stack", async () => {
-  launch({ contentTarget: "nuvio://series/tt0944947" });
+  launch({ contentTarget: "twss://series/tt0944947" });
   takeWebOsLaunchDeepLink();
   const router = fakeRouter("library");
   await openPendingLaunchDeepLink(router, STARTUP_ROUTES);
@@ -244,18 +244,18 @@ test("a resident launch opens over the current screen and keeps the back stack",
 });
 
 test("parser handles Android form decoding and rejects invalid URI syntax", () => {
-  assert.deepEqual(parseTitleDeepLink("nuvio://detail/movie/custom+id"), {
+  assert.deepEqual(parseTitleDeepLink("twss://detail/movie/custom+id"), {
     type: "movie",
     id: "custom id"
   });
-  assert.deepEqual(parseTitleDeepLink("nuvio://meta?type=movie&id=custom+id"), {
+  assert.deepEqual(parseTitleDeepLink("twss://meta?type=movie&id=custom+id"), {
     type: "movie",
     id: "custom id"
   });
   for (const url of [
-    "nuvio://movie/bad%xx",
-    "nuvio://movie/bad id",
-    "nuvio://meta?type=movie&tmdb=603&__proto__=x"
+    "twss://movie/bad%xx",
+    "twss://movie/bad id",
+    "twss://meta?type=movie&tmdb=603&__proto__=x"
   ]) {
     const parsed = parseTitleDeepLink(url);
     if (url.includes("__proto__")) assert.deepEqual(parsed, { type: "movie", id: "tmdb:603" });
@@ -264,16 +264,16 @@ test("parser handles Android form decoding and rejects invalid URI syntax", () =
 });
 
 test("launch event params override stale system params, including an empty launch", () => {
-  launch({ contentTarget: "nuvio://tmdb/movie/603" });
+  launch({ contentTarget: "twss://tmdb/movie/603" });
   assert.deepEqual(
-    takeWebOsLaunchDeepLink({ params: { contentTarget: "nuvio://tmdb/series/1396" } }),
+    takeWebOsLaunchDeepLink({ params: { contentTarget: "twss://tmdb/series/1396" } }),
     { type: "series", id: "tmdb:1396" }
   );
   assert.equal(takeWebOsLaunchDeepLink({ params: {} }), null);
 });
 
 test("launchSingleTop replaces the top Detail history entry", async () => {
-  launch({ contentTarget: "nuvio://tmdb/movie/603" });
+  launch({ contentTarget: "twss://tmdb/movie/603" });
   takeWebOsLaunchDeepLink();
   const router = fakeRouter("detail");
   await openPendingLaunchDeepLink(router, STARTUP_ROUTES);
@@ -372,7 +372,7 @@ async function tizenLifecycle(current, platform = "tizen", appControl = null) {
 
 test("Tizen startup link waits for startup and the appcontrol event opens a resident launch", async () => {
   const cold = await tizenLifecycle("profileSelection", "tizen", {
-    data: [{ key: "contentTarget", value: ["nuvio://tmdb/movie/603"] }]
+    data: [{ key: "contentTarget", value: ["twss://tmdb/movie/603"] }]
   });
   assert.equal(hasPendingLaunchDeepLink(), true);
   assert.deepEqual(cold.router.opened, []);
@@ -384,7 +384,7 @@ test("Tizen startup link waits for startup and the appcontrol event opens a resi
   const resident = await tizenLifecycle("library");
   assert.equal(resident.handlers.has("appcontrol"), true);
   assert.equal(hasPendingLaunchDeepLink(), false);
-  resident.setAppControl({ uri: "nuvio://series/tt0944947" });
+  resident.setAppControl({ uri: "twss://series/tt0944947" });
   await resident.appControlEvent();
   assert.deepEqual(resident.router.opened, [
     ["detail", { itemId: "tt0944947", itemType: "series" }]
@@ -397,7 +397,7 @@ test("Tizen startup link waits for startup and the appcontrol event opens a resi
 
 test("a Tizen appcontrol event cannot bypass startup routes", async () => {
   const app = await tizenLifecycle("profileSelection");
-  app.setAppControl({ uri: "nuvio://tmdb/movie/603" });
+  app.setAppControl({ uri: "twss://tmdb/movie/603" });
   await app.appControlEvent();
   assert.deepEqual(app.router.opened, []);
   assert.equal(hasPendingLaunchDeepLink(), true);
@@ -418,7 +418,7 @@ test("real relaunch handler holds every startup gate, including PIN selection", 
   const app = await lifecycle("profileSelection");
   for (const route of STARTUP_ROUTES) {
     app.router.current = route;
-    await app.event({ contentTarget: "nuvio://tmdb/movie/603" });
+    await app.event({ contentTarget: "twss://tmdb/movie/603" });
     assert.equal(app.router.current, route);
     assert.deepEqual(app.router.opened, []);
     assert.equal(hasPendingLaunchDeepLink(), true);
@@ -431,7 +431,7 @@ test("real relaunch handler holds every startup gate, including PIN selection", 
 
 test("real relaunch handler does not send repeated title events back Home", async () => {
   const app = await lifecycle("home");
-  const params = { contentTarget: "nuvio://tmdb/movie/603" };
+  const params = { contentTarget: "twss://tmdb/movie/603" };
   await app.event(params);
   await app.event(params);
   assert.equal(app.router.current, "detail");
@@ -449,7 +449,7 @@ test("browser and Tizen install no webOS launch handlers", async () => {
 });
 
 test("a relaunch waits until the current screen finishes mounting", async () => {
-  launch({ contentTarget: "nuvio://tmdb/movie/603" });
+  launch({ contentTarget: "twss://tmdb/movie/603" });
   takeWebOsLaunchDeepLink();
   const router = fakeRouter("home");
   router.pendingMountParams = {};
@@ -521,7 +521,7 @@ test("real router waits for mount and replaces consecutive Detail entries", asyn
       finish = resolve;
     });
   const mounting = router.navigate("home");
-  launch({ contentTarget: "nuvio://tmdb/movie/603" });
+  launch({ contentTarget: "twss://tmdb/movie/603" });
   takeWebOsLaunchDeepLink();
   assert.equal(await openPendingLaunchDeepLink(router, STARTUP_ROUTES), false);
   finish();
@@ -529,7 +529,7 @@ test("real router waits for mount and replaces consecutive Detail entries", asyn
   assert.equal(router.current, "detail");
   assert.equal(router.pendingMountParams, null);
   const length = history.length;
-  launch({ contentTarget: "nuvio://tmdb/series/1396" });
+  launch({ contentTarget: "twss://tmdb/series/1396" });
   takeWebOsLaunchDeepLink();
   await openPendingLaunchDeepLink(router, STARTUP_ROUTES);
   assert.equal(history.length, length);

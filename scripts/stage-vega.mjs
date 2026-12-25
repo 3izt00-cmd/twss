@@ -27,14 +27,14 @@ const syncWorker = new URL("assets/runtime/subtitle-autosync-worker.js", assets)
 const syncSource = await readFile(syncWorker, "utf8");
 await writeFile(
   syncWorker,
-  `globalThis.__NUVIO_SUBTITLE_AUTOSYNC_WORKER_URL__ = URL.createObjectURL(new Blob([${JSON.stringify(syncSource)}], {type:"text/javascript"}));`
+  `globalThis.__TWSS_SUBTITLE_AUTOSYNC_WORKER_URL__ = URL.createObjectURL(new Blob([${JSON.stringify(syncSource)}], {type:"text/javascript"}));`
 );
 await writeFile(
   new URL("index.html", assets),
   html.replace(
     marker,
     marker +
-      '\n    <script>window.__NUVIO_PLATFORM__ = "vega";</script><script src="assets/runtime/subtitle-autosync-worker.js"></script>'
+      '\n    <script>window.__TWSS_PLATFORM__ = "vega";</script><script src="assets/runtime/subtitle-autosync-worker.js"></script>'
   )
 );
 
@@ -50,7 +50,7 @@ const workerParts = await Promise.all(
 );
 await writeFile(
   new URL("assets/runtime/plugin-worker-blob.js", assets),
-  `globalThis.__NUVIO_PLUGIN_WORKER_URL__ = URL.createObjectURL(new Blob([${JSON.stringify(
+  `globalThis.__TWSS_PLUGIN_WORKER_URL__ = URL.createObjectURL(new Blob([${JSON.stringify(
     workerParts.join("\n;\n")
   )}], { type: "text/javascript" }));\n`
 );
@@ -69,7 +69,7 @@ await rm(fetchedFile);
 // CSS masks cannot load files from a file:// page, so inline the player icons.
 await stagePlayerIcons(assets);
 
-// Nuvio Engine verifies HTTPS trackers against this list.
+// TWSS Engine verifies HTTPS trackers against this list.
 await cp(new URL("../services/plugin-ca.pem", import.meta.url), new URL("trackers-ca.pem", assets));
 
 const locales = new URL("res/i18n/", assets);

@@ -48,7 +48,7 @@ function buildNormalizedEvent(event) {
 }
 
 function hasActiveModal() {
-  return Boolean(globalThis?.document?.body?.classList?.contains("nuvio-modal-open"));
+  return Boolean(globalThis?.document?.body?.classList?.contains("twss-modal-open"));
 }
 
 const BACK_DEBOUNCE_MS = 250;
@@ -321,7 +321,7 @@ export const FocusEngine = {
     if (!target) {
       return false;
     }
-    if (hasActiveModal() && !target.closest?.(".nuvio-dialog-backdrop")) {
+    if (hasActiveModal() && !target.closest?.(".twss-dialog-backdrop")) {
       return false;
     }
     const currentScreen = Router.getCurrentScreen();
@@ -391,7 +391,7 @@ export const FocusEngine = {
     if (!target || target === this.lastPointerFocusTarget) {
       return;
     }
-    if (hasActiveModal() && !target.closest?.(".nuvio-dialog-backdrop")) {
+    if (hasActiveModal() && !target.closest?.(".twss-dialog-backdrop")) {
       return;
     }
     this.focusPointerTarget(target, event);
@@ -423,7 +423,7 @@ export const FocusEngine = {
       }
       return;
     }
-    if (hasActiveModal() && !target.closest?.(".nuvio-dialog-backdrop")) {
+    if (hasActiveModal() && !target.closest?.(".twss-dialog-backdrop")) {
       return;
     }
     this.focusPointerTarget(target, event);

@@ -14,11 +14,11 @@ for (const platform of ["tizen", "webos"]) {
     );
     const patched = patch(bundle);
     assert.notEqual(patched, bundle);
-    assert.ok(patched.includes("/* NUVIO_USENET_NZB_SELECTION */"));
+    assert.ok(patched.includes("/* TWSS_USENET_NZB_SELECTION */"));
     assert.doesNotThrow(() => new Function(patched));
     assert.equal(patch(patched), patched);
 
-    const marker = patched.indexOf("/* NUVIO_USENET_NZB_SELECTION */");
+    const marker = patched.indexOf("/* TWSS_USENET_NZB_SELECTION */");
     const target = patched.indexOf("fileNames=interestingFiles.map", marker);
     let helper = patched.slice(marker, target);
     helper = helper.replace(/return\s*$/, "");

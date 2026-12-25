@@ -15,7 +15,7 @@ var REQUEST_TIMEOUT_MS = 5000;
 var ownServerPort = 0;
 
 function patchWebOsPlaybackTransport(source) {
-  if (source.indexOf("/* NUVIO_WEBOS_PROXY_REDIRECTS */") >= 0) return source;
+  if (source.indexOf("/* TWSS_WEBOS_PROXY_REDIRECTS */") >= 0) return source;
   function replaceOnce(target, replacement) {
     var index = source.indexOf(target);
     if (index < 0 || source.indexOf(target, index + target.length) >= 0)
@@ -38,7 +38,7 @@ function patchWebOsPlaybackTransport(source) {
     'dest=url.parse(url.resolve(dest.href.slice(0,-(dest.path||"").length-(dest.hash||"").length),newLocation)),headers=new Headers(makeHeaders(headers,proxyReqHeaders,{host:dest.host})),opts[cfgOpts.DestinationHeader].forEach((function(headerString){headers.set.apply(headers,parseHeaderString(headerString))})),redirectCount+=1,!0',
     '(function(){var nextDest=url.parse(url.resolve(url.format(dest),newLocation));Object.keys(dest).forEach(function(key){delete dest[key]});Object.keys(nextDest).forEach(function(key){dest[key]=nextDest[key]});opts[cfgOpts.Destination]=dest.protocol+"//"+dest.host;headers=new Headers(makeHeaders(headers,proxyReqHeaders,{host:dest.host}));opts[cfgOpts.DestinationHeader].forEach(function(headerString){headers.set.apply(headers,parseHeaderString(headerString))});if(result.body&&typeof result.body.destroy==="function")result.body.destroy();redirectCount+=1;return true})()'
   );
-  return source + "\n/* NUVIO_WEBOS_PROXY_REDIRECTS */\n";
+  return source + "\n/* TWSS_WEBOS_PROXY_REDIRECTS */\n";
 }
 
 function patchWebOsMediaRuntimeCode(code, filename) {
@@ -185,7 +185,7 @@ function installImageProxyHttpHook() {
   var supabaseProxyHandler = createSupabaseProxyHandler();
 
   function wrapRequestListener(listener) {
-    if (typeof listener !== "function" || listener.__nuvioImageProxyWrapped) {
+    if (typeof listener !== "function" || listener.__twssImageProxyWrapped) {
       return listener;
     }
 
@@ -209,7 +209,7 @@ function installImageProxyHttpHook() {
       }
       return listener.apply(this, arguments);
     };
-    wrapped.__nuvioImageProxyWrapped = true;
+    wrapped.__twssImageProxyWrapped = true;
     return wrapped;
   }
 

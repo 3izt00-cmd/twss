@@ -1,4 +1,4 @@
-// Ported from Android NuvioTV updater/UpdateBannerPolicy.kt so the web update
+// Ported from Android TwssTV updater/UpdateBannerPolicy.kt so the web update
 // prompt behaves like the app: an automatic check does not keep showing a
 // version the user already dismissed, while a manual check always shows it.
 

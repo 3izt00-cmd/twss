@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import postcss from "postcss";
 
-// Each package forces window.__NUVIO_PLATFORM__, so these classes can never be set on the
+// Each package forces window.__TWSS_PLATFORM__, so these classes can never be set on the
 // other platform (see applyPerformanceMode in js/app.js and the Tizen adapter).
 const FOREIGN_PLATFORM_CLASSES = {
   webos: /\.(?:legacy-tizen|tizen-tv)(?![\w-])/,

@@ -51,7 +51,7 @@ const ACCOUNT_LOCAL_STORAGE_KEYS = new Set([
   "episodeShuffle",
   "pluginProviderPlays",
   "profileLockStateCache",
-  "nuvioSyncBackoffState",
+  "twssSyncBackoffState",
   "webos_last_resume_route"
 ]);
 

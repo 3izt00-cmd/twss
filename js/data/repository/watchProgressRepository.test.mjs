@@ -13,7 +13,7 @@ if (!globalThis.localStorage) {
     removeItem: (key) => storage.delete(key)
   };
 }
-globalThis.__NUVIO_ENV__ = {};
+globalThis.__TWSS_ENV__ = {};
 
 const {
   deduplicateInProgress,
@@ -270,9 +270,9 @@ test("Trakt keeps local rows whose ids the provider cannot own", () => {
   assert.equal(result.length, 1);
 });
 
-test("Nuvio Sync keeps local progress written under an earlier provider", () => {
+test("TWSS Sync keeps local progress written under an earlier provider", () => {
   const now = 10_000_000;
-  const items = ["trakt_local", "simkl_local", "mdblist_local", "nuvio_sync"].map(
+  const items = ["trakt_local", "simkl_local", "mdblist_local", "twss_sync"].map(
     (source, index) => ({
       contentId: `tt900000${index}`,
       contentType: "movie",
@@ -283,7 +283,7 @@ test("Nuvio Sync keeps local progress written under an earlier provider", () => 
     })
   );
 
-  const result = filterProgressItemsForSource(items, WatchProgressSource.NUVIO_SYNC, {
+  const result = filterProgressItemsForSource(items, WatchProgressSource.TWSS_SYNC, {
     now
   });
   assert.equal(result.length, 4);
@@ -387,6 +387,6 @@ test("a progress source bar only replaces the local one when it is higher (Andro
   assert.equal(localCompletionThresholdFor(90), null);
   assert.equal(localCompletionThresholdFor(95), 0.95);
   assert.equal(localCompletionThresholdFor(100), 1);
-  // Nuvio Sync (no tracker connected) has no bar of its own.
+  // TWSS Sync (no tracker connected) has no bar of its own.
   assert.equal(sourceCompletionThreshold(97), null);
 });

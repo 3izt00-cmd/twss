@@ -51,7 +51,7 @@ enum LG {
 
     static func defaultDeviceName(_ ip: String) -> String {
         let slug = ip.trimmed.replacingRegex("[^a-z0-9]+", with: "-").replacingRegex("^-+|-+$", with: "")
-        return "nuvio-lg-\(slug.isEmpty ? "tv" : slug)"
+        return "twss-lg-\(slug.isEmpty ? "tv" : slug)"
     }
 
     static func infoArgs(_ host: String) -> [String] {
@@ -409,7 +409,7 @@ enum LG {
             }
 
             guard let target else {
-                return ["ok": false, "error": "Unable to find Nuvio's console on \(host):\(inspectorPort). Make sure the app is running and Developer Mode is active."]
+                return ["ok": false, "error": "Unable to find TWSS's console on \(host):\(inspectorPort). Make sure the app is running and Developer Mode is active."]
             }
             let wsUrl = inspectorWsUrl(target, host)
             guard !wsUrl.isEmpty else {

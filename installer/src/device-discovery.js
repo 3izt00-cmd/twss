@@ -22,7 +22,7 @@ function buildSearchMessage(st, mx = 1) {
     'MAN: "ssdp:discover"',
     `MX: ${mx}`,
     `ST: ${st}`,
-    "USER-AGENT: NuvioTVInstaller/1.0 UPnP/1.1",
+    "USER-AGENT: TwssTVInstaller/1.0 UPnP/1.1",
     "",
     ""
   ].join("\r\n");

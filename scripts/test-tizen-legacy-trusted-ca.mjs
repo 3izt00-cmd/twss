@@ -168,7 +168,7 @@ test("the shared tracks reader patch keeps the Tizen CA helper off webOS", () =>
     "utf8"
   );
   const patched = patchEngineFsTracksReader(webOsRuntime);
-  assert.ok(patched.includes("NUVIO_TRACKS_READER_FIXES"), "the shared fixes still apply");
+  assert.ok(patched.includes("TWSS_TRACKS_READER_FIXES"), "the shared fixes still apply");
   assert.equal(patched.includes("legacy-trusted-ca"), false);
 
   const tizenPatchBuilder = readFileSync(

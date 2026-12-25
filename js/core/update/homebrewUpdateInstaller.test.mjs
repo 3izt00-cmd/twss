@@ -4,7 +4,7 @@ import { getLatestAppUpdate, parseWebosPackage } from "./appUpdateService.js";
 import { hasHomebrewChannel, resolveHomebrewInstaller } from "./homebrewUpdateInstaller.js";
 
 const HASH = "ab".repeat(32);
-const update = { webosPackage: { url: "https://github.com/NuvioMedia/x.ipk", sha256: HASH } };
+const update = { webosPackage: { url: "https://github.com/3izt00-cmd/x.ipk", sha256: HASH } };
 const webos = { isWebOS: () => true };
 const appId = "app.twss.tv";
 const lunaWith = (request, subscribe) => ({ isAvailable: () => true, request, subscribe });
@@ -12,17 +12,17 @@ const rooted = async () => ({ root: true });
 
 test("the package needs the exact asset, a checksum and an official URL", () => {
   const asset = {
-    name: "NuvioTV-webOS-1.5.4.ipk",
-    browser_download_url: "https://github.com/NuvioMedia/NuvioWeb/releases/x.ipk",
+    name: "TwssTV-webOS-1.5.4.ipk",
+    browser_download_url: "https://github.com/3izt00-cmd/TwssWeb/releases/x.ipk",
     digest: `sha256:${HASH}`
   };
   const parse = (patch, tag = "v1.5.4") =>
     parseWebosPackage({ assets: [{ ...asset, ...patch }] }, tag);
   assert.equal(parse({}).sha256, HASH);
   assert.equal(parse({}, "1.5.4").sha256, HASH);
-  assert.equal(parse({ name: "NuvioTV-webOS-v1.5.4.ipk" }).sha256, HASH);
+  assert.equal(parse({ name: "TwssTV-webOS-v1.5.4.ipk" }).sha256, HASH);
   assert.equal(parse({ digest: null }), null);
-  assert.equal(parse({ name: "NuvioTV-webOS-1.5.3.ipk" }), null);
+  assert.equal(parse({ name: "TwssTV-webOS-1.5.3.ipk" }), null);
   assert.equal(parse({ browser_download_url: "https://example.com/x.ipk" }), null);
   assert.equal(parseWebosPackage({}, "1.5.4"), null);
 });
@@ -30,30 +30,30 @@ test("the package needs the exact asset, a checksum and an official URL", () => 
 test("a 1280x720 graphics plane takes only the Full HD package", () => {
   const asset = (name) => ({
     name,
-    browser_download_url: `https://github.com/NuvioMedia/NuvioTVSmart/releases/download/1.9.0/${name}`,
+    browser_download_url: `https://github.com/3izt00-cmd/twss/releases/download/1.9.0/${name}`,
     digest: `sha256:${HASH}`
   });
-  const uhd = asset("NuvioTV-webOS-1.9.0.ipk");
-  const fullHd = asset("NuvioTV-webOS-FullHD-1.9.0.ipk");
+  const uhd = asset("TwssTV-webOS-1.9.0.ipk");
+  const fullHd = asset("TwssTV-webOS-FullHD-1.9.0.ipk");
   const urlFor = (...assets) => parseWebosPackage({ assets }, "1.9.0")?.url;
   assert.equal(urlFor(uhd, fullHd), uhd.browser_download_url);
-  globalThis.__NUVIO_WEBOS_UI_PLANE__ = { width: 1280, height: 720, scale: 2 / 3 };
+  globalThis.__TWSS_WEBOS_UI_PLANE__ = { width: 1280, height: 720, scale: 2 / 3 };
   try {
     assert.equal(urlFor(uhd, fullHd), fullHd.browser_download_url);
     assert.equal(urlFor(uhd), undefined);
   } finally {
-    delete globalThis.__NUVIO_WEBOS_UI_PLANE__;
+    delete globalThis.__TWSS_WEBOS_UI_PLANE__;
   }
 });
 
 test("webOS announces a release only once the package for this TV is uploaded", async () => {
   const asset = (name) => ({
     name,
-    browser_download_url: `https://github.com/NuvioMedia/NuvioTVSmart/releases/download/1.9.0/${name}`,
+    browser_download_url: `https://github.com/3izt00-cmd/twss/releases/download/1.9.0/${name}`,
     digest: `sha256:${HASH}`
   });
-  const uhd = asset("NuvioTV-webOS-1.9.0.ipk");
-  const fullHd = asset("NuvioTV-webOS-FullHD-1.9.0.ipk");
+  const uhd = asset("TwssTV-webOS-1.9.0.ipk");
+  const fullHd = asset("TwssTV-webOS-FullHD-1.9.0.ipk");
   const check = (...assets) =>
     getLatestAppUpdate({
       currentVersion: "1.8.2",
@@ -63,12 +63,12 @@ test("webOS announces a release only once the package for this TV is uploaded", 
   assert.equal(await check(), null);
   assert.equal(await check({ ...uhd, digest: null }), null);
   assert.equal((await check(uhd)).webosPackage.url, uhd.browser_download_url);
-  globalThis.__NUVIO_WEBOS_UI_PLANE__ = { width: 1280, height: 720, scale: 2 / 3 };
+  globalThis.__TWSS_WEBOS_UI_PLANE__ = { width: 1280, height: 720, scale: 2 / 3 };
   try {
     assert.equal(await check(uhd), null);
     assert.equal((await check(uhd, fullHd)).webosPackage.url, fullHd.browser_download_url);
   } finally {
-    delete globalThis.__NUVIO_WEBOS_UI_PLANE__;
+    delete globalThis.__TWSS_WEBOS_UI_PLANE__;
   }
 });
 

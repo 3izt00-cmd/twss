@@ -27,11 +27,11 @@ function clearContainer(container) {
 }
 
 function debugAssRender(stage, details = {}) {
-  if (!globalThis.__NUVIO_DEBUG_ASS__) {
+  if (!globalThis.__TWSS_DEBUG_ASS__) {
     return;
   }
   try {
-    console.info(`[Nuvio ASS] ${stage}`, details);
+    console.info(`[TWSS ASS] ${stage}`, details);
   } catch (_) {
     // Debug logging must never affect playback.
   }

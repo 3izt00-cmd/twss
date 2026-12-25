@@ -5,7 +5,7 @@ globalThis.localStorage = {
   setItem: (k, v) => storage.set(k, v),
   removeItem: (k) => storage.delete(k)
 };
-globalThis.__NUVIO_ENV__ = { MDBLIST_CLIENT_ID: "fixture" };
+globalThis.__TWSS_ENV__ = { MDBLIST_CLIENT_ID: "fixture" };
 const { MdbListAccount: a } = await import("../js/data/repository/mdbListAccount.js");
 const { ProfileManager: p } = await import("../js/core/profile/profileManager.js");
 const response = (data, status = 200) => new Response(JSON.stringify(data), { status });

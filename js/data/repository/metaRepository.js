@@ -54,7 +54,7 @@ class MetaRepository {
 
   async getMeta(addonBaseUrl, type, id, options = {}) {
     const useCache = options?.bypassCache !== true;
-    if (String(addonBaseUrl || "").startsWith("nuvio-server://")) {
+    if (String(addonBaseUrl || "").startsWith("twss-server://")) {
       if (!parseServerItem(id)) return { status: "error", message: "servers_failure_not_found" };
       try {
         const data = await MediaServerRepository.meta(id);
@@ -419,7 +419,7 @@ class MetaRepository {
   inferCanonicalType(type, id) {
     const normalizedType = String(type || "").trim();
     const lowerType = normalizedType.toLowerCase();
-    // `tv` is Nuvio's internal synonym for episodic content. Metadata addons
+    // `tv` is TWSS's internal synonym for episodic content. Metadata addons
     // advertise that resource as `series`; live TV remains `channel`.
     if (lowerType === "tv") {
       return "series";

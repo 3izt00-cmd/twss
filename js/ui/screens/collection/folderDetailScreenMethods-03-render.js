@@ -56,7 +56,7 @@ export function createFolderDetailScreenMethods03() {
     },
     // Poster sizes in the 1920 px page: 1 dp is 2 px.
     buildFolderPosterStyle({ widthDp = DEFAULT_POSTER_WIDTH_DP, radiusDp = DEFAULT_POSTER_RADIUS_DP } = {}) {
-      const dpToPx = 2 * (Number(globalThis.__NUVIO_WEBOS_UI_PLANE__?.scale) || 1);
+      const dpToPx = 2 * (Number(globalThis.__TWSS_WEBOS_UI_PLANE__?.scale) || 1);
       const landscape = Boolean(this.layoutPrefs?.modernLandscapePostersEnabled);
       const width = Math.round(widthDp * (landscape ? 1.5 : 1) * dpToPx);
       const height = Math.round(landscape ? width / 1.78 : width * 1.5);
@@ -107,7 +107,7 @@ export function createFolderDetailScreenMethods03() {
     },
     renderTabbedGrid() {
       if (!this.container.querySelector(".folder-tab-content")) {
-        const enterClass = ScreenUtils.routeEnterClass(this, this.folderRouteEnterPending, " nuvio-route-slide-enter");
+        const enterClass = ScreenUtils.routeEnterClass(this, this.folderRouteEnterPending, " twss-route-slide-enter");
         this.folderRouteEnterPending = false;
         this.renderedTabIndex = -1;
         this.gridPosterSettings = LayoutPreferences.get();
@@ -215,7 +215,7 @@ export function createFolderDetailScreenMethods03() {
       const liveFocusedRow = liveFocusedNode?.closest(".home-row") || null;
       const liveFocusedRowTop = liveFocusedRow?.offsetTop;
       const liveFocusState = liveFocusedNode ? HomeScreen.captureCurrentContentFocusState.call(this) : null;
-      const enterClass = ScreenUtils.routeEnterClass(this, this.folderRouteEnterPending, " nuvio-route-slide-enter");
+      const enterClass = ScreenUtils.routeEnterClass(this, this.folderRouteEnterPending, " twss-route-slide-enter");
       this.folderRouteEnterPending = false;
       this.rows = buildFolderSourceRows(this.tabs || [], {
         classic: !modern,

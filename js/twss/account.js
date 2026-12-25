@@ -34,7 +34,7 @@ const LOOK_EVERY_MS = 60000;
 const CATCH_UP_MS = 5000;
 const PASSWORD_MIN = 8;
 
-const env = globalThis.__NUVIO_ENV__ || {};
+const env = globalThis.__TWSS_ENV__ || {};
 export const SERVER = String(
   env.TWSS_SERVER_URL || "https://twss-share.f6j2b4msvy.workers.dev"
 ).replace(/\/+$/, "");

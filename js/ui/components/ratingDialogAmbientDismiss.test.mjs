@@ -135,13 +135,13 @@ globalThis.window = {
 globalThis.requestAnimationFrame = (cb) => rafQueue.push(cb);
 globalThis.cancelAnimationFrame = () => {};
 
-const { NuvioDialog } = await import("./nuvioDialog.js");
+const { TwssDialog } = await import("./twssDialog.js");
 const { openRatingDialog } = await import("./ratingDialog.js");
 
-test("ratingDialog ignores onBack on ambient dismiss while preserving Back dismiss and NuvioDialog destroy frame guard", () => {
+test("ratingDialog ignores onBack on ambient dismiss while preserving Back dismiss and TwssDialog destroy frame guard", () => {
   rafQueue = [];
   const detachedTarget = new MockElement("button");
-  const destroyedEarly = new NuvioDialog({ title: "Destroyed" }).mount(bodyEl);
+  const destroyedEarly = new TwssDialog({ title: "Destroyed" }).mount(bodyEl);
   destroyedEarly._focusIndex = () => detachedTarget.focus();
   destroyedEarly.destroy();
   rafQueue.splice(0, rafQueue.length).forEach((cb) => cb());
@@ -157,7 +157,7 @@ test("ratingDialog ignores onBack on ambient dismiss while preserving Back dismi
     }
   });
   assert.equal(ambientDialog.isOpen, true);
-  globalThis.document.dispatchEvent({ type: "nuvio:ambient-shown" });
+  globalThis.document.dispatchEvent({ type: "twss:ambient-shown" });
   assert.equal(ambientDialog.isOpen, false);
   assert.equal(ambientBackCalls, 0);
 

@@ -7,7 +7,7 @@ import {
 } from "./serverConfiguration.js";
 
 export const MAX_DISCOVERY_DOCUMENT_BYTES = 64 * 1024;
-const DISCOVERY_SUFFIX = "/.well-known/nuvio";
+const DISCOVERY_SUFFIX = "/.well-known/twss";
 
 function serverError(code, details = {}) {
   return Object.assign(new Error(code), { code, ...details });
@@ -31,7 +31,7 @@ export function normalizeDiscoveryUrl(input) {
   ) {
     throw serverError("invalid_url");
   }
-  const basePath = parsed.pathname.replace(/\/\.well-known\/nuvio\/?$/, "").replace(/\/+$/, "");
+  const basePath = parsed.pathname.replace(/\/\.well-known\/twss\/?$/, "").replace(/\/+$/, "");
   parsed.pathname = `${basePath}${DISCOVERY_SUFFIX}`;
   parsed.search = "";
   parsed.hash = "";
@@ -52,7 +52,7 @@ export function parseDiscoveryDocument(discoveryUrl, source) {
     throw serverError("invalid_document", { cause: error });
   }
   if (payload?.version !== 1) throw serverError("unsupported_version");
-  if (String(payload?.service || "").toLowerCase() !== "nuvio") {
+  if (String(payload?.service || "").toLowerCase() !== "twss") {
     throw serverError("wrong_service");
   }
   if (payload?.self_hosted !== true) throw serverError("not_self_hosted");

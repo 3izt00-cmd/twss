@@ -38,7 +38,7 @@ const refs = new Map();
 const genreScopes = new Map();
 const titleNames = new Map();
 const titleIds = new Map();
-globalThis.document?.addEventListener?.("nuvio:media-servers-changed", () => {
+globalThis.document?.addEventListener?.("twss:media-servers-changed", () => {
   refs.clear();
   genreScopes.clear();
   titleNames.clear();
@@ -59,7 +59,7 @@ const providerLookup = (ids = {}) =>
     .map((name) => `${name}.${ids[name]}`)
     .join(",");
 const profile = () => String(ProfileManager.getActiveProfileId() || "1");
-export const isMediaServerBase = (base) => String(base || "").startsWith("nuvio-server://");
+export const isMediaServerBase = (base) => String(base || "").startsWith("twss-server://");
 export const parseServerItem = (id) => {
   const match = String(id || "").match(/^server:([^:]+):([^:]+)$/);
   try {
@@ -333,11 +333,11 @@ export function buildServerDeviceProfile({ allowDirectPlay = true } = {}) {
   let nativeVideoCodecs = "h264,hevc";
   if (nativeTv && Platform.isTizen() && TizenCapabilities.get().tizenMajorVersion >= 6) {
     nativeVideoCodecs = "h264,hevc,av1";
-  } else if (vega && globalThis.__NUVIO_VEGA_HEVC__ !== true) {
+  } else if (vega && globalThis.__TWSS_VEGA_HEVC__ !== true) {
     nativeVideoCodecs = "h264";
   }
   return {
-    Name: "Nuvio Smart TV",
+    Name: "TWSS Smart TV",
     MaxStreamingBitrate: 120000000,
     DirectPlayProfiles: [
       // TV native pipelines support these formats even when HTML canPlayType underreports them.
@@ -502,7 +502,7 @@ export const MediaServerRepository = {
     genreScopes.clear();
     titleNames.clear();
     titleIds.clear();
-    globalThis.document?.dispatchEvent?.(new CustomEvent("nuvio:media-servers-changed"));
+    globalThis.document?.dispatchEvent?.(new CustomEvent("twss:media-servers-changed"));
   },
   addons() {
     return this.connections()
@@ -527,7 +527,7 @@ export const MediaServerRepository = {
           name: connection.name,
           displayName: connection.name,
           version: String(revision),
-          baseUrl: `nuvio-server://${connection.id}?revision=${revision}`,
+          baseUrl: `twss-server://${connection.id}?revision=${revision}`,
           types: kinds,
           resources: [
             { name: "catalog", types: [] },
@@ -563,7 +563,7 @@ export const MediaServerRepository = {
       });
   },
   fromBase(base) {
-    return this.connection(String(base).slice("nuvio-server://".length).split("?")[0]);
+    return this.connection(String(base).slice("twss-server://".length).split("?")[0]);
   },
   async catalog({ addonBaseUrl, catalogId, type, skip = 0, extraArgs = {}, signal }) {
     const pid = profile();

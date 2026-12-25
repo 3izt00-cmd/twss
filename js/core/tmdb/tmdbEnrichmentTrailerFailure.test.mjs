@@ -7,7 +7,7 @@ globalThis.localStorage = {
   setItem: (key, value) => rows.set(key, String(value)),
   removeItem: (key) => rows.delete(key)
 };
-globalThis.__NUVIO_ENV__ = { TMDB_API_KEY: "test" };
+globalThis.__TWSS_ENV__ = { TMDB_API_KEY: "test" };
 
 const { TmdbSettingsStore } = await import("../../data/local/tmdbSettingsStore.js");
 const { TmdbMetadataService } = await import("./tmdbMetadataService.js");

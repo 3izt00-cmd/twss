@@ -3,7 +3,7 @@
 import "./sharedParts.js";
 import { I18n } from "../i18n/index.js";
 import { Router } from "../ui/navigation/routerState.js";
-import { NuvioDialog } from "../ui/components/nuvioDialog.js";
+import { TwssDialog } from "../ui/components/twssDialog.js";
 import { addonRepository } from "../data/repository/addonRepository.js";
 import { catalogRepository } from "../data/repository/catalogRepository.js";
 import { LibraryStore } from "./librarySeen.js";
@@ -204,7 +204,7 @@ export const searchStartRows = (container) =>
     .filter((row) => row.length);
 
 function choose(screen, title, options, isChosen, onChoose, back) {
-  screen.startDialog = new NuvioDialog({
+  screen.startDialog = new TwssDialog({
     title,
     widthVw: 34,
     suppressEnterUntilKeyUp: true,
@@ -305,7 +305,7 @@ async function pick(screen) {
     screen.startDialog?.destroy?.();
     screen.startDialog = null;
   };
-  screen.startDialog = new NuvioDialog({
+  screen.startDialog = new TwssDialog({
     title: "",
     content: page,
     widthVw: 70,

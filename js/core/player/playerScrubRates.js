@@ -1,4 +1,4 @@
-// Ported from Android NuvioTV ui/screens/player/PlayerScrubRates.kt so the web
+// Ported from Android TwssTV ui/screens/player/PlayerScrubRates.kt so the web
 // player scrubs at the same rate as the app.
 //
 // Remotes fire repeated key events while a direction key is held (the repeat

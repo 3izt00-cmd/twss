@@ -23,7 +23,7 @@
   font-weight: 500;
 }
 
-.nuvio-dialog-actions.profile-copy-settings-actions {
+.twss-dialog-actions.profile-copy-settings-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
@@ -31,7 +31,7 @@
   overflow-y: auto;
 }
 
-.profile-copy-settings-actions .nuvio-dialog-button {
+.profile-copy-settings-actions .twss-dialog-button {
   width: 100%;
 }
 

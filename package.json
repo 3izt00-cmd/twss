@@ -2,14 +2,13 @@
   "name": "twss-tv",
   "private": true,
   "type": "module",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "engines": {
     "node": "^22.22.3 || ^24.15.0 || >=26.0"
   },
   "scripts": {
     "build": "node ./scripts/build.mjs",
     "test": "npm run build && node --test \"js/**/*.test.mjs\" \"scripts/test-*.{mjs,cjs}\" \"vega/{companion,src}/*.test.mjs\"",
-    "build:on-release": "node ./scripts/release-build-poller.mjs",
     "install:webos": "node ./scripts/ares-install-webos.mjs",
     "inspect:webos": "node ./scripts/ares-inspect-webos.mjs",
     "logs:webos": "node ./scripts/ares-logs-webos.mjs",

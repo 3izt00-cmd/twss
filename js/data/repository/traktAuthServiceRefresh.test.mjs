@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-globalThis.__NUVIO_ENV__ = {
+globalThis.__TWSS_ENV__ = {
   TRAKT_CLIENT_ID: "cid",
   TRAKT_CLIENT_SECRET: "csec"
 };

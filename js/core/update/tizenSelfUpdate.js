@@ -5,13 +5,13 @@ import { normalizeAppVersion } from "./appUpdateService.js";
 // Tizen self-update. The release WGT on GitHub is read in pieces (HTTP Range):
 // its update.json lists every replaceable file with a SHA-256, and only files
 // that differ from what the TV already holds are downloaded. The new copy is
-// written to wgt-private/nuvio-update/<version>/ and picked up at the next
+// written to wgt-private/twss-update/<version>/ and picked up at the next
 // start by update-loader.js, which falls back to the package if it fails.
 // Everything here runs in small steps, waits while a video plays and never
 // throws into the caller: a failed attempt is simply tried at a later start.
 
 const ROOT = "wgt-private";
-const UPDATES_DIR = "nuvio-update";
+const UPDATES_DIR = "twss-update";
 const MANIFEST = "update.json";
 const TAIL_BYTES = 65536;
 const RANGE_SLACK = 1024;
@@ -40,7 +40,7 @@ function failure(message, permanent = false) {
 }
 
 function loader() {
-  return globalThis.NuvioUpdateLoader || null;
+  return globalThis.TwssUpdateLoader || null;
 }
 
 export function isSelfUpdateSupported() {
@@ -485,7 +485,7 @@ export function setAutomaticUpdates(enabled) {
   const state = readState();
   writeState({ ...state, autoInstall: Boolean(enabled) });
   epoch++;
-  globalThis.dispatchEvent?.(new Event("nuvio-update-preference"));
+  globalThis.dispatchEvent?.(new Event("twss-update-preference"));
 }
 
 let inflight = null;
@@ -527,7 +527,7 @@ async function releasePlan(update) {
     remote.minShell < 2 ||
     remote.minShell > loader().shell
   ) {
-    throw failure("This release needs Nuvio TV Installer", true);
+    throw failure("This release needs TWSS TV Installer", true);
   }
   let total = 0;
   for (const [path, meta] of Object.entries(remote.files || {})) {
@@ -543,7 +543,7 @@ async function releasePlan(update) {
       throw failure("Invalid update manifest", true);
     }
   }
-  const guard = globalThis.NuvioBootGuard;
+  const guard = globalThis.TwssBootGuard;
   const decideLegacyRuntime = guard?.isLegacyBundleRuntimeForEngine || guard?.isLegacyBundleRuntime;
   const legacyRuntime = Boolean(decideLegacyRuntime?.call(guard));
   for (const path of [
@@ -784,7 +784,7 @@ export function takeAppliedUpdateNotice() {
 }
 
 // Silent path at start-up. Resolves true when the update is (or will be)
-// handled here, false when only Nuvio TV Installer can install it.
+// handled here, false when only TWSS TV Installer can install it.
 export async function autoUpdate(update, { isBusy } = {}) {
   if (!isSelfUpdateSupported()) {
     return false;
@@ -887,7 +887,7 @@ export function scheduleUpdateChecks(check, isBusy, host = globalThis, options =
     wake();
   }
   host.addEventListener("online", resume);
-  host.addEventListener("nuvio-update-preference", resume);
+  host.addEventListener("twss-update-preference", resume);
   page.addEventListener("visibilitychange", wake);
   return run();
 }

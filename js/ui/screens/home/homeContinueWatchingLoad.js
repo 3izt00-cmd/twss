@@ -61,14 +61,14 @@ export function startHomeContinueWatchingLoad(context) {
       }
       const sourceLoadState = watchProgressRepository.getContinueWatchingRemoteProgressState();
       const startupSyncStillPending =
-        continueWatchingSource === WatchProgressSource.NUVIO_SYNC && StartupSyncService.isCurrentProfilePullPending();
+        continueWatchingSource === WatchProgressSource.TWSS_SYNC && StartupSyncService.isCurrentProfilePullPending();
       const startupSyncPullPromise =
-        continueWatchingSource === WatchProgressSource.NUVIO_SYNC
+        continueWatchingSource === WatchProgressSource.TWSS_SYNC
           ? startupSyncPullPromiseAtLoad || StartupSyncService.getCurrentProfilePullPromise()
           : null;
       const startupSyncCompletedDuringLoad = startupSyncPendingAtLoad && !startupSyncStillPending;
       const startupSyncPending =
-        continueWatchingSource === WatchProgressSource.NUVIO_SYNC && (startupSyncPendingAtLoad || startupSyncStillPending);
+        continueWatchingSource === WatchProgressSource.TWSS_SYNC && (startupSyncPendingAtLoad || startupSyncStillPending);
       const hasLoadedRemoteProgress = Boolean(
         !progressErrors.all &&
         !progressErrors.recent &&

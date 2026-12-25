@@ -1,7 +1,7 @@
-# Nuvio for Vega OS
+# TWSS for Vega OS
 
 Fire TV ARMv7 and Apple Silicon simulator builds for the Vega 2.0 SDK. The package ID follows
-the standard Android TV build (`com.nuvio.tv`).
+the standard Android TV build (`com.twss.tv`).
 
 From the repository root, with the Smart dependencies and local.properties
 configured and the Vega CLI on PATH, run the following commands.
@@ -11,7 +11,7 @@ npm ci --prefix vega
 npm run package:vega             # Fire TV Stick, 32-bit ARM
 npm run package:vega:simulator   # Apple Silicon, 64-bit ARM
 vega virtual-device start
-vega run-app vega/build/aarch64-release/nuvio-vega_aarch64.vpkg com.nuvio.tv.main -d VirtualDevice
+vega run-app vega/build/aarch64-release/twss-vega_aarch64.vpkg com.twss.tv.main -d VirtualDevice
 ```
 
 Skip the start command if the simulator is already running. The build replaces
@@ -33,13 +33,13 @@ Subtitles embedded in Matroska and MP4 files are read by `companion/`, which
 bundles the webOS and Tizen readers for the shell and answers the same requests.
 Page requests that CORS blocks, such as Real-Debrid and TorBox, are repeated by
 the shell (`js/platform/vega/vegaFetch.js`).
-Torrents use [Nuvio Engine](https://github.com/NuvioMedia/nuvio-engine), the
+Torrents use [TWSS Engine](https://github.com/3izt00-cmd/twss-engine), the
 library of the mobile and desktop apps. `engine/` wraps it in a native module and
 `src/torrentEngine.ts` answers the page. The first build downloads and compiles
 it for the selected target with `scripts/prepare-vega-engine.sh` (git, CMake, Ninja and Perl
 are required). `engine/compat` adapts it to the SDK's older C++ library.
 Usenet and the phone setup pages run in `engine/local`, a Go library built with
-[Nuvio Usenet Engine](https://github.com/NuvioMedia/nuvio-usenet-engine), the
+[TWSS Usenet Engine](https://github.com/3izt00-cmd/twss-usenet-engine), the
 engine of the Android, iOS and desktop apps. `scripts/prepare-vega-local.sh`
 compiles it with a pinned Go toolchain. It answers the `/nzb` routes of the other
 TVs' media service on a loopback address that only the page knows, including the
@@ -58,11 +58,11 @@ With FFmpeg development libraries, pkg-config and a C++17 compiler installed, al
 
 ## Device and release builds
 
-**Amazon Fire TV Stick with Vega OS 2.0** — Fire TV Stick 4K Select (2025), Fire TV Stick HD (2nd Gen, 2026) and Fire TV Stick 4K (3rd Gen, 2026). Check **Settings → My Fire TV → About** and [Amazon's device list](https://developer.amazon.com/docs/vega/2.0/vega-release-notes). For Fire OS devices, including earlier Android-based Sticks, use [Nuvio for Android TV](https://github.com/NuvioMedia/NuvioTV).
+**Amazon Fire TV Stick with Vega OS 2.0** — Fire TV Stick 4K Select (2025), Fire TV Stick HD (2nd Gen, 2026) and Fire TV Stick 4K (3rd Gen, 2026). Check **Settings → My Fire TV → About** and [Amazon's device list](https://developer.amazon.com/docs/vega/2.0/vega-release-notes). For Fire OS devices, including earlier Android-based Sticks, use [TWSS for Android TV](https://github.com/3izt00-cmd/TwssTV).
 
 Use macOS on Apple Silicon with Node 22.22.3+ or 24.15+, the Vega 2.0 SDK, Java, Python 3, Git, CMake, Ninja and Perl. Install both sets of npm dependencies and configure Smart's local.properties. Build one architecture at a time. The release script derives the manifest version and build number from the root package version (major × 1,000,000 + minor × 1,000 + patch). It restores the template after packaging.
 
-Publish both the ARMv7 package (`vega/build/NuvioTV-Vega-armv7-<version>.vpkg`) and the generated web-interface archive (`vega/build/NuvioTV-Vega-UI-<version>-<shell>.zip`) on the matching Smart release. For a v-prefixed tag include the v in the VPkg asset name (the UI archive keeps the bare version in its own name, as `scripts/vega-web-package.mjs` emits it). The release workflow installs the pinned SDK on a GitHub-hosted macOS ARM64 runner and uploads both assets. Branch builds omit release credentials. The simulator package cannot run on the Sticks.
+Publish both the ARMv7 package (`vega/build/TwssTV-Vega-armv7-<version>.vpkg`) and the generated web-interface archive (`vega/build/TwssTV-Vega-UI-<version>-<shell>.zip`) on the matching Smart release. For a v-prefixed tag include the v in the VPkg asset name (the UI archive keeps the bare version in its own name, as `scripts/vega-web-package.mjs` emits it). The release workflow installs the pinned SDK on a GitHub-hosted macOS ARM64 runner and uploads both assets. Branch builds omit release credentials. The simulator package cannot run on the Sticks.
 
 For sideloaded installs, the app checks GitHub and the external Installer verifies the package SHA-256 before sending it over VDA. There is no silent on-device native package replacement. Web-interface updates install inside the WebView through IndexedDB with SHA-256 verification, a two-slot rollback and a 45-second first-launch watchdog; a new shell hash requires a new VPKG from the Installer. For store distribution follow [Amazon's VPKG submission rules](https://developer.amazon.com/docs/vega/2.0/app-submission) and increase the build number for each upload. See [Vega update notes](../docs/vega-updates.md).
 
@@ -85,8 +85,8 @@ For sideloaded installs, the app checks GitHub and the external Installer verifi
 | Bitmap preparation and windows                                | Shared PGS and VobSub handlers                                    | Decoding uses the packaged subtitle library                                                                                                                                                                                                                                                                                                                                               |
 | External subtitles and AutoSync                               | Shared subtitle loader, alignment worker and retimer              | On Vega the audio meter decodes the selected track in the native engine and sends only RMS levels to the WebView (no Web Audio on the native surface). Local files read the selected track directly; HLS and DASH decode the audio SourceBuffer fMP4 fragments near the playback clock without touching Shaka variants or ABR                                                             |
 | Plugin service and HTTP requests                              | QuickJS worker plus native fetch                                  | No Samsung or LG certificate service                                                                                                                                                                                                                                                                                                                                                      |
-| Torrent create, stream, stop, cache and stats                 | Native Nuvio Engine                                               | Multiple files, peer stats, consent and settings use the shared Smart interface                                                                                                                                                                                                                                                                                                           |
-| Usenet playback, provider test, tuner and statistics          | Nuvio Usenet Engine behind the shared `/nzb` routes               | Private network servers follow the Usenet setting, as on Android TV                                                                                                                                                                                                                                                                                                                       |
+| Torrent create, stream, stop, cache and stats                 | Native TWSS Engine                                               | Multiple files, peer stats, consent and settings use the shared Smart interface                                                                                                                                                                                                                                                                                                           |
+| Usenet playback, provider test, tuner and statistics          | TWSS Usenet Engine behind the shared `/nzb` routes               | Private network servers follow the Usenet setting, as on Android TV                                                                                                                                                                                                                                                                                                                       |
 | Phone pages for Usenet, badges, Debrid format, posters, fonts | Shared service files over a native local network listener         | The phone and the Stick must be on the same network                                                                                                                                                                                                                                                                                                                                       |
 | Video scaling                                                 | Native fit/fill/stretch, window viewport zoom and cropped headers | The 115% / 133% presets crop the video surface window viewport on Vega OS 2.0 for every codec the device decodes, including VP9 and AV1, and for HLS/DASH streams without reopening the source or changing adaptive quality. If the viewport API is unavailable, local H.264/HEVC files fall back to cropped decoder headers. While paused the surface updates on the next rendered frame |
 | Suspend and return                                            | Release the decoder, preserve the current session, then reopen it | After process termination, reopening the same VOD URL on the same profile within 90 seconds recovers the saved time once. URLs and headers are excluded from the saved record                                                                                                                                                                                                             |

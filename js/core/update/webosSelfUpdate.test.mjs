@@ -27,9 +27,9 @@ function resetStorage() {
 
 const update = {
   tag: "1.7.1",
-  title: "Nuvio 1.7.1",
+  title: "TWSS 1.7.1",
   notes: "Release notes",
-  webosPackage: { url: "https://github.com/NuvioMedia/x.ipk", sha256: "a".repeat(64) }
+  webosPackage: { url: "https://github.com/3izt00-cmd/x.ipk", sha256: "a".repeat(64) }
 };
 
 test("webOS automatic update preference persists and notifies listeners", () => {
@@ -40,10 +40,10 @@ test("webOS automatic update preference persists and notifies listeners", () => 
     assert.equal(webosAutomaticUpdatesEnabled(), false);
     setWebosAutomaticUpdates(true);
     assert.equal(webosAutomaticUpdatesEnabled(), true);
-    assert.deepEqual(events, ["nuvio-update-preference"]);
+    assert.deepEqual(events, ["twss-update-preference"]);
     setWebosAutomaticUpdates(false);
     assert.equal(webosAutomaticUpdatesEnabled(), false);
-    assert.deepEqual(events, ["nuvio-update-preference", "nuvio-update-preference"]);
+    assert.deepEqual(events, ["twss-update-preference", "twss-update-preference"]);
   } finally {
     delete globalThis.dispatchEvent;
   }
@@ -73,7 +73,7 @@ test("a missing Homebrew Channel keeps the installer requirement", async () => {
   resetStorage();
   await assert.rejects(
     installWebosUpdate(update, { resolveInstaller: async () => null }),
-    /Nuvio TV Installer/
+    /TWSS TV Installer/
   );
 });
 
@@ -85,7 +85,7 @@ test("automatic install stores a one-time notice for the new version and clears 
   });
   const notice = takeWebosAppliedUpdateNotice("1.7.1");
   assert.equal(notice.tag, "1.7.1");
-  assert.equal(notice.title, "Nuvio 1.7.1");
+  assert.equal(notice.title, "TWSS 1.7.1");
   assert.equal(notice.notes, "Release notes");
   assert.equal(notice.auto, true);
   assert.equal(takeWebosAppliedUpdateNotice("1.7.1"), null);

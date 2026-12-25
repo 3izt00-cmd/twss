@@ -6,8 +6,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-globalThis.__NUVIO_PLATFORM__ = "tizen";
-globalThis.__NUVIO_TIZEN_VERSION__ = "6.5";
+globalThis.__TWSS_PLATFORM__ = "tizen";
+globalThis.__TWSS_TIZEN_VERSION__ = "6.5";
 
 const { Platform } = await import("../js/platform/index.js");
 // Platform.current stores the adapter object, not its name.

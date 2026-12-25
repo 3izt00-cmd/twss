@@ -11,14 +11,14 @@ const loaderSourcePath = new URL("../../../scripts/tizen-service-loader.cjs", im
 const sha256 = (data) => createHash("sha256").update(data).digest("hex");
 
 function createFixture({ digestOk = true, hashMismatch = false, attempts = null } = {}) {
-  const root = mkdtempSync(path.join(tmpdir(), "nuvio-service-loader-"));
+  const root = mkdtempSync(path.join(tmpdir(), "twss-service-loader-"));
   const loaderFile = path.join(root, "loader.cjs");
   writeFileSync(loaderFile, readFileSync(loaderSourcePath));
   writeFileSync(
     path.join(root, "enginefs-service.cjs"),
     "module.exports = { onStart: function () {}, onExit: function () {}, bundled: true };\n"
   );
-  const updateDir = path.join(root, "wgt-private", "nuvio-update", "1.7.1");
+  const updateDir = path.join(root, "wgt-private", "twss-update", "1.7.1");
   const serviceDir = path.join(updateDir, "services", "tizen");
   mkdirSync(serviceDir, { recursive: true });
   const updatedSource =
@@ -40,7 +40,7 @@ function createFixture({ digestOk = true, hashMismatch = false, attempts = null 
   const manifestBytes = Buffer.from(JSON.stringify(manifest));
   writeFileSync(path.join(updateDir, "update.json"), manifestBytes);
   writeFileSync(
-    path.join(root, "wgt-private", "nuvio-services-1.7.0.json"),
+    path.join(root, "wgt-private", "twss-services-1.7.0.json"),
     JSON.stringify({ version: "1.7.1", digest: digestOk ? sha256(manifestBytes) : "0".repeat(64) })
   );
   if (attempts !== null) writeFileSync(path.join(updateDir, "enginefs.attempts"), String(attempts));
@@ -100,14 +100,14 @@ test("a wrong manifest digest falls back without spending a start attempt", (t) 
 });
 
 test("a service that fails to start twice falls back to the packaged copy", (t) => {
-  const root = mkdtempSync(path.join(tmpdir(), "nuvio-service-loader-"));
+  const root = mkdtempSync(path.join(tmpdir(), "twss-service-loader-"));
   const loaderFile = path.join(root, "loader.cjs");
   writeFileSync(loaderFile, readFileSync(loaderSourcePath));
   writeFileSync(
     path.join(root, "enginefs-service.cjs"),
     "module.exports = { onStart: function () {}, onExit: function () {}, bundled: true };\n"
   );
-  const updateDir = path.join(root, "wgt-private", "nuvio-update", "1.7.1");
+  const updateDir = path.join(root, "wgt-private", "twss-update", "1.7.1");
   const serviceDir = path.join(updateDir, "services", "tizen");
   mkdirSync(serviceDir, { recursive: true });
   const updatedSource = "throw new Error('broken service');\n";
@@ -127,7 +127,7 @@ test("a service that fails to start twice falls back to the packaged copy", (t) 
   const manifestBytes = Buffer.from(JSON.stringify(manifest));
   writeFileSync(path.join(updateDir, "update.json"), manifestBytes);
   writeFileSync(
-    path.join(root, "wgt-private", "nuvio-services-1.7.0.json"),
+    path.join(root, "wgt-private", "twss-services-1.7.0.json"),
     JSON.stringify({ version: "1.7.1", digest: sha256(manifestBytes) })
   );
   globalThis.tizen = { filesystem: { toURI: () => "file://" + root + "/wgt-private" } };

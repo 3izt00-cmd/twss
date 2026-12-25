@@ -35,8 +35,8 @@
 <string name="official_server_description">您將登出自訂伺服器，應用程式將重新啟動並連線到官方服務。</string>
 <string name="official_server_action">使用官方伺服器</string>
 <string name="custom_server_error_invalid_url">請輸入有效的 HTTP 或 HTTPS 後端網址。</string>
-<string name="custom_server_error_official_active">api.nuvio.tv 是官方伺服器，且已被選取。</string>
-<string name="custom_server_error_official_available">api.nuvio.tv 是官方伺服器。關閉此對話框並選擇「使用官方伺服器」以切換回去。</string>
+<string name="custom_server_error_official_active">TWSS 是官方伺服器，且已被選取。</string>
+<string name="custom_server_error_official_available">TWSS 是官方伺服器。關閉此對話框並選擇「使用官方伺服器」以切換回去。</string>
 <string name="custom_server_error_connection">無法存取探索端點。請檢查網址和伺服器可用性。</string>
 <string name="custom_server_error_http">探索端點回傳 HTTP %1$d。</string>
 <string name="custom_server_error_response_too_large">探索文件超出允許的大小。</string>
@@ -425,7 +425,7 @@
     <string name="web_import_invalid_json">無效的 JSON</string>
     <string name="home_no_addons">未安裝擴充套件。請新增一個以開始使用。</string>
     <string name="home_no_catalog_addons">未安裝目錄擴充套件。請安裝目錄擴充套件以瀏覽內容。</string>
-    <string name="auth_notice_nuvio_logged_out">您已登出 TWSS。請重新登入。</string>
+    <string name="auth_notice_twss_logged_out">您已登出 TWSS。請重新登入。</string>
     <string name="auth_notice_trakt_logged_out">您已登出 Trakt。請重新連線。</string>
     <string name="error_generic">發生錯誤</string>
         <string name="action_retry">重試</string>
@@ -659,8 +659,8 @@
     <string name="licenses_attributions_section_app">應用程式授權</string>
     <string name="licenses_attributions_section_data">資料與服務</string>
     <string name="licenses_attributions_section_playback">Android 播放授權</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio (GPL-3.0)</string>
-    <string name="licenses_attributions_nuvio_body">原始碼和授權條款可在專案倉庫中取得。基於 GNU General Public License v3.0 授權。</string>
+    <string name="licenses_attributions_twss_title">TWSS (GPL-3.0)</string>
+    <string name="licenses_attributions_twss_body">原始碼和授權條款可在專案倉庫中取得。基於 GNU General Public License v3.0 授權。</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">TWSS 使用 TMDB API 獲取電影和電視節目的中繼資料、美術圖、預告片、演員、製作細節、收藏和推薦內容。本產品使用 TMDB API，但未經 TMDB 認可或認證。</string>
     <string name="licenses_attributions_trakt_title">Trakt</string>
@@ -772,8 +772,8 @@
     <string name="advanced_section_dv_diagnostics" translatable="false">DV Diagnostics</string>
     <string name="advanced_fast_horizontal_navigation">快速水平導航</string>
     <string name="advanced_fast_horizontal_navigation_subtitle">提高 D-pad 在行內的重複速度，同時保留重複節流功能。</string>
-    <string name="advanced_nuvio_focus_scroll">TWSS 焦點滾動</string>
-    <string name="advanced_nuvio_focus_scroll_subtitle">使用 TWSS 的自訂全域焦點滾動動畫和定位。</string>
+    <string name="advanced_twss_focus_scroll">TWSS 焦點滾動</string>
+    <string name="advanced_twss_focus_scroll_subtitle">使用 TWSS 的自訂全域焦點滾動動畫和定位。</string>
     <string name="advanced_memory_only_vertical_scroll">僅記憶體垂直滾動</string>
     <string name="advanced_memory_only_vertical_scroll_subtitle">在垂直滾動首頁行時跳過磁碟和網路的圖片請求。</string>
     <string name="advanced_compose_highlighter">Compose 高亮器</string>
@@ -1409,18 +1409,18 @@
     <string name="trakt_watch_progress_dialog_title">觀看進度</string>
     <string name="trakt_watch_progress_dialog_subtitle">選擇繼續播放和繼續觀看應使用 Trakt 還是 TWSS Sync，同時 Trakt 記錄保持啟用。</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">TWSS Sync</string>
+    <string name="trakt_watch_progress_source_twss">TWSS Sync</string>
     <string name="trakt_library_source_dialog_title">媒體庫來源</string>
     <string name="trakt_library_source_dialog_subtitle">選擇儲存和管理媒體庫項目的位置</string>
     <string name="trakt_library_source_trakt">Trakt</string>
-    <string name="trakt_library_source_nuvio">TWSS 媒體庫</string>
+    <string name="trakt_library_source_twss">TWSS 媒體庫</string>
     <string name="trakt_library_source_trakt_selected">已選擇 Trakt 媒體庫</string>
-    <string name="trakt_library_source_nuvio_selected">已選擇 TWSS 媒體庫</string>
+    <string name="trakt_library_source_twss_selected">已選擇 TWSS 媒體庫</string>
     <string name="trakt_setting_on">開啟</string>
     <string name="trakt_setting_off">關閉</string>
     <string name="mdblist_name">MDBList</string>
     <string name="trakt_watch_progress_trakt_selected">觀看進度來源設為 Trakt</string>
-    <string name="trakt_watch_progress_nuvio_selected">觀看進度來源設為 TWSS Sync</string>
+    <string name="trakt_watch_progress_twss_selected">觀看進度來源設為 TWSS Sync</string>
     <string name="trakt_unaired_next_up">未播出的下一集</string>
     <string name="trakt_unaired_next_up_subtitle">在播出前顯示即將播出的集數</string>
     <string name="trakt_unaired_shown">顯示</string>
@@ -1874,7 +1874,7 @@
     <string name="library_delete_subtitle">這將從 Trakt 移除該清單及其所有項目。</string>
     <string name="library_delete_confirm">刪除</string>
     <string name="library_source_local">本地</string>
-    <string name="library_source_nuvio">TWSS</string>
+    <string name="library_source_twss">TWSS</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_source_saved">已儲存</string>
     <string name="library_source_cloud">雲端</string>
@@ -2159,7 +2159,7 @@
     <string name="cd_preview">預覽</string>
     <string name="cd_test">測試</string>
     <string name="cd_unlink">取消連結</string>
-    <string name="cd_nuvio_logo">TWSS</string>
+    <string name="cd_twss_logo">TWSS</string>
     <string name="cd_trakt_logo">Trakt 標誌</string>
     <string name="cd_trakt_qr">Trakt 啟用 QR</string>
     <string name="cd_imdb">IMDb</string>
@@ -2170,7 +2170,7 @@
     <string name="cd_expand">展開 %1$s</string>
     <string name="cd_collapse">摺疊 %1$s</string>
     <string name="cd_qr_login">QR 碼登入</string>
-    <string name="cd_nuvio">TWSS</string>
+    <string name="cd_twss">TWSS</string>
     <string name="debug_signin_success">登入成功</string>
     <string name="debug_generate_description">除錯產生的 %1$s 項目 #%2$d</string>
     <string name="debug_generate_result_failed">失敗：%1$s</string>
@@ -2202,7 +2202,7 @@
     <string name="collections_paste_clipboard">從剪貼簿貼上</string>
     <string name="collections_validate">驗證</string>
     <string name="collections_paste_hint">在此貼上收藏 JSON…</string>
-    <string name="collections_file_description">從下載資料夾讀取 nuvio-collections.json。</string>
+    <string name="collections_file_description">從下載資料夾讀取 twss-collections.json。</string>
     <string name="collections_load_file">載入檔案</string>
     <string name="collections_file_loaded">檔案已載入 (%1$d 個字元)</string>
     <string name="collections_fetch_url">擷取網址</string>
@@ -2778,9 +2778,9 @@
     <string name="tracking_removal_impact_rating">評分</string>
     <string name="tracking_removal_impact_history_rating">觀看歷史和評分</string>
     <string name="playback_net_device_memory_info">裝置記憶體：%1$s | 建議安全限制：%2$d MB</string>
-    <string name="playback_net_nuvio_performance_mode">ExoPlayer 原生記憶體</string>
-    <string name="playback_net_nuvio_performance_mode_sub">啟用原生堆外分配器和快速拖動優化。</string>
-    <string name="playback_net_nuvio_performance_mode_not_supported">您的裝置不支援此功能。</string>
+    <string name="playback_net_twss_performance_mode">ExoPlayer 原生記憶體</string>
+    <string name="playback_net_twss_performance_mode_sub">啟用原生堆外分配器和快速拖動優化。</string>
+    <string name="playback_net_twss_performance_mode_not_supported">您的裝置不支援此功能。</string>
     <string name="playback_buffer_target_danger_warning">危險：超過警告限制 (%1$d MB)。當機風險高。</string>
     <string name="playback_estimated_memory_usage">預估記憶體使用量：%1$d / %2$d MB</string>
     <string name="licenses_attributions_simkl_body">TWSS 連線至 Simkl 以進行帳戶驗證、觀看清單、觀看歷史、播放進度和記錄。電影、電視和動畫追蹤資料由 Simkl 提供。TWSS 與 Simkl 無關聯或未經其認可。</string>
@@ -2888,7 +2888,7 @@
     <string name="trakt_more_like_this_source_dialog_subtitle">選擇詳情和播放後畫面上顯示的推薦來源。</string>
     <string name="profile_custom_avatar_web_panel_note">自訂頭像網址可從 TWSS 網頁面板配置。</string>
     <string name="profile_background_member_note">自訂背景網址可從 TWSS 網頁面板配置。</string>
-    <string name="profile_pin_overlay_forgot_hint">忘記 PIN？請從 nuvio 網站上的 TWSS 帳戶重設。</string>
+    <string name="profile_pin_overlay_forgot_hint">忘記 PIN？請從 twss 網站上的 TWSS 帳戶重設。</string>
     <string name="p2p_resolving_stream">解析 P2P 串流</string>
     <string name="debrid_service_degraded">Debrid 服務目前運作不順。請稍後再試，或選擇其他來源。</string>
     <string name="p2p_resolution_failed">無法啟動此種子串流。</string>
@@ -2923,7 +2923,7 @@
     <string name="auth_qr_account_login">帳戶登入</string>
     <string name="auth_qr_phone_hint">請使用手機透過電子郵件／密碼登入。電視端僅支援 QR 碼掃描，以加快登入速度。</string>
     <string name="auth_qr_scan_instruction">掃描 QR 碼或在瀏覽器中輸入短代碼。</string>
-    <string name="plugin_type_nuvio_js">TWSSJS · 可執行檔</string>
+    <string name="plugin_type_twss_js">TWSSJS · 可執行檔</string>
     <string name="plugin_type_external_dex">CloudStream DEX · 僅元資料</string>
     <string name="plugin_type_legacy">舊版 URL 範本 · 僅供保留</string>
     <string name="plugin_type_unknown">類型未知 · 已停用</string>

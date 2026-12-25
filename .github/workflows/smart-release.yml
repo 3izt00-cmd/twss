@@ -21,15 +21,15 @@ jobs:
           # No APK may stand here, or phones on the beta channel would take it for their own update.
           if ls tv/*.apk 2>/dev/null; then exit 1; fi
           gh release view "$v" >/dev/null 2>&1 || gh release create "$v" --latest=false --target "$GITHUB_SHA" --title "TWSS for LG and Samsung TVs $v" \
-            --notes "TWSS for LG webOS and Samsung Tizen TVs. It includes no streaming addons. Based on NuvioTVSmart (GPL-3.0); source: https://github.com/3izt00-cmd/twss/tree/$GITHUB_SHA"
+            --notes "TWSS for LG webOS and Samsung Tizen TVs. It includes no streaming addons. GPL-3.0; source and authors: https://github.com/3izt00-cmd/twss/tree/$GITHUB_SHA"
           missing() { have="$(gh release view "$1" --json assets --jq '.assets[].name')"; for f in "${@:2}"; do grep -qxF "$(basename "$f")" <<< "$have" || gh release upload "$1" "$f"; done; }
           missing "$v" tv/*
           run="$(sed -n 2p .github/smart-release)"
           if [ -n "$run" ]; then
             gh run download "$run" -p 'installer-*' -D inst
             gh release view tv-installer >/dev/null 2>&1 || gh release create tv-installer --latest=false --prerelease --target "$GITHUB_SHA" --title "TWSS TV Installer" \
-              --notes "Puts TWSS on an LG or Samsung TV from a computer or phone on the same network. Based on NuvioTVSmart-Installer (GPL-3.0); source: https://github.com/3izt00-cmd/twss/tree/$GITHUB_SHA/installer"
-            missing tv-installer inst/*/TWSS-*
+              --notes "Puts TWSS on an LG or Samsung TV from a computer or phone on the same network. GPL-3.0; source and authors: https://github.com/3izt00-cmd/twss/tree/$GITHUB_SHA"
+            gh release upload tv-installer inst/*/TWSS-* --clobber
           fi
 
       # The same bot and channel as the other apps. announced-smart.json is what the channel has been told so far.

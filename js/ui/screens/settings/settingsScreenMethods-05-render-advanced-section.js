@@ -7,7 +7,7 @@ import { queueProfileSettingsCloudSync } from "../../../data/local/profileScoped
 import { DeviceLocalPlayerPreferences } from "../../../data/local/deviceLocalPlayerPreferences.js";
 
 function scaleUiPx(value) {
-  return Number(value) * (Number(globalThis.__NUVIO_WEBOS_UI_PLANE__?.scale) || 1);
+  return Number(value) * (Number(globalThis.__TWSS_WEBOS_UI_PLANE__?.scale) || 1);
 }
 
 export function createSettingsScreenMethods05() {

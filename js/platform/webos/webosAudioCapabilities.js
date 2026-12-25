@@ -2,7 +2,7 @@ import { Platform } from "../index.js";
 import { WebOsLunaService } from "./webosLunaService.js";
 
 const AUDIO_CAPABILITY_TIMEOUT_MS = 1800;
-const DTS_RESTORE_PROBE_PREFIX = "NUVIO_DTS_RESTORE";
+const DTS_RESTORE_PROBE_PREFIX = "TWSS_DTS_RESTORE";
 
 // This command is intentionally fixed and read-only. It checks the runtime
 // changes made by dts_restore without assuming that the install hook alone ran.
@@ -52,7 +52,7 @@ function settleWithin(promise, timeoutMs = AUDIO_CAPABILITY_TIMEOUT_MS) {
 
 export function parseDtsRestoreProbeOutput(result) {
   const output = typeof result === "string" ? result : String(result?.stdoutString || "");
-  const match = output.match(/NUVIO_DTS_RESTORE\s+init=([01])\s+rank=([01])\s+libav=([01])/);
+  const match = output.match(/TWSS_DTS_RESTORE\s+init=([01])\s+rank=([01])\s+libav=([01])/);
   if (!match) {
     return { ...EMPTY_DTS_RESTORE_STATE };
   }

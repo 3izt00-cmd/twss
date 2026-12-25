@@ -287,13 +287,13 @@ test("isEligibleBackupKey allows user preference keys and blocks auth and volati
     "addonManifestCacheV2",
     "streamLinkCache",
     "pluginCodeCache",
-    "nuvioServerConfigurationV1",
-    "nuvio.tvMeasuredTier",
-    "nuvio.anythingElse",
-    "nuvio_tmdb_negative_v1",
+    "twssServerConfigurationV1",
+    "twss.tvMeasuredTier",
+    "twss.anythingElse",
+    "twss_tmdb_negative_v1",
     "memberAccessCache",
     "profileLockStateCache",
-    "nuvioSyncBackoffState",
+    "twssSyncBackoffState",
     "webos_last_resume_route",
     "settingsScreenUiState",
     "traktCachedStats:user-123"
@@ -381,15 +381,15 @@ test("excluded auth and cache keys are never backed up or restored", async () =>
   LocalStore.set("homeContinueWatchingDisplaySnapshot", { rows: [1, 2, 3] });
   LocalStore.set("addonManifestCacheV2", { addons: [] });
   LocalStore.set("pluginCodeCache", { code: "legacy" });
-  LocalStore.set("nuvioServerConfigurationV1", { isCustom: true });
-  LocalStore.set("nuvio.tvMeasuredTier", { tier: "constrained" });
+  LocalStore.set("twssServerConfigurationV1", { isCustom: true });
+  LocalStore.set("twss.tvMeasuredTier", { tier: "constrained" });
   LocalStore.set("traktCachedStats:me", { movies: 42 });
   LocalStore.set("hasSeenAuthQrOnFirstLaunch", true);
 
   await LocalStoreBackup.flush();
   await LocalStoreBackup.seedFromLocalStorage();
 
-  const kvStore = fakeIdb._databases.get("nuvio_local_store_backup")?.get("kv");
+  const kvStore = fakeIdb._databases.get("twss_local_store_backup")?.get("kv");
   assert.ok(kvStore);
   assert.equal(kvStore.has("hasSeenAuthQrOnFirstLaunch"), true);
   assert.equal(kvStore.has("access_token"), false);
@@ -398,8 +398,8 @@ test("excluded auth and cache keys are never backed up or restored", async () =>
   assert.equal(kvStore.has("homeContinueWatchingDisplaySnapshot"), false);
   assert.equal(kvStore.has("addonManifestCacheV2"), false);
   assert.equal(kvStore.has("pluginCodeCache"), false);
-  assert.equal(kvStore.has("nuvioServerConfigurationV1"), false);
-  assert.equal(kvStore.has("nuvio.tvMeasuredTier"), false);
+  assert.equal(kvStore.has("twssServerConfigurationV1"), false);
+  assert.equal(kvStore.has("twss.tvMeasuredTier"), false);
   assert.equal(kvStore.has("traktCachedStats:me"), false);
 
   // Even if an excluded record were somehow injected into IndexedDB, hydration must ignore it.
@@ -408,8 +408,8 @@ test("excluded auth and cache keys are never backed up or restored", async () =>
     rawValue: JSON.stringify("injected-token"),
     updatedAt: Date.now()
   });
-  kvStore.set("nuvio.tvMeasuredTier", {
-    key: "nuvio.tvMeasuredTier",
+  kvStore.set("twss.tvMeasuredTier", {
+    key: "twss.tvMeasuredTier",
     rawValue: JSON.stringify({ tier: "constrained" }),
     updatedAt: Date.now()
   });
@@ -420,7 +420,7 @@ test("excluded auth and cache keys are never backed up or restored", async () =>
   const hydrated = await LocalStoreBackup.hydrateMissingFromBackup();
   assert.deepEqual(hydrated.restoredKeys, ["hasSeenAuthQrOnFirstLaunch"]);
   assert.equal(globalThis.localStorage.getItem("access_token"), null);
-  assert.equal(globalThis.localStorage.getItem("nuvio.tvMeasuredTier"), null);
+  assert.equal(globalThis.localStorage.getItem("twss.tvMeasuredTier"), null);
   assert.equal(LocalStore.get("hasSeenAuthQrOnFirstLaunch"), true);
 });
 
@@ -428,12 +428,12 @@ test("oversized values are not mirrored, do not replace a previous backup, and n
   const largeValue = { items: "x".repeat(70 * 1024) };
   LocalStore.set("watchProgressItems", largeValue);
   await LocalStoreBackup.flush();
-  let kvStore = fakeIdb._databases.get("nuvio_local_store_backup")?.get("kv");
+  let kvStore = fakeIdb._databases.get("twss_local_store_backup")?.get("kv");
   assert.equal(kvStore?.has("watchProgressItems"), false);
 
   LocalStore.set("watchProgressItems", { items: [] });
   await LocalStoreBackup.flush();
-  kvStore = fakeIdb._databases.get("nuvio_local_store_backup")?.get("kv");
+  kvStore = fakeIdb._databases.get("twss_local_store_backup")?.get("kv");
   assert.equal(kvStore.has("watchProgressItems"), true);
 
   LocalStore.set("watchProgressItems", largeValue);
@@ -530,7 +530,7 @@ test("a failed backup index write is dropped so a later missing key still recove
   storage.setItem("hasSeenAuthQrOnFirstLaunch", "true");
   storage.setItem("themeSettings", JSON.stringify({ language: "it" }));
   await LocalStoreBackup.seedFromLocalStorage();
-  const indexKey = "nuvio.localStoreBackupKeys.v1";
+  const indexKey = "twss.localStoreBackupKeys.v1";
   assert.ok(storage.getItem(indexKey));
 
   storage.setItem = (key, value) => {
@@ -554,7 +554,7 @@ test("a failed backup index write is dropped so a later missing key still recove
   assert.deepEqual(LocalStore.get("experienceMode"), { mode: "ADVANCED" });
 });
 
-test("lifecycle events (pagehide, visibilitychange hidden, nuvio:beforeExitApp) flush pending writes immediately", async () => {
+test("lifecycle events (pagehide, visibilitychange hidden, twss:beforeExitApp) flush pending writes immediately", async () => {
   LocalStore.set("hasSeenAuthQrOnFirstLaunch", true);
   assert.equal(fakeIdb.getWriteTxCount(), 0);
   globalThis.window.dispatchEvent("pagehide");
@@ -568,11 +568,11 @@ test("lifecycle events (pagehide, visibilitychange hidden, nuvio:beforeExitApp) 
   assert.equal(fakeIdb.getWriteTxCount(), 2);
 
   LocalStore.set("rememberLastProfile", true);
-  globalThis.document.dispatchEvent("nuvio:beforeExitApp");
+  globalThis.document.dispatchEvent("twss:beforeExitApp");
   await new Promise((resolve) => setTimeout(resolve, 15));
   assert.equal(fakeIdb.getWriteTxCount(), 3);
 
-  const kvStore = fakeIdb._databases.get("nuvio_local_store_backup")?.get("kv");
+  const kvStore = fakeIdb._databases.get("twss_local_store_backup")?.get("kv");
   assert.equal(kvStore.has("hasSeenAuthQrOnFirstLaunch"), true);
   assert.equal(kvStore.has("activeProfileId"), true);
   assert.equal(kvStore.has("rememberLastProfile"), true);

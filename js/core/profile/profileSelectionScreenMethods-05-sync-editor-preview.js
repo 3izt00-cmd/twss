@@ -3,7 +3,7 @@ import * as internals from "./profileSelectionScreen.js";
 export function createProfileSelectionScreenMethods05() {
   const {
     Router,
-    NuvioDialog,
+    TwssDialog,
     PROFILE_HOLD_DELAY_MS,
     PROFILE_PIN_OPEN_MS,
     PROFILE_PIN_CLOSE_MS,
@@ -175,7 +175,7 @@ export function createProfileSelectionScreenMethods05() {
           : [])
       ];
 
-      this._optionsDialog = new NuvioDialog({
+      this._optionsDialog = new TwssDialog({
         title: t("profile_selection_options_title", {}, "Profile Options"),
         widthVw: 37.5, // 360dp / 960dp screen = 37.5vw
         suppressEnterUntilKeyUp: true,

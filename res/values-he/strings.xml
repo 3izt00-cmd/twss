@@ -97,7 +97,7 @@
     <string name="web_import_invalid_json">לא תקין JSON</string>
     <string name="home_no_addons">אין עדיין תוספים מותקנים. יש להוסיף תוסף כדי להתחיל לצפות.</string>
     <string name="home_no_catalog_addons">אין תוספי קטלוג מותקנים עדיין. יש להתקין תוסף קטלוג כדי להתחיל לראות תוכן.</string>
-    <string name="auth_notice_nuvio_logged_out">יצאת מחשבון TWSS. נדרשת התחברות מחדש.</string>
+    <string name="auth_notice_twss_logged_out">יצאת מחשבון TWSS. נדרשת התחברות מחדש.</string>
     <string name="auth_notice_trakt_logged_out">יצאת מחשבון Trakt. נדרשת התחברות מחדש.</string>
     <string name="error_generic">אירעה שגיאה</string>
         <string name="action_retry">ניסיון נוסף</string>
@@ -350,8 +350,8 @@
     <string name="licenses_attributions_section_app">רישיון האפליקציה</string>
     <string name="licenses_attributions_section_data">מידע ושירותים</string>
     <string name="licenses_attributions_section_playback">רישיונות הפעלת Android</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio (GPL-3.0)</string>
-    <string name="licenses_attributions_nuvio_body">קוד המקור ותנאי הרישיון זמינים במאגר הפרויקט. מורשה תחת רישיון GNU General Public License v3.0.</string>
+    <string name="licenses_attributions_twss_title">TWSS (GPL-3.0)</string>
+    <string name="licenses_attributions_twss_body">קוד המקור ותנאי הרישיון זמינים במאגר הפרויקט. מורשה תחת רישיון GNU General Public License v3.0.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">TWSS משתמשת ב-API של TMDB עבור מטא-דאטה של סרטים וסדרות, תמונות, טריילרים, שחקנים, פרטי הפקה, אוספים והמלצות. מוצר זה משתמש ב-API של TMDB אך אינו מאושר או מאומת על ידי TMDB.</string>
     <string name="licenses_attributions_trakt_title">Trakt</string>
@@ -470,8 +470,8 @@
     <string name="advanced_section_dv_diagnostics">אבחון DV</string>
     <string name="advanced_fast_horizontal_navigation">ניווט אופקי מהיר</string>
     <string name="advanced_fast_horizontal_navigation_subtitle">הגברת מהירות הניווט בלחיצה ממושכת על מקשי הכיוון בשורות התוכן.</string>
-    <string name="advanced_nuvio_focus_scroll">גלילת מיקוד של TWSS</string>
-    <string name="advanced_nuvio_focus_scroll_subtitle">שימוש באנימציית גלילת המיקוד הגלובלית המותאמת אישית של TWSS ובמיקום שלה.</string>
+    <string name="advanced_twss_focus_scroll">גלילת מיקוד של TWSS</string>
+    <string name="advanced_twss_focus_scroll_subtitle">שימוש באנימציית גלילת המיקוד הגלובלית המותאמת אישית של TWSS ובמיקום שלה.</string>
     <string name="advanced_memory_only_vertical_scroll">גלילה אנכית מהזיכרון בלבד</string>
     <string name="advanced_memory_only_vertical_scroll_subtitle">דילוג על בקשות תמונה מהדיסק ומהרשת בעת גלילה אנכית בשורות דף הבית.</string>
     <string name="advanced_compose_highlighter">מדגיש Compose</string>
@@ -1173,15 +1173,15 @@
     <string name="trakt_watch_progress_dialog_title">התקדמות צפייה</string>
     <string name="trakt_watch_progress_dialog_subtitle">בחירת מקום לשמירת התקדמות הצפייה: ב-Trakt או בשרת של TWSS.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">TWSS Sync</string>
+    <string name="trakt_watch_progress_source_twss">TWSS Sync</string>
     <string name="trakt_library_source_title">מקור ספרייה</string>
     <string name="trakt_library_source_subtitle">בחירת הספרייה שתשמש לשמירה וצפייה באוסף שלך</string>
     <string name="trakt_library_source_dialog_title">מקור ספרייה</string>
     <string name="trakt_library_source_dialog_subtitle">בחירת המקום לשמירה ולניהול של פריטי הספרייה שלך</string>
     <string name="trakt_library_source_trakt">Trakt</string>
-    <string name="trakt_library_source_nuvio">ספריית TWSS</string>
+    <string name="trakt_library_source_twss">ספריית TWSS</string>
     <string name="trakt_library_source_trakt_selected">ספריית Trakt נבחרה</string>
-    <string name="trakt_library_source_nuvio_selected">ספריית TWSS נבחרה</string>
+    <string name="trakt_library_source_twss_selected">ספריית TWSS נבחרה</string>
     <string name="trakt_setting_on">פעיל</string>
     <string name="trakt_setting_off">כבוי</string>
     <string name="mdblist_name">MDBList</string>
@@ -1202,7 +1202,7 @@
     <string name="tracking_ratings_simkl_description">דירוג סרטים וסדרות. דירוג כותרת שאינה ברשימות Simkl שלך מוסיף אותה אליהן.</string>
     <string name="tracking_ratings_mdblist_description">דירוג סרטים, סדרות ופרקים.</string>
     <string name="trakt_watch_progress_trakt_selected">מקור התקדמות צפייה הוגדר ל-Trakt</string>
-    <string name="trakt_watch_progress_nuvio_selected">מקור התקדמות צפייה הוגדר ל-TWSS Sync</string>
+    <string name="trakt_watch_progress_twss_selected">מקור התקדמות צפייה הוגדר ל-TWSS Sync</string>
     <string name="trakt_continue_watching_window">חלון \"המשך בצפייה\"</string>
     <string name="trakt_continue_watching_subtitle">היסטוריית Trakt הנחשבת להמשך צפייה</string>
     <string name="trakt_unaired_next_up">פרקים הבאים שטרם שודרו</string>
@@ -1722,7 +1722,7 @@
     <string name="library_delete_subtitle">פעולה זו תסיר את הרשימה וכל הפריטים שבה מ-Trakt.</string>
     <string name="library_delete_confirm">מחיקה</string>
     <string name="library_source_local">מקומי</string>
-    <string name="library_source_nuvio">TWSS</string>
+    <string name="library_source_twss">TWSS</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_source_saved">נשמר</string>
     <string name="library_source_cloud">ענן</string>
@@ -1821,8 +1821,8 @@
     <string name="official_server_description">תנותק מהשרת המותאם אישית והאפליקציה תופעל מחדש עם השירות הרשמי.</string>
     <string name="official_server_action">שימוש בשרת הרשמי</string>
     <string name="custom_server_error_invalid_url">יש להזין כתובת Backend חוקית מסוג HTTP או HTTPS.</string>
-    <string name="custom_server_error_official_active">api.nuvio.tv הוא השרת הרשמי והוא כבר נבחר.</string>
-    <string name="custom_server_error_official_available">api.nuvio.tv הוא השרת הרשמי. יש לסגור את החלון ולבחור באפשרות \"שימוש בשרת הרשמי\" כדי לחזור אליו.</string>
+    <string name="custom_server_error_official_active">TWSS הוא השרת הרשמי והוא כבר נבחר.</string>
+    <string name="custom_server_error_official_available">TWSS הוא השרת הרשמי. יש לסגור את החלון ולבחור באפשרות \"שימוש בשרת הרשמי\" כדי לחזור אליו.</string>
     <string name="custom_server_error_connection">לא ניתן להגיע לנקודת הקצה של ה-Discovery. יש לבדוק את הכתובת ואת זמינות השרת.</string>
     <string name="custom_server_error_http">נקודת הקצה של ה-Discovery החזירה HTTP %1$d.</string>
     <string name="custom_server_error_response_too_large">מסמך ה-Discovery גדול מהמותר.</string>
@@ -1932,7 +1932,7 @@
     <string name="plugin_test_no_results">לא נמצאו תוצאות</string>
     <string name="plugin_test_found_streams">נמצאו %1$d מקורות</string>
     <string name="plugin_version">גרסה %1$s</string>
-    <string name="plugin_type_nuvio_js">JS · ניתן להרצה</string>
+    <string name="plugin_type_twss_js">JS · ניתן להרצה</string>
     <string name="plugin_type_external_dex">CloudStream DEX · מטא-דאטה בלבד</string>
     <string name="plugin_type_legacy">תבנית כתובת מדור קודם · נשמר בלבד</string>
     <string name="plugin_type_unknown">סוג לא ידוע · מושבת</string>
@@ -2122,7 +2122,7 @@
     <string name="cd_preview">תצוגה מקדימה</string>
     <string name="cd_test">בדיקה</string>
     <string name="cd_unlink">ביטול קישור</string>
-    <string name="cd_nuvio_logo">TWSS</string>
+    <string name="cd_twss_logo">TWSS</string>
     <string name="cd_trakt_logo">לוגו Trakt</string>
     <string name="cd_trakt_qr">קוד QR להפעלת Trakt</string>
     <string name="cd_imdb">IMDb</string>
@@ -2134,7 +2134,7 @@
     <string name="cd_expand">הרחבת %1$s</string>
     <string name="cd_collapse">כיווץ %1$s</string>
     <string name="cd_qr_login">קוד התחברות QR</string>
-    <string name="cd_nuvio">TWSS</string>
+    <string name="cd_twss">TWSS</string>
     <string name="debug_signin_success">ההתחברות הצליחה</string>
     <string name="debug_generate_description">פריט %1$s שנוצר לצורכי דיבאג #%2$d</string>
     <string name="debug_generate_result_failed">נכשל: %1$s</string>
@@ -2166,7 +2166,7 @@
     <string name="collections_paste_clipboard">הדבקה מהמקלדת</string>
     <string name="collections_validate">אימות</string>
     <string name="collections_paste_hint">הדבקת JSON של אוספים כאן…</string>
-    <string name="collections_file_description">קריאת nuvio-collections.json מתיקיית ההורדות.</string>
+    <string name="collections_file_description">קריאת twss-collections.json מתיקיית ההורדות.</string>
     <string name="collections_load_file">טעינת קובץ</string>
     <string name="collections_file_loaded">הקובץ נטען (%1$d תווים)</string>
     <string name="collections_fetch_url">משיכת URL</string>
@@ -2977,9 +2977,9 @@
     <string name="tracking_removal_impact_rating">הדירוג</string>
     <string name="tracking_removal_impact_history_rating">היסטוריית הצפייה והדירוג</string>
     <string name="playback_net_device_memory_info">זיכרון המכשיר: &#x200E;%1$s | מגבלת בטיחות מומלצת: &#x200E;%2$d MB</string>
-    <string name="playback_net_nuvio_performance_mode">זיכרון מקורי של ExoPlayer</string>
-    <string name="playback_net_nuvio_performance_mode_sub">הפעלת הקצאת זיכרון מקורית מחוץ לערימה ואופטימיזציות גלילה.</string>
-    <string name="playback_net_nuvio_performance_mode_not_supported">תכונה זו אינה נתמכת במכשיר.</string>
+    <string name="playback_net_twss_performance_mode">זיכרון מקורי של ExoPlayer</string>
+    <string name="playback_net_twss_performance_mode_sub">הפעלת הקצאת זיכרון מקורית מחוץ לערימה ואופטימיזציות גלילה.</string>
+    <string name="playback_net_twss_performance_mode_not_supported">תכונה זו אינה נתמכת במכשיר.</string>
     <string name="playback_buffer_target_danger_warning">סכנה: מעל למגבלת האזהרה (&#x200E;%1$d MB). סיכון גבוה לקריסה.</string>
     <string name="playback_net_http2">הפעלת HTTP/2</string>
     <string name="playback_net_http2_sub">הפעלת פרוטוקול HTTP/2 לחיבורי רשת, המאפשר ריבוב בקשות וזמני לחיצת יד קצרים יותר.</string>

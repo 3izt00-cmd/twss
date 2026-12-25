@@ -57,7 +57,7 @@ test("the Tizen playback proxy closes the player connection when the source drop
   const proxyPort = await listen(reserved);
   await new Promise((resolve) => reserved.close(resolve));
 
-  const home = mkdtempSync(path.join(os.tmpdir(), "nuvio-proxy-abort-"));
+  const home = mkdtempSync(path.join(os.tmpdir(), "twss-proxy-abort-"));
   const runtime = spawn(process.execPath, ["-e", runtimeScript], {
     stdio: "ignore",
     env: {

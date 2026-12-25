@@ -1,4 +1,4 @@
-// Ported from Android NuvioTV domain/model/ImdbRatingVisibility.kt so the web app
+// Ported from Android TwssTV domain/model/ImdbRatingVisibility.kt so the web app
 // applies the same IMDB rating visibility rules.
 //
 // The home setting controls home ratings and the standard title rating shown on

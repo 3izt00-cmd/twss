@@ -1,11 +1,11 @@
-import { NUVIO_USER_AGENT } from "../../core/network/nuvioClientHeaders.js";
+import { TWSS_USER_AGENT } from "../../core/network/twssClientHeaders.js";
 import { LocalStore } from "../../core/storage/localStore.js";
 import {
   getDeviceMemoryGb,
   isLowMemoryDevice
 } from "../../platform/tvPerformancePolicy.js";
 
-export { NUVIO_USER_AGENT };
+export { TWSS_USER_AGENT };
 const KEY = "usenetPerformance";
 
 export const USENET_PERFORMANCE_PROFILES = ["low-memory", "balanced", "throughput"];
@@ -59,7 +59,7 @@ export function normalizeUsenetConfiguration(value = {}) {
   );
   const customAgent = (raw) => {
     const text = String(raw || "").trim();
-    return text && text !== NUVIO_USER_AGENT && isValidUserAgent(text) ? text : "";
+    return text && text !== TWSS_USER_AGENT && isValidUserAgent(text) ? text : "";
   };
   return {
     profile,
@@ -90,8 +90,8 @@ function withAgentDefaults(configuration) {
   const config = normalizeUsenetConfiguration(configuration);
   return {
     ...config,
-    searchAgent: config.searchUserAgent || NUVIO_USER_AGENT,
-    downloadAgent: config.downloadUserAgent || NUVIO_USER_AGENT
+    searchAgent: config.searchUserAgent || TWSS_USER_AGENT,
+    downloadAgent: config.downloadUserAgent || TWSS_USER_AGENT
   };
 }
 
@@ -132,9 +132,9 @@ export const UsenetSettingsStore = {
 };
 
 export function usenetSearchAgent(settings = UsenetSettingsStore.get()) {
-  return settings.searchAgent || NUVIO_USER_AGENT;
+  return settings.searchAgent || TWSS_USER_AGENT;
 }
 
 export function usenetDownloadAgent(settings = UsenetSettingsStore.get()) {
-  return settings.downloadAgent || NUVIO_USER_AGENT;
+  return settings.downloadAgent || TWSS_USER_AGENT;
 }

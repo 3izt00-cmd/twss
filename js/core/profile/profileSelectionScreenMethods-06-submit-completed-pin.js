@@ -6,7 +6,7 @@ export function createProfileSelectionScreenMethods06() {
     ProfileSyncService,
     ProfileSettingsCopyService,
     ScreenUtils,
-    NuvioDialog,
+    TwssDialog,
     PROFILE_PIN_LENGTH,
     PROFILE_PIN_TEXT,
     t,
@@ -213,7 +213,7 @@ export function createProfileSelectionScreenMethods06() {
       this._destroyDialogs();
       this.deleteProfileId = String(profile.id);
 
-      this._deleteDialog = new NuvioDialog({
+      this._deleteDialog = new TwssDialog({
         title: t("profile_delete_confirm_title", {}, "Delete Profile?"),
         subtitle: t(
           "profile_delete_confirm_subtitle",

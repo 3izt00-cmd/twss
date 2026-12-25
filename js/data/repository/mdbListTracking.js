@@ -1,4 +1,4 @@
-/* global __NUVIO_APP_VERSION__ */
+/* global __TWSS_APP_VERSION__ */
 import { LocalStore } from "../../core/storage/localStore.js";
 import { registerSessionTeardownHandler } from "../../core/auth/sessionLifecycle.js";
 import { MdbListAccount } from "./mdbListAccount.js";
@@ -35,8 +35,8 @@ const KEY = "mdbListTracking",
   SNAPSHOT_SCHEMA = 2;
 // Android MDBLIST_SCROBBLE_APP_NAME: every v2 scrobble names the app and its version.
 const SCROBBLE_APP = {
-  app_name: "NuvioTV",
-  app_version: typeof __NUVIO_APP_VERSION__ !== "undefined" ? __NUVIO_APP_VERSION__ : "dev"
+  app_name: "TwssTV",
+  app_version: typeof __TWSS_APP_VERSION__ !== "undefined" ? __TWSS_APP_VERSION__ : "dev"
 };
 const queues = new Map(),
   refreshes = new Map(),

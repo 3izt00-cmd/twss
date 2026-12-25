@@ -21,7 +21,7 @@ function installTvInputDevice() {
 }
 
 test("without the main.js flag the adapter registers the media keys once, in a batch", () => {
-  delete globalThis.__NUVIO_TIZEN_MEDIA_KEYS_REGISTERED__;
+  delete globalThis.__TWSS_TIZEN_MEDIA_KEYS_REGISTERED__;
   const calls = installTvInputDevice();
   tizenAdapter.init();
   assert.equal(calls.length, 1);
@@ -31,11 +31,11 @@ test("without the main.js flag the adapter registers the media keys once, in a b
 });
 
 test("with the main.js flag the adapter skips key registration", () => {
-  globalThis.__NUVIO_TIZEN_MEDIA_KEYS_REGISTERED__ = true;
+  globalThis.__TWSS_TIZEN_MEDIA_KEYS_REGISTERED__ = true;
   const calls = installTvInputDevice();
   tizenAdapter.init();
   assert.equal(calls.length, 0);
-  delete globalThis.__NUVIO_TIZEN_MEDIA_KEYS_REGISTERED__;
+  delete globalThis.__TWSS_TIZEN_MEDIA_KEYS_REGISTERED__;
 });
 
 test.after(() => {

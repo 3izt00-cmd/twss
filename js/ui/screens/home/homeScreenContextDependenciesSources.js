@@ -109,7 +109,7 @@ export {
   setLegacySidebarExpanded
 } from "../../components/sidebarNavigation.js";
 
-export { NuvioDialog } from "../../components/nuvioDialog.js";
+export { TwssDialog } from "../../components/twssDialog.js";
 
 export { renderLoadingIndicator } from "../../components/loadingIndicator.js";
 

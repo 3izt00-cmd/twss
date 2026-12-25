@@ -4,7 +4,7 @@
 // a cold start spends in script evaluation, language loading and routing.
 // Pure diagnostics: nothing here changes application behaviour.
 
-const MARK_PREFIX = "nuvio:boot:";
+const MARK_PREFIX = "twss:boot:";
 const marks = [];
 let firstHomePaintMarked = false;
 const firstHomePaintListeners = new Set();
@@ -73,7 +73,7 @@ export function onFirstHomePaint(listener) {
 // were fetched and evaluated. The gap to the first app mark is the script
 // parse/compile cost of the bundle on this TV.
 export function getBootGuardStartedAt() {
-  const value = Number(globalThis.NuvioBootGuard?.startedAt);
+  const value = Number(globalThis.TwssBootGuard?.startedAt);
   return Number.isFinite(value) && value >= 0 ? value : null;
 }
 

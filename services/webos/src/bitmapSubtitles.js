@@ -333,7 +333,7 @@ function requestRange(url, start, end, maxBytes, redirects, requestContext) {
       headers: {
         Range: "bytes=" + start + "-" + end,
         "Accept-Encoding": "identity",
-        "User-Agent": "NuvioTV/bitmap-subtitles"
+        "User-Agent": "TwssTV/bitmap-subtitles"
       }
     };
     if (requestContext && requestContext.agents) {

@@ -10,7 +10,7 @@ const PHILIPS_TV_MODEL_PATTERN = /\bTV_[A-Z0-9]+_(20\d{2})(?!\d)/i;
 const OPERA_DEVICES_UA_PATTERN = /\bOMI\//i;
 const NETTV_UA_PATTERN = /\bNETTV\//i;
 
-const SHIM_FLAG = "__nuvioTitanKey";
+const SHIM_FLAG = "__twssTitanKey";
 
 const DIGIT_TO_KEY = {
   2: { key: "ArrowUp", code: "ArrowUp", keyCode: 38 },

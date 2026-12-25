@@ -107,7 +107,7 @@ test("with a Worker the client offloads the alignment, reuses the worker and ter
   resetSubtitleAutoSyncWorkerForTests();
   FakeWorker.created = [];
   globalThis.Worker = FakeWorker;
-  globalThis.__NUVIO_SUBTITLE_AUTOSYNC_WORKER_URL__ = "worker://autosync";
+  globalThis.__TWSS_SUBTITLE_AUTOSYNC_WORKER_URL__ = "worker://autosync";
   mock.timers.enable({ apis: ["setTimeout"] });
   try {
     const fixture = makeFixture();
@@ -137,7 +137,7 @@ test("with a Worker the client offloads the alignment, reuses the worker and ter
   } finally {
     mock.timers.reset();
     delete globalThis.Worker;
-    delete globalThis.__NUVIO_SUBTITLE_AUTOSYNC_WORKER_URL__;
+    delete globalThis.__TWSS_SUBTITLE_AUTOSYNC_WORKER_URL__;
     resetSubtitleAutoSyncWorkerForTests();
   }
 });

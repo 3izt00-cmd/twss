@@ -69,7 +69,7 @@ export {
   resolvePendingHistoryReturnParams
 };
 const ROUTER_PERF_DEBUG = Boolean(
-  globalThis.__NUVIO_DEBUG_ROUTER_PERF__ || globalThis.__NUVIO_DEBUG_HOME_PERF__
+  globalThis.__TWSS_DEBUG_ROUTER_PERF__ || globalThis.__TWSS_DEBUG_HOME_PERF__
 );
 
 function routerPerfNow() {

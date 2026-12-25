@@ -15,7 +15,7 @@ import { applyRewatchRunPositions } from "./continueWatchingRewatchRuns.js";
 import { isLiveContinueWatchingItem } from "./liveContinueWatching.js";
 
 function getUiLayoutScale() {
-  return Number(globalThis.__NUVIO_WEBOS_UI_PLANE__?.scale) || 1;
+  return Number(globalThis.__TWSS_WEBOS_UI_PLANE__?.scale) || 1;
 }
 
 function scaleUiPx(value) {

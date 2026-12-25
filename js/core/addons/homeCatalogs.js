@@ -191,11 +191,11 @@ export function buildCollectionOrderKey(collectionId) {
 }
 
 // Media-server rows are local to a device: their order key starts with the
-// server addon id and their base url is nuvio-server://. The account's Home
+// server addon id and their base url is twss-server://. The account's Home
 // catalog settings never contain them (Android keeps them local too).
 export function isMediaServerCatalogKey(key) {
   const value = String(key || "");
-  return value.startsWith("media-server-") || value.startsWith("nuvio-server://");
+  return value.startsWith("media-server-") || value.startsWith("twss-server://");
 }
 
 // Pulled prefs replace the local ones, so the local media-server rows are put

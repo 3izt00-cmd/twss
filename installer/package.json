@@ -3,11 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "description": "Desktop and mobile installer for TWSS on Samsung Tizen, LG webOS and Amazon Vega OS.",
-  "author": "TWSS, after NuvioMedia",
+  "author": "TWSS, after 3izt00-cmd",
   "homepage": "https://github.com/3izt00-cmd/twss",
   "main": "src/main.js",
   "bin": {
-    "nuvio-tv-installer": "src/cli.js"
+    "twss-tv-installer": "src/cli.js"
   },
   "engines": {
     "node": ">=18.17"

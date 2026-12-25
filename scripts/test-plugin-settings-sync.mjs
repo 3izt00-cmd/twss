@@ -40,14 +40,14 @@ const repository = {
   id: "settings-sync-repository",
   url: "https://sync.example/repository/manifest.json",
   name: "Sync repository",
-  type: PLUGIN_REPOSITORY_TYPES.NUVIO_JS,
+  type: PLUGIN_REPOSITORY_TYPES.TWSS_JS,
   enabled: true,
   scraperCount: 1
 };
 const scraper = {
   id: "settings-sync-provider",
   repositoryId: repository.id,
-  type: PLUGIN_REPOSITORY_TYPES.NUVIO_JS,
+  type: PLUGIN_REPOSITORY_TYPES.TWSS_JS,
   name: "Sync provider",
   filename: "sync.js",
   codeUrl: "https://sync.example/sync.js",

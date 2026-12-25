@@ -12,12 +12,12 @@ const { outputFiles } = await build({
     {
       name: "native",
       setup(builder) {
-        builder.onResolve({ filter: /^nuvio-engine-vega$/ }, () => ({
-          path: "nuvio-engine-vega",
+        builder.onResolve({ filter: /^twss-engine-vega$/ }, () => ({
+          path: "twss-engine-vega",
           namespace: "stub"
         }));
         builder.onLoad({ filter: /.*/, namespace: "stub" }, () => ({
-          contents: `export const NuvioEngine = {
+          contents: `export const TwssEngine = {
             convertAudio(operation, data) {
               globalThis.__engineStub.calls.push([operation, data]);
               if (globalThis.__engineStub.fail) return "!";

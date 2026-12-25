@@ -66,7 +66,7 @@ test("sorts Samsung first, then by address", () => {
   assert.deepEqual(devices.map((device) => device.ip), ["192.168.1.9", "192.168.1.90", "192.168.1.10", "192.168.1.20"]);
 });
 
-test("Fire TV discovery validates VDA without opening a shell, logs use the Nuvio package", async (t) => {
+test("Fire TV discovery validates VDA without opening a shell, logs use the TWSS package", async (t) => {
   const net = require("node:net");
   const Packet = require("adbhost/lib/packet.js");
   const { Duplex } = require("node:stream");
@@ -84,7 +84,7 @@ test("Fire TV discovery validates VDA without opening a shell, logs use the Nuvi
           commands.push(data.subarray(24,-1).toString());
           this.push(Buffer.concat([
             new Packet("OKAY",2,1).toBuffer(),
-            new Packet("WRTE",2,1,Buffer.from("Nuvio test")).toBuffer(),
+            new Packet("WRTE",2,1,Buffer.from("TWSS test")).toBuffer(),
             new Packet("CLSE",2,1).toBuffer()
           ]));
         }
@@ -99,6 +99,6 @@ test("Fire TV discovery validates VDA without opening a shell, logs use the Nuvi
   banner += "vda.version=2.13;";
   assert.equal((await vega.discover(ip)).brand,"vega");
   assert.deepEqual(commands,[]);
-  assert.equal(await vega.logs(ip),"Nuvio test");
-  assert.deepEqual(commands,["shell:loggingctl log -v com.nuvio.tv | tail -c 131072"]);
+  assert.equal(await vega.logs(ip),"TWSS test");
+  assert.deepEqual(commands,["shell:loggingctl log -v com.twss.tv | tail -c 131072"]);
 });

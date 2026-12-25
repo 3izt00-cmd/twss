@@ -2,7 +2,7 @@
 // and reuses it instead of reading every Trakt list again. This is a cache: a changed activity, a
 // different account or a newer shape makes the normal refresh run. IndexedDB keeps it out of the
 // TV's small localStorage quota.
-const DATABASE_NAME = "nuvio_trakt_progress_cache";
+const DATABASE_NAME = "twss_trakt_progress_cache";
 const DATABASE_VERSION = 1;
 const STORE_NAME = "snapshots";
 const RATINGS_STORE_NAME = "ratings";

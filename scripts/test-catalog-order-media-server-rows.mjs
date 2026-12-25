@@ -50,7 +50,7 @@ const addon = {
 };
 const server = (revision) => ({
   id: "media-server-conn-1",
-  baseUrl: `nuvio-server://conn-1?revision=${revision}`,
+  baseUrl: `twss-server://conn-1?revision=${revision}`,
   displayName: "Emby",
   catalogs: [
     { id: "resume", apiType: "movie", name: "Continue watching" },
@@ -64,7 +64,7 @@ const ADDON_TOP = "org.addon.one_movie_top";
 
 test("server catalogs are recognised by their order key and base url", () => {
   assert.equal(isMediaServerCatalogKey(SERVER_RESUME), true);
-  assert.equal(isMediaServerCatalogKey("nuvio-server://conn-1?revision=3_movie_resume_x"), true);
+  assert.equal(isMediaServerCatalogKey("twss-server://conn-1?revision=3_movie_resume_x"), true);
   assert.equal(isMediaServerCatalogKey(ADDON_TOP), false);
   assert.equal(isMediaServerCatalogKey(""), false);
   assert.equal(isMediaServerCatalogKey(undefined), false);
@@ -213,7 +213,7 @@ test("what this device pushes to the account does not change when media-server r
     assert.ok(withoutServer, "a push was captured");
     assert.deepEqual(withServer, withoutServer);
     assert.ok(!JSON.stringify(withServer).includes("media-server"));
-    assert.ok(!JSON.stringify(withServer).includes("nuvio-server"));
+    assert.ok(!JSON.stringify(withServer).includes("twss-server"));
   } finally {
     AuthManager.state = originalState;
     SupabaseApi.rpc = originalRpc;

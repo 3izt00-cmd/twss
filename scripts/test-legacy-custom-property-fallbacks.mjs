@@ -46,7 +46,7 @@ test("definitions on other ancestors are scoped to engines without custom proper
   assert.match(css, /\.shell \.card \{ width: 200px; width: var\(--w\); \}/);
   assert.match(
     css,
-    /@supports not \(--nuvio-legacy-probe: 0\) \{ \.shell\.compact \.card \{ width: 100px; \} \}/
+    /@supports not \(--twss-legacy-probe: 0\) \{ \.shell\.compact \.card \{ width: 100px; \} \}/
   );
 });
 

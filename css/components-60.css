@@ -10,7 +10,7 @@
    as a layout fallback, and a 2022+ Tizen composites transform and opacity
    as well as webOS does, so it keeps the Android TV motion (#1250). */
 
-.performance-constrained .nuvio-route-slide-enter,
+.performance-constrained .twss-route-slide-enter,
 .performance-constrained .home-route-content-enter,
 .performance-constrained .search-route-enter,
 .performance-constrained .library-route-enter,
@@ -22,7 +22,7 @@
 .performance-constrained .stream-route-panel-shell,
 .performance-constrained .modern-sidebar-shell.opening,
 .performance-constrained .modern-sidebar-shell.opening .modern-sidebar-panel,
-.legacy-tizen .nuvio-route-slide-enter,
+.legacy-tizen .twss-route-slide-enter,
 .legacy-tizen .home-route-content-enter,
 .legacy-tizen .search-screen-shell.search-route-enter,
 .legacy-tizen .library-shell.library-route-enter,

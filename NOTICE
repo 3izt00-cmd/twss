@@ -1,0 +1,8 @@
+TWSS for LG webOS and Samsung Tizen TVs, and its installer.
+Licensed under the GNU General Public License, version 3 (see LICENSE). It comes without any warranty.
+
+This work is modified from two programs by NuvioMedia, both under the same licence:
+  NuvioTVSmart 1.8.2            https://github.com/NuvioMedia/NuvioTVSmart
+  NuvioTVSmart-Installer        https://github.com/NuvioMedia/NuvioTVSmart-Installer
+Changed from 2026-12-25 on: name, logo, colours, pages, account and lists. TWSS is not an official
+release of theirs and is not connected to them.

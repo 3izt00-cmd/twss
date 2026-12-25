@@ -15,7 +15,7 @@ export function createWebOsEngineFsResolverMethods02() {
     isLocalHostUrl,
     buildPlaybackUrl,
     describeError,
-    buildNuvioPeerSearchSources,
+    buildTwssPeerSearchSources,
     requestEngineFsCreateDirect,
     waitForEngineFsReady,
     selectFileIdx,
@@ -172,7 +172,7 @@ export function createWebOsEngineFsResolverMethods02() {
         const hasSelectedFileIdx = Number.isFinite(selectedFileIdx) && selectedFileIdx >= 0;
         const playbackSources = Array.isArray(createPayload.playbackSources)
           ? createPayload.playbackSources
-          : buildNuvioPeerSearchSources(infoHash, trackerSources);
+          : buildTwssPeerSearchSources(infoHash, trackerSources);
         const publicPlaybackUrl = publicBaseCandidate
           ? buildPlaybackUrl(publicBaseCandidate, selectedInfoHash, selectedFileIdx, playbackSources)
           : "";
@@ -205,7 +205,7 @@ export function createWebOsEngineFsResolverMethods02() {
             playbackSources,
             statsProbe: null,
             rangeProbe: null,
-            finalReason: "create-ok-nuvio-mode",
+            finalReason: "create-ok-twss-mode",
             elapsedMs: null
           };
           logEngineFsDebug("WebOsEngineFsResolver: EngineFS probe result", diagLog);

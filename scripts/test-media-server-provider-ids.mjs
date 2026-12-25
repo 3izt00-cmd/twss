@@ -94,7 +94,7 @@ async function listEpisodeStreams(providerIds) {
   };
   try {
     const result = await MediaServerRepository.streams(
-      "nuvio-server://conn-1",
+      "twss-server://conn-1",
       "series",
       "tt5626028:5:17"
     );
@@ -162,7 +162,7 @@ test("streams finds a catalog movie on a server that stored only its TMDB id", a
     return jsonResponse({});
   };
   try {
-    const result = await MediaServerRepository.streams("nuvio-server://conn-1", "movie", "tt100");
+    const result = await MediaServerRepository.streams("twss-server://conn-1", "movie", "tt100");
     assert.equal(result.status, "success");
     assert.equal(result.data.length, 1);
     assert.equal(result.data[0].clientResolve.mediaServer.itemId, "movie-1");

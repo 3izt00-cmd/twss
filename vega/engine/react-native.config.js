@@ -3,12 +3,12 @@ module.exports = {
     platforms: {
       kepler: {
         autolink: {
-          NuvioEngine: {
-            libraryName: "libNuvioEngine.so",
+          TwssEngine: {
+            libraryName: "libTwssEngine.so",
             linkDynamic: true,
             provider: "application",
             components: [],
-            turbomodules: ["NuvioEngine"]
+            turbomodules: ["TwssEngine"]
           }
         }
       }

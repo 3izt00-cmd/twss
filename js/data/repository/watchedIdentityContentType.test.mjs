@@ -13,7 +13,7 @@ if (!globalThis.localStorage) {
     removeItem: (key) => storage.delete(key)
   };
 }
-globalThis.__NUVIO_ENV__ = {};
+globalThis.__TWSS_ENV__ = {};
 
 const { watchedItemsRepository } = await import("./watchedItemsRepository.js");
 const { watchedItemsShareIdentity } = await import("./watchedIdentity.js");

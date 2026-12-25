@@ -8,11 +8,11 @@ module.exports = function loadService(name, packageVersion) {
     var path = require("path");
     var crypto = require("crypto");
     var root = decodeURIComponent(tizen.filesystem.toURI("wgt-private").replace(/^file:\/\//, ""));
-    var pointer = path.join(root, "nuvio-services-" + packageVersion + ".json");
+    var pointer = path.join(root, "twss-services-" + packageVersion + ".json");
     if (!fs.existsSync(pointer)) return bundled;
     var selected = JSON.parse(fs.readFileSync(pointer, "utf8"));
     if (!/^\d+\.\d+\.\d+$/.test(selected.version)) return bundled;
-    var dir = path.join(root, "nuvio-update", selected.version);
+    var dir = path.join(root, "twss-update", selected.version);
     var attempts = path.join(dir, name + ".attempts");
     var count = fs.existsSync(attempts) ? Number(fs.readFileSync(attempts, "utf8")) : 0;
     if (!(count < 2)) return bundled;

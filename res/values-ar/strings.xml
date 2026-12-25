@@ -60,7 +60,7 @@
     <string name="web_import_tab_url">رابط</string>
     <string name="home_no_addons">لا توجد إضافات مثبتة. أضف واحدة للبدء.</string>
     <string name="home_no_catalog_addons">لا توجد إضافات قوائم مثبتة. ثبّت إضافة قوائم لعرض المحتوى.</string>
-    <string name="auth_notice_nuvio_logged_out">تم تسجيل خروجك من TWSS. سجّل الدخول مرة أخرى.</string>
+    <string name="auth_notice_twss_logged_out">تم تسجيل خروجك من TWSS. سجّل الدخول مرة أخرى.</string>
     <string name="auth_notice_trakt_logged_out">تم تسجيل خروجك من Trakt. أعد الاتصال.</string>
     <string name="error_generic">حدث خطأ</string>
         <string name="action_retry">إعادة المحاولة</string>
@@ -650,12 +650,12 @@
     <string name="trakt_watch_progress_dialog_title">تقدّم المشاهدة</string>
     <string name="trakt_watch_progress_dialog_subtitle">اختر ما إذا كان الاستئناف ومتابعة المشاهدة سيستخدمان Trakt أم مزامنة TWSS، بينما يظل تسجيل المشاهدة في Trakt مفعّلًا.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">مزامنة TWSS</string>
+    <string name="trakt_watch_progress_source_twss">مزامنة TWSS</string>
     <string name="trakt_setting_on">مفعّل</string>
     <string name="trakt_setting_off">معطّل</string>
     <string name="mdblist_name">MDBList</string>
     <string name="trakt_watch_progress_trakt_selected">تم تعيين مصدر تقدّم المشاهدة إلى Trakt</string>
-    <string name="trakt_watch_progress_nuvio_selected">تم تعيين مصدر تقدّم المشاهدة إلى مزامنة TWSS</string>
+    <string name="trakt_watch_progress_twss_selected">تم تعيين مصدر تقدّم المشاهدة إلى مزامنة TWSS</string>
     <string name="trakt_continue_watching_window">الفترة الزمنية لمتابعة المشاهدة</string>
     <string name="trakt_continue_watching_subtitle">تاريخ Trakt المعتمد لمتابعة المشاهدة</string>
     <string name="trakt_unaired_next_up">الحلقات التالية التي لم تعرض بعد</string>
@@ -1042,7 +1042,7 @@
     <string name="library_delete_subtitle">ستُحذف القائمة وجميع عناصرها من Trakt.</string>
     <string name="library_delete_confirm">حذف</string>
     <string name="library_source_local">محلي</string>
-    <string name="library_source_nuvio">TWSS</string>
+    <string name="library_source_twss">TWSS</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_syncing_library">جارٍ مزامنة المكتبة…</string>
     <string name="library_type_all">الكل</string>
@@ -1278,7 +1278,7 @@
     <string name="cd_preview">معاينة</string>
     <string name="cd_test">اختبار</string>
     <string name="cd_unlink">إلغاء الارتباط</string>
-    <string name="cd_nuvio_logo">TWSS</string>
+    <string name="cd_twss_logo">TWSS</string>
     <string name="cd_trakt_logo">شعار Trakt</string>
     <string name="cd_trakt_qr">رمز QR لتفعيل Trakt</string>
     <string name="cd_imdb">IMDb</string>
@@ -1289,7 +1289,7 @@
     <string name="cd_expand">توسيع %1$s</string>
     <string name="cd_collapse">طي %1$s</string>
     <string name="cd_qr_login">رمز QR لتسجيل الدخول</string>
-    <string name="cd_nuvio">TWSS</string>
+    <string name="cd_twss">TWSS</string>
     <string name="debug_signin_success">تم تسجيل الدخول بنجاح</string>
     <string name="debug_generate_description">عنصر %1$s مُنشأ للتصحيح #%2$d</string>
     <string name="debug_generate_result_failed">فشل: %1$s</string>
@@ -1309,7 +1309,7 @@
     <string name="collections_paste_clipboard">لصق من الحافظة</string>
     <string name="collections_validate">تحقق</string>
     <string name="collections_paste_hint">الصق JSON المجموعات هنا…</string>
-    <string name="collections_file_description">يقرأ nuvio-collections.json من مجلد التنزيلات.</string>
+    <string name="collections_file_description">يقرأ twss-collections.json من مجلد التنزيلات.</string>
     <string name="collections_load_file">تحميل الملف</string>
     <string name="collections_file_loaded">تم تحميل الملف (%1$d حرفًا)</string>
     <string name="collections_fetch_url">جلب من الرابط</string>
@@ -1640,9 +1640,9 @@
     <string name="trakt_library_source_dialog_title">مصدر المكتبة</string>
     <string name="trakt_library_source_dialog_subtitle">اختر مكان حفظ عناصر مكتبتك وإدارتها</string>
     <string name="trakt_library_source_trakt">Trakt</string>
-    <string name="trakt_library_source_nuvio">مكتبة TWSS</string>
+    <string name="trakt_library_source_twss">مكتبة TWSS</string>
     <string name="trakt_library_source_trakt_selected">تم اختيار مكتبة Trakt</string>
-    <string name="trakt_library_source_nuvio_selected">تم اختيار مكتبة TWSS</string>
+    <string name="trakt_library_source_twss_selected">تم اختيار مكتبة TWSS</string>
     <string name="trakt_more_like_this_source_title">مصدر مقترحات مشابهة</string>
     <string name="trakt_more_like_this_source_subtitle">اختر مصدر التوصيات في صفحة التفاصيل وشاشات ما بعد التشغيل</string>
     <string name="trakt_more_like_this_source_dialog_title">مصدر مقترحات مشابهة</string>
@@ -1758,8 +1758,8 @@
     <string name="licenses_attributions_section_app">ترخيص التطبيق</string>
     <string name="licenses_attributions_section_data">البيانات والخدمات</string>
     <string name="licenses_attributions_section_playback">تراخيص تشغيل Android</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio (GPL-3.0)</string>
-    <string name="licenses_attributions_nuvio_body">الكود المصدري وشروط الترخيص متاحة في مستودع المشروع، وهو مرخّص بموجب رخصة جنو العمومية الإصدار 3.0.</string>
+    <string name="licenses_attributions_twss_title">TWSS (GPL-3.0)</string>
+    <string name="licenses_attributions_twss_body">الكود المصدري وشروط الترخيص متاحة في مستودع المشروع، وهو مرخّص بموجب رخصة جنو العمومية الإصدار 3.0.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">يستخدم TWSS واجهة TMDB البرمجية لبيانات الأفلام والمسلسلات الوصفية والصور والإعلانات وطاقم العمل وتفاصيل الإنتاج والمجموعات والتوصيات. هذا المنتج يستخدم واجهة TMDB البرمجية، لكن TMDB لا تعتمده ولا تصادق عليه.</string>
     <string name="licenses_attributions_trakt_title">Trakt</string>
@@ -2193,7 +2193,7 @@
     <string name="plugin_tv_model_unsupported">الإضافات غير متاحة على طراز هذا التلفاز. تظل الإضافات الأخرى والتشغيل والمكتبة والمزامنة متاحة.</string>
     <string name="plugin_dex_unsupported">إضافات CloudStream/DEX غير مدعومة على تلفاز الويب.</string>
     <string name="plugin_unknown_preserved">نوع المستودع غير معروف؛ تم الاحتفاظ به وتعطيله حتى يمكن التعرف عليه بأمان.</string>
-    <string name="plugin_type_nuvio_js">JS · قابل للتنفيذ</string>
+    <string name="plugin_type_twss_js">JS · قابل للتنفيذ</string>
     <string name="plugin_type_external_dex">CloudStream DEX · بيانات وصفية فقط</string>
     <string name="plugin_type_legacy">قالب عنوان URL قديم · محفوظ فقط</string>
     <string name="plugin_type_unknown">نوع غير معروف · معطّل</string>
@@ -2270,8 +2270,8 @@
 <string name="official_server_description">سيتم تسجيل خروجك من الخادم المخصص وسيُعاد تشغيل التطبيق بالخدمة الرسمية.</string>
 <string name="official_server_action">استخدام الخادم الرسمي</string>
 <string name="custom_server_error_invalid_url">أدخل رابطًا صالحًا للواجهة الخلفية (Backend) يبدأ بـ HTTP أو HTTPS.</string>
-<string name="custom_server_error_official_active">‏api.nuvio.tv هو الخادم الرسمي وهو محدد بالفعل.</string>
-<string name="custom_server_error_official_available">‏api.nuvio.tv هو الخادم الرسمي. أغلق هذه النافذة واختر استخدام الخادم الرسمي للعودة إليه.</string>
+<string name="custom_server_error_official_active">‏TWSS هو الخادم الرسمي وهو محدد بالفعل.</string>
+<string name="custom_server_error_official_available">‏TWSS هو الخادم الرسمي. أغلق هذه النافذة واختر استخدام الخادم الرسمي للعودة إليه.</string>
 <string name="custom_server_error_connection">تعذّر الوصول إلى نقطة نهاية الاكتشاف. تحقّق من الرابط ومن توفّر الخادم.</string>
 <string name="custom_server_error_http">أعادت نقطة نهاية الاكتشاف رمز HTTP %1$d.</string>
 <string name="custom_server_error_response_too_large">مستند الاكتشاف أكبر من الحجم المسموح.</string>
@@ -2524,8 +2524,8 @@
     <string name="account_error_unexpected">حدث خطأ غير متوقع.</string>
     <string name="advanced_section_diagnostics">التشخيصات</string>
     <string name="advanced_section_dv_diagnostics" translatable="false">DV Diagnostics</string>
-    <string name="advanced_nuvio_focus_scroll">تمرير التركيز في TWSS</string>
-    <string name="advanced_nuvio_focus_scroll_subtitle">استخدام حركة تمرير التركيز وموضعه المخصّصَين في TWSS في جميع واجهات التطبيق.</string>
+    <string name="advanced_twss_focus_scroll">تمرير التركيز في TWSS</string>
+    <string name="advanced_twss_focus_scroll_subtitle">استخدام حركة تمرير التركيز وموضعه المخصّصَين في TWSS في جميع واجهات التطبيق.</string>
     <string name="advanced_memory_only_vertical_scroll">التمرير العمودي من الذاكرة فقط</string>
     <string name="advanced_memory_only_vertical_scroll_subtitle">تخطي طلبات الصور من القرص والشبكة أثناء التمرير العمودي في صفوف الشاشة الرئيسية.</string>
     <string name="advanced_compose_highlighter">مؤشر إعادة البناء (Compose)</string>
@@ -3031,9 +3031,9 @@
     <string name="tracking_removal_impact_rating">التقييم</string>
     <string name="tracking_removal_impact_history_rating">سجل المشاهدة والتقييم</string>
     <string name="playback_net_device_memory_info">ذاكرة الجهاز: %1$s | الحد الآمن الموصى به: %2$d م.ب</string>
-    <string name="playback_net_nuvio_performance_mode">ذاكرة ExoPlayer الأصلية</string>
-    <string name="playback_net_nuvio_performance_mode_sub">تفعيل مُخصِّص الذاكرة الأصلي خارج الكومة وتحسينات التنقل السريع.</string>
-    <string name="playback_net_nuvio_performance_mode_not_supported">هذه الميزة غير مدعومة على جهازك.</string>
+    <string name="playback_net_twss_performance_mode">ذاكرة ExoPlayer الأصلية</string>
+    <string name="playback_net_twss_performance_mode_sub">تفعيل مُخصِّص الذاكرة الأصلي خارج الكومة وتحسينات التنقل السريع.</string>
+    <string name="playback_net_twss_performance_mode_not_supported">هذه الميزة غير مدعومة على جهازك.</string>
     <string name="playback_buffer_target_danger_warning">خطر: فوق حد التحذير (%1$d م.ب). احتمال تعطل مرتفع.</string>
     <string name="playback_estimated_memory_usage">الاستخدام التقديري للذاكرة: %1$d / %2$d م.ب</string>
     <string name="licenses_attributions_simkl_title">Simkl</string>

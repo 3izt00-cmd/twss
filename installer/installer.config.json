@@ -16,7 +16,7 @@
     "assetPattern": "^TWSS-Tizen-.*\\.wgt$"
   },
   "vega": {
-    "appId": "com.nuvio.tv",
-    "assetPattern": "^NuvioTV-Vega-armv7-v?\\d+\\.\\d+\\.\\d+\\.vpkg$"
+    "appId": "com.twss.tv",
+    "assetPattern": "^TwssTV-Vega-armv7-v?\\d+\\.\\d+\\.\\d+\\.vpkg$"
   }
 }

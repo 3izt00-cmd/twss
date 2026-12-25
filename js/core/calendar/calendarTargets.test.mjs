@@ -101,7 +101,7 @@ test("simkl statuses order the library and leave out paused and dropped series",
   );
 });
 
-test("nuvio library paused and dropped series are left out", () => {
+test("twss library paused and dropped series are left out", () => {
   const targets = calendarTargets({
     library: [
       libraryEntry("tt-hold", { listedAt: 40, listKeys: ["local:all", "local:status:hold"] }),

@@ -57,7 +57,7 @@ function parseWebOsMajorVersion() {
 }
 
 function detectPlatformName() {
-  const override = String(globalThis.__NUVIO_PLATFORM__ || "")
+  const override = String(globalThis.__TWSS_PLATFORM__ || "")
     .trim()
     .toLowerCase();
   if (override && ADAPTERS[override]) {
@@ -139,7 +139,7 @@ export const Platform = {
 
   exitApp() {
     if (globalThis.document && typeof globalThis.CustomEvent === "function") {
-      const beforeExitEvent = new CustomEvent("nuvio:beforeExitApp", {
+      const beforeExitEvent = new CustomEvent("twss:beforeExitApp", {
         cancelable: true
       });
       globalThis.document.dispatchEvent(beforeExitEvent);

@@ -12,7 +12,7 @@
         android:label="TWSS TV Installer"
         android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
-        android:theme="@style/Theme.NuvioTVInstaller">
+        android:theme="@style/Theme.TwssTVInstaller">
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"

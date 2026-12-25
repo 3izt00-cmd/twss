@@ -19,7 +19,7 @@ function setTrailerFrameMuted(frame, muted) {
   try {
     frame.contentWindow?.postMessage(
       {
-        source: "nuvio-detail-trailer",
+        source: "twss-detail-trailer",
         type: "command",
         command: "setMuted",
         payload: { muted: Boolean(muted) }
@@ -68,7 +68,7 @@ export function createHomeScreenMethods13() {
           try {
             existingFrame.contentWindow?.postMessage(
               {
-                source: "nuvio-detail-trailer",
+                source: "twss-detail-trailer",
                 type: "command",
                 command: "play",
                 payload: {}
@@ -199,7 +199,7 @@ export function createHomeScreenMethods13() {
             return;
           }
           const data = event?.data;
-          if (!data || typeof data !== "object" || data.source !== "nuvio-youtube-proxy") {
+          if (!data || typeof data !== "object" || data.source !== "twss-youtube-proxy") {
             return;
           }
           if (data.type === "ready") {

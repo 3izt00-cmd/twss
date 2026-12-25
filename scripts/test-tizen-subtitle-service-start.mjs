@@ -4,9 +4,9 @@ import assert from "node:assert/strict";
 // TVs that report web.service=false this is the only start API, so the
 // subtitle extractor must be able to use it before falling back to native
 // AVPlay rendering.
-globalThis.__NUVIO_PLATFORM__ = "tizen";
-globalThis.__NUVIO_TIZEN_ENGINEFS_SERVICE_ENABLED__ = true;
-globalThis.__NUVIO_TIZEN_ENGINEFS_SERVICE_ID__ = "DemoPkg.EngineFsService";
+globalThis.__TWSS_PLATFORM__ = "tizen";
+globalThis.__TWSS_TIZEN_ENGINEFS_SERVICE_ENABLED__ = true;
+globalThis.__TWSS_TIZEN_ENGINEFS_SERVICE_ID__ = "DemoPkg.EngineFsService";
 
 const { Platform } = await import("../js/platform/index.js");
 const { TizenEngineFsService } = await import("../js/platform/tizen/tizenEngineFsService.js");
@@ -14,7 +14,7 @@ const { resetTizenCapabilitiesCache } = await import("../js/platform/tizen/tizen
 
 const previousTizen = globalThis.tizen;
 const previousFetch = globalThis.fetch;
-const previousWrtBridge = globalThis.__NUVIO_TIZEN_WRT_SERVICE__;
+const previousWrtBridge = globalThis.__TWSS_TIZEN_WRT_SERVICE__;
 let serviceStarted = false;
 let bridgeStartCalls = 0;
 let applicationLaunchCalls = 0;
@@ -87,7 +87,7 @@ function resetState({
   bridgeStartCalls = 0;
   applicationLaunchCalls = 0;
   applicationControlCalls = 0;
-  globalThis.__NUVIO_TIZEN_WRT_SERVICE__ = undefined;
+  globalThis.__TWSS_TIZEN_WRT_SERVICE__ = undefined;
   installTizen({ webService, launchAvailable, launchStarts, platformVersion });
   Platform.current = null;
   resetTizenCapabilitiesCache();
@@ -104,7 +104,7 @@ try {
   assert.equal(serviceStarted, false);
 
   // The canonical packaged bridge is the only start API on these TVs.
-  globalThis.__NUVIO_TIZEN_WRT_SERVICE__ = {
+  globalThis.__TWSS_TIZEN_WRT_SERVICE__ = {
     startService(serviceId, onSuccess) {
       assert.equal(serviceId, "DemoPkg.EngineFsService");
       bridgeStartCalls += 1;
@@ -123,7 +123,7 @@ try {
   serviceStarted = false;
   bridgeStartCalls = 0;
   applicationLaunchCalls = 0;
-  globalThis.__NUVIO_TIZEN_WRT_SERVICE__ = {
+  globalThis.__TWSS_TIZEN_WRT_SERVICE__ = {
     default: {
       startService(serviceId, onSuccess) {
         assert.equal(serviceId, "DemoPkg.EngineFsService");
@@ -143,7 +143,7 @@ try {
   serviceStarted = false;
   bridgeStartCalls = 0;
   applicationLaunchCalls = 0;
-  globalThis.__NUVIO_TIZEN_WRT_SERVICE__ = {
+  globalThis.__TWSS_TIZEN_WRT_SERVICE__ = {
     startService(serviceId, onSuccess) {
       assert.equal(serviceId, "DemoPkg.EngineFsService");
       bridgeStartCalls += 1;
@@ -189,7 +189,7 @@ try {
   }
   for (const webService of [false, true]) {
     resetState({ webService, launchStarts: false });
-    globalThis.__NUVIO_TIZEN_WRT_SERVICE__ = { Service: TizenTenService };
+    globalThis.__TWSS_TIZEN_WRT_SERVICE__ = { Service: TizenTenService };
     const tizenTen = await TizenEngineFsService.ensureStarted({ purpose: "p2p" });
     assert.equal(tizenTen.status, "success");
     assert.equal(tizenTen.startMethod, "wrt-service");
@@ -202,7 +202,7 @@ try {
   // startService() there and launched the service as its own application; a
   // Service-class start is tied to the app and left the exit black for ~20 s.
   resetState({ webService: false, platformVersion: "6.0" });
-  globalThis.__NUVIO_TIZEN_WRT_SERVICE__ = { Service: TizenTenService };
+  globalThis.__TWSS_TIZEN_WRT_SERVICE__ = { Service: TizenTenService };
   const tizenSix = await TizenEngineFsService.ensureStarted({ purpose: "p2p" });
   assert.equal(tizenSix.status, "success");
   assert.equal(tizenSix.startMethod, "tizen-application-launch");
@@ -214,7 +214,7 @@ try {
   if (previousTizen === undefined) delete globalThis.tizen;
   else globalThis.tizen = previousTizen;
   globalThis.fetch = previousFetch;
-  if (previousWrtBridge === undefined) delete globalThis.__NUVIO_TIZEN_WRT_SERVICE__;
-  else globalThis.__NUVIO_TIZEN_WRT_SERVICE__ = previousWrtBridge;
+  if (previousWrtBridge === undefined) delete globalThis.__TWSS_TIZEN_WRT_SERVICE__;
+  else globalThis.__TWSS_TIZEN_WRT_SERVICE__ = previousWrtBridge;
   resetTizenCapabilitiesCache();
 }

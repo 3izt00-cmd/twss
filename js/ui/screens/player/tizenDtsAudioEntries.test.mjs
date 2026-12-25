@@ -7,8 +7,8 @@ globalThis.localStorage = {
   setItem: (key, value) => stored.set(key, value),
   removeItem: (key) => stored.delete(key)
 };
-globalThis.__NUVIO_PLATFORM__ = "tizen";
-globalThis.__NUVIO_TIZEN_ENGINEFS_SERVICE_ENABLED__ = true;
+globalThis.__TWSS_PLATFORM__ = "tizen";
+globalThis.__TWSS_TIZEN_ENGINEFS_SERVICE_ENABLED__ = true;
 globalThis.Worker = class Worker {};
 
 const { PlayerController } = await import("../../../core/player/playerController.js");

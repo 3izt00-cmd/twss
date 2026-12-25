@@ -28,19 +28,19 @@ test("resolves a release tag to its id and keeps numeric ids", async () => {
   await assert.rejects(resolveReleaseId(installer, "tizen", "9.9.9"));
 });
 
-test("reads the installed Nuvio version from ares-install --listfull", () => {
+test("reads the installed TWSS version from ares-install --listfull", () => {
   const { parseAresListFullVersion } = require("../src/main.js");
-  const output = "id : com.other.app\nversion : 9.9.9\ntype : web\nid : space.nuvio.webos\nversion : 1.4.0\ntype : web";
-  assert.equal(parseAresListFullVersion(output, "space.nuvio.webos"), "1.4.0");
+  const output = "id : com.other.app\nversion : 9.9.9\ntype : web\nid : space.twss.webos\nversion : 1.4.0\ntype : web";
+  assert.equal(parseAresListFullVersion(output, "space.twss.webos"), "1.4.0");
   assert.equal(parseAresListFullVersion(output, "missing.app"), "");
 });
 
 test("Vega resolves only ARMv7 release packages and rejects missing inputs before connecting", async () => {
   const pattern = new RegExp(require("../installer.config.json").vega.assetPattern);
-  assert.match("NuvioTV-Vega-armv7-1.6.5.vpkg", pattern);
-  assert.match("NuvioTV-Vega-armv7-v1.6.5.vpkg", pattern);
-  assert.doesNotMatch("NuvioTV-Vega-aarch64-1.6.5.vpkg", pattern);
-  assert.doesNotMatch("NuvioTV-Tizen-1.6.5.wgt", pattern);
+  assert.match("TwssTV-Vega-armv7-1.6.5.vpkg", pattern);
+  assert.match("TwssTV-Vega-armv7-v1.6.5.vpkg", pattern);
+  assert.doesNotMatch("TwssTV-Vega-aarch64-1.6.5.vpkg", pattern);
+  assert.doesNotMatch("TwssTV-Tizen-1.6.5.wgt", pattern);
   const vega = require("../src/vega");
   await assert.rejects(vega.run("", "launch"), /IP address/);
   await assert.rejects(vega.run("127.0.0.1", "install", Buffer.alloc(0)), /package/);

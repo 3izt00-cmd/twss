@@ -116,7 +116,7 @@ const resumeCatalog = (useCatalogMetadata) =>
     async () => {
       connection.useCatalogMetadata = useCatalogMetadata;
       return MediaServerRepository.catalog({
-        addonBaseUrl: "nuvio-server://conn-1",
+        addonBaseUrl: "twss-server://conn-1",
         catalogId: "resume",
         type: "movie"
       });
@@ -160,7 +160,7 @@ test("resume request asks for the same image types as Android", async () => {
     async (requests) => {
       connection.useCatalogMetadata = false;
       await MediaServerRepository.catalog({
-        addonBaseUrl: "nuvio-server://conn-1",
+        addonBaseUrl: "twss-server://conn-1",
         catalogId: "resume",
         type: "movie"
       });

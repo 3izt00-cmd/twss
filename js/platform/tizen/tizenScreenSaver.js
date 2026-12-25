@@ -17,7 +17,7 @@ function releaseForExit() {
 }
 
 if (typeof globalThis.document?.addEventListener === "function") {
-  globalThis.document.addEventListener("nuvio:beforeExitApp", releaseForExit);
+  globalThis.document.addEventListener("twss:beforeExitApp", releaseForExit);
 }
 
 function applyScreenSaver(state) {

@@ -43,11 +43,11 @@ for (const bundle of [
     const handler = await loadHandler(bundle);
     assert.deepEqual(await run(handler, [428, 200], "Mozilla/5.0 (SMART-TV)"), {
       status: 200,
-      sent: ["Mozilla/5.0 (SMART-TV)", "NuvioPlayer/1.0"]
+      sent: ["Mozilla/5.0 (SMART-TV)", "TwssPlayer/1.0"]
     });
     assert.deepEqual(await run(handler, [403, 403], "Mozilla/5.0"), {
       status: 403,
-      sent: ["Mozilla/5.0", "NuvioPlayer/1.0"]
+      sent: ["Mozilla/5.0", "TwssPlayer/1.0"]
     });
     assert.deepEqual(await run(handler, [403], "VLC/3.0"), { status: 403, sent: ["VLC/3.0"] });
   });

@@ -161,7 +161,7 @@ test("remote removal clears all persisted shapes, preserves other profiles and p
   put("homeContinueWatchingDisplaySnapshot", {
     "1:TRAKT": "main",
     "2:TRAKT": "old",
-    "2:NUVIO_SYNC": "old",
+    "2:TWSS_SYNC": "old",
     "3:SIMKL": "other",
     "12:TRAKT": "keep"
   });

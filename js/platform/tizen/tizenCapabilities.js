@@ -62,7 +62,7 @@ function readTizenVersion(runtime) {
   const userAgent = normalizedText(runtime?.navigator?.userAgent);
   const candidates = [
     capability.value,
-    runtime?.__NUVIO_TIZEN_VERSION__,
+    runtime?.__TWSS_TIZEN_VERSION__,
     (userAgent.match(/Tizen[\s/]([0-9]+(?:\.[0-9]+)*)/i) || [])[1]
   ];
   const version =
@@ -85,7 +85,7 @@ function readChromiumMajorVersion(runtime) {
 }
 
 function isTizenRuntime(runtime) {
-  const override = normalizedText(runtime?.__NUVIO_PLATFORM__).toLowerCase();
+  const override = normalizedText(runtime?.__TWSS_PLATFORM__).toLowerCase();
   if (override) {
     return override === "tizen";
   }
@@ -132,7 +132,7 @@ export function getTizenCapabilities(runtime = globalThis) {
     webServiceCapability.known && webServiceCapability.value != null
       ? normalizeBooleanCapability(webServiceCapability.value)
       : null;
-  const engineFsServicePackaged = runtime?.__NUVIO_TIZEN_ENGINEFS_SERVICE_ENABLED__ !== false;
+  const engineFsServicePackaged = runtime?.__TWSS_TIZEN_ENGINEFS_SERVICE_ENABLED__ !== false;
   // Samsung exposes web.service as an optional capability. Some supported
   // TVs/firmwares report false even though the packaged service can still be
   // started through wrt:service. Callers with an explicit local-service

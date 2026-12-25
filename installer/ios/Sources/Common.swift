@@ -149,7 +149,7 @@ enum HTTP {
     static func statusText(_ code: Int) -> String { HTTPURLResponse.localizedString(forStatusCode: code).capitalized }
 
     static func fetchJson(_ url: String) async throws -> Any {
-        let (data, resp) = try await get(url, headers: ["Accept": "application/vnd.github+json", "User-Agent": "Nuvio-TV-Installer"])
+        let (data, resp) = try await get(url, headers: ["Accept": "application/vnd.github+json", "User-Agent": "Twss-TV-Installer"])
         guard (200..<300).contains(resp.statusCode) else {
             throw InstallerError("GitHub request failed: \(resp.statusCode) \(statusText(resp.statusCode))")
         }
@@ -160,7 +160,7 @@ enum HTTP {
         emit("info", "Download \(url)")
         guard let u = URL(string: url) else { throw InstallerError("Invalid URL: \(url)") }
         var req = URLRequest(url: u)
-        req.setValue("Nuvio-TV-Installer", forHTTPHeaderField: "User-Agent")
+        req.setValue("Twss-TV-Installer", forHTTPHeaderField: "User-Agent")
         let (bytes, resp) = try await URLSession.shared.bytes(for: req)
         let http = resp as! HTTPURLResponse
         guard (200..<300).contains(http.statusCode) else {

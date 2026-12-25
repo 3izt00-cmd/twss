@@ -187,7 +187,7 @@ function selectedProgressSource() {
   try {
     return watchProgressRepository.getContinueWatchingSource();
   } catch (_) {
-    return TraktSettingsStore.get().watchProgressSource || WatchProgressSource.NUVIO_SYNC;
+    return TraktSettingsStore.get().watchProgressSource || WatchProgressSource.TWSS_SYNC;
   }
 }
 

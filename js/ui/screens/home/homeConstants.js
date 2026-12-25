@@ -77,4 +77,4 @@ export const HOME_LEGACY_LAZY_HYDRATION_MAX_PER_FRAME = 2;
 export const HOME_LEGACY_HERO_BACKDROP_CROSSFADE_MS = 300;
 export const HOME_MODERN_HERO_BACKDROP_CROSSFADE_MS = 400;
 export const HOME_RETURN_FOCUS_STATE_KEY = "homeReturnFocusState";
-export const HOME_PERF_DEBUG = Boolean(globalThis.__NUVIO_DEBUG_HOME_PERF__);
+export const HOME_PERF_DEBUG = Boolean(globalThis.__TWSS_DEBUG_HOME_PERF__);

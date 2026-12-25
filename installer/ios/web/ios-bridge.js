@@ -2,7 +2,7 @@
 (function () {
   const call = (method, ...args) => window.webkit.messageHandlers.installer.postMessage({ method, args });
   let logCallback = null;
-  window.__nuvioEmitLog = (payload) => { if (logCallback) logCallback(payload); };
+  window.__twssEmitLog = (payload) => { if (logCallback) logCallback(payload); };
   window.installer = {
     run: (platform, action, options) => call("run", { platform, action, options }),
     getConfig: () => call("getConfig"),

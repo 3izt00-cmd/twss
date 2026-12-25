@@ -1,10 +1,10 @@
 {
-  "name": "nuvio-engine-vega",
+  "name": "twss-engine-vega",
   "version": "0.1.0",
   "private": true,
   "main": "src/index.ts",
   "scripts": {
-    "codegen": "keplerscript-turbomodule-api codegen src/turbo-modules/NuvioEngine.ts -o kepler/turbo-modules/ -s NuvioEngineTurboModule",
+    "codegen": "keplerscript-turbomodule-api codegen src/turbo-modules/TwssEngine.ts -o kepler/turbo-modules/ -s TwssEngineTurboModule",
     "build": "vega build -b Release"
   },
   "dependencies": {

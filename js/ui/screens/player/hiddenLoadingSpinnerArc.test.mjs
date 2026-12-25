@@ -13,30 +13,30 @@ test("hidden player and trailer loading spinners pause the arc animation without
 
   assert.match(
     css06,
-    /\.nuvio-loading-indicator-arc\s*\{[^}]*animation:\s*nuvioLoadingIndicatorArc\s+2000ms\s+linear\s+infinite;/
+    /\.twss-loading-indicator-arc\s*\{[^}]*animation:\s*twssLoadingIndicatorArc\s+2000ms\s+linear\s+infinite;/
   );
   assert.match(
     css30,
-    /\.player-loading-spinner\.hidden\s+\.nuvio-loading-indicator-arc,\s*\.player-loading-overlay\.hidden\s+\.nuvio-loading-indicator-arc,\s*\.player-loading-spinner\.hidden\s+\.has-loader-sprite::before\s*\{[^}]*animation-play-state:\s*paused;/
+    /\.player-loading-spinner\.hidden\s+\.twss-loading-indicator-arc,\s*\.player-loading-overlay\.hidden\s+\.twss-loading-indicator-arc,\s*\.player-loading-spinner\.hidden\s+\.has-loader-sprite::before\s*\{[^}]*animation-play-state:\s*paused;/
   );
   assert.match(
     css40,
-    /\.detail-trailer-ready\s+\.detail-trailer-loading-spinner\s+\.nuvio-loading-indicator-arc\s*\{[^}]*animation:\s*none;/
+    /\.detail-trailer-ready\s+\.detail-trailer-loading-spinner\s+\.twss-loading-indicator-arc\s*\{[^}]*animation:\s*none;/
   );
   assert.match(
     css59,
-    /#playerUiRoot\.post-play-visible\s+\.player-loading-overlay\s+\.nuvio-loading-indicator-arc,\s*#playerUiRoot\.post-play-visible\s+\.player-loading-spinner\s+\.nuvio-loading-indicator-arc\s*\{[^}]*animation:\s*none;/
+    /#playerUiRoot\.post-play-visible\s+\.player-loading-overlay\s+\.twss-loading-indicator-arc,\s*#playerUiRoot\.post-play-visible\s+\.player-loading-spinner\s+\.twss-loading-indicator-arc\s*\{[^}]*animation:\s*none;/
   );
   assert.match(
     css44,
-    /\.performance-constrained\s+\.player-loading-spinner\.hidden\s+\.nuvio-loading-indicator-arc,\s*\.performance-constrained\s+\.player-loading-overlay\.hidden\s+\.nuvio-loading-indicator-arc\s*\{[^}]*animation-play-state:\s*paused\s*!important;/
+    /\.performance-constrained\s+\.player-loading-spinner\.hidden\s+\.twss-loading-indicator-arc,\s*\.performance-constrained\s+\.player-loading-overlay\.hidden\s+\.twss-loading-indicator-arc\s*\{[^}]*animation-play-state:\s*paused\s*!important;/
   );
   assert.match(
     css44,
-    /\.performance-constrained[\s\S]*\.detail-trailer-ready[\s\S]*\.detail-trailer-loading-spinner[\s\S]*\.nuvio-loading-indicator-arc/
+    /\.performance-constrained[\s\S]*\.detail-trailer-ready[\s\S]*\.detail-trailer-loading-spinner[\s\S]*\.twss-loading-indicator-arc/
   );
   assert.match(
     css44,
-    /\.performance-constrained[\s\S]*#playerUiRoot\.post-play-visible[\s\S]*\.player-loading-spinner[\s\S]*\.nuvio-loading-indicator-arc/
+    /\.performance-constrained[\s\S]*#playerUiRoot\.post-play-visible[\s\S]*\.player-loading-spinner[\s\S]*\.twss-loading-indicator-arc/
   );
 });

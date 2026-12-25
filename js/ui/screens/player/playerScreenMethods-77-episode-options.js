@@ -1,4 +1,4 @@
-import { NuvioDialog } from "../../components/nuvioDialog.js";
+import { TwssDialog } from "../../components/twssDialog.js";
 import * as internals from "./playerScreenContext.js";
 
 // Matches Compose's default long-click timeout used by the Android episode rows.
@@ -50,7 +50,7 @@ export function createPlayerScreenMethods77() {
       }
       const label = episode.season != null && episode.episode != null ? `S${episode.season}E${episode.episode}` : "";
       this.episodeOptionsDialogVisible = true;
-      this.episodeOptionsDialog = new NuvioDialog({
+      this.episodeOptionsDialog = new TwssDialog({
         title: String(episode.title || "").trim() || label || t("episodes_dialog_subtitle", {}, "Episode"),
         subtitle: label || null,
         widthVw: 37.5,

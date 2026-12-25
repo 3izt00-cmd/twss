@@ -37,7 +37,7 @@ globalThis.XMLHttpRequest = FakeXhr;
 const opened = [];
 globalThis.__opened = opened;
 const stubs = {
-  "nuvio-engine-vega": "export const NuvioEngine = { resumePoint: () => 0 };",
+  "twss-engine-vega": "export const TwssEngine = { resumePoint: () => 0 };",
   "@amazon-devices/react-native-w3cmedia": `
     export class MediaSource {}
     export class VideoPlayer {

@@ -2,7 +2,7 @@ import { syncHtmlSubtitleClearance } from "./subtitleOverlayClearance.js";
 import { ensureSubtitleFontFace } from "../../../core/player/subtitleFonts.js";
 
 function formatSubtitleOffsetVh(value) {
-  const plane = globalThis.__NUVIO_WEBOS_UI_PLANE__;
+  const plane = globalThis.__TWSS_WEBOS_UI_PLANE__;
   if (plane?.height > 0) {
     const px = (Number(value) / 100) * Number(plane.height);
     return `${px.toFixed(2)}px`;
@@ -114,7 +114,7 @@ export function createPlayerScreenMethods24() {
         this.consecutiveAutoPlayCount = 0;
       }
       this.nextEpisodeTransitionMeta = {
-        title: this.params?.playerTitle || this.params?.itemTitle || this.params?.itemId || "Nuvio",
+        title: this.params?.playerTitle || this.params?.itemTitle || this.params?.itemId || "TWSS",
         subtitle: nextEpisode.episodeTitle || nextEpisode.episodeLabel || "",
         logoUrl: this.params?.playerLogoUrl || this.params?.logo || "",
         backdropUrl: this.params?.playerBackdropUrl || this.params?.backdrop || this.params?.poster || ""
@@ -338,8 +338,8 @@ export function createPlayerScreenMethods24() {
         chosenFontFamily ||
         (Environment.isWebOS()
           ? style.bold
-            ? '"NuvioSubtitleBold", "Roboto", Arial, sans-serif'
-            : '"NuvioSubtitleRegular", "Roboto", Arial, sans-serif'
+            ? '"TwssSubtitleBold", "Roboto", Arial, sans-serif'
+            : '"TwssSubtitleRegular", "Roboto", Arial, sans-serif'
           : "");
       const subtitleFontSize = normalizeSubtitleFontSize(style.fontSize);
       const htmlSubtitleFontSize = formatHtmlSubtitleFontSize(subtitleFontSize);

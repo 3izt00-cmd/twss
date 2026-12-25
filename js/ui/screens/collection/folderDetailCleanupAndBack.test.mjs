@@ -357,7 +357,7 @@ test("FolderDetailScreen.cleanup tears down trailers, hold dialogs, scroll anima
 
 test("HomeScreen hold dialogs clear suppressHoldMenuEnterUntilKeyUp on dismiss, action, and close", () => {
   const dialogs = [];
-  class MockNuvioDialog {
+  class MockTwssDialog {
     constructor(config) {
       this.config = config;
       dialogs.push(this);
@@ -379,7 +379,7 @@ test("HomeScreen hold dialogs clear suppressHoldMenuEnterUntilKeyUp on dismiss, 
       LibrarySourceMode: { LOCAL: "local", SIMKL: "simkl" },
       supportsMembershipFor: () => true,
       isTitleItemWatched: () => false,
-      NuvioDialog: MockNuvioDialog,
+      TwssDialog: MockTwssDialog,
       t: (_k, _p, fallback) => fallback || "",
       normalizeCatalogItem: (item) => item
     },

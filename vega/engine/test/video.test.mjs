@@ -22,7 +22,7 @@ writeFileSync(
 int main(int argc, char** argv) {
   std::string config;
   std::cin >> config;
-  std::cout << NuvioEngineTurboModule::croppedConfig(
+  std::cout << TwssEngineTurboModule::croppedConfig(
     argv[1], config, std::stoi(argv[2]), std::stoi(argv[3]), std::stoi(argv[4])) << "\n";
 }
 `

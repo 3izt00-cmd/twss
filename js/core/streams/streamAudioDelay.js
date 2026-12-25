@@ -1,4 +1,4 @@
-// Fixed audio offset an add-on declares for its stream, same contract as NuvioTV and NuvioMobile:
+// Fixed audio offset an add-on declares for its stream, same contract as TwssTV and TwssMobile:
 //   behaviorHints.audioDelayMs        milliseconds, positive plays the audio later
 //   behaviorHints.audioDelayLanguage  optional, limits the offset to the tracks in this language
 

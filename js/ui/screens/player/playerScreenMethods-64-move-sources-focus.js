@@ -1,12 +1,12 @@
 import * as internals from "./playerScreenContext.js";
 
 function formatFullViewportWidth() {
-  const plane = globalThis.__NUVIO_WEBOS_UI_PLANE__;
+  const plane = globalThis.__TWSS_WEBOS_UI_PLANE__;
   return plane?.width > 0 ? `${Number(plane.width)}px` : "100vw";
 }
 
 function formatFullViewportHeight() {
-  const plane = globalThis.__NUVIO_WEBOS_UI_PLANE__;
+  const plane = globalThis.__TWSS_WEBOS_UI_PLANE__;
   return plane?.height > 0 ? `${Number(plane.height)}px` : "100vh";
 }
 

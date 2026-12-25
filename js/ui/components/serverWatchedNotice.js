@@ -1,6 +1,6 @@
 import { I18n } from "../../i18n/index.js";
 let timer = null;
-document.addEventListener("nuvio:server-watched-failed", () => {
+document.addEventListener("twss:server-watched-failed", () => {
   let notice = document.getElementById("server-watched-notice");
   if (!notice) {
     notice = document.createElement("div");

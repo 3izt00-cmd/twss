@@ -567,7 +567,7 @@ assert.equal(more.hidden, true);
 
 let dialogConfig,
   focused = false;
-fixtures.NuvioDialog = class {
+fixtures.TwssDialog = class {
   constructor(config) {
     dialogConfig = config;
   }

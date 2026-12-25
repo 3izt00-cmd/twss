@@ -1,6 +1,6 @@
 /* Shared by the Tizen and bundled webOS services. Keep injected code ES5. */
 module.exports = function patchProxyRedirectReports(source) {
-  if (source.indexOf("/* NUVIO_PROXY_REDIRECT_REPORTS */") >= 0) return source;
+  if (source.indexOf("/* TWSS_PROXY_REDIRECT_REPORTS */") >= 0) return source;
   function replaceOnce(target, replacement) {
     var index = source.indexOf(target);
     if (index < 0 || source.indexOf(target, index + target.length) >= 0) {
@@ -10,7 +10,7 @@ module.exports = function patchProxyRedirectReports(source) {
   }
 
   // This function is injected into the proxy module, not executed by the patcher.
-  function createNuvioRedirectReports() {
+  function createTwssRedirectReports() {
     var records = Object.create(null);
     var ttl = 120000;
     var maximum = 64;
@@ -68,12 +68,12 @@ module.exports = function patchProxyRedirectReports(source) {
   }
 
   replaceOnce('cfgOpts={Destination:"d",DestinationHeader:"h",ResponseHeader:"r"}',
-    'nuvioRedirectReports=(' + createNuvioRedirectReports.toString() + ')(),cfgOpts={Destination:"d",DestinationHeader:"h",ResponseHeader:"r"}');
+    'twssRedirectReports=(' + createTwssRedirectReports.toString() + ')(),cfgOpts={Destination:"d",DestinationHeader:"h",ResponseHeader:"r"}');
   replaceOnce('var opts=querystring.parse(req.params.opts);',
-    'var opts=querystring.parse(req.params.opts),nuvioReportSequence=0;if(opts.nuvioReport==="1"){nuvioRedirectReports.respond(req,res,opts.nuvioTrace);return;}');
+    'var opts=querystring.parse(req.params.opts),twssReportSequence=0;if(opts.twssReport==="1"){twssRedirectReports.respond(req,res,opts.twssTrace);return;}');
   replaceOnce('handleFetchWithRedirects(dest,req,headers,httpsAgent,opts,cfgOpts).then',
-    'nuvioReportSequence=nuvioRedirectReports.begin(opts.nuvioTrace,url.format(dest)),handleFetchWithRedirects(dest,req,headers,httpsAgent,opts,cfgOpts).then');
+    'twssReportSequence=twssRedirectReports.begin(opts.twssTrace,url.format(dest)),handleFetchWithRedirects(dest,req,headers,httpsAgent,opts,cfgOpts).then');
   replaceOnce('var responseHeaders=makeHeaders(result.headers,proxyResHeaders);',
-    'nuvioRedirectReports.complete(opts.nuvioTrace,nuvioReportSequence,url.format(dest),result.status);var responseHeaders=makeHeaders(result.headers,proxyResHeaders);');
-  return source + "\n/* NUVIO_PROXY_REDIRECT_REPORTS */\n";
+    'twssRedirectReports.complete(opts.twssTrace,twssReportSequence,url.format(dest),result.status);var responseHeaders=makeHeaders(result.headers,proxyResHeaders);');
+  return source + "\n/* TWSS_PROXY_REDIRECT_REPORTS */\n";
 };

@@ -49,7 +49,7 @@ export function createMetaDetailsScreenMethods28() {
       // Android keeps the hero behind the open overlay untouched; re-rendering or
       // focusing it here would pull focus out of the dialog or the trailer.
       const overlayActive = Boolean(
-        this.activeRatingDialog?.isOpen || this.isTrailerPlaying || globalThis?.document?.body?.classList?.contains("nuvio-modal-open")
+        this.activeRatingDialog?.isOpen || this.isTrailerPlaying || globalThis?.document?.body?.classList?.contains("twss-modal-open")
       );
       if (!current || !markup) {
         if (overlayActive) {

@@ -1,7 +1,7 @@
 /* global module, require, process */
 "use strict";
 
-var SERVICE_TAG = "[Nuvio Tizen EngineFS]";
+var SERVICE_TAG = "[TWSS Tizen EngineFS]";
 var started = false;
 var trackedHttpServers = [];
 var tizenMediaRuntimePatch = require("./runtime/tizen-media-runtime-patch.cjs");
@@ -24,7 +24,7 @@ function isLoopbackRequest(request) {
 }
 
 function wrapTizenLoopbackListener(listener) {
-  if (typeof listener !== "function" || listener.__nuvioLoopbackWrapped) {
+  if (typeof listener !== "function" || listener.__twssLoopbackWrapped) {
     return listener;
   }
   var wrapped = function (request, response) {
@@ -39,7 +39,7 @@ function wrapTizenLoopbackListener(listener) {
     }
     return listener.apply(this, arguments);
   };
-  wrapped.__nuvioLoopbackWrapped = true;
+  wrapped.__twssLoopbackWrapped = true;
   return wrapped;
 }
 
@@ -191,7 +191,7 @@ function probeNodeRuntime() {
 function configureRuntimeEnv() {
   process.argv = Array.isArray(process.argv)
     ? process.argv
-    : ["nuvio-enginefs-service", "runtime/media-http.cjs"];
+    : ["twss-enginefs-service", "runtime/media-http.cjs"];
   process.env = process.env || {};
   if (!process.env.HOME) {
     try {

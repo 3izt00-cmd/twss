@@ -24,7 +24,7 @@ class FakeWorker {
   }
 }
 globalThis.Worker = FakeWorker;
-globalThis.__NUVIO_PLUGIN_WORKER_URL__ = "file:///assets/runtime/plugin-worker.js";
+globalThis.__TWSS_PLUGIN_WORKER_URL__ = "file:///assets/runtime/plugin-worker.js";
 
 const { PluginRuntime } = await import("../js/core/player/pluginRuntime.js");
 

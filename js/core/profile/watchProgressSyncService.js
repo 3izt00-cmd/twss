@@ -16,7 +16,7 @@ import { isWatchProgressCompleted } from "../../domain/model/watchProgress.js";
 const PULL_RPC = "sync_pull_watch_progress";
 const PUSH_RPC = "sync_push_watch_progress";
 const DELETE_RPC = "sync_delete_watch_progress";
-const SYNTHETIC_EPISODE_VIDEO_PREFIX = "__nuvio_episode__:";
+const SYNTHETIC_EPISODE_VIDEO_PREFIX = "__twss_episode__:";
 const PUSH_RETRY_BACKOFF_MS = 120000;
 const SYNC_STATE_KEY = "watchProgressSyncState";
 const MIN_PROGRESS_SYNC_DURATION_MS = 60000;

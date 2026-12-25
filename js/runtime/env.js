@@ -1,25 +1,25 @@
-(function bootstrapNuvioEnv() {
+(function bootstrapTwssEnv() {
   var root = typeof globalThis !== "undefined" ? globalThis : window;
-  var existing = root.__NUVIO_ENV__ || {};
+  var existing = root.__TWSS_ENV__ || {};
 
-  root.__NUVIO_ENV__ = {
-    NUVIO_SUPABASE_URL:
-      typeof existing.NUVIO_SUPABASE_URL === "undefined" ? "" : existing.NUVIO_SUPABASE_URL,
-    NUVIO_SUPABASE_ANON_KEY:
-      typeof existing.NUVIO_SUPABASE_ANON_KEY === "undefined"
+  root.__TWSS_ENV__ = {
+    TWSS_SUPABASE_URL:
+      typeof existing.TWSS_SUPABASE_URL === "undefined" ? "" : existing.TWSS_SUPABASE_URL,
+    TWSS_SUPABASE_ANON_KEY:
+      typeof existing.TWSS_SUPABASE_ANON_KEY === "undefined"
         ? ""
-        : existing.NUVIO_SUPABASE_ANON_KEY,
-    NUVIO_SUPABASE_FALLBACK_URL:
-      typeof existing.NUVIO_SUPABASE_FALLBACK_URL === "undefined"
+        : existing.TWSS_SUPABASE_ANON_KEY,
+    TWSS_SUPABASE_FALLBACK_URL:
+      typeof existing.TWSS_SUPABASE_FALLBACK_URL === "undefined"
         ? ""
-        : existing.NUVIO_SUPABASE_FALLBACK_URL,
+        : existing.TWSS_SUPABASE_FALLBACK_URL,
     TV_LOGIN_WEB_BASE_URL:
       typeof existing.TV_LOGIN_WEB_BASE_URL === "undefined"
-        ? "https://nuvio.tv/tv-login"
+        ? "https://github.com/3izt00-cmd/twss/tv-login"
         : existing.TV_LOGIN_WEB_BASE_URL,
     DEVICE_LOGIN_WEB_BASE_URL:
       typeof existing.DEVICE_LOGIN_WEB_BASE_URL === "undefined"
-        ? "https://nuvio.tv/link"
+        ? "https://github.com/3izt00-cmd/twss/link"
         : existing.DEVICE_LOGIN_WEB_BASE_URL,
     YOUTUBE_PROXY_URL:
       typeof existing.YOUTUBE_PROXY_URL === "undefined"
@@ -39,11 +39,11 @@
       typeof existing.AVATAR_PUBLIC_BASE_URL === "undefined" ? "" : existing.AVATAR_PUBLIC_BASE_URL,
     SUPPORTERS_API_BASE_URL:
       typeof existing.SUPPORTERS_API_BASE_URL === "undefined"
-        ? "https://nuvio.tv/"
+        ? "https://github.com/3izt00-cmd/twss/"
         : existing.SUPPORTERS_API_BASE_URL,
     SUPPORT_URL:
       typeof existing.SUPPORT_URL === "undefined"
-        ? "https://nuvio.tv/support"
+        ? "https://github.com/3izt00-cmd/twss/support"
         : existing.SUPPORT_URL,
     SPONSOR_NAMES:
       typeof existing.SPONSOR_NAMES === "undefined" || !String(existing.SPONSOR_NAMES).trim()
@@ -58,7 +58,7 @@
       typeof existing.SIMKL_CLIENT_ID === "undefined" ? "" : existing.SIMKL_CLIENT_ID,
     SIMKL_APP_NAME:
       typeof existing.SIMKL_APP_NAME === "undefined" || !String(existing.SIMKL_APP_NAME).trim()
-        ? "nuvio"
+        ? "twss"
         : existing.SIMKL_APP_NAME,
     PREMIUMIZE_CLIENT_ID:
       typeof existing.PREMIUMIZE_CLIENT_ID === "undefined" ? "" : existing.PREMIUMIZE_CLIENT_ID

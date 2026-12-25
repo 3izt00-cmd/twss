@@ -230,13 +230,13 @@ test("server title fallback survives expired details and still requires exact pr
     return { ok: true, status: 200, text: async () => JSON.stringify(body) };
   };
   try {
-    await MediaServerRepository.streams("nuvio-server://fixture", "movie", "tt900");
+    await MediaServerRepository.streams("twss-server://fixture", "movie", "tt900");
     assert.equal(metadataReads, 1);
     assert.ok(requests.some((url) => url.searchParams.get("searchTerm") === "A Movie"));
     assert.ok(requests.some((url) => url.pathname === "/Items/movie"));
     requests.length = 0;
     matchedId = "tt999";
-    await MediaServerRepository.streams("nuvio-server://fixture", "movie", "tt900");
+    await MediaServerRepository.streams("twss-server://fixture", "movie", "tt900");
     assert.equal(metadataReads, 1, "retain the title across detail cache expiry");
     assert.ok(
       !requests.some((url) => url.pathname === "/Items/movie"),
@@ -278,9 +278,9 @@ test("selection dialogs expose checked state while confirmation actions remain b
 });
 
 test("Tizen honors the synced Continue Watching artwork blur preference (#1269)", () => {
-  const previousOverride = globalThis.__NUVIO_PLATFORM__;
+  const previousOverride = globalThis.__TWSS_PLATFORM__;
   try {
-    globalThis.__NUVIO_PLATFORM__ = "tizen";
+    globalThis.__TWSS_PLATFORM__ = "tizen";
     Platform.current = null;
     const enabled = resolveContinueWatchingBlurNextUp({ blurContinueWatchingNextUp: true });
     assert.equal(enabled, true);
@@ -303,7 +303,7 @@ test("Tizen honors the synced Continue Watching artwork blur preference (#1269)"
     );
     assert.match(markup, /home-continue-card-blur-next-up/);
   } finally {
-    globalThis.__NUVIO_PLATFORM__ = previousOverride;
+    globalThis.__TWSS_PLATFORM__ = previousOverride;
     Platform.current = null;
   }
 });

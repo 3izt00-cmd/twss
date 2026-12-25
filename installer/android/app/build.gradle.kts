@@ -3,7 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// Release version comes from the Nuvio TV release tag (build-apk.sh passes -PversionName=1.4.1).
+// Release version comes from the TWSS TV release tag (build-apk.sh passes -PversionName=1.4.1).
 val appVersionName = (findProperty("versionName") as String?) ?: "1.0.0"
 val appVersionCode = appVersionName.split('.', '-').mapNotNull { it.toIntOrNull() }.let { parts ->
     val (major, minor, patch) = (parts + listOf(0, 0, 0)).take(3)
@@ -11,7 +11,7 @@ val appVersionCode = appVersionName.split('.', '-').mapNotNull { it.toIntOrNull(
 }
 
 android {
-    namespace = "com.nuvio.installer"
+    namespace = "com.twss.installer"
     compileSdk = 36
 
     defaultConfig {
@@ -25,17 +25,17 @@ android {
     signingConfigs {
         create("release") {
             // Stable release key from the environment (CI secrets); see build-apk.sh.
-            System.getenv("NUVIO_ANDROID_KEYSTORE")?.let { storeFile = file(it) }
-            storePassword = System.getenv("NUVIO_ANDROID_KEYSTORE_PASSWORD")
-            keyAlias = System.getenv("NUVIO_ANDROID_KEY_ALIAS")
-            keyPassword = System.getenv("NUVIO_ANDROID_KEY_PASSWORD")
+            System.getenv("TWSS_ANDROID_KEYSTORE")?.let { storeFile = file(it) }
+            storePassword = System.getenv("TWSS_ANDROID_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("TWSS_ANDROID_KEY_ALIAS")
+            keyPassword = System.getenv("TWSS_ANDROID_KEY_PASSWORD")
         }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = if (System.getenv("NUVIO_ANDROID_KEYSTORE") != null) {
+            signingConfig = if (System.getenv("TWSS_ANDROID_KEYSTORE") != null) {
                 signingConfigs.getByName("release")
             } else {
                 signingConfigs.getByName("debug")

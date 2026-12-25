@@ -8,7 +8,7 @@ const { resolveLoaderSpriteDelay, loaderSpriteFramesFor } = await import("./load
 test("a sprite that replaces a running arc keeps the current frame", () => {
   const node = {
     querySelector: (selector) =>
-      selector === ".nuvio-loading-indicator-arc"
+      selector === ".twss-loading-indicator-arc"
         ? { getAnimations: () => [{ currentTime: 500 }] }
         : null
   };
@@ -61,7 +61,7 @@ test("css pauses the hidden SVG arc animation after switching to the loader spri
   );
   assert.match(
     cssSource,
-    /\.nuvio-loading-indicator\.has-loader-sprite\s+\.nuvio-loading-indicator-arc\s*\{[^}]*animation:\s*none;/
+    /\.twss-loading-indicator\.has-loader-sprite\s+\.twss-loading-indicator-arc\s*\{[^}]*animation:\s*none;/
   );
 });
 
@@ -82,7 +82,7 @@ test("loader sprite caps DPR via getTvArtworkPixelRatio and captures SVG delay b
       removeProperty: (name) => styles.delete(name)
     },
     querySelector: (selector) =>
-      selector === ".nuvio-loading-indicator-arc"
+      selector === ".twss-loading-indicator-arc"
         ? {
             // Simulates animation: none clearing active animations once has-loader-sprite is added.
             getAnimations: () => (classes.has("has-loader-sprite") ? [] : [{ currentTime: 420 }])

@@ -489,9 +489,9 @@ test("continue watching card backdrops rescale and release on eviction", async (
 });
 
 test("TV continue watching cards defer their backdrop to the artwork pass", async () => {
-  const previousPlatform = globalThis.__NUVIO_PLATFORM__;
+  const previousPlatform = globalThis.__TWSS_PLATFORM__;
   const { Platform } = await import("../../../platform/index.js");
-  globalThis.__NUVIO_PLATFORM__ = "tizen";
+  globalThis.__TWSS_PLATFORM__ = "tizen";
   Platform.current = null;
   try {
     const { renderContinueWatchingCard } =
@@ -504,7 +504,7 @@ test("TV continue watching cards defer their backdrop to the artwork pass", asyn
     assert.match(card, /class="home-continue-bg"[^>]*data-src="https:\/\/art\/poster\.jpg"/);
     assert.doesNotMatch(card, /class="home-continue-bg"[^>]* src=/);
   } finally {
-    globalThis.__NUVIO_PLATFORM__ = previousPlatform;
+    globalThis.__TWSS_PLATFORM__ = previousPlatform;
     Platform.current = null;
   }
 });

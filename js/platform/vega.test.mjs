@@ -4,10 +4,10 @@ import { Platform } from "./index.js";
 
 test("Vega wrapper uses web playback and TV remote navigation", (t) => {
   t.after(() => {
-    delete globalThis.__NUVIO_PLATFORM__;
+    delete globalThis.__TWSS_PLATFORM__;
     Platform.current = null;
   });
-  globalThis.__NUVIO_PLATFORM__ = "vega";
+  globalThis.__TWSS_PLATFORM__ = "vega";
   const adapter = Platform.init();
   assert.equal(Platform.getName(), "vega");
   assert.equal(Platform.getDeviceLabel(), "Amazon Vega OS");
@@ -21,11 +21,11 @@ test("Vega wrapper uses web playback and TV remote navigation", (t) => {
 test("Vega loads packaged translations without requesting local JSON", async (t) => {
   const { I18n } = await import("../i18n/index.js?vega");
   t.after(() => {
-    delete globalThis.__NUVIO_PLATFORM__;
+    delete globalThis.__TWSS_PLATFORM__;
     delete globalThis.document;
   });
   const paths = [];
-  globalThis.__NUVIO_PLATFORM__ = "vega";
+  globalThis.__TWSS_PLATFORM__ = "vega";
   globalThis.document = {
     createElement: () => ({ remove() {} }),
     head: {
@@ -47,17 +47,17 @@ test("Vega plugin requests cross the native bridge and settle once", async (t) =
   globalThis.ReactNativeWebView = { postMessage: (message) => sent.push(JSON.parse(message)) };
   t.after(() => {
     delete globalThis.ReactNativeWebView;
-    delete globalThis.__NUVIO_VEGA_PLUGIN_REPLY__;
+    delete globalThis.__TWSS_VEGA_PLUGIN_REPLY__;
   });
   assert.equal((await VegaPluginService.health()).networkBoundary, true);
 
   const reply = VegaPluginService.fetch({ requestId: "a", url: "https://example.com/" });
   assert.deepEqual([sent[0].type, sent[0].id], ["plugin-fetch", "a"]);
-  globalThis.__NUVIO_VEGA_PLUGIN_REPLY__("a", { status: 200, bodyBase64: "cGnDuQ==" });
+  globalThis.__TWSS_VEGA_PLUGIN_REPLY__("a", { status: 200, bodyBase64: "cGnDuQ==" });
   assert.equal((await reply).body, "più");
 
   const latin = VegaPluginService.fetch({ requestId: "l" });
-  globalThis.__NUVIO_VEGA_PLUGIN_REPLY__("l", {
+  globalThis.__TWSS_VEGA_PLUGIN_REPLY__("l", {
     headers: { "content-type": "text/html; charset=ISO-8859-1" },
     bodyBase64: "cGn5"
   });
@@ -87,8 +87,8 @@ test("Vega video element drives the native player", async (t) => {
   t.after(() => {
     delete globalThis.ReactNativeWebView;
     delete globalThis.document;
-    delete globalThis.__NUVIO_VEGA_PLAYER__;
-    delete globalThis.__NUVIO_VEGA_KEY__;
+    delete globalThis.__TWSS_VEGA_PLAYER__;
+    delete globalThis.__TWSS_VEGA_KEY__;
   });
   const video = new EventTarget();
   const events = [];
@@ -97,7 +97,7 @@ test("Vega video element drives the native player", async (t) => {
   }
   vegaAdapter.prepareVideoElement(video);
   const native = (event, state = {}, extra = {}) =>
-    globalThis.__NUVIO_VEGA_PLAYER__(sent.at(-1).session, {
+    globalThis.__TWSS_VEGA_PLAYER__(sent.at(-1).session, {
       event,
       state: { time: 0, duration: 60, readyState: 4, paused: false, ...state },
       ...extra
@@ -140,7 +140,7 @@ test("Vega video element drives the native player", async (t) => {
   video.removeAttribute("src");
   assert.equal(sent.at(-1).op, "close");
   assert.equal(classes.size, 0);
-  globalThis.__NUVIO_VEGA_PLAYER__(stale, { event: "error", state: {} });
+  globalThis.__TWSS_VEGA_PLAYER__(stale, { event: "error", state: {} });
   assert.equal(events.includes("error"), false);
 });
 
@@ -171,10 +171,10 @@ test("Vega OK edits a text field and the keyboard text reaches the page", async 
   globalThis.document = { body, activeElement: body };
   t.after(() => {
     for (const name of ["KeyboardEvent", "ReactNativeWebView", "document"]) delete globalThis[name];
-    for (const name of ["KEY", "TEXT", "PLAYER"]) delete globalThis[`__NUVIO_VEGA_${name}__`];
+    for (const name of ["KEY", "TEXT", "PLAYER"]) delete globalThis[`__TWSS_VEGA_${name}__`];
   });
   vegaAdapter.prepareVideoElement(new EventTarget());
-  const key = globalThis.__NUVIO_VEGA_KEY__;
+  const key = globalThis.__TWSS_VEGA_KEY__;
 
   key("down", false);
   key("down", false);
@@ -192,8 +192,8 @@ test("Vega OK edits a text field and the keyboard text reaches the page", async 
   key("select", true);
   assert.equal(sent.at(-1).type, "keyboard");
   assert.deepEqual(keys, []);
-  globalThis.__NUVIO_VEGA_TEXT__("mat", false);
-  globalThis.__NUVIO_VEGA_TEXT__("mat", true);
+  globalThis.__TWSS_VEGA_TEXT__("mat", false);
+  globalThis.__TWSS_VEGA_TEXT__("mat", true);
   assert.deepEqual(inputs, ["mat"]);
   assert.deepEqual(keys, [["Enter", undefined]]);
 });
@@ -206,7 +206,7 @@ test("Vega repeats blocked reads natively and never sends a write twice", async 
       const message = JSON.parse(text);
       sent.push(message.payload);
       queueMicrotask(() =>
-        globalThis.__NUVIO_VEGA_PLUGIN_REPLY__(message.id, {
+        globalThis.__TWSS_VEGA_PLUGIN_REPLY__(message.id, {
           status: message.payload.method === "DELETE" ? 204 : 401,
           headers: { "content-type": "application/json" },
           bodyBase64: btoa('{"error":"bad_token"}')
@@ -216,7 +216,7 @@ test("Vega repeats blocked reads natively and never sends a write twice", async 
   };
   t.after(() => {
     delete globalThis.ReactNativeWebView;
-    delete globalThis.__NUVIO_VEGA_PLUGIN_REPLY__;
+    delete globalThis.__TWSS_VEGA_PLUGIN_REPLY__;
   });
   const web = [];
   const scope = {
@@ -282,7 +282,7 @@ test("Vega video element forwards native audio levels and zoom mode", async (t) 
   t.after(() => {
     delete globalThis.ReactNativeWebView;
     delete globalThis.document;
-    delete globalThis.__NUVIO_VEGA_PLAYER__;
+    delete globalThis.__TWSS_VEGA_PLAYER__;
   });
   const video = new EventTarget();
   vegaAdapter.prepareVideoElement(video);
@@ -294,7 +294,7 @@ test("Vega video element forwards native audio levels and zoom mode", async (t) 
   const open = sent.find((message) => message.op === "open");
   assert.equal(open.sampling, true);
   const native = (event, state = {}, extra = {}) =>
-    globalThis.__NUVIO_VEGA_PLAYER__(open.session, {
+    globalThis.__TWSS_VEGA_PLAYER__(open.session, {
       event,
       state: { time: 0, duration: 60, readyState: 4, paused: false, ...state },
       ...extra
@@ -345,8 +345,8 @@ test("Vega video element forwards native audio levels and zoom mode", async (t) 
 });
 
 test("Vega AutoSync sampler consumes native audio level frames", async (t) => {
-  globalThis.__NUVIO_PLATFORM__ = "vega";
-  t.after(() => delete globalThis.__NUVIO_PLATFORM__);
+  globalThis.__TWSS_PLATFORM__ = "vega";
+  t.after(() => delete globalThis.__TWSS_PLATFORM__);
   const { createVideoAudioSpeechSampler } = await import("../core/player/subtitleAudioSync.js");
   const video = {
     available: true,

@@ -8,7 +8,7 @@ import {
 } from "../../config.js";
 import { createServerConfiguration } from "../../core/server/serverConfiguration.js";
 
-export const SERVER_CONFIGURATION_KEY = "nuvioServerConfigurationV1";
+export const SERVER_CONFIGURATION_KEY = "twssServerConfigurationV1";
 let activeConfiguration = null;
 
 function officialConfiguration() {
@@ -31,7 +31,7 @@ function validCustomConfiguration(value) {
     isCustom: true,
     discoveryUrl:
       value.discoveryUrl ||
-      `${String(value.backendUrl || "").replace(/\/+$/, "")}/.well-known/nuvio`
+      `${String(value.backendUrl || "").replace(/\/+$/, "")}/.well-known/twss`
   });
 }
 

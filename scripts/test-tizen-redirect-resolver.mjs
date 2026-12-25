@@ -64,7 +64,7 @@ const CDN = "https://cdn42.debrid.example/dl/xyz/movie.mkv?token=t";
   assert.equal(result.redirected, false);
   assert.equal(result.reason, "request-headers");
   assert.equal(fetchImpl.calls.length, 0);
-  const withUa = await resolveTizenDirectRedirect(ADDON, { "User-Agent": "Nuvio" }, { fetchImpl });
+  const withUa = await resolveTizenDirectRedirect(ADDON, { "User-Agent": "TWSS" }, { fetchImpl });
   assert.equal(withUa.redirected, true, "a User-Agent header alone does not block resolution");
 }
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 // Configure the ratings endpoint before importing the repository module.
-globalThis.__NUVIO_ENV__ = {
+globalThis.__TWSS_ENV__ = {
   IMDB_RATINGS_API_BASE_URL: "https://seriesgraph.com/"
 };
 

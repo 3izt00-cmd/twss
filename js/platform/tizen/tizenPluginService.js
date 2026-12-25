@@ -11,7 +11,7 @@ const START_TIMEOUT_MS = 12000;
 const PROBE_TIMEOUT_MS = 2500;
 const SERVICE_START_CALL_TIMEOUT_MS = 4000;
 const TIZEN_DEFAULT_OPERATION = "http://tizen.org/appcontrol/operation/default";
-const PLUGIN_SERVICE_NAME = "nuvio-plugin-network";
+const PLUGIN_SERVICE_NAME = "twss-plugin-network";
 const PLUGIN_PROTOCOL_VERSION = 1;
 const STARTUP_DIAGNOSTIC_EVENTS = new Set([
   "ensure begin",
@@ -119,7 +119,7 @@ function diagnostic(event, details) {
           ? console.warn
           : console.log;
     if (typeof logger !== "function") return;
-    logger.call(console, `[Nuvio Tizen PluginService] ${event} ${serializedDetails}`);
+    logger.call(console, `[TWSS Tizen PluginService] ${event} ${serializedDetails}`);
   } catch (_) {
     // Diagnostics must never affect service startup or health probing.
   }
@@ -172,7 +172,7 @@ function withTimeout(promise, timeoutMs, message) {
 }
 
 function getServiceId() {
-  const configured = String(globalThis.__NUVIO_TIZEN_PLUGIN_SERVICE_ID__ || "").trim();
+  const configured = String(globalThis.__TWSS_TIZEN_PLUGIN_SERVICE_ID__ || "").trim();
   if (configured) {
     return configured;
   }
@@ -250,7 +250,7 @@ async function startWithApplication(serviceId) {
 }
 
 async function startWithWrtService(serviceId) {
-  const service = globalThis.__NUVIO_TIZEN_WRT_SERVICE__;
+  const service = globalThis.__TWSS_TIZEN_WRT_SERVICE__;
   if (!service || typeof service.startService !== "function") {
     const Service = getWrtServiceClass(service);
     if (Service) {
@@ -486,7 +486,7 @@ export const TizenPluginService = {
       diagnostic("ensure skipped", { reason: "not running on Tizen" });
       return { status: "unsupported", detail: "Not running on Tizen" };
     }
-    if (globalThis.__NUVIO_TIZEN_PLUGIN_SERVICE_ENABLED__ === false) {
+    if (globalThis.__TWSS_TIZEN_PLUGIN_SERVICE_ENABLED__ === false) {
       diagnostic("ensure skipped", { reason: "plugin service not packaged" });
       return { status: "unsupported", detail: "Plugin service is not packaged" };
     }
@@ -512,7 +512,7 @@ export const TizenPluginService = {
         hasWebAssembly: capabilities.hasWebAssembly,
         webServiceSupported: capabilities.webServiceSupported,
         engineFsServicePackaged: capabilities.engineFsServicePackaged,
-        pluginServicePackaged: globalThis.__NUVIO_TIZEN_PLUGIN_SERVICE_ENABLED__ !== false
+        pluginServicePackaged: globalThis.__TWSS_TIZEN_PLUGIN_SERVICE_ENABLED__ !== false
       }
     });
     if (!capabilities.isTizen || !capabilities.hasWebAssembly) {

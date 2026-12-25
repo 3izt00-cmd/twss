@@ -95,7 +95,7 @@ test("one slow session does not carry over to the next launch", () => {
   assert.equal(readMeasuredTvTier("1.0.0", storage, 2000), null);
   // A record from before sessions were counted is one slow session.
   storage.setItem(
-    "nuvio.tvMeasuredTier",
+    "twss.tvMeasuredTier",
     JSON.stringify({ tier: "constrained", appVersion: "1.0.0", at: 1000 })
   );
   assert.equal(readMeasuredTvTier("1.0.0", storage, 2000), null);
@@ -149,9 +149,9 @@ test("a TV that holds its frame rate is reported steady once", () => {
 
 test("the forced tier accepts only known values and survives broken storage", () => {
   const storage = memoryStorage();
-  storage.setItem("nuvio.debug.forceTvTier", "fast");
+  storage.setItem("twss.debug.forceTvTier", "fast");
   assert.equal(readForcedTvTier(storage), null);
-  storage.setItem("nuvio.debug.forceTvTier", "full");
+  storage.setItem("twss.debug.forceTvTier", "full");
   assert.equal(readForcedTvTier(storage), "full");
   const broken = {
     getItem() {
@@ -378,8 +378,8 @@ test("the demotion log and Console view include the frame-pace and Home context"
   assert.match(context, /home initialLoad=no render=yes hydration=yes eviction=yes artwork=2q\/1a/);
 
   setFramePaceHomeActivityProvider(() => activity);
-  const previousMonitor = globalThis.__NUVIO_FRAME_PACE__;
-  globalThis.__NUVIO_FRAME_PACE__ = {
+  const previousMonitor = globalThis.__TWSS_FRAME_PACE__;
+  globalThis.__TWSS_FRAME_PACE__ = {
     getStats: () => ({ ...stats, samples: [31] })
   };
   recordFramePaceDemotion({ lostMs: 94, stats, homeActivity: activity });
@@ -390,9 +390,9 @@ test("the demotion log and Console view include the frame-pace and Home context"
   assert.match(view, /samples=\[88, 95\]/);
 
   if (previousMonitor === undefined) {
-    delete globalThis.__NUVIO_FRAME_PACE__;
+    delete globalThis.__TWSS_FRAME_PACE__;
   } else {
-    globalThis.__NUVIO_FRAME_PACE__ = previousMonitor;
+    globalThis.__TWSS_FRAME_PACE__ = previousMonitor;
   }
   setFramePaceHomeActivityProvider(null);
 });

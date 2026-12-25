@@ -33,7 +33,7 @@ function dialogButton(action, label, { primary = false, cancel = false, disabled
 function discoveryInputValue(configuration) {
   const candidate = String(configuration?.discoveryUrl || configuration?.backendUrl || "").trim();
   if (!candidate) return "";
-  const marker = "/.well-known/nuvio";
+  const marker = "/.well-known/twss";
   const markerIndex = candidate.toLowerCase().indexOf(marker);
   if (markerIndex >= 0) return candidate.slice(0, markerIndex);
   return candidate;
@@ -48,11 +48,11 @@ function errorMessage(error) {
     official_server: ServerConfigurationStore.getActive().isCustom
       ? text(
           "custom_server_error_official_available",
-          "api.nuvio.tv is the official server. Close this dialog and choose Use official server to switch back."
+          "TWSS is the official server. Close this dialog and choose Use official server to switch back."
         )
       : text(
           "custom_server_error_official_active",
-          "api.nuvio.tv is the official server and is already selected."
+          "TWSS is the official server and is already selected."
         ),
     connection_failed: text(
       "custom_server_error_connection",

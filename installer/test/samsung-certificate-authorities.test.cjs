@@ -7,7 +7,7 @@ const path = require("node:path");
 const test = require("node:test");
 
 // main.js resolves ~/share/.samsung-cert from the home directory when it loads.
-const home = fs.mkdtempSync(path.join(os.tmpdir(), "nuvio-home-"));
+const home = fs.mkdtempSync(path.join(os.tmpdir(), "twss-home-"));
 process.env.HOME = home;
 process.env.USERPROFILE = home;
 
@@ -32,7 +32,7 @@ test("bundles every certificate authority needed for signing", () => {
 
 test("mobile installers ship and use the bundled authorities", () => {
   const root = path.join(__dirname, "..");
-  for (const source of ["android/app/src/main/java/com/nuvio/installer/Samsung.kt", "ios/Sources/Samsung.swift"]) {
+  for (const source of ["android/app/src/main/java/com/twss/installer/Samsung.kt", "ios/Sources/Samsung.swift"]) {
     const code = fs.readFileSync(path.join(root, source), "utf8");
     assert.match(code, /bundledAuthorities/);
     assert.match(code, /samsung-certificate-authorities/);
@@ -113,7 +113,7 @@ test("rejects a download shorter than the advertised content length", async () =
     response.socket.destroy();
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const targetPath = path.join(os.tmpdir(), `nuvio-truncated-${Date.now()}.zip`);
+  const targetPath = path.join(os.tmpdir(), `twss-truncated-${Date.now()}.zip`);
   try {
     await assert.rejects(
       downloadFile(event, `http://127.0.0.1:${server.address().port}/archive.zip`, targetPath),

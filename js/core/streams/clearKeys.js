@@ -1,6 +1,6 @@
 // ClearKey pairs handed out by an add-on in `behaviorHints.clearKeys`.
 //
-// Accepted shapes, same as NuvioTV and NuvioMobile:
+// Accepted shapes, same as TwssTV and TwssMobile:
 //   "kid:key,kid:key"                     (hex, base64 or base64url, UUID dashes allowed)
 //   { "<kid>": "<key>" }
 //   [{ "kid": "<kid>", "k": "<key>" }]

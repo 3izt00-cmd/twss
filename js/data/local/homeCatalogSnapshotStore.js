@@ -4,7 +4,7 @@ import { SessionStore } from "../../core/storage/sessionStore.js";
 // One profile's Home rows are written here so a cold start can paint the
 // catalog before the addons answer. This is a cache, not a source of truth:
 // the normal Home load still refreshes every row and replaces what it gets.
-const DATABASE_NAME = "nuvio_home_catalog_cache";
+const DATABASE_NAME = "twss_home_catalog_cache";
 const DATABASE_VERSION = 1;
 const STORE_NAME = "snapshots";
 // Bump this whenever the compact row shape changes, or when the artwork URLs

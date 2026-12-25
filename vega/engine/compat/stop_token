@@ -1,5 +1,5 @@
 // std::stop_token and std::jthread for the Vega SDK, whose libc++ 15 predates
-// them. Covers what Nuvio Engine uses; drop it once the SDK ships <stop_token>.
+// them. Covers what TWSS Engine uses; drop it once the SDK ships <stop_token>.
 #pragma once
 
 #include <condition_variable>
@@ -18,7 +18,7 @@ struct nostopstate_t {
 };
 inline constexpr nostopstate_t nostopstate{};
 
-namespace nuvio_stop {
+namespace twss_stop {
 struct callback {
   function<void()> run;
 };
@@ -58,7 +58,7 @@ struct state {
     }
   }
 };
-}  // namespace nuvio_stop
+}  // namespace twss_stop
 
 class stop_token {
  public:
@@ -71,8 +71,8 @@ class stop_token {
   bool stop_possible() const noexcept { return state_ != nullptr; }
 
  private:
-  explicit stop_token(shared_ptr<nuvio_stop::state> state) : state_(std::move(state)) {}
-  shared_ptr<nuvio_stop::state> state_;
+  explicit stop_token(shared_ptr<twss_stop::state> state) : state_(std::move(state)) {}
+  shared_ptr<twss_stop::state> state_;
   friend class stop_source;
   template <class Callback>
   friend class stop_callback;
@@ -80,7 +80,7 @@ class stop_token {
 
 class stop_source {
  public:
-  stop_source() : state_(make_shared<nuvio_stop::state>()) {}
+  stop_source() : state_(make_shared<twss_stop::state>()) {}
   explicit stop_source(nostopstate_t) noexcept {}
   stop_token get_token() const noexcept { return stop_token(state_); }
   bool request_stop() noexcept { return state_ && state_->request(); }
@@ -88,7 +88,7 @@ class stop_source {
   bool stop_possible() const noexcept { return state_ != nullptr; }
 
  private:
-  shared_ptr<nuvio_stop::state> state_;
+  shared_ptr<twss_stop::state> state_;
 };
 
 template <class Callback>
@@ -114,8 +114,8 @@ class stop_callback {
   stop_callback& operator=(const stop_callback&) = delete;
 
  private:
-  shared_ptr<nuvio_stop::state> state_;
-  nuvio_stop::callback entry_;
+  shared_ptr<twss_stop::state> state_;
+  twss_stop::callback entry_;
 };
 template <class Callback>
 stop_callback(stop_token, Callback) -> stop_callback<Callback>;

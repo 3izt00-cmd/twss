@@ -1,6 +1,6 @@
 import { LocalStore } from "../../core/storage/localStore.js";
 import { ProfileManager } from "../../core/profile/profileManager.js";
-import { isValidUserAgent, NUVIO_USER_AGENT } from "./usenetSettingsStore.js";
+import { isValidUserAgent, TWSS_USER_AGENT } from "./usenetSettingsStore.js";
 import { normalizeStreamRankingSettings } from "../../core/streams/streamRanking.js";
 
 export const USENET_SOURCES_KEY = "usenetSources";
@@ -251,11 +251,11 @@ export function validateUsenetIndexer(indexer = {}) {
   return item;
 }
 
-export function usenetIndexerSearchAgent(indexer, globalAgent = NUVIO_USER_AGENT) {
+export function usenetIndexerSearchAgent(indexer, globalAgent = TWSS_USER_AGENT) {
   return String(indexer?.searchUserAgent || "").trim() || globalAgent;
 }
 
-export function usenetIndexerDownloadAgent(indexer, globalAgent = NUVIO_USER_AGENT) {
+export function usenetIndexerDownloadAgent(indexer, globalAgent = TWSS_USER_AGENT) {
   return String(indexer?.downloadUserAgent || "").trim() || globalAgent;
 }
 

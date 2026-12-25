@@ -9,7 +9,7 @@ import postcss from "postcss";
 // forced to Ltr around them. Their markup carries dir="ltr". Subtitle cues are
 // positioned by the file, not by the interface.
 const LTR_ISLANDS =
-  /\.(?:nuvio-loading-indicator\.has-loader-sprite|player-(?:progress-|controls-(?:bar|row)|control-(?:buttons|btn|icon|label)|time-label|chapter-(?:mark|current-title)|seek-|html-subtitle|ass-subtitles|bitmap-subtitles|subtitle-delay-slider)|detail-trailer-(?:control-bar|controls-row|controls-bottom|progress|time)|profile-pin-box|party-code-(?:slot|char|caret|line))/;
+  /\.(?:twss-loading-indicator\.has-loader-sprite|player-(?:progress-|controls-(?:bar|row)|control-(?:buttons|btn|icon|label)|time-label|chapter-(?:mark|current-title)|seek-|html-subtitle|ass-subtitles|bitmap-subtitles|subtitle-delay-slider)|detail-trailer-(?:control-bar|controls-row|controls-bottom|progress|time)|profile-pin-box|party-code-(?:slot|char|caret|line))/;
 // The loader sheet stores its frames in that order too, so its steps stay as written.
 const LTR_KEYFRAMES = /^homeLoadingSprite/;
 // Rules already written for right to left.
@@ -209,7 +209,7 @@ export function mirrorDeclaration(prop, value) {
 
 export function rtlCssPlugin() {
   return {
-    postcssPlugin: "nuvio-rtl-css",
+    postcssPlugin: "twss-rtl-css",
     Once(root) {
       root.walkRules((rule) => {
         if (LTR_KEYFRAMES.test(rule.parent.params)) return;

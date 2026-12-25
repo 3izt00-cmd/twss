@@ -113,7 +113,7 @@ export function projectServerUserState(meta, items, profileId, now = Date.now())
         durationMs: state.durationMs,
         updatedAt: state.updatedAt,
         source: "media_server",
-        addonBaseUrl: `nuvio-server://${meta.serverItem.connectionId}`
+        addonBaseUrl: `twss-server://${meta.serverItem.connectionId}`
       });
     }
     const locallyWatched = watched.some(matches);

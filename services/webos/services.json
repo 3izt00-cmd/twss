@@ -123,7 +123,7 @@
         },
         {
           "name": "startAppUpdate",
-          "description": "Download, verify and install a Nuvio TV update on the TV",
+          "description": "Download, verify and install a TWSS TV update on the TV",
           "public": true
         },
         {

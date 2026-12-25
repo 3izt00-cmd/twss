@@ -238,7 +238,7 @@ function requestRange(targetUrl, start, end, redirectCount, timeoutMs) {
       headers: {
         Range: "bytes=" + requestedStart + "-" + requestedEnd,
         "Accept-Encoding": "identity",
-        "User-Agent": "NuvioTV/tx3g"
+        "User-Agent": "TwssTV/tx3g"
       }
     };
     if (parsed.protocol === "https:") {

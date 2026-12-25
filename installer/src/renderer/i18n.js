@@ -10,7 +10,7 @@
     "vi", "zh-cn", "zh-tw"
   ];
 
-  // Same resolution as the Nuvio TV app, so a device language picks the same locale.
+  // Same resolution as the TWSS TV app, so a device language picks the same locale.
   function normalizeLocale(value) {
     const raw = String(value || "").trim().toLowerCase().replace(/_/g, "-");
     if (!raw) return "";
@@ -42,8 +42,8 @@
   }
 
   const locale = detectLocale();
-  const messages = (window.NUVIO_LOCALES && window.NUVIO_LOCALES[locale]) || {};
-  const fallback = (window.NUVIO_LOCALES && window.NUVIO_LOCALES[DEFAULT_LOCALE]) || {};
+  const messages = (window.TWSS_LOCALES && window.TWSS_LOCALES[locale]) || {};
+  const fallback = (window.TWSS_LOCALES && window.TWSS_LOCALES[DEFAULT_LOCALE]) || {};
 
   function interpolate(template, params = {}) {
     return String(template || "").replace(/\{\{(\w+)\}\}/g, (_, key) => String(params[key] ?? ""));
@@ -79,6 +79,6 @@
     apply(document);
   }
 
-  window.NuvioI18n = { locale, supported: SUPPORTED_LOCALES, normalizeLocale, t, apply, localizeDocument };
+  window.TwssI18n = { locale, supported: SUPPORTED_LOCALES, normalizeLocale, t, apply, localizeDocument };
   window.t = t;
 })();

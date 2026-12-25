@@ -11,7 +11,7 @@ globalThis.localStorage = {
   setItem: (key, value) => storage.set(key, value),
   removeItem: (key) => storage.delete(key)
 };
-globalThis.__NUVIO_ENV__ = { MDBLIST_CLIENT_ID: "fixture" };
+globalThis.__TWSS_ENV__ = { MDBLIST_CLIENT_ID: "fixture" };
 
 const { LocalStore } = await import("../../core/storage/localStore.js");
 const { MdbListAccount } = await import("./mdbListAccount.js");

@@ -93,7 +93,7 @@ function watchedEpisodeKeys(show = {}) {
 
 /**
  * Builds watched (season, episode) sets from the merged watched-items projection
- * used by MDBList, Simkl and Nuvio Sync, so they get the same fully-watched
+ * used by MDBList, Simkl and TWSS Sync, so they get the same fully-watched
  * series badges as Trakt. Specials stay out of the comparison like Android.
  */
 function buildWatchedEpisodeIndex(watchedItems = []) {

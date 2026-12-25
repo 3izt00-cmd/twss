@@ -57,7 +57,7 @@ export function isSelectKeyCode(keyCode) {
 }
 
 export function logEngineFsDebug(...args) {
-  if (globalThis.__NUVIO_DEBUG_ENGINEFS__) {
+  if (globalThis.__TWSS_DEBUG_ENGINEFS__) {
     console.info(...args);
   }
 }

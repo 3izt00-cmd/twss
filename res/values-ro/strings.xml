@@ -1049,7 +1049,7 @@
     <string name="plugin_tv_model_unsupported">Pluginurile nu sunt disponibile pe acest model de televizor. Add-on-urile, redarea, biblioteca și sincronizarea rămân disponibile.</string>
     <string name="plugin_dex_unsupported">Pluginurile CloudStream/DEX nu sunt acceptate pe Web TV.</string>
     <string name="plugin_unknown_preserved">Tipul depozitului este necunoscut; acesta este păstrat și dezactivat până când poate fi identificat în siguranță.</string>
-    <string name="plugin_type_nuvio_js">JS · executabil</string>
+    <string name="plugin_type_twss_js">JS · executabil</string>
     <string name="plugin_type_external_dex">CloudStream DEX · doar metadate</string>
     <string name="plugin_type_legacy">Șablon URL vechi · doar păstrat</string>
     <string name="plugin_type_unknown">Tip necunoscut · dezactivat</string>
@@ -1134,8 +1134,8 @@
 <string name="official_server_description">Vei fi deconectat de la serverul personalizat, iar aplicația va reporni cu serviciul oficial.</string>
 <string name="official_server_action">Folosește serverul oficial</string>
 <string name="custom_server_error_invalid_url">Introdu un URL de backend HTTP sau HTTPS valid.</string>
-<string name="custom_server_error_official_active">api.nuvio.tv este serverul oficial și este deja selectat.</string>
-<string name="custom_server_error_official_available">api.nuvio.tv este serverul oficial. Închide acest dialog și alege Folosește serverul oficial pentru a reveni.</string>
+<string name="custom_server_error_official_active">TWSS este serverul oficial și este deja selectat.</string>
+<string name="custom_server_error_official_available">TWSS este serverul oficial. Închide acest dialog și alege Folosește serverul oficial pentru a reveni.</string>
 <string name="custom_server_error_connection">Nu s-a putut contacta punctul de descoperire. Verifică URL-ul și disponibilitatea serverului.</string>
 <string name="custom_server_error_http">Punctul de descoperire a returnat HTTP %1$d.</string>
 <string name="custom_server_error_response_too_large">Documentul de descoperire depășește dimensiunea permisă.</string>
@@ -1382,7 +1382,7 @@
     <string name="web_import_error_source_missing_trakt_id">Colecția \"{collection}\", dosarul \"{folder}\", sursa {index}: lipsește ID-ul listei Trakt</string>
     <string name="web_import_success">S-au importat {count} colecții. Verifică și apasă Salvează modificările pentru a aplica.</string>
     <string name="web_import_invalid_json">JSON invalid</string>
-    <string name="auth_notice_nuvio_logged_out">Ai fost deconectat de la TWSS. Conectează-te din nou.</string>
+    <string name="auth_notice_twss_logged_out">Ai fost deconectat de la TWSS. Conectează-te din nou.</string>
     <string name="auth_notice_trakt_logged_out">Ai fost deconectat de la Trakt. Reconectează-te.</string>
     <string name="error_state_generic_issue">Ceva nu a mers bine.</string>
     <string name="error_state_possible_fix">Soluție posibilă: %1$s</string>
@@ -1539,8 +1539,8 @@
     <string name="licenses_attributions_section_app">LICENȚĂ APLICAȚIE</string>
     <string name="licenses_attributions_section_data">DATE &amp; SERVICII</string>
     <string name="licenses_attributions_section_playback">LICENȚE DE REDARE ANDROID</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio (GPL-3.0)</string>
-    <string name="licenses_attributions_nuvio_body">Codul sursă și termenii licenței sunt disponibili în repository-ul proiectului. Licențiat sub GNU General Public License v3.0.</string>
+    <string name="licenses_attributions_twss_title">TWSS (GPL-3.0)</string>
+    <string name="licenses_attributions_twss_body">Codul sursă și termenii licenței sunt disponibili în repository-ul proiectului. Licențiat sub GNU General Public License v3.0.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">TWSS folosește API-ul TMDB pentru metadate de filme și seriale, imagini, trailere, distribuție, detalii de producție, colecții și recomandări. Acest produs folosește API-ul TMDB, dar nu este aprobat sau certificat de TMDB.</string>
     <string name="licenses_attributions_trakt_title">Trakt</string>
@@ -1646,8 +1646,8 @@
     <string name="advanced_section_dv_diagnostics">Diagnosticare DV</string>
     <string name="advanced_fast_horizontal_navigation">Navigare orizontală rapidă</string>
     <string name="advanced_fast_horizontal_navigation_subtitle">Crește viteza de repetare a tastelor D-pad în rânduri, păstrând limitarea activă.</string>
-    <string name="advanced_nuvio_focus_scroll">Derulare focus TWSS</string>
-    <string name="advanced_nuvio_focus_scroll_subtitle">Folosește animația și poziționarea personalizată TWSS pentru derularea focusului.</string>
+    <string name="advanced_twss_focus_scroll">Derulare focus TWSS</string>
+    <string name="advanced_twss_focus_scroll_subtitle">Folosește animația și poziționarea personalizată TWSS pentru derularea focusului.</string>
     <string name="advanced_memory_only_vertical_scroll">Derulare verticală doar din memorie</string>
     <string name="advanced_memory_only_vertical_scroll_subtitle">Evită cererile de imagini de pe disc și rețea în timp ce derulezi vertical rândurile din Acasă.</string>
     <string name="advanced_compose_highlighter">Evidențiere Compose</string>
@@ -1921,15 +1921,15 @@
     <string name="trakt_watch_progress_dialog_title">Progres vizionare</string>
     <string name="trakt_watch_progress_dialog_subtitle">Alege dacă reluarea și Continuă vizionarea folosesc Trakt sau TWSS Sync în timp ce scrobbling-ul Trakt rămâne activ.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">TWSS Sync</string>
+    <string name="trakt_watch_progress_source_twss">TWSS Sync</string>
     <string name="trakt_library_source_title">Sursă Bibliotecă</string>
     <string name="trakt_library_source_subtitle">Alege ce sursă citește TWSS pentru Biblioteca ta</string>
     <string name="trakt_library_source_dialog_title">Sursă Bibliotecă</string>
     <string name="trakt_library_source_dialog_subtitle">Alege unde să salvezi și să gestionezi elementele din bibliotecă</string>
     <string name="trakt_library_source_trakt">Trakt</string>
-    <string name="trakt_library_source_nuvio">Biblioteca TWSS</string>
+    <string name="trakt_library_source_twss">Biblioteca TWSS</string>
     <string name="trakt_library_source_trakt_selected">Biblioteca Trakt selectată</string>
-    <string name="trakt_library_source_nuvio_selected">Biblioteca TWSS selectată</string>
+    <string name="trakt_library_source_twss_selected">Biblioteca TWSS selectată</string>
     <string name="trakt_setting_on">Pornit</string>
     <string name="trakt_setting_off">Oprit</string>
     <string name="mdblist_name">MDBList</string>
@@ -1950,7 +1950,7 @@
     <string name="tracking_ratings_simkl_description">Evaluează filme și seriale. Dacă evaluezi un titlu care nu este în listele tale Simkl, acesta este adăugat în ele.</string>
     <string name="tracking_ratings_mdblist_description">Evaluează filme, seriale și episoade.</string>
     <string name="trakt_watch_progress_trakt_selected">Sursa de progres a fost setată la Trakt</string>
-    <string name="trakt_watch_progress_nuvio_selected">Sursa de progres a fost setată la TWSS Sync</string>
+    <string name="trakt_watch_progress_twss_selected">Sursa de progres a fost setată la TWSS Sync</string>
     <string name="trakt_unaired_now_shown">Episoadele următoare nelansate sunt acum afișate</string>
     <string name="trakt_unaired_now_hidden">Episoadele următoare nelansate sunt acum ascunse</string>
     <string name="trakt_comments_title">Comentarii</string>
@@ -2240,7 +2240,7 @@
     <string name="library_sort_title_asc">Titlu A-Z</string>
     <string name="library_sort_title_desc">Titlu Z-A</string>
     <string name="library_error_list_name_required">Numele listei este obligatoriu</string>
-    <string name="library_source_nuvio">TWSS</string>
+    <string name="library_source_twss">TWSS</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_watchlist">De vizionat</string>
     <string name="library_syncing_library">Se sincronizează Biblioteca\u2026</string>
@@ -2360,7 +2360,7 @@
     <string name="cd_preview">Previzualizare</string>
     <string name="cd_test">Testează</string>
     <string name="cd_unlink">Dezasociază</string>
-    <string name="cd_nuvio_logo">TWSS</string>
+    <string name="cd_twss_logo">TWSS</string>
     <string name="cd_trakt_logo">Logo Trakt</string>
     <string name="cd_trakt_qr">QR activare Trakt</string>
     <string name="cd_imdb">IMDb</string>
@@ -2372,7 +2372,7 @@
     <string name="cd_expand">Extinde %1$s</string>
     <string name="cd_collapse">Restrânge %1$s</string>
     <string name="cd_qr_login">Cod QR de conectare</string>
-    <string name="cd_nuvio">TWSS</string>
+    <string name="cd_twss">TWSS</string>
     <string name="debug_signin_success">Conectare reușită</string>
     <string name="debug_generate_description">Element %1$s generat pentru debug #%2$d</string>
     <string name="debug_generate_result_failed">Eșuat: %1$s</string>
@@ -2404,7 +2404,7 @@
     <string name="collections_paste_clipboard">Lipește din clipboard</string>
     <string name="collections_validate">Validează</string>
     <string name="collections_paste_hint">Lipește JSON-ul colecțiilor aici…</string>
-    <string name="collections_file_description">Citește nuvio-collections.json din folderul Descărcări.</string>
+    <string name="collections_file_description">Citește twss-collections.json din folderul Descărcări.</string>
     <string name="collections_load_file">Încarcă fișier</string>
     <string name="collections_file_loaded">Fișier încărcat (%1$d caractere)</string>
     <string name="collections_fetch_url">Descarcă URL</string>
@@ -3176,9 +3176,9 @@
     <string name="tracking_removal_impact_rating">nota</string>
     <string name="tracking_removal_impact_history_rating">istoricul de vizionare și nota</string>
     <string name="playback_net_device_memory_info">Memorie dispozitiv: %1$s | Limită de siguranță recomandată: %2$d MB</string>
-    <string name="playback_net_nuvio_performance_mode">Memorie nativă ExoPlayer</string>
-    <string name="playback_net_nuvio_performance_mode_sub">Activează alocatorul nativ off-heap și optimizările pentru derulare.</string>
-    <string name="playback_net_nuvio_performance_mode_not_supported">Această funcție nu este suportată pe dispozitivul tău.</string>
+    <string name="playback_net_twss_performance_mode">Memorie nativă ExoPlayer</string>
+    <string name="playback_net_twss_performance_mode_sub">Activează alocatorul nativ off-heap și optimizările pentru derulare.</string>
+    <string name="playback_net_twss_performance_mode_not_supported">Această funcție nu este suportată pe dispozitivul tău.</string>
     <string name="playback_buffer_target_danger_warning">Pericol: peste limita de avertisment (%1$d MB). Risc mare de blocare.</string>
     <string name="playback_net_http2">Activați HTTP/2</string>
     <string name="playback_net_http2_sub">Activați protocolul HTTP/2 pentru conexiunile de rețea, permițând multiplexarea cererilor și timpi de handshake mai rapizi.</string>

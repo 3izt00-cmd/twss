@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-globalThis.__NUVIO_ENV__ = { TMDB_API_KEY: "test" };
+globalThis.__TWSS_ENV__ = { TMDB_API_KEY: "test" };
 globalThis.localStorage ||= { getItem: () => null, setItem() {}, removeItem() {} };
 
 const { TmdbMetadataService } = await import("./tmdbMetadataService.js");

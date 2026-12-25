@@ -176,7 +176,7 @@ export const AmbientMode = {
       this.lastInteraction = now();
     });
     if (Platform.isTizen())
-      document.addEventListener("nuvio:beforeExitApp", () => {
+      document.addEventListener("twss:beforeExitApp", () => {
         // Android drops keepScreenOn with the window; the launcher then owns
         // the screensaver. Re-enabling the Samsung one here lets the TV's
         // black screensaver cover the exit and Smart Hub on sets where it is
@@ -366,7 +366,7 @@ export const AmbientMode = {
       screen?.closeTextDialog?.();
     }
     // Ask owning dialogs to close themselves, preserving their own focus/state cleanup.
-    document.dispatchEvent(new CustomEvent("nuvio:ambient-shown"));
+    document.dispatchEvent(new CustomEvent("twss:ambient-shown"));
     this.previousScreen = screen;
     this.previousProfileId = ProfileManager.getActiveProfileId();
     this.previousFocus = document.activeElement;

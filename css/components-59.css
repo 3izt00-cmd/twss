@@ -75,7 +75,7 @@ html[dir="rtl"] .player-post-play-synopsis-full-text {
   padding-left: 32px;
 }
 
-.player-post-play-manual-dialog .nuvio-dialog-title {
+.player-post-play-manual-dialog .twss-dialog-title {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -104,8 +104,8 @@ html[dir="rtl"] .player-post-play-synopsis-full-text {
   pointer-events: none;
 }
 
-#playerUiRoot.post-play-visible .player-loading-overlay .nuvio-loading-indicator-arc,
-#playerUiRoot.post-play-visible .player-loading-spinner .nuvio-loading-indicator-arc {
+#playerUiRoot.post-play-visible .player-loading-overlay .twss-loading-indicator-arc,
+#playerUiRoot.post-play-visible .player-loading-spinner .twss-loading-indicator-arc {
   animation: none;
 }
 
@@ -152,10 +152,10 @@ html[dir="rtl"] .player-post-play-synopsis-full-text {
   overflow: visible;
   text-overflow: clip;
   will-change: transform;
-  animation: nuvioEpisodeTitleMarquee var(--episode-marquee-duration, 1000ms) linear 3;
+  animation: twssEpisodeTitleMarquee var(--episode-marquee-duration, 1000ms) linear 3;
 }
 
-@keyframes nuvioEpisodeTitleMarquee {
+@keyframes twssEpisodeTitleMarquee {
   0%,
   12% {
     transform: translateX(0);
@@ -185,8 +185,8 @@ html[dir="rtl"] .player-post-play-synopsis-full-text {
   .player-post-play-player-window,
   .player-post-play-synopsis-overlay,
   .player-post-play-synopsis-scroll,
-  .nuvio-dialog-backdrop,
-  .nuvio-dialog-panel,
+  .twss-dialog-backdrop,
+  .twss-dialog-panel,
   html:not(.tizen-tv) #player.post-play-visible:not(.post-play-trailer) #videoPlayer {
     transition-duration: 1ms !important;
   }

@@ -19,7 +19,7 @@ const cacheDir = path.join(rootDir, ".cache");
 const stagingDir = path.join(cacheDir, "tizen-package");
 const signedOutputDir = path.join(cacheDir, "tizen-signed-output");
 const requireConfiguredRuntimeEnv = /^(1|true|yes|on)$/i.test(
-  String(process.env.NUVIO_REQUIRE_LOCAL_PROPERTIES || "")
+  String(process.env.TWSS_REQUIRE_LOCAL_PROPERTIES || "")
 );
 const requireFromRoot = createRequire(import.meta.url);
 
@@ -41,7 +41,7 @@ const selfUpdateManifestRelativePath = "update.json";
 const selfUpdateShellPaths = ["index.html", "config.xml", "icon.png", selfUpdateLoaderRelativePath];
 // Raise when a release can no longer run behind an older installed shell
 // (index.html, update-loader.js, config.xml): those TVs then keep the installer prompt.
-const selfUpdateMinShell = 2;
+const selfUpdateMinShell = 3;
 const tizenPluginServicePort = 2711;
 
 function buildTizenServiceBridgeMarkup(enabled) {
@@ -50,7 +50,7 @@ function buildTizenServiceBridgeMarkup(enabled) {
   return `  <script type="module">
     import * as service from "wrt:service";
     if (typeof window !== "undefined") {
-      window.__NUVIO_TIZEN_WRT_SERVICE__ = service;
+      window.__TWSS_TIZEN_WRT_SERVICE__ = service;
     }
   </script>\n`;
 }
@@ -216,8 +216,8 @@ ${pluginServiceBridge}  <link rel="stylesheet" href="css/bundle.css" />
   <script src="boot-guard.js"></script>
   <!-- Deferred like main.js: keeps document order (core-js runs before main.js
        loads the app bundle) without parser-blocking first paint on single-core TVs. -->
-  <script>window.NuvioBootGuard.writeCoreJsScript(true);</script>
-  <script defer src="main.js" onerror="window.NuvioBootGuard &amp;&amp; window.NuvioBootGuard.scriptFailed(this.src)"></script>
+  <script>window.TwssBootGuard.writeCoreJsScript(true);</script>
+  <script defer src="main.js" onerror="window.TwssBootGuard &amp;&amp; window.TwssBootGuard.scriptFailed(this.src)"></script>
 </body>
 </html>
 `;
@@ -234,11 +234,11 @@ function buildMainJs({ packageId, includeEngineFsService, includePluginService }
     minChrome: compatibilityPolicy.legacyChromiumVersion,
     requiredLabel: `Samsung Tizen ${compatibilityPolicy.tizenRequiredVersion}+ · Chromium ${compatibilityPolicy.legacyChromiumVersion}+ (${compatibilityPolicy.tizenSupportYear}+)`
   });
-  return `window.__NUVIO_PLATFORM__ = "tizen";
-window.__NUVIO_TIZEN_ENGINEFS_SERVICE_ENABLED__ = ${includeEngineFsService};
-window.__NUVIO_TIZEN_ENGINEFS_SERVICE_ID__ = ${JSON.stringify(configuredServiceId)};
-window.__NUVIO_TIZEN_PLUGIN_SERVICE_ENABLED__ = ${includePluginService};
-window.__NUVIO_TIZEN_PLUGIN_SERVICE_ID__ = ${JSON.stringify(configuredPluginServiceId)};
+  return `window.__TWSS_PLATFORM__ = "tizen";
+window.__TWSS_TIZEN_ENGINEFS_SERVICE_ENABLED__ = ${includeEngineFsService};
+window.__TWSS_TIZEN_ENGINEFS_SERVICE_ID__ = ${JSON.stringify(configuredServiceId)};
+window.__TWSS_TIZEN_PLUGIN_SERVICE_ENABLED__ = ${includePluginService};
+window.__TWSS_TIZEN_PLUGIN_SERVICE_ID__ = ${JSON.stringify(configuredPluginServiceId)};
 
 var tvInput = window.tizen && window.tizen.tvinputdevice;
 if (tvInput && typeof tvInput.registerKey === "function") {
@@ -262,7 +262,7 @@ if (tvInput && typeof tvInput.registerKey === "function") {
       tvInput.registerKey(keyName);
     } catch (_) {}
   });
-  window.__NUVIO_TIZEN_MEDIA_KEYS_REGISTERED__ = true;
+  window.__TWSS_TIZEN_MEDIA_KEYS_REGISTERED__ = true;
 }
 
 function loadScript(src) {
@@ -271,26 +271,26 @@ function loadScript(src) {
   script.src = src;
   script.defer = false;
   script.onerror = function handleStartupScriptError() {
-    if (window.NuvioBootGuard) {
-      window.NuvioBootGuard.scriptFailed(src);
+    if (window.TwssBootGuard) {
+      window.TwssBootGuard.scriptFailed(src);
     }
   };
-  if (window.NuvioBootGuard) {
-    window.NuvioBootGuard.stage("Loading " + src);
+  if (window.TwssBootGuard) {
+    window.TwssBootGuard.stage("Loading " + src);
   }
   document.body.appendChild(script);
 }
 
-function startNuvioApp() {
-  loadScript("nuvio.env.js");
+function startTwssApp() {
+  loadScript("twss.env.js");
   // assets/libs/qrcode-generator.js is loaded on demand by the QR screens.
-  loadScript(window.NuvioBootGuard.resolveAppBundle());
+  loadScript(window.TwssBootGuard.resolveAppBundle());
 }
 
-if (window.NuvioBootGuard && typeof window.NuvioBootGuard.runCompatibilityGate === "function") {
-  window.NuvioBootGuard.runCompatibilityGate(${compatibilityOptions}, startNuvioApp);
+if (window.TwssBootGuard && typeof window.TwssBootGuard.runCompatibilityGate === "function") {
+  window.TwssBootGuard.runCompatibilityGate(${compatibilityOptions}, startTwssApp);
 } else {
-  startNuvioApp();
+  startTwssApp();
 }
 `;
 }
@@ -490,12 +490,12 @@ async function stagePackage({
   }
 
   if (envSourcePath) {
-    await writeRuntimeEnvScriptFile(path.join(stagingDir, "nuvio.env.js"), {
+    await writeRuntimeEnvScriptFile(path.join(stagingDir, "twss.env.js"), {
       rootDir,
       sourcePath: envSourcePath
     });
   } else {
-    await cp(path.join(distDir, "nuvio.env.js"), path.join(stagingDir, "nuvio.env.js"));
+    await cp(path.join(distDir, "twss.env.js"), path.join(stagingDir, "twss.env.js"));
   }
 
   if (selfUpdate) {
@@ -525,7 +525,7 @@ async function stagePackage({
     const loader = await readFile(path.join(__dirname, "tizen-update-loader.js"), "utf8");
     await writeFile(
       path.join(stagingDir, selfUpdateLoaderRelativePath),
-      loader.replace("__NUVIO_PACKAGE_VERSION__", version),
+      loader.replace("__TWSS_PACKAGE_VERSION__", version),
       "utf8"
     );
   }
@@ -889,17 +889,17 @@ async function assertTizenServicePackage(
     const runtimeEntry = zip.file(`${tizenEngineFsRuntimeDirRelativePath}/media-http.cjs`);
     const runtimeSource = runtimeEntry ? await runtimeEntry.async("string") : "";
     for (const marker of [
-      "/* NUVIO_CACHE_ROUTES */",
-      "/* NUVIO_ENGINEFS_UPLOAD_SPEED */",
-      "/* NUVIO_ENGINEFS_SEEDS */",
-      "/* NUVIO_USENET_NZB_SELECTION */",
-      "/* NUVIO_USENET_PROVIDER_TEST */",
-      "/* NUVIO_USENET_STATS */",
-      "/* NUVIO_USENET_STATS_ROUTE */",
-      "/* NUVIO_USENET_PROVIDER_TUNE */",
-      "/* NUVIO_TRACKS_READER_FIXES */",
-      "/* NUVIO_PROXY_REDIRECT_PINNING */",
-      "/* NUVIO_FIX_PROXY */"
+      "/* TWSS_CACHE_ROUTES */",
+      "/* TWSS_ENGINEFS_UPLOAD_SPEED */",
+      "/* TWSS_ENGINEFS_SEEDS */",
+      "/* TWSS_USENET_NZB_SELECTION */",
+      "/* TWSS_USENET_PROVIDER_TEST */",
+      "/* TWSS_USENET_STATS */",
+      "/* TWSS_USENET_STATS_ROUTE */",
+      "/* TWSS_USENET_PROVIDER_TUNE */",
+      "/* TWSS_TRACKS_READER_FIXES */",
+      "/* TWSS_PROXY_REDIRECT_PINNING */",
+      "/* TWSS_FIX_PROXY */"
     ]) {
       if (!runtimeSource.includes(marker)) {
         throw new Error(`Tizen WGT EngineFS runtime is missing ${marker}.`);
@@ -915,13 +915,13 @@ async function assertTizenServicePackage(
     const mainJs = await mainEntry.async("string");
     if (
       requireEngineFsService &&
-      !/__NUVIO_TIZEN_ENGINEFS_SERVICE_ENABLED__\s*=\s*true\b/.test(mainJs)
+      !/__TWSS_TIZEN_ENGINEFS_SERVICE_ENABLED__\s*=\s*true\b/.test(mainJs)
     ) {
       throw new Error("Tizen WGT main.js does not enable the EngineFS service.");
     }
     if (
       requirePluginService &&
-      !/__NUVIO_TIZEN_PLUGIN_SERVICE_ENABLED__\s*=\s*true\b/.test(mainJs)
+      !/__TWSS_TIZEN_PLUGIN_SERVICE_ENABLED__\s*=\s*true\b/.test(mainJs)
     ) {
       throw new Error("Tizen WGT main.js does not enable the PluginService.");
     }
@@ -973,7 +973,7 @@ async function assertTizenServicePackage(
     // Reject the experimental transport even if its old diagnostic marker is absent.
     // EngineFS remains a separate service and must not replace plugin HTTPS.
     if (
-      /nuvio-enginefs-fetch|plugin-network\.cjs|createLazyEngineFsTransport|rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED/.test(
+      /twss-enginefs-fetch|plugin-network\.cjs|createLazyEngineFsTransport|rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED/.test(
         pluginServiceSource + "\n" + pluginHttpSource
       )
     ) {
@@ -987,7 +987,7 @@ async function assertTizenServicePackage(
       );
     }
     if (
-      /NUVIO_TIZEN_PLUGIN_(HTTP|FETCH)_BUNDLED|tizen55BundledFetchFactory/.test(pluginServiceSource)
+      /TWSS_TIZEN_PLUGIN_(HTTP|FETCH)_BUNDLED|tizen55BundledFetchFactory/.test(pluginServiceSource)
     ) {
       throw new Error(
         "Tizen WGT PluginService must not contain the removed Tizen 5.5 compatibility bundle."
@@ -1149,7 +1149,7 @@ async function packageTizen() {
   console.log(`Tizen EngineFS service packaged: ${options.includeEngineFsService ? "yes" : "no"}`);
   console.log(`Tizen Plugin service packaged: ${options.includePluginService ? "yes" : "no"}`);
   console.log(
-    `Runtime env bundled from: ${options.envSourcePath || path.join(distDir, "nuvio.env.js")}`
+    `Runtime env bundled from: ${options.envSourcePath || path.join(distDir, "twss.env.js")}`
   );
 }
 

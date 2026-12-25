@@ -2,7 +2,7 @@ import { I18n } from "../../i18n/index.js";
 import { Platform } from "../../platform/index.js";
 import { resolveTizenSelfUpdater } from "../../core/update/tizenSelfUpdate.js";
 import { resolveWebosUpdateInstaller } from "../../core/update/webosSelfUpdate.js";
-import { NuvioDialog } from "./nuvioDialog.js";
+import { TwssDialog } from "./twssDialog.js";
 
 let installInProgress = false;
 
@@ -118,7 +118,7 @@ export function showAppUpdatePrompt(
   const { content, notes } = buildVersionContent(update, documentRef);
 
   const error = documentRef.createElement("div");
-  error.className = "nuvio-dialog-error";
+  error.className = "twss-dialog-error";
 
   let installer = null;
   let dialog = null;
@@ -171,7 +171,7 @@ export function showAppUpdatePrompt(
     }
   };
 
-  dialog = new NuvioDialog({
+  dialog = new TwssDialog({
     title: t("update_title", "App Update"),
     subtitle: t(
       "update_installer_required",

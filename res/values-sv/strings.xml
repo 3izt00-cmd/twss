@@ -4,7 +4,7 @@
     <string name="type_unknown">Okänd</string>
     <string name="home_no_addons">Inga tillägg installerade. Lägg till ett tillägg för att komma igång.</string>
     <string name="home_no_catalog_addons">Inga tillägg med kataloger installerade. Installera ett katalogtillägg för att se innehåll.</string>
-    <string name="auth_notice_nuvio_logged_out">Du har loggats ut från TWSS. Logga in igen.</string>
+    <string name="auth_notice_twss_logged_out">Du har loggats ut från TWSS. Logga in igen.</string>
     <string name="auth_notice_trakt_logged_out">Du har loggats ut från Trakt. Anslut igen.</string>
     <string name="error_generic">Ett fel uppstod</string>
         <string name="action_retry">Försök igen</string>
@@ -518,9 +518,9 @@
     <string name="trakt_watch_progress_dialog_title">Uppspelningsposition</string>
     <string name="trakt_watch_progress_dialog_subtitle">Välj om Trakt eller TWSS Sync ska användas för att återuppta uppspelningen och för Fortsätt titta. Trakt fortsätter att registrera vad du ser.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">TWSS Sync</string>
+    <string name="trakt_watch_progress_source_twss">TWSS Sync</string>
     <string name="trakt_watch_progress_trakt_selected">Uppspelningspositionen hämtas nu från Trakt</string>
-    <string name="trakt_watch_progress_nuvio_selected">Uppspelningspositionen hämtas nu från TWSS Sync</string>
+    <string name="trakt_watch_progress_twss_selected">Uppspelningspositionen hämtas nu från TWSS Sync</string>
     <string name="trakt_continue_watching_window">Tidsintervall för Fortsätt titta</string>
     <string name="trakt_continue_watching_subtitle">Hur långt tillbaka i Trakt-historiken Fortsätt titta ska söka</string>
     <string name="trakt_unaired_next_up">Kommande avsnitt som ännu inte sänts</string>
@@ -808,7 +808,7 @@
     <string name="library_delete_subtitle">Detta tar bort listan och alla listobjekt från Trakt.</string>
     <string name="library_delete_confirm">Radera</string>
     <string name="library_source_local">LOKAL</string>
-    <string name="library_source_nuvio">TWSS</string>
+    <string name="library_source_twss">TWSS</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_syncing_library">Synkroniserar bibliotek\u2026</string>
     <string name="library_type_all">Alla</string>
@@ -1196,9 +1196,9 @@
     <string name="trakt_library_source_dialog_title">Bibliotekskälla</string>
     <string name="trakt_library_source_dialog_subtitle">Välj var du vill spara och hantera dina biblioteksobjekt</string>
     <string name="trakt_library_source_trakt">Trakt</string>
-    <string name="trakt_library_source_nuvio">TWSS-bibliotek</string>
+    <string name="trakt_library_source_twss">TWSS-bibliotek</string>
     <string name="trakt_library_source_trakt_selected">Trakt-bibliotek valt</string>
-    <string name="trakt_library_source_nuvio_selected">TWSS-bibliotek valt</string>
+    <string name="trakt_library_source_twss_selected">TWSS-bibliotek valt</string>
     <string name="profile_edit_header">Redigera profil</string>
     <string name="addon_manage_collections_from_phone_subtitle">Skanna en QR-kod för att hantera samlingar från din telefon</string>
     <string name="addon_qr_collections_scan_instruction">Skanna med din telefon för att hantera samlingar</string>
@@ -1318,7 +1318,7 @@
     <string name="cd_preview">Förhandsvisning</string>
     <string name="cd_test">Testa</string>
     <string name="cd_unlink">Avlänka</string>
-    <string name="cd_nuvio_logo">TWSS</string>
+    <string name="cd_twss_logo">TWSS</string>
     <string name="cd_trakt_logo">Trakt-logotyp</string>
     <string name="cd_trakt_qr">QR-kod för aktivering av Trakt</string>
     <string name="cd_imdb">IMDb</string>
@@ -1329,7 +1329,7 @@
     <string name="cd_expand">Expandera %1$s</string>
     <string name="cd_collapse">Fäll ihop %1$s</string>
     <string name="cd_qr_login">QR-kod för inloggning</string>
-    <string name="cd_nuvio">TWSS</string>
+    <string name="cd_twss">TWSS</string>
     <string name="debug_signin_success">Inloggad</string>
     <string name="debug_generate_description">Debug-genererat %1$s objekt #%2$d</string>
     <string name="debug_generate_result_failed">Misslyckades: %1$s</string>
@@ -1349,7 +1349,7 @@
     <string name="collections_paste_clipboard">Klistra in från urklipp</string>
     <string name="collections_validate">Validera</string>
     <string name="collections_paste_hint">Klistra in JSON för samlingar här…</string>
-    <string name="collections_file_description">Läser nuvio-collections.json från mappen Hämtade filer.</string>
+    <string name="collections_file_description">Läser twss-collections.json från mappen Hämtade filer.</string>
     <string name="collections_load_file">Ladda fil</string>
     <string name="collections_file_loaded">Fil laddad (%1$d tecken)</string>
     <string name="collections_fetch_url">Hämta URL</string>
@@ -1692,7 +1692,7 @@
     <string name="plugin_tv_model_unsupported">Pluginer är inte tillgängliga på den här TV-modellen. Tillägg, uppspelning, bibliotek och synkronisering är fortfarande tillgängliga.</string>
     <string name="plugin_dex_unsupported">CloudStream/DEX-pluginer stöds inte på Web TV.</string>
     <string name="plugin_unknown_preserved">Förvarstypen är okänd; den bevaras och inaktiveras tills den kan identifieras på ett säkert sätt.</string>
-    <string name="plugin_type_nuvio_js">JS · körbar</string>
+    <string name="plugin_type_twss_js">JS · körbar</string>
     <string name="plugin_type_external_dex">CloudStream DEX · endast metadata</string>
     <string name="plugin_type_legacy">Äldre URL-mall · sparas endast</string>
     <string name="plugin_type_unknown">Okänd typ · inaktiverad</string>
@@ -1768,8 +1768,8 @@
 <string name="official_server_description">Du loggas ut från den egna servern och appen startas om med den officiella tjänsten.</string>
 <string name="official_server_action">Använd den officiella servern</string>
 <string name="custom_server_error_invalid_url">Ange en giltig HTTP- eller HTTPS-adress till servertjänsten.</string>
-<string name="custom_server_error_official_active">api.nuvio.tv är den officiella servern och används redan.</string>
-<string name="custom_server_error_official_available">api.nuvio.tv är den officiella servern. Stäng dialogrutan och välj Använd den officiella servern för att byta tillbaka.</string>
+<string name="custom_server_error_official_active">TWSS är den officiella servern och används redan.</string>
+<string name="custom_server_error_official_available">TWSS är den officiella servern. Stäng dialogrutan och välj Använd den officiella servern för att byta tillbaka.</string>
 <string name="custom_server_error_connection">Det gick inte att nå serverns identifieringstjänst. Kontrollera adressen och att servern är tillgänglig.</string>
 <string name="custom_server_error_http">Serverns identifieringstjänst svarade med HTTP %1$d.</string>
 <string name="custom_server_error_response_too_large">Serverns identifieringsdokument är större än tillåtet.</string>
@@ -2024,8 +2024,8 @@
     <string name="licenses_attributions_section_app">APPENS LICENS</string>
     <string name="licenses_attributions_section_data">DATA OCH TJÄNSTER</string>
     <string name="licenses_attributions_section_playback">LICENSER FÖR UPPSPELNING PÅ ANDROID</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio (GPL-3.0)</string>
-    <string name="licenses_attributions_nuvio_body">Källkoden och licensvillkoren finns i projektets kodarkiv. Licensierat under GNU General Public License v3.0.</string>
+    <string name="licenses_attributions_twss_title">TWSS (GPL-3.0)</string>
+    <string name="licenses_attributions_twss_body">Källkoden och licensvillkoren finns i projektets kodarkiv. Licensierat under GNU General Public License v3.0.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">TWSS använder TMDB:s API för metadata om filmer och serier, bilder, trailrar, rollistor, produktionsuppgifter, samlingar och rekommendationer. Produkten använder TMDB:s API men är varken godkänd eller certifierad av TMDB.</string>
     <string name="licenses_attributions_trakt_title">Trakt</string>
@@ -2114,8 +2114,8 @@
     <string name="advanced_section_dv_diagnostics">DV-diagnostik</string>
     <string name="advanced_fast_horizontal_navigation">Snabb navigering i sidled</string>
     <string name="advanced_fast_horizontal_navigation_subtitle">Öka upprepningshastigheten när du håller ned en riktningsknapp i en rad. Hastighetsbegränsningen gäller fortfarande.</string>
-    <string name="advanced_nuvio_focus_scroll">TWSSs fokusrullning</string>
-    <string name="advanced_nuvio_focus_scroll_subtitle">Använd TWSSs egen rullningsanimering och placering när fokus flyttas i appen.</string>
+    <string name="advanced_twss_focus_scroll">TWSSs fokusrullning</string>
+    <string name="advanced_twss_focus_scroll_subtitle">Använd TWSSs egen rullningsanimering och placering när fokus flyttas i appen.</string>
     <string name="advanced_memory_only_vertical_scroll">Rulla lodrätt med bara bilder från minnet</string>
     <string name="advanced_memory_only_vertical_scroll_subtitle">Hoppa över inläsning av bilder från disk och nätverk när du rullar lodrätt bland raderna på startsidan.</string>
     <string name="advanced_compose_highlighter">Markera omritningar i Compose</string>
@@ -3094,9 +3094,9 @@
     <string name="tracking_removal_impact_rating">betyg</string>
     <string name="tracking_removal_impact_history_rating">visningshistorik och betyg</string>
     <string name="playback_net_device_memory_info">Enhetens minne: %1$s · Rekommenderad gräns: %2$d MB</string>
-    <string name="playback_net_nuvio_performance_mode">Inbyggd minneshantering i ExoPlayer</string>
-    <string name="playback_net_nuvio_performance_mode_sub">Använd minne utanför Java-heapen och optimeringar för spolning.</string>
-    <string name="playback_net_nuvio_performance_mode_not_supported">Enheten stöder inte den här funktionen.</string>
+    <string name="playback_net_twss_performance_mode">Inbyggd minneshantering i ExoPlayer</string>
+    <string name="playback_net_twss_performance_mode_sub">Använd minne utanför Java-heapen och optimeringar för spolning.</string>
+    <string name="playback_net_twss_performance_mode_not_supported">Enheten stöder inte den här funktionen.</string>
     <string name="playback_buffer_target_danger_warning">Värdet överskrider varningsgränsen (%1$d MB). Risken för krasch är stor.</string>
     <string name="playback_net_http2">Aktivera HTTP/2</string>
     <string name="playback_net_http2_sub">Aktivera HTTP/2-protokollet för nätverksanslutningar, vilket möjliggör multiplexering av förfrågningar och snabbare handskakningstider.</string>

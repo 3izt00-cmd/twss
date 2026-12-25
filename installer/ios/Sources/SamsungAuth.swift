@@ -5,7 +5,7 @@ import Network
 final class SamsungAuthServer {
     static let authUrl = "https://account.samsung.com/mobile/account/check.do?serviceID=v285zxnl3h&actionID=StartOAuth2&accessToken=Y&redirect_uri=http://localhost:4794/signin/callback"
 
-    private let queue = DispatchQueue(label: "com.nuvio.installer.samsung-auth")
+    private let queue = DispatchQueue(label: "com.twss.installer.samsung-auth")
     private var listener: NWListener?
     private var settled = false
     private var continuation: CheckedContinuation<[String: String], Error>?
@@ -131,7 +131,7 @@ final class SamsungAuthServer {
 
     static func page(done: Bool) -> String {
         """
-        <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nuvio Samsung Login</title>
+        <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TWSS Samsung Login</title>
         <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
         <style>
         :root { color-scheme: dark; --bg: #0d0d0d; --panel: rgba(24,24,24,0.72); --border: rgba(255,255,255,0.1); --text: #fff; --muted: #a8a8a8; --success: #34d399; }
@@ -148,10 +148,10 @@ final class SamsungAuthServer {
         .hint { margin-top: 22px; color: #d7d7d7; font-size: 14px; }
         @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.8); opacity: 0.35; } }
         </style></head><body><main>
-        <div class="brand"><span class="mark"></span>Nuvio Installer</div>
+        <div class="brand"><span class="mark"></span>TWSS Installer</div>
         <div class="status"><span class="pulse"></span>\(done ? "Authorized" : "Waiting for Samsung")</div>
         <h1>\(done ? "Samsung authorization complete" : "Samsung authorization in progress")</h1>
-        <p>\(done ? "You can close this window and return to the Nuvio installer. The process will continue automatically." : "Complete the Samsung login in the opened window. The Nuvio installer will receive authorization automatically.")</p>
+        <p>\(done ? "You can close this window and return to the TWSS installer. The process will continue automatically." : "Complete the Samsung login in the opened window. The TWSS installer will receive authorization automatically.")</p>
         <div class="rail"></div>
         <div class="hint">\(done ? "Certificate generation is continuing in the app." : "Keep this page open until authorization finishes.")</div>
         </main></body></html>

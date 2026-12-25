@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-globalThis.__NUVIO_PLATFORM__ = "browser";
+globalThis.__TWSS_PLATFORM__ = "browser";
 const storage = new Map();
 globalThis.localStorage = {
   getItem: (key) => storage.get(key) ?? null,

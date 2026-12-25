@@ -23,7 +23,7 @@ export function syncLoadingIndicatorPalette(palette) {
     loaderSprite = null;
   }
   loadingAccentColors = nextColors;
-  document.querySelectorAll(".nuvio-loading-gradient").forEach((gradient) => {
+  document.querySelectorAll(".twss-loading-gradient").forEach((gradient) => {
     while (gradient.firstChild) gradient.removeChild(gradient.firstChild);
     loadingAccentColors.forEach((color, index) => {
       const stop = document.createElementNS("http://www.w3.org/2000/svg", "stop");
@@ -124,7 +124,7 @@ function drawLoaderSprite(colors, frames) {
 }
 
 export function resolveLoaderSpriteDelay(node) {
-  const arc = node?.querySelector?.(".nuvio-loading-indicator-arc");
+  const arc = node?.querySelector?.(".twss-loading-indicator-arc");
   const current = Number(arc?.getAnimations?.()?.[0]?.currentTime || 0);
   return current > 0 ? `-${Math.round(current)}ms` : "0ms";
 }
@@ -208,7 +208,7 @@ function escapeAttribute(value = "") {
 export function renderLoadingIndicator(options = {}) {
   const className = String(options?.className || "").trim();
   const label = String(options?.label || "").trim();
-  const gradientId = `nuvio-loading-gradient-${++loadingIndicatorSequence}`;
+  const gradientId = `twss-loading-gradient-${++loadingIndicatorSequence}`;
   const color = String(options?.color || "").trim();
   const solidColor = /^#[0-9a-f]{6}$/i.test(color) ? color : null;
   const accessibilityAttribute = label
@@ -222,10 +222,10 @@ export function renderLoadingIndicator(options = {}) {
   const spriteStyle = sprite ? ` style="--loader-sprite: url(${escapeAttribute(sprite.url)})"` : "";
 
   return `
-    <span class="nuvio-loading-indicator${className ? ` ${escapeAttribute(className)}` : ""}${spriteClass}" ${accessibilityAttribute}${spriteStyle}>
-      <svg class="nuvio-loading-indicator-svg" viewBox="0 0 350 350" aria-hidden="true" focusable="false">
-        <defs><linearGradient id="${gradientId}" class="nuvio-loading-gradient" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="350" y2="350">${renderGradientStops()}</linearGradient></defs>
-        <circle class="nuvio-loading-indicator-arc" cx="175" cy="175" r="112.5" fill="none" stroke="${solidColor || `url(#${gradientId})`}" stroke-width="37.5" stroke-linecap="round"/>
+    <span class="twss-loading-indicator${className ? ` ${escapeAttribute(className)}` : ""}${spriteClass}" ${accessibilityAttribute}${spriteStyle}>
+      <svg class="twss-loading-indicator-svg" viewBox="0 0 350 350" aria-hidden="true" focusable="false">
+        <defs><linearGradient id="${gradientId}" class="twss-loading-gradient" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="350" y2="350">${renderGradientStops()}</linearGradient></defs>
+        <circle class="twss-loading-indicator-arc" cx="175" cy="175" r="112.5" fill="none" stroke="${solidColor || `url(#${gradientId})`}" stroke-width="37.5" stroke-linecap="round"/>
       </svg>
     </span>
   `;

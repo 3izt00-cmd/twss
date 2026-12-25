@@ -63,7 +63,7 @@ function t(key, fallback, params = {}) {
 }
 
 function vegaUpdater() {
-  return globalThis.__NUVIO_PLATFORM__ === "vega" ? globalThis.__NUVIO_VEGA_UPDATE__ : null;
+  return globalThis.__TWSS_PLATFORM__ === "vega" ? globalThis.__TWSS_VEGA_UPDATE__ : null;
 }
 
 function automaticInstallEnabled() {
@@ -83,9 +83,9 @@ function readFlag(key, fallback) {
 
 function dispatchPreferenceEvent() {
   if (typeof globalThis.dispatchEvent === "function" && typeof Event === "function") {
-    globalThis.dispatchEvent(new Event("nuvio-update-preference"));
+    globalThis.dispatchEvent(new Event("twss-update-preference"));
   } else {
-    globalThis.dispatchEvent?.({ type: "nuvio-update-preference" });
+    globalThis.dispatchEvent?.({ type: "twss-update-preference" });
   }
 }
 
@@ -99,13 +99,13 @@ function render() {
 
 function localizedDownloadError(error) {
   const message = String(error?.message || "");
-  if (/Nuvio TV Installer/i.test(message)) {
-    return t("update_installer_required", "Use Nuvio TV Installer to update the app on your TV.");
+  if (/TWSS TV Installer/i.test(message)) {
+    return t("update_installer_required", "Use TWSS TV Installer to update the app on your TV.");
   }
   if (Platform.isWebOS() && message) {
     return t(
       "update_homebrew_failed",
-      "The update could not be installed. Try again, or use Nuvio TV Installer."
+      "The update could not be installed. Try again, or use TWSS TV Installer."
     );
   }
   return message || t("update_error_download_failed", "Download failed");
@@ -139,7 +139,7 @@ async function performCheck({ force = false, showNoUpdateFeedback = false } = {}
       state.downloadProgress = null;
       state.downloaded = !state.installerRequired && Boolean(ready);
       state.errorMessage = state.installerRequired
-        ? t("update_installer_required", "Use Nuvio TV Installer to update the app on your TV.")
+        ? t("update_installer_required", "Use TWSS TV Installer to update the app on your TV.")
         : null;
       state.showBanner =
         shouldShowUpdate({
@@ -217,7 +217,7 @@ export function initUpdateController({
     onDismiss: () => dismissBanner()
   });
   if (typeof globalThis.addEventListener === "function") {
-    globalThis.addEventListener("nuvio-route-changed", render);
+    globalThis.addEventListener("twss-route-changed", render);
   }
   const applied = vegaUpdater()
     ? vegaUpdater().notice()
@@ -239,7 +239,7 @@ export function initUpdateController({
       showUpdateToast(
         t(
           "update_applied_installer_note",
-          "Update installed. App name, icon or bundled services need Nuvio TV Installer to apply. Automatic updates keep working; reinstall only if you want them."
+          "Update installed. App name, icon or bundled services need TWSS TV Installer to apply. Automatic updates keep working; reinstall only if you want them."
         )
       );
     }
@@ -300,7 +300,7 @@ export async function downloadUpdate() {
   if (!selfUpdateSupported()) {
     state.errorMessage = t(
       "update_installer_required",
-      "Use Nuvio TV Installer to update the app on your TV."
+      "Use TWSS TV Installer to update the app on your TV."
     );
     state.showBanner = true;
     render();

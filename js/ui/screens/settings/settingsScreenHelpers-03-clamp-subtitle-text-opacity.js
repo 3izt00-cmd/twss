@@ -145,12 +145,12 @@ export const TRAKT_WATCH_PROGRESS_OPTIONS = [
   { id: WatchProgressSource.MDBLIST, label: "MDBList" },
   { id: WatchProgressSource.SIMKL, label: "Simkl" },
   { id: WatchProgressSource.TRAKT, labelKey: "trakt_watch_progress_source_trakt" },
-  { id: WatchProgressSource.NUVIO_SYNC, labelKey: "trakt_watch_progress_source_nuvio" }
+  { id: WatchProgressSource.TWSS_SYNC, labelKey: "trakt_watch_progress_source_twss" }
 ];
 
 export const TRAKT_LIBRARY_SOURCE_OPTIONS = [
   { id: TraktLibrarySourceMode.TRAKT, labelKey: "trakt_library_source_trakt" },
-  { id: TraktLibrarySourceMode.LOCAL, labelKey: "trakt_library_source_nuvio" }
+  { id: TraktLibrarySourceMode.LOCAL, labelKey: "trakt_library_source_twss" }
 ];
 
 export const TRAKT_COMMENTS_OPTIONS = [

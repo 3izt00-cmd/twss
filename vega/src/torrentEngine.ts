@@ -1,4 +1,4 @@
-import { NuvioEngine } from "nuvio-engine-vega";
+import { TwssEngine } from "twss-engine-vega";
 
 type Settings = { profile: number; upload: boolean; cacheBytes: number };
 type EngineEvent = {
@@ -18,7 +18,7 @@ type Waiter = {
   reject: (error: Error) => void;
 };
 
-// nuvio_engine_event_type
+// twss_engine_event_type
 const METADATA_READY = 2;
 const TORRENT_ERROR = 3;
 const STREAM_PREPARED = 4;
@@ -44,7 +44,7 @@ function call(answer: string) {
 }
 
 function drain() {
-  for (let text = NuvioEngine.poll(); text; text = NuvioEngine.poll()) {
+  for (let text = TwssEngine.poll(); text; text = TwssEngine.poll()) {
     const event: EngineEvent = JSON.parse(text);
     const waiter = [...waiters].find(
       (entry) => (event.type === entry.done || event.type === TORRENT_ERROR) && entry.matches(event)
@@ -55,7 +55,7 @@ function drain() {
       else waiter.reject(new Error(event.message || "Torrent error"));
     } else if (event.type === STREAM_PREPARED) {
       // Ready after the player had moved on.
-      NuvioEngine.stopStream(event.streamId);
+      TwssEngine.stopStream(event.streamId);
     }
   }
 }
@@ -82,9 +82,9 @@ function ensureEngine(settings: Settings) {
   running = "";
   streamId = "";
   call(
-    NuvioEngine.start(
-      "/data/nuvio-engine",
-      "/cache/nuvio-engine",
+    TwssEngine.start(
+      "/data/twss-engine",
+      "/cache/twss-engine",
       "/pkg/assets/trackers-ca.pem",
       settings.profile,
       settings.upload,
@@ -101,7 +101,7 @@ function cancelPending() {
 }
 
 function stopStream() {
-  if (streamId) NuvioEngine.stopStream(streamId);
+  if (streamId) TwssEngine.stopStream(streamId);
   streamId = "";
 }
 
@@ -112,9 +112,9 @@ const METHODS: Record<string, (parameters: any) => Promise<object>> = {
     wanted = infoHash;
     // Adding a torrent pauses the others and resumes a known one, so it is asked
     // every time. The answer may carry the number of an earlier request.
-    call(NuvioEngine.add(magnet));
+    call(TwssEngine.add(magnet));
     const timeout = setTimeout(() => {
-      NuvioEngine.remove(infoHash);
+      TwssEngine.remove(infoHash);
       rejectWaiters("No peers answered for this torrent", METADATA_READY);
     }, METADATA_TIMEOUT_MS);
     try {
@@ -122,11 +122,11 @@ const METHODS: Record<string, (parameters: any) => Promise<object>> = {
     } finally {
       clearTimeout(timeout);
     }
-    return call(NuvioEngine.files(infoHash));
+    return call(TwssEngine.files(infoHash));
   },
   async torrentStream({ infoHash, fileIndex, filename }) {
     if (infoHash !== wanted) throw new Error(SUPERSEDED);
-    const { requestId } = call(NuvioEngine.prepare(infoHash, fileIndex, filename || ""));
+    const { requestId } = call(TwssEngine.prepare(infoHash, fileIndex, filename || ""));
     const event = await wait(STREAM_PREPARED, (entry) => entry.requestId === requestId);
     stopStream();
     streamId = event.streamId;
@@ -140,14 +140,14 @@ const METHODS: Record<string, (parameters: any) => Promise<object>> = {
     return {};
   },
   async torrentStats() {
-    return running ? { running: true, ...call(NuvioEngine.stats(streamId)) } : { running: false };
+    return running ? { running: true, ...call(TwssEngine.stats(streamId)) } : { running: false };
   },
   async torrentCacheClear({ settings }) {
     if (!running) ensureEngine(settings);
-    const before = call(NuvioEngine.stats("")).cacheUsed;
-    const { requestId } = call(NuvioEngine.reclaim(0));
+    const before = call(TwssEngine.stats("")).cacheUsed;
+    const { requestId } = call(TwssEngine.reclaim(0));
     await wait(CACHE_RECLAIMED, (event) => event.requestId === requestId);
-    return { reclaimedBytes: Math.max(0, before - call(NuvioEngine.stats("")).cacheUsed) };
+    return { reclaimedBytes: Math.max(0, before - call(TwssEngine.stats("")).cacheUsed) };
   }
 };
 

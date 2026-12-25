@@ -7,7 +7,7 @@ var path = require("path");
 var URL = require("url").URL;
 
 var IMAGE_PROXY_PATH = "/image-proxy";
-var CACHE_DIR = path.join(os.tmpdir(), "nuvio-webos-image-proxy");
+var CACHE_DIR = path.join(os.tmpdir(), "twss-webos-image-proxy");
 var MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 var MAX_CACHE_FILES = 128;
 var MAX_CACHE_TOTAL_BYTES = 64 * 1024 * 1024;

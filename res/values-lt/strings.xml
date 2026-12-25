@@ -517,9 +517,9 @@
     <string name="trakt_watch_progress_dialog_title">Žiūrėjimo pažanga</string>
     <string name="trakt_watch_progress_dialog_subtitle">Pasirinkite, ar tęsimui ir „Tęsti žiūrėjimą“ naudoti „Trakt“, ar „TWSS Sync“. „Trakt“ peržiūrų registravimas (scrobbling) vis tiek išliks aktyvus.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">TWSS Sync</string>
+    <string name="trakt_watch_progress_source_twss">TWSS Sync</string>
     <string name="trakt_watch_progress_trakt_selected">Žiūrėjimo pažangos šaltinis nustatytas į „Trakt“</string>
-    <string name="trakt_watch_progress_nuvio_selected">Žiūrėjimo pažangos šaltinis nustatytas į „TWSS Sync“</string>
+    <string name="trakt_watch_progress_twss_selected">Žiūrėjimo pažangos šaltinis nustatytas į „TWSS Sync“</string>
     <string name="trakt_continue_watching_window">„Tęsti žiūrėjimą“ langas</string>
     <string name="trakt_continue_watching_subtitle">„Trakt“ istorija, naudojama „Tęsti žiūrėjimą“ skilčiai</string>
     <string name="trakt_unaired_next_up">Neišleistos „Kitas“ serijos</string>
@@ -1194,7 +1194,7 @@
     <string name="plugin_tv_model_unsupported">Papildiniai šiame televizoriaus modelyje nepasiekiami. Priedai, atkūrimas, biblioteka ir sinchronizavimas išlieka pasiekiami.</string>
     <string name="plugin_dex_unsupported">CloudStream/DEX papildiniai Web TV nepalaikomi.</string>
     <string name="plugin_unknown_preserved">Saugyklos tipas nežinomas; ji išsaugoma ir išjungiama, kol bus galima saugiai nustatyti jos tipą.</string>
-    <string name="plugin_type_nuvio_js">JS · vykdomas</string>
+    <string name="plugin_type_twss_js">JS · vykdomas</string>
     <string name="plugin_type_external_dex">CloudStream DEX · tik metaduomenys</string>
     <string name="plugin_type_legacy">Senas URL šablonas · tik išsaugotas</string>
     <string name="plugin_type_unknown">Nežinomas tipas · išjungta</string>
@@ -1276,8 +1276,8 @@
 <string name="official_server_description">Būsite atjungti nuo kito serverio, o programa bus paleista iš naujo naudojant oficialią paslaugą.</string>
 <string name="official_server_action">Naudoti oficialų serverį</string>
 <string name="custom_server_error_invalid_url">Įveskite galiojantį HTTP arba HTTPS vidinės sistemos URL.</string>
-<string name="custom_server_error_official_active">api.nuvio.tv yra oficialus serveris ir jis jau pasirinktas.</string>
-<string name="custom_server_error_official_available">api.nuvio.tv yra oficialus serveris. Uždarykite šį langą ir pasirinkite „Naudoti oficialų serverį“.</string>
+<string name="custom_server_error_official_active">TWSS yra oficialus serveris ir jis jau pasirinktas.</string>
+<string name="custom_server_error_official_available">TWSS yra oficialus serveris. Uždarykite šį langą ir pasirinkite „Naudoti oficialų serverį“.</string>
 <string name="custom_server_error_connection">Nepavyko pasiekti aptikimo adreso. Patikrinkite URL ir serverio pasiekiamumą.</string>
 <string name="custom_server_error_http">Aptikimo adresas grąžino HTTP %1$d.</string>
 <string name="custom_server_error_response_too_large">Aptikimo dokumentas viršija leidžiamą dydį.</string>
@@ -1523,7 +1523,7 @@
     <string name="web_import_error_source_missing_trakt_id">Kolekcija „{collection}“, aplankas „{folder}“, šaltinis {index}: trūksta „Trakt“ sąrašo ID</string>
     <string name="web_import_success">Importuota kolekcijų: {count}. Peržiūrėkite ir paspauskite „Išsaugoti pakeitimus“, kad juos pritaikytumėte.</string>
     <string name="web_import_invalid_json">Netinkamas JSON</string>
-    <string name="auth_notice_nuvio_logged_out">Atsijungėte nuo „TWSS“. Prisijunkite dar kartą.</string>
+    <string name="auth_notice_twss_logged_out">Atsijungėte nuo „TWSS“. Prisijunkite dar kartą.</string>
     <string name="auth_notice_trakt_logged_out">Atsijungėte nuo „Trakt“. Prisijunkite dar kartą.</string>
     <string name="error_stream_no_supported_addon">Nė vienas įdiegtas priedas neteikia „%1$s“ srautų.</string>
     <string name="error_stream_tried_none">Išbandyti srautų priedai: %1$s. Nė vienas negrąžino srautų ID=%2$s (tipas=%3$s).</string>
@@ -1626,8 +1626,8 @@
     <string name="licenses_attributions_section_app">PROGRAMOS LICENCIJA</string>
     <string name="licenses_attributions_section_data">DUOMENYS IR PASLAUGOS</string>
     <string name="licenses_attributions_section_playback">„ANDROID“ ATKŪRIMO LICENCIJOS</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio (GPL-3.0)</string>
-    <string name="licenses_attributions_nuvio_body">Pirminis kodas ir licencijos sąlygos pateikiami projekto repozitorijoje. Licencijuota pagal „GNU General Public License v3.0“.</string>
+    <string name="licenses_attributions_twss_title">TWSS (GPL-3.0)</string>
+    <string name="licenses_attributions_twss_body">Pirminis kodas ir licencijos sąlygos pateikiami projekto repozitorijoje. Licencijuota pagal „GNU General Public License v3.0“.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">„TWSS“ naudoja TMDB API filmų ir televizijos metaduomenims, iliustracijoms, anonsams, aktoriams, gamybos informacijai, kolekcijoms ir rekomendacijoms. Šis produktas naudoja TMDB API, tačiau nėra TMDB patvirtintas ar sertifikuotas.</string>
     <string name="licenses_attributions_trakt_title">Trakt</string>
@@ -1733,8 +1733,8 @@
     <string name="advanced_section_dv_diagnostics">DV diagnostika</string>
     <string name="advanced_fast_horizontal_navigation">Greita horizontali navigacija</string>
     <string name="advanced_fast_horizontal_navigation_subtitle">Padidinti krypties mygtukų kartojimo greitį eilutėse, išlaikant kartojimo ribojimą.</string>
-    <string name="advanced_nuvio_focus_scroll">„TWSS“ fokusavimo slinkimas</string>
-    <string name="advanced_nuvio_focus_scroll_subtitle">Naudoti pasirinktinę „TWSS“ bendro fokusavimo slinkimo animaciją ir padėtį.</string>
+    <string name="advanced_twss_focus_scroll">„TWSS“ fokusavimo slinkimas</string>
+    <string name="advanced_twss_focus_scroll_subtitle">Naudoti pasirinktinę „TWSS“ bendro fokusavimo slinkimo animaciją ir padėtį.</string>
     <string name="advanced_memory_only_vertical_scroll">Vertikalus slinkimas tik iš atminties</string>
     <string name="advanced_memory_only_vertical_scroll_subtitle">Slenkant pradinio ekrano eilutėmis vertikaliai, nesiųsti vaizdų užklausų į diską ir tinklą.</string>
     <string name="advanced_compose_highlighter">„Compose“ paryškinimas</string>
@@ -1960,9 +1960,9 @@
     <string name="trakt_library_source_dialog_title">Bibliotekos šaltinis</string>
     <string name="trakt_library_source_dialog_subtitle">Pasirinkite, kur išsaugoti ir tvarkyti bibliotekos elementus</string>
     <string name="trakt_library_source_trakt">Trakt</string>
-    <string name="trakt_library_source_nuvio">TWSS biblioteka</string>
+    <string name="trakt_library_source_twss">TWSS biblioteka</string>
     <string name="trakt_library_source_trakt_selected">Pasirinkta Trakt biblioteka</string>
-    <string name="trakt_library_source_nuvio_selected">Pasirinkta TWSS biblioteka</string>
+    <string name="trakt_library_source_twss_selected">Pasirinkta TWSS biblioteka</string>
     <string name="trakt_setting_on">Įjungta</string>
     <string name="trakt_setting_off">Išjungta</string>
     <string name="mdblist_name">MDBList</string>
@@ -2210,7 +2210,7 @@
     <string name="genre_superhero">Superherojai</string>
     <string name="genre_suspense">Įtampos</string>
     <string name="library_error_list_name_required">Būtinas sąrašo pavadinimas</string>
-    <string name="library_source_nuvio">TWSS</string>
+    <string name="library_source_twss">TWSS</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_watchlist">Žiūrėjimo sąrašas</string>
     <string name="library_syncing_library">Sinchronizuojama biblioteka\u2026</string>
@@ -2325,7 +2325,7 @@
     <string name="cd_preview">Peržiūra</string>
     <string name="cd_test">Testuoti</string>
     <string name="cd_unlink">Atsieti</string>
-    <string name="cd_nuvio_logo">TWSS</string>
+    <string name="cd_twss_logo">TWSS</string>
     <string name="cd_trakt_logo">„Trakt“ logotipas</string>
     <string name="cd_trakt_qr">„Trakt“ aktyvavimo QR kodas</string>
     <string name="cd_imdb">IMDb</string>
@@ -2337,7 +2337,7 @@
     <string name="cd_expand">Išskleisti %1$s</string>
     <string name="cd_collapse">Suskleisti %1$s</string>
     <string name="cd_qr_login">Prisijungimo QR kodas</string>
-    <string name="cd_nuvio">TWSS</string>
+    <string name="cd_twss">TWSS</string>
     <string name="debug_signin_success">Sėkmingai prisijungta</string>
     <string name="debug_generate_description">Derinimo metu sukurtas %1$s elementas Nr. %2$d</string>
     <string name="debug_generate_result_failed">Nepavyko: %1$s</string>
@@ -2369,7 +2369,7 @@
     <string name="collections_paste_clipboard">Įklijuoti iš iškarpinės</string>
     <string name="collections_validate">Tikrinti</string>
     <string name="collections_paste_hint">Įklijuokite kolekcijų JSON čia…</string>
-    <string name="collections_file_description">Skaito nuvio-collections.json iš atsisiuntimų aplanko.</string>
+    <string name="collections_file_description">Skaito twss-collections.json iš atsisiuntimų aplanko.</string>
     <string name="collections_load_file">Įkelti failą</string>
     <string name="collections_file_loaded">Failas įkeltas (simbolių: %1$d)</string>
     <string name="collections_fetch_url">Gauti iš URL</string>
@@ -3099,9 +3099,9 @@
     <string name="tracking_removal_impact_rating">įvertinimas</string>
     <string name="tracking_removal_impact_history_rating">peržiūrų istorija ir įvertinimas</string>
     <string name="playback_net_device_memory_info">Įrenginio atmintis: %1$s | Rekomenduojama saugi riba: %2$d MB</string>
-    <string name="playback_net_nuvio_performance_mode">ExoPlayer savoji atmintis</string>
-    <string name="playback_net_nuvio_performance_mode_sub">Įjungti savosios atminties skyrimą už kaupo ribų ir persukimo optimizavimą.</string>
-    <string name="playback_net_nuvio_performance_mode_not_supported">Jūsų įrenginys šios funkcijos nepalaiko.</string>
+    <string name="playback_net_twss_performance_mode">ExoPlayer savoji atmintis</string>
+    <string name="playback_net_twss_performance_mode_sub">Įjungti savosios atminties skyrimą už kaupo ribų ir persukimo optimizavimą.</string>
+    <string name="playback_net_twss_performance_mode_not_supported">Jūsų įrenginys šios funkcijos nepalaiko.</string>
     <string name="playback_buffer_target_danger_warning">Pavojus: viršyta įspėjimo riba (%1$d MB). Didelė programos strigties rizika.</string>
     <string name="playback_net_http2">Įjunkite HTTP/2</string>
     <string name="playback_net_http2_sub">Įjunkite HTTP/2 protokolą tinklo ryšiams, kad būtų galima naudoti užklausų multipleksavimą ir paspartinti ryšio užmezgimo laiką.</string>

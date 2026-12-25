@@ -60,7 +60,7 @@
     <string name="web_import_tab_url">URL</string>
     <string name="home_no_addons">Nema instaliranih addona. Dodajte jedan za početak.</string>
     <string name="home_no_catalog_addons">Nema instaliranih addona za katalog. Instalirajte katalog addon da vidite sadržaj.</string>
-    <string name="auth_notice_nuvio_logged_out">Odjavljeni ste iz Nuvia. Molimo prijavite se ponovo.</string>
+    <string name="auth_notice_twss_logged_out">Odjavljeni ste iz Nuvia. Molimo prijavite se ponovo.</string>
     <string name="auth_notice_trakt_logged_out">Odjavljeni ste sa Trakta. Molimo ponovo se povežite.</string>
     <string name="error_generic">Došlo je do greške</string>
         <string name="action_retry">Pokušaj ponovo</string>
@@ -655,11 +655,11 @@
     <string name="trakt_watch_progress_dialog_title">Napredak Gledanja</string>
     <string name="trakt_watch_progress_dialog_subtitle">Odaberi da li nastavi i nastavi gledati treba da koriste Trakt ili TWSS Sync, dok Trakt scrobble ostaje aktivan.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">TWSS Sync</string>
+    <string name="trakt_watch_progress_source_twss">TWSS Sync</string>
     <string name="trakt_setting_on">Uključeno</string>
     <string name="trakt_setting_off">Isključeno</string>
     <string name="trakt_watch_progress_trakt_selected">Izvor napretka gledanja postavljen na Trakt</string>
-    <string name="trakt_watch_progress_nuvio_selected">Izvor napretka gledanja postavljen na TWSS Sync</string>
+    <string name="trakt_watch_progress_twss_selected">Izvor napretka gledanja postavljen na TWSS Sync</string>
     <string name="trakt_continue_watching_window">Prozor za Nastavi Gledati</string>
     <string name="trakt_continue_watching_subtitle">Trakt historija koja se uzima u obzir za nastavi gledati</string>
     <string name="trakt_unaired_next_up">Neemitovane Sljedeće Epizode</string>
@@ -1046,7 +1046,7 @@
     <string name="library_delete_subtitle">Ovo uklanja listu i sve stavke sa Trakta.</string>
     <string name="library_delete_confirm">Izbriši</string>
     <string name="library_source_local">LOKALNO</string>
-    <string name="library_source_nuvio">TWSS</string>
+    <string name="library_source_twss">TWSS</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_syncing_library">Sinhronizacija biblioteke…</string>
     <string name="library_type_all">Sve</string>
@@ -1280,7 +1280,7 @@
     <string name="cd_preview">Pregled</string>
     <string name="cd_test">Testiraj</string>
     <string name="cd_unlink">Odspoji</string>
-    <string name="cd_nuvio_logo">TWSS</string>
+    <string name="cd_twss_logo">TWSS</string>
     <string name="cd_trakt_logo">Trakt Logo</string>
     <string name="cd_trakt_qr">Trakt QR za aktivaciju</string>
     <string name="cd_imdb">IMDb</string>
@@ -1291,7 +1291,7 @@
     <string name="cd_expand">Proširi %1$s</string>
     <string name="cd_collapse">Skupi %1$s</string>
     <string name="cd_qr_login">QR kod za prijavu</string>
-    <string name="cd_nuvio">TWSS</string>
+    <string name="cd_twss">TWSS</string>
     <string name="debug_signin_success">Uspješno prijavljeno</string>
     <string name="debug_generate_description">Debug generisana stavka %1$s broj %2$d</string>
     <string name="debug_generate_result_failed">Nije uspjelo: %1$s</string>
@@ -1311,7 +1311,7 @@
     <string name="collections_paste_clipboard">Zalijepi iz Clipboarda</string>
     <string name="collections_validate">Validiraj</string>
     <string name="collections_paste_hint">Ovdje zalijepi kolekcije iz JSON-a…</string>
-    <string name="collections_file_description">Čita nuvio-collections.json iz foldera Preuzimanja (Downloads).</string>
+    <string name="collections_file_description">Čita twss-collections.json iz foldera Preuzimanja (Downloads).</string>
     <string name="collections_load_file">Učitaj Fajl</string>
     <string name="collections_file_loaded">Fajl učitan (%1$d karaktera)</string>
     <string name="collections_fetch_url">Preuzmi preko URL-a</string>
@@ -1643,7 +1643,7 @@
     <string name="plugin_tv_model_unsupported">Plugini nisu dostupni na ovom modelu TV-a. Addoni, reprodukcija, biblioteka i sinhronizacija ostaju dostupni.</string>
     <string name="plugin_dex_unsupported">CloudStream/DEX plugini nisu podržani na Web TV-u.</string>
     <string name="plugin_unknown_preserved">Tip repozitorija nije poznat; sačuvan je i onemogućen dok se ne može bezbedno identifikovati.</string>
-    <string name="plugin_type_nuvio_js">JS · izvršni</string>
+    <string name="plugin_type_twss_js">JS · izvršni</string>
     <string name="plugin_type_external_dex">CloudStream DEX · samo metapodaci</string>
     <string name="plugin_type_legacy">Zastarjeli URL predložak · samo sačuvan</string>
     <string name="plugin_type_unknown">Nepoznat tip · onemogućeno</string>
@@ -1719,8 +1719,8 @@
 <string name="official_server_description">Bit ćete odjavljeni s prilagođenog servera i aplikacija će se ponovo pokrenuti s službenom uslugom.</string>
 <string name="official_server_action">Koristite službeni server</string>
 <string name="custom_server_error_invalid_url">Unesite važeći HTTP ili HTTPS URL pozadinskog servisa.</string>
-<string name="custom_server_error_official_active">api.nuvio.tv je službeni server i već je odabran.</string>
-<string name="custom_server_error_official_available">api.nuvio.tv je službeni server. Zatvorite ovaj dijalog i odaberite Koristi službeni server da biste se vratili.</string>
+<string name="custom_server_error_official_active">TWSS je službeni server i već je odabran.</string>
+<string name="custom_server_error_official_available">TWSS je službeni server. Zatvorite ovaj dijalog i odaberite Koristi službeni server da biste se vratili.</string>
 <string name="custom_server_error_connection">Nije moguće dohvatiti endpoint za otkrivanje. Provjerite URL i dostupnost servera.</string>
 <string name="custom_server_error_http">Endpoint za otkrivanje je vratio HTTP %1$d.</string>
 <string name="custom_server_error_response_too_large">Dokument za otkrivanje je veći od dozvoljenog.</string>
@@ -1982,8 +1982,8 @@
     <string name="licenses_attributions_section_app">LICENCA ZA APLIKACIJU</string>
     <string name="licenses_attributions_section_data">PODACI I USLUGE</string>
     <string name="licenses_attributions_section_playback">ANDROID LICENCE ZA REPRODUKCIJU</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio (GPL-3.0)</string>
-    <string name="licenses_attributions_nuvio_body">Izvorni kod i uslovi licence dostupni su u repozitoriju projekta. Licencirano pod GNU General Public License v3.0.</string>
+    <string name="licenses_attributions_twss_title">TWSS (GPL-3.0)</string>
+    <string name="licenses_attributions_twss_body">Izvorni kod i uslovi licence dostupni su u repozitoriju projekta. Licencirano pod GNU General Public License v3.0.</string>
     <string name="licenses_attributions_tmdb_title">Baza filmova (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">TWSS koristi TMDB API za metapodatke filmova i TV serija, naslovnice, trailere, glumačku postavu, detalje o produkciji, kolekcije i preporuke. Ovaj proizvod koristi TMDB API, ali ga TMDB ne podržava niti je certificiran od strane TMDB-a.</string>
     <string name="licenses_attributions_trakt_title">Trakt</string>
@@ -2072,8 +2072,8 @@
     <string name="advanced_section_dv_diagnostics">DV dijagnostika</string>
     <string name="advanced_fast_horizontal_navigation">Brza horizontalna navigacija</string>
     <string name="advanced_fast_horizontal_navigation_subtitle">Povećajte brzinu ponavljanja na D-padu u redovima, uz zadržavanje omogućene kontrole ograničenja ponavljanja.</string>
-    <string name="advanced_nuvio_focus_scroll">TWSS Focus Scrolling</string>
-    <string name="advanced_nuvio_focus_scroll_subtitle">Koristite prilagođenu globalnu animaciju skrolanja fokusa i pozicioniranje kompanijeTWSS.</string>
+    <string name="advanced_twss_focus_scroll">TWSS Focus Scrolling</string>
+    <string name="advanced_twss_focus_scroll_subtitle">Koristite prilagođenu globalnu animaciju skrolanja fokusa i pozicioniranje kompanijeTWSS.</string>
     <string name="advanced_memory_only_vertical_scroll">Samo za memoriju: vertikalno skrolanje</string>
     <string name="advanced_memory_only_vertical_scroll_subtitle">Preskoči zahtjeve za disk i mrežne slike dok vertikalno skrolate redove početne stranice.</string>
     <string name="advanced_compose_highlighter">Kompozitor ističača</string>
@@ -2260,9 +2260,9 @@
     <string name="trakt_library_source_dialog_title">Izvor biblioteke</string>
     <string name="trakt_library_source_dialog_subtitle">Odaberite gdje pohraniti i upravljati stavkama svoje biblioteke</string>
     <string name="trakt_library_source_trakt">Trakt</string>
-    <string name="trakt_library_source_nuvio">TWSS biblioteka</string>
+    <string name="trakt_library_source_twss">TWSS biblioteka</string>
     <string name="trakt_library_source_trakt_selected">Traktbiblioteka odabrana</string>
-    <string name="trakt_library_source_nuvio_selected">TWSS biblioteka odabrana</string>
+    <string name="trakt_library_source_twss_selected">TWSS biblioteka odabrana</string>
     <string name="trakt_more_like_this_source_title">Više sličnih sadržaja iz ovog izvora</string>
     <string name="trakt_more_like_this_source_subtitle">Odaberite odakle dolaze preporuke na stranicama s detaljima</string>
     <string name="trakt_more_like_this_source_dialog_title">Više sličnih sadržaja iz ovog izvora</string>
@@ -3091,9 +3091,9 @@
     <string name="tracking_removal_impact_rating">Ocjena</string>
     <string name="tracking_removal_impact_history_rating">pogledana historija i ocjena</string>
     <string name="playback_net_device_memory_info">Memorija uređaja: %1$s | Preporučeni sigurnosni limit: %2$d MB</string>
-    <string name="playback_net_nuvio_performance_mode">ExoPlayer nativna memorija</string>
-    <string name="playback_net_nuvio_performance_mode_sub">Omogućite nativni off-heap alokator i optimizacije čišćenja.</string>
-    <string name="playback_net_nuvio_performance_mode_not_supported">Ova funkcija nije podržana na vašem uređaju.</string>
+    <string name="playback_net_twss_performance_mode">ExoPlayer nativna memorija</string>
+    <string name="playback_net_twss_performance_mode_sub">Omogućite nativni off-heap alokator i optimizacije čišćenja.</string>
+    <string name="playback_net_twss_performance_mode_not_supported">Ova funkcija nije podržana na vašem uređaju.</string>
     <string name="playback_buffer_target_danger_warning">Opasnost: Iznad ograničenja upozorenja (%1$d MB). Visok rizik od pada.</string>
     <string name="playback_net_http2">Omogući HTTP/2</string>
     <string name="playback_net_http2_sub">Omogućite HTTP/2 protokol za mrežne veze, što omogućava multiplikaciju zahtjeva i brže vrijeme uspostavljanja veze.</string>

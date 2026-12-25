@@ -29,7 +29,7 @@ const configPath = path.join(__dirname, "..", "installer.config.json");
 const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
 
 const appDisplayName = "TWSS TV Installer";
-const legacyUserDataNames = ["Nuvio WebTV Installer"];
+const legacyUserDataNames = ["TWSS WebTV Installer"];
 const isWindows = process.platform === "win32";
 const appIconPath = path.join(__dirname, "..", "build", "icon.png");
 const adbCommands = AdbPacket.commands;
@@ -60,7 +60,7 @@ let migratedLegacySamsungCertificateCount = 0;
 
 app.setName(appDisplayName);
 if (isWindows) {
-  app.setAppUserModelId("com.nuvio.installer");
+  app.setAppUserModelId("com.twss.installer");
 }
 
 function createWindow() {
@@ -809,7 +809,7 @@ async function runLg(event, action, options) {
 }
 
 function defaultLgDeviceName(ip) {
-  return `nuvio-lg-${String(ip || "").trim().replace(/[^a-z0-9]+/gi, "-").replace(/^-+|-+$/g, "") || "tv"}`;
+  return `twss-lg-${String(ip || "").trim().replace(/[^a-z0-9]+/gi, "-").replace(/^-+|-+$/g, "") || "tv"}`;
 }
 
 function lgDeviceInfoArgs(host) {
@@ -1633,7 +1633,7 @@ async function getSamsungCertificateExtensionRepository() {
 }
 
 async function downloadSamsungCertificateAuthorities(event, repository) {
-  const archivePath = path.join(app.getPath("temp"), `nuvio-samsung-certificate-extension-${Date.now()}.zip`);
+  const archivePath = path.join(app.getPath("temp"), `twss-samsung-certificate-extension-${Date.now()}.zip`);
   try {
     await downloadFile(event, repository, archivePath, {
       progressLabel: "Downloading Samsung certificate authorities"
@@ -2300,7 +2300,7 @@ async function validateSamsungPluginWebServicePackage(event, packagePath) {
     (entry) => entry && !entry.dir
   );
   const hasLegacyPluginBridge = pluginBridgeEntry && !pluginBridgeEntry.dir;
-  const pluginEnabled = /__NUVIO_TIZEN_PLUGIN_SERVICE_ENABLED__\s*=\s*true\b/.test(mainJs);
+  const pluginEnabled = /__TWSS_TIZEN_PLUGIN_SERVICE_ENABLED__\s*=\s*true\b/.test(mainJs);
   if (!pluginEnabled && !hasPluginFiles && !hasLegacyPluginBridge) {
     return;
   }
@@ -2358,7 +2358,7 @@ async function validateSamsungPluginWebServicePackage(event, packagePath) {
   if (pluginBridgeEntry && !pluginBridgeEntry.dir) {
     missing.push(`${pluginBridgePath} must not be packaged; use the inline wrt:service bridge`);
   }
-  if (!/__NUVIO_TIZEN_PLUGIN_SERVICE_ENABLED__\s*=\s*true\b/.test(mainJs)) {
+  if (!/__TWSS_TIZEN_PLUGIN_SERVICE_ENABLED__\s*=\s*true\b/.test(mainJs)) {
     missing.push("main.js PluginService enable flag");
   }
   const declaredPluginServiceId = declaredPluginService?.getAttribute("id") || "";
@@ -2582,7 +2582,7 @@ async function signTizenPackageWithStudioProfile(event, packagePath, profileName
 
   emit(event, { type: "info", text: `Signing WGT with Tizen Studio security profile "${profileName}".` });
   const parsed = path.parse(packagePath);
-  const workRoot = path.join(app.getPath("temp"), `nuvio-tizen-sign-${Date.now()}`);
+  const workRoot = path.join(app.getPath("temp"), `twss-tizen-sign-${Date.now()}`);
   const unpackDir = path.join(workRoot, "package");
   const outputDir = path.join(workRoot, "out");
   await fsp.mkdir(unpackDir, { recursive: true });
@@ -2668,7 +2668,7 @@ async function installSamsungPackage(event, transport, packagePath) {
     throw new Error("Unable to read the application id or package id from the Tizen package.");
   }
 
-  const remotePath = `/home/owner/share/tmp/sdk_tools/nuvio-package.${metadata.extension}`;
+  const remotePath = `/home/owner/share/tmp/sdk_tools/twss-package.${metadata.extension}`;
   emit(event, { type: "info", text: `Detected package id: ${metadata.packageId}` });
   if (metadata.appId) {
     emit(event, { type: "info", text: `Detected application id: ${metadata.appId}` });
@@ -3171,7 +3171,7 @@ ipcMain.handle("installer:startLgLogs", async (event, ip, deviceName) => {
 
 ipcMain.handle("installer:saveText", async (event, text, defaultName) => {
   const { canceled, filePath } = await dialog.showSaveDialog(BrowserWindow.fromWebContents(event.sender), {
-    defaultPath: path.join(app.getPath("downloads"), defaultName || "nuvio-log.txt"),
+    defaultPath: path.join(app.getPath("downloads"), defaultName || "twss-log.txt"),
     filters: [{ name: "Text", extensions: ["txt"] }]
   });
   if (canceled || !filePath) return null;

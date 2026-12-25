@@ -1,7 +1,7 @@
 import JSZip from "jszip";
 
 const MAX_SIZE = 12 * 1024 * 1024;
-const REPO = "https://github.com/NuvioMedia/NuvioTVSmart/releases/download/";
+const REPO = "https://github.com/3izt00-cmd/twss/releases/download/";
 const VERSION = /^v?\d+\.\d+\.\d+$/;
 
 export function packageFor(release, shell) {
@@ -14,7 +14,7 @@ export function packageFor(release, shell) {
     !Array.isArray(release.assets)
   )
     return null;
-  const name = "NuvioTV-Vega-UI-" + tag.replace(/^v/, "") + "-" + shell + ".zip";
+  const name = "TwssTV-Vega-UI-" + tag.replace(/^v/, "") + "-" + shell + ".zip";
   const url = REPO + tag + "/" + name;
   const asset = release.assets.find(
     (item) => item?.name === name && item.browser_download_url === url
@@ -46,7 +46,7 @@ export async function verifiedArchive(bytes, asset, shell) {
       zip.file(name)
     )
   ) {
-    throw Error("Use Nuvio TV Installer");
+    throw Error("Use TWSS TV Installer");
   }
   return zip;
 }
@@ -54,7 +54,7 @@ export async function verifiedArchive(bytes, asset, shell) {
 // Two slots keep the last working package readable while a replacement is written.
 export function slot(index, bytes) {
   return new Promise((resolve, reject) => {
-    const open = indexedDB.open("nuvio-vega-ui", 1);
+    const open = indexedDB.open("twss-vega-ui", 1);
     open.onupgradeneeded = () => open.result.createObjectStore("packages");
     open.onerror = () => reject(open.error);
     open.onblocked = () => reject(Error("Update storage unavailable"));

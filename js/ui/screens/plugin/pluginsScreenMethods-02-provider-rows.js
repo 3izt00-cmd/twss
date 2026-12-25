@@ -32,7 +32,7 @@ export function createPluginsScreenMethods02() {
       const rows = providers
         .map((provider) => {
           const executable =
-            !externalDex && repository.type === PLUGIN_REPOSITORY_TYPES.NUVIO_JS && provider.type === PLUGIN_REPOSITORY_TYPES.NUVIO_JS;
+            !externalDex && repository.type === PLUGIN_REPOSITORY_TYPES.TWSS_JS && provider.type === PLUGIN_REPOSITORY_TYPES.TWSS_JS;
           const runtimeUnavailable = executable && model.runtime?.executable !== true;
           const toggleDisabled = !this.editable(model) || !executable || runtimeUnavailable;
           const enabled = executable && provider.enabled !== false;
@@ -173,13 +173,13 @@ export function createPluginsScreenMethods02() {
     repositoryCard(repository, model) {
       const providers = this.visibleProviders(repository.id, model);
       const externalDex = isExternalDexRepository(repository);
-      const executable = !externalDex && repository.type === PLUGIN_REPOSITORY_TYPES.NUVIO_JS;
+      const executable = !externalDex && repository.type === PLUGIN_REPOSITORY_TYPES.TWSS_JS;
       const runtimeUnavailable = executable && model.runtime?.executable !== true;
       const metadataRefreshable = externalDex && !/\.cs3(?:$|[?#])/i.test(repository.url || "");
       const editable = this.editable(model);
-      const allEnabled = providers.some((entry) => entry.type === PLUGIN_REPOSITORY_TYPES.NUVIO_JS && entry.enabled !== false);
+      const allEnabled = providers.some((entry) => entry.type === PLUGIN_REPOSITORY_TYPES.TWSS_JS && entry.enabled !== false);
       const unavailableCount = providers.filter(
-        (entry) => entry.type === PLUGIN_REPOSITORY_TYPES.NUVIO_JS && entry.codeAvailable === false
+        (entry) => entry.type === PLUGIN_REPOSITORY_TYPES.TWSS_JS && entry.codeAvailable === false
       ).length;
       const providerCount = Math.max(Number(repository.scraperCount) || 0, providers.length);
       const updated = dateLabel(repository.lastUpdated);

@@ -2,7 +2,7 @@
 // PartyCode.kt and PartyDetails.kt.
 import { I18n } from "../../../i18n/index.js";
 import { focusWithoutScroll } from "../../navigation/focusWithoutScroll.js";
-import { NuvioDialog } from "../../components/nuvioDialog.js";
+import { TwssDialog } from "../../components/twssDialog.js";
 import {
   PARTY_CODE_LENGTH,
   PartyError,
@@ -358,7 +358,7 @@ export function hostName(party) {
 /** Android ConfirmDialog: Cancel is focused first. */
 export function showConfirmDialog({ title, message, confirmLabel, onConfirm, onDismiss = null }) {
   let dialog = null;
-  dialog = new NuvioDialog({
+  dialog = new TwssDialog({
     title,
     subtitle: message,
     widthVw: 43.75,
@@ -390,7 +390,7 @@ export function showConfirmDialog({ title, message, confirmLabel, onConfirm, onD
 export async function showInviteDialog(party, { onDismiss = null } = {}) {
   const { QrCodeGenerator } = await import("../../../core/qr/qrCodeGenerator.js");
   let dialog = null;
-  dialog = new NuvioDialog({
+  dialog = new TwssDialog({
     title: t("party_open_seat"),
     widthVw: 66.7,
     panelClassName: "party-invite-dialog",

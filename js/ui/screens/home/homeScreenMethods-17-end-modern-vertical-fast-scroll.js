@@ -1,7 +1,7 @@
 import * as internals from "./homeScreenContext.js";
 
 function scaleUiPx(value) {
-  return Number(value) * (Number(globalThis.__NUVIO_WEBOS_UI_PLANE__?.scale) || 1);
+  return Number(value) * (Number(globalThis.__TWSS_WEBOS_UI_PLANE__?.scale) || 1);
 }
 
 export function createHomeScreenMethods17() {

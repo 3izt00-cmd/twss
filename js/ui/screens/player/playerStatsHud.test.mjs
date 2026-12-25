@@ -13,7 +13,7 @@ if (!globalThis.localStorage) {
     removeItem: (key) => storage.delete(key)
   };
 }
-globalThis.__NUVIO_ENV__ = globalThis.__NUVIO_ENV__ || {};
+globalThis.__TWSS_ENV__ = globalThis.__TWSS_ENV__ || {};
 
 const { PlayerStatsSampler, renderPlayerStatsHud, streamTypeLabel, Severity } =
   await import("./playerStatsHud.js");

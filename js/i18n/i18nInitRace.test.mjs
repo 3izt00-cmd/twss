@@ -22,7 +22,7 @@ function mockXhr(delays) {
       const locale = this.url.split("/i18n/")[1]?.replace(/\.json$/, "") || "base";
       setTimeout(() => {
         this.status = 200;
-        this.responseText = JSON.stringify({ app_name: `Nuvio ${locale.toUpperCase()}` });
+        this.responseText = JSON.stringify({ app_name: `TWSS ${locale.toUpperCase()}` });
         this.onload?.();
       }, delays[locale] ?? 5);
     }
@@ -44,7 +44,7 @@ test("a slower earlier locale load does not overwrite the newer locale", async (
     const I18n = await loadI18n();
     await Promise.all([I18n.init("fr"), I18n.init("de")]);
     assert.equal(I18n.getLocale(), "de");
-    assert.equal(I18n.t("app_name"), "Nuvio DE");
+    assert.equal(I18n.t("app_name"), "TWSS DE");
   } finally {
     restoreXhr();
   }
@@ -56,7 +56,7 @@ test("overlapping init() calls for the same locale keep the translations", async
     const I18n = await loadI18n();
     await Promise.all([I18n.init("de"), I18n.init("de")]);
     assert.equal(I18n.getLocale(), "de");
-    assert.equal(I18n.t("app_name"), "Nuvio DE");
+    assert.equal(I18n.t("app_name"), "TWSS DE");
   } finally {
     restoreXhr();
   }
@@ -71,7 +71,7 @@ test("a caller resolving the previous locale cannot revert the active one", asyn
     const second = I18n.init("en");
     await Promise.all([first, second]);
     assert.equal(I18n.getLocale(), "en");
-    assert.equal(I18n.t("app_name"), "Nuvio EN");
+    assert.equal(I18n.t("app_name"), "TWSS EN");
   } finally {
     restoreXhr();
   }

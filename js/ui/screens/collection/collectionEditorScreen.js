@@ -2,7 +2,7 @@ import { Router } from "../../navigation/routerState.js";
 import { ScreenUtils } from "../../navigation/screen.js";
 import { CollectionsStore } from "../../../data/local/collectionsStore.js";
 import { addonRepository } from "../../../data/repository/addonRepository.js";
-import { NuvioDialog } from "../../components/nuvioDialog.js";
+import { TwssDialog } from "../../components/twssDialog.js";
 import {
   beginReorder,
   cancelReorder,
@@ -2552,7 +2552,7 @@ export const CollectionEditorScreen = {
       this.render();
       return;
     }
-    this.deleteDialog = new NuvioDialog({
+    this.deleteDialog = new TwssDialog({
       title: t("collections_editor_delete_folder_title", "Delete Folder?"),
       subtitle: t(
         "collections_editor_delete_folder_subtitle",
@@ -2677,7 +2677,7 @@ export const CollectionEditorScreen = {
           { label: t("collections_cancel", "Cancel"), key: "discard", onAction: discard }
         ]
       : [{ label: t("collections_cancel", "Cancel"), key: "discard", onAction: discard }];
-    this.unsavedDialog = new NuvioDialog({
+    this.unsavedDialog = new TwssDialog({
       title,
       subtitle,
       widthVw: 46,

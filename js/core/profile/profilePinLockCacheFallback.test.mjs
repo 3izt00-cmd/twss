@@ -374,7 +374,7 @@ test("ProfileSelectionScreen.mount seeds profilePinEnabled from cache immediatel
   assert.equal(ProfileSelectionScreen.isProfilePinEnabled("1"), true);
 
   ProfileSelectionScreen.cleanup();
-  // Drain NuvioDialog's 180ms backdrop teardown timer before finishing the test.
+  // Drain TwssDialog's 180ms backdrop teardown timer before finishing the test.
   await new Promise((resolve) => setTimeout(resolve, 220));
 });
 

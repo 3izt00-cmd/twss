@@ -90,7 +90,7 @@ export function getPluginCapabilitySnapshot() {
   const platform = Platform.getName();
   const hasWorker = typeof globalThis.Worker === "function";
   const hasWebAssembly = typeof globalThis.WebAssembly === "object";
-  if (platform === "browser" && globalThis.__NUVIO_ALLOW_BROWSER_PLUGIN_RUNTIME__ !== true) {
+  if (platform === "browser" && globalThis.__TWSS_ALLOW_BROWSER_PLUGIN_RUNTIME__ !== true) {
     return snapshotFields(platform, PLUGIN_QUOTAS.limited, {
       appSupported: false,
       normalAddonsSupported: false,
@@ -111,7 +111,7 @@ export function getPluginCapabilitySnapshot() {
     const tizenVersion = parseVersion(capabilities.tizenVersion);
     const chrome = capabilities.chromiumMajorVersion || chromiumVersion();
     const appSupported = tizenVersion === 0 || tizenVersion >= 400;
-    const pluginServicePackaged = globalThis.__NUVIO_TIZEN_PLUGIN_SERVICE_ENABLED__ !== false;
+    const pluginServicePackaged = globalThis.__TWSS_TIZEN_PLUGIN_SERVICE_ENABLED__ !== false;
     if (!capabilities.tizenPluginVersionSupported) {
       return {
         ...snapshotFields(platform, PLUGIN_QUOTAS.limited, {
@@ -155,7 +155,7 @@ export function getPluginCapabilitySnapshot() {
   if (platform === "webos") {
     const version = Platform.getWebOsMajorVersion();
     const appSupported = version === 0 || version >= 5;
-    const pluginServicePackaged = globalThis.__NUVIO_WEBOS_PLUGIN_SERVICE_ENABLED__ !== false;
+    const pluginServicePackaged = globalThis.__TWSS_WEBOS_PLUGIN_SERVICE_ENABLED__ !== false;
     if (version > 0 && version < 5) {
       return {
         ...snapshotFields(platform, PLUGIN_QUOTAS.limited, {

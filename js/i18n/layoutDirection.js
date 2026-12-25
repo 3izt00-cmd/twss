@@ -194,7 +194,7 @@ function install() {
 export async function prepareLayoutDirection(rtl) {
   if (!rtl || sheet || !supportsMirroredLayout()) return;
   // Vega runs an updated interface from its archive, without stylesheet files.
-  const archive = globalThis.__NUVIO_RTL_CSS__;
+  const archive = globalThis.__TWSS_RTL_CSS__;
   if (archive) {
     const css = await archive.load().catch(() => "");
     if (!css) return;

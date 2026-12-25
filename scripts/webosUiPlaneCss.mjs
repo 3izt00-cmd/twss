@@ -54,7 +54,7 @@ function matchesDesignViewport(params) {
 
 export function createWebOsUiPlaneCssPlugin() {
   return {
-    postcssPlugin: "nuvio-webos-ui-plane-css",
+    postcssPlugin: "twss-webos-ui-plane-css",
     OnceExit(root) {
       root.walkDecls((decl) => {
         if (!decl.value || decl.value.includes("url(")) {
@@ -106,7 +106,7 @@ export function buildWebOsUiPlaneBootScript() {
       var scaled = planeWidth < 1920 || planeHeight < 1080;
       if (scaled) {
         var scale = Math.min(planeWidth / 1920, planeHeight / 1080);
-        window.__NUVIO_WEBOS_UI_PLANE__ = {
+        window.__TWSS_WEBOS_UI_PLANE__ = {
           width: planeWidth,
           height: planeHeight,
           scale: scale

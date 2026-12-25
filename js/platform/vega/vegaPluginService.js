@@ -54,13 +54,13 @@ let workerPromise = null;
 // file:// pages cannot start a Worker from a packaged file. The staged script
 // publishes the worker as a Blob URL; it loads only when a plugin runs.
 export function prepareVegaPluginWorker() {
-  if (globalThis.__NUVIO_PLUGIN_WORKER_URL__) return Promise.resolve();
+  if (globalThis.__TWSS_PLUGIN_WORKER_URL__) return Promise.resolve();
   workerPromise ||= new Promise((resolve, reject) => {
     const script = document.createElement("script");
     script.src = "assets/runtime/plugin-worker-blob.js";
     script.onload = script.onerror = () => {
       script.remove();
-      if (globalThis.__NUVIO_PLUGIN_WORKER_URL__) resolve();
+      if (globalThis.__TWSS_PLUGIN_WORKER_URL__) resolve();
       else {
         workerPromise = null;
         reject(new Error("Missing packaged plugin worker"));
@@ -78,7 +78,7 @@ export const VegaPluginService = {
       returnValue: true,
       protocolVersion: 1,
       serviceVersion: 1,
-      runtimeVersion: "nuvio-plugin-network/1",
+      runtimeVersion: "twss-plugin-network/1",
       quickjsVersion: "quickjs-emscripten/0.32.0 (app-worker)",
       workerSupport: typeof Worker === "function",
       maxConcurrency: MAX_ACTIVE_REQUESTS,
@@ -92,7 +92,7 @@ export const VegaPluginService = {
   fetch(payload, { timeoutMs = 30000, signal } = {}) {
     if (!bridge()) return Promise.reject(new Error("Vega native bridge unavailable"));
     if (signal?.aborted) return Promise.reject(new Error("Plugin request cancelled"));
-    globalThis.__NUVIO_VEGA_PLUGIN_REPLY__ = (id, result) => settle(id, null, withText(result));
+    globalThis.__TWSS_VEGA_PLUGIN_REPLY__ = (id, result) => settle(id, null, withText(result));
     const id = payload.requestId;
     return new Promise((resolve, reject) => {
       const abort = () => abortRequest(id, "Plugin request cancelled");

@@ -220,7 +220,7 @@ export function createHomeScreenMethods09() {
       }
 
       // Release dialog and focus synchronously so D-pad navigation never freezes while
-      // remote tracking providers (Nuvio Cloud / MDBList / Trakt / Simkl) settle.
+      // remote tracking providers (TWSS Cloud / MDBList / Trakt / Simkl) settle.
       this.destroyHomeHoldDialog();
       this.continueWatchingMenu = null;
       this.pendingContinueWatchingFocusIndex = anchorIndex;

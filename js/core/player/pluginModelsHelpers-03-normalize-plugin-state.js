@@ -90,11 +90,11 @@ export function normalizePluginState(raw) {
             id = `${id}_${stablePluginHash(JSON.stringify(entry))}`;
           }
           const repository = repositories.find((candidate) => candidate.id === repositoryId);
-          const repositoryType = repository?.type || PLUGIN_REPOSITORY_TYPES.NUVIO_JS;
+          const repositoryType = repository?.type || PLUGIN_REPOSITORY_TYPES.TWSS_JS;
           const declaredType = entry.type ?? entry.repoType ?? entry.repo_type;
           const scraperType =
-            repositoryType === PLUGIN_REPOSITORY_TYPES.NUVIO_JS
-              ? normalizePluginRepositoryType(declaredType, PLUGIN_REPOSITORY_TYPES.NUVIO_JS)
+            repositoryType === PLUGIN_REPOSITORY_TYPES.TWSS_JS
+              ? normalizePluginRepositoryType(declaredType, PLUGIN_REPOSITORY_TYPES.TWSS_JS)
               : repositoryType;
           const normalized = {
             ...entry,
@@ -156,13 +156,13 @@ export function normalizePluginState(raw) {
 
 export function isExecutablePluginRepository(repository) {
   return (
-    normalizePluginRepositoryType(repository?.type) === PLUGIN_REPOSITORY_TYPES.NUVIO_JS &&
+    normalizePluginRepositoryType(repository?.type) === PLUGIN_REPOSITORY_TYPES.TWSS_JS &&
     !/\.cs3(?:$|[?#])/i.test(String(repository?.url || ""))
   );
 }
 
 export function isExecutableScraper(scraper, repository, platformId = "") {
-  if (!isExecutablePluginRepository(repository) || normalizePluginRepositoryType(scraper?.type) !== PLUGIN_REPOSITORY_TYPES.NUVIO_JS) {
+  if (!isExecutablePluginRepository(repository) || normalizePluginRepositoryType(scraper?.type) !== PLUGIN_REPOSITORY_TYPES.TWSS_JS) {
     return false;
   }
   if (scraper?.enabled === false) {

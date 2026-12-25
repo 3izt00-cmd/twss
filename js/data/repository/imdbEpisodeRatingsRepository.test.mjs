@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 // The repository reads the runtime env when it is imported, so the base URL has
 // to be in place first. The retired IMDb host is intentionally not configured.
-globalThis.__NUVIO_ENV__ = {
+globalThis.__TWSS_ENV__ = {
   IMDB_RATINGS_API_BASE_URL: "https://seriesgraph.com/"
 };
 

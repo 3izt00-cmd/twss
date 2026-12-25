@@ -153,8 +153,8 @@ body:not(.performance-constrained) .settings-group-card-fill {
   gap: 16px;
 }
 
-.settings-account-loading .nuvio-loading-indicator,
-.settings-account-sync-loading .nuvio-loading-indicator {
+.settings-account-loading .twss-loading-indicator,
+.settings-account-sync-loading .twss-loading-indicator {
   width: 40px;
   height: 40px;
 }

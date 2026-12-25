@@ -181,13 +181,13 @@ function buildWebOsIndexHtml({ webOsScriptPath = "" } = {}) {
 </head>
 <body>
   <script src="boot-guard.js"></script>
-  <script>window.NuvioBootGuard.writeCoreJsScript(false);</script>
-  <script>window.__NUVIO_PLATFORM__ = "webos";</script>
-  <script>window.__NUVIO_WEBOS_PLUGIN_SERVICE_ENABLED__ = true; window.__NUVIO_WEBOS_PLUGIN_SERVICE_ID__ = "${webOsPluginServiceId}";</script>
-  <script src="nuvio.env.js"></script>
+  <script>window.TwssBootGuard.writeCoreJsScript(false);</script>
+  <script>window.__TWSS_PLATFORM__ = "webos";</script>
+  <script>window.__TWSS_WEBOS_PLUGIN_SERVICE_ENABLED__ = true; window.__TWSS_WEBOS_PLUGIN_SERVICE_ID__ = "${webOsPluginServiceId}";</script>
+  <script src="twss.env.js"></script>
 ${webOsScriptTag}  <script>
-    window.NuvioBootGuard.runCompatibilityGate(${compatibilityOptions}, function startNuvioApp() {
-      window.NuvioBootGuard.loadScript(window.NuvioBootGuard.resolveAppBundle());
+    window.TwssBootGuard.runCompatibilityGate(${compatibilityOptions}, function startTwssApp() {
+      window.TwssBootGuard.loadScript(window.TwssBootGuard.resolveAppBundle());
     });
   </script>
 </body>
@@ -348,7 +348,7 @@ function readRequestedResolution() {
   const requested = String(
     argument
       ? argument.slice("--resolution=".length)
-      : process.env.NUVIO_WEBOS_RESOLUTION || DEFAULT_RESOLUTION
+      : process.env.TWSS_WEBOS_RESOLUTION || DEFAULT_RESOLUTION
   ).trim();
   if (!SUPPORTED_RESOLUTIONS.has(requested)) {
     throw new Error(

@@ -12,7 +12,7 @@ import {
   normalizeUsenetProvider,
   usenetSourceIsReady
 } from "../../../data/local/usenetSourcesStore.js";
-import { NUVIO_USER_AGENT, USENET_PERFORMANCE_PROFILES, UsenetSettingsStore } from "../../../data/local/usenetSettingsStore.js";
+import { TWSS_USER_AGENT, USENET_PERFORMANCE_PROFILES, UsenetSettingsStore } from "../../../data/local/usenetSettingsStore.js";
 import { UsenetProviderTester, usenetProviderTestMessageKey } from "../../../core/usenet/usenetProviderTester.js";
 import { UsenetProviderTuner } from "../../../core/usenet/usenetProviderTuner.js";
 import { UsenetResolver } from "../../../core/usenet/usenetResolver.js";
@@ -754,23 +754,23 @@ export function renderUsenetIntegrationDetail() {
     const title = isSearch
       ? t("usenet_search_user_agent", {}, "Search User-Agent")
       : t("usenet_download_user_agent", {}, "Download User-Agent");
-    const current = performance[field] || NUVIO_USER_AGENT;
+    const current = performance[field] || TWSS_USER_AGENT;
     const save = (value) => {
       const text = String(value || "").trim();
-      if (text && text !== NUVIO_USER_AGENT && !/^[\x20-\x7e]{1,256}$/.test(text)) {
+      if (text && text !== TWSS_USER_AGENT && !/^[\x20-\x7e]{1,256}$/.test(text)) {
         if (this.textDialog) {
           this.textDialog.statusMessage = t("usenet_user_agent_invalid", {}, "Invalid User-Agent");
           this.textDialog.statusKind = "error";
         }
         return false;
       }
-      setPerformance({ [field]: text === NUVIO_USER_AGENT ? "" : text });
+      setPerformance({ [field]: text === TWSS_USER_AGENT ? "" : text });
       return true;
     };
     this.openTextDialog({
       title,
       value: current,
-      placeholder: NUVIO_USER_AGENT,
+      placeholder: TWSS_USER_AGENT,
       returnFocusKey: `integration:usenet:${field}`,
       clearLabel: t("usenet_user_agent_reset", {}, "Reset"),
       onClear: () => {

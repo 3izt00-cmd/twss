@@ -180,7 +180,7 @@ export function createHomeScreenMethods23() {
 
       const homeGateReleased = this.updateHomeStableGate();
       if (!homeGateReleased) {
-        const bootGuard = globalThis.NuvioBootGuard;
+        const bootGuard = globalThis.TwssBootGuard;
         mainContentMarkup = bootGuard?.isSplashVisible() && bootGuard.isStartupSplashEnabled?.() !== false ? "" : renderHomeLoadingState();
         this.catalogSeeAllMap = new Map();
       } else if (this.layoutMode === "modern") {
@@ -269,7 +269,7 @@ export function createHomeScreenMethods23() {
       const routeEnterClass = ScreenUtils.routeEnterClass(
         this,
         this.homeRouteEnterPending,
-        this.pendingCollectionRouteReturnAnimation ? " nuvio-route-slide-enter" : " home-route-content-enter"
+        this.pendingCollectionRouteReturnAnimation ? " twss-route-slide-enter" : " home-route-content-enter"
       );
       this.pendingCollectionRouteReturnAnimation = false;
       // On Back, only keep the sidebar expanded if the restored focus actually
@@ -353,7 +353,7 @@ export function createHomeScreenMethods23() {
       }
       // Android drops the startup splash in the composition that draws Home: releasing it any earlier
       // uncovers an empty Home until this commit. While the boot is active the router releases it.
-      const splashGuard = globalThis.NuvioBootGuard;
+      const splashGuard = globalThis.TwssBootGuard;
       if (homeGateReleased && splashGuard?.isSplashVisible() && !splashGuard.isActive()) {
         splashGuard.ready();
       }

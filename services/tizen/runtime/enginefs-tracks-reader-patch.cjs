@@ -16,7 +16,7 @@
 //    few. When the element is cut, read the file prefix again up to the
 //    element end, once, so files that fit are untouched and the extra range
 //    request stays bounded to 1 MiB.
-var MARKER = "/* NUVIO_TRACKS_READER_FIXES */";
+var MARKER = "/* TWSS_TRACKS_READER_FIXES */";
 var TRACKS_READ_LIMIT = 1048576;
 var MATROSKA_DECODE =
   '{key:"_decode",value:function(e){return new Promise((function(n,t){var r=X(e).find((function(e){return"Segment"===e.name}));if(!r)return t();var a=X(r.data).find((function(e){return"Tracks"===e.name}));if(!a)return t();n(a)}))}}';
@@ -26,7 +26,7 @@ var MATROSKA_DECODE_FIXED =
   'var a=X(r.data).find((function(e){return"Tracks"===e.name}));' +
   "if(!a){if(!(r.data.length<r.dataSize))return t();if(d&&" +
   TRACKS_READ_LIMIT +
-  ">(s.__nuvioTracksRead||0))return s.__nuvioTracksRead=" +
+  ">(s.__twssTracksRead||0))return s.__twssTracksRead=" +
   TRACKS_READ_LIMIT +
   ",void d(0," +
   TRACKS_READ_LIMIT +
@@ -34,8 +34,8 @@ var MATROSKA_DECODE_FIXED =
   "if(a.data.length<a.dataSize){var h=e.length+(a.dataSize-a.data.length)," +
   "c=Math.min(h," +
   TRACKS_READ_LIMIT +
-  ");if(d&&h>(s.__nuvioTracksRead||0)&&c>e.length)" +
-  "return s.__nuvioTracksRead=c,void d(0,c)}" +
+  ");if(d&&h>(s.__twssTracksRead||0)&&c>e.length)" +
+  "return s.__twssTracksRead=c,void d(0,c)}" +
   "n(a)}))}}";
 
 // options.legacyTrustedCa: Tizen only. The webOS service runs Node 8, whose
@@ -61,15 +61,15 @@ module.exports = function patchEngineFsTracksReader(source, options) {
     var readerName = seekMatch[4];
     patched = patched.replace(
       seek,
-      "$1=function($2,$3){$4.__nuvioDecoding=!1,$4.pause(),$4.bytesOffset=$2,$4.chunkSize=null!=$3?$3:15728640,$4.resume()}"
+      "$1=function($2,$3){$4.__twssDecoding=!1,$4.pause(),$4.bytesOffset=$2,$4.chunkSize=null!=$3?$3:15728640,$4.resume()}"
     );
     patched = patched.replace(
       /([A-Za-z_$][\w$]*)\?\(\1\.decode\(([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*)\)\.then\(([A-Za-z_$][\w$]*)\)\.catch\(([A-Za-z_$][\w$]*)\),\[2\]\)/,
       "$1?(" +
         readerName +
-        ".__nuvioDecoding||(" +
+        ".__twssDecoding||(" +
         readerName +
-        ".__nuvioDecoding=!0,$1.decode($2,$3).then($4).catch($5)),[2])"
+        ".__twssDecoding=!0,$1.decode($2,$3).then($4).catch($5)),[2])"
     );
   }
   patched = patched.replace(MATROSKA_DECODE, MATROSKA_DECODE_FIXED);

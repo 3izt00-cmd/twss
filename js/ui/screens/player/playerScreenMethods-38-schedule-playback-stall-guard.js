@@ -170,7 +170,7 @@ export function createPlayerScreenMethods38() {
           return;
         }
         if (startup) {
-          console.warn("[Nuvio playback] startup stall", {
+          console.warn("[TWSS playback] startup stall", {
             engine: String(PlayerController.playbackEngine || "unknown"),
             readyState,
             networkState,

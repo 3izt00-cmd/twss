@@ -32,8 +32,8 @@ for (const platform of ["tizen", "webos"]) {
       2,
       "Matroska and MP4 parse loops"
     );
-    assert.equal(count(patched, /\.__nuvioDecoding=!1,/g), 1, "a seek re-arms decoding");
-    assert.equal(count(patched, /\.__nuvioDecoding\|\|\(/g), 1, "one chunk is decoded at a time");
+    assert.equal(count(patched, /\.__twssDecoding=!1,/g), 1, "a seek re-arms decoding");
+    assert.equal(count(patched, /\.__twssDecoding\|\|\(/g), 1, "one chunk is decoded at a time");
     assert.equal(patchTracksReader(patched), patched, "applying it twice changes nothing");
   });
 }

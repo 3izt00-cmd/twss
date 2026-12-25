@@ -67,8 +67,8 @@ function createClock() {
 }
 
 function extractHandler(source) {
-  const http2Start = source.indexOf("var nuvioHttp2Hosts");
-  const pinStart = source.indexOf("/* NUVIO_PROXY_REDIRECT_PINNING */");
+  const http2Start = source.indexOf("var twssHttp2Hosts");
+  const pinStart = source.indexOf("/* TWSS_PROXY_REDIRECT_PINNING */");
   const start = http2Start >= 0 && (pinStart < 0 || http2Start < pinStart) ? http2Start : pinStart;
   assert.ok(start >= 0, "expected patched redirect handler");
   const end = source.indexOf("module.exports={getRouter", start);
@@ -164,7 +164,7 @@ function createHarness(handlerSource, responder) {
         d: `${dest.protocol}//${dest.host}`,
         h: declared.slice()
       };
-      if (trace) opts.nuvioTrace = trace;
+      if (trace) opts.twssTrace = trace;
       const requestHeaders = new FakeHeaders({ host: dest.host, ...headers });
       for (const headerString of declared) {
         const [name, ...rest] = String(headerString).split(":");
@@ -214,8 +214,8 @@ for (const platform of platforms) {
 
 test("both vendored media proxy bundles accept the redirect pinning patch", () => {
   for (const platform of platforms) {
-    assert.match(platform.fullSource, /NUVIO_PROXY_REDIRECT_PINNING/);
-    assert.match(platform.fullSource, /NUVIO_PROXY_KEEPALIVE/);
+    assert.match(platform.fullSource, /TWSS_PROXY_REDIRECT_PINNING/);
+    assert.match(platform.fullSource, /TWSS_PROXY_KEEPALIVE/);
     assert.match(platform.fullSource, /keepAlive:!0/);
     assert.doesNotThrow(() => new Function(platform.fullSource));
     assert.doesNotThrow(() => new Function(platform.standaloneSource));
@@ -246,7 +246,7 @@ for (const platform of platforms) {
 
     const first = await harness.call({
       target: "https://redirector.test/play",
-      headers: { "user-agent": "NuvioPlayer/1.0", range: "bytes=0-15" }
+      headers: { "user-agent": "TwssPlayer/1.0", range: "bytes=0-15" }
     });
     assert.equal(first.result.status, 206);
     assert.equal(url.format(first.dest), "https://cdn.test/cdn-v1/movie.mkv");
@@ -256,7 +256,7 @@ for (const platform of platforms) {
 
     const second = await harness.call({
       target: "https://redirector.test/play",
-      headers: { "user-agent": "NuvioPlayer/1.0", range: "bytes=400-499" }
+      headers: { "user-agent": "TwssPlayer/1.0", range: "bytes=400-499" }
     });
     assert.equal(second.result.status, 206);
     assert.equal(hits.redirector, 1, "second open must not hit the redirector");
@@ -269,7 +269,7 @@ for (const platform of platforms) {
 
     await harness.call({
       target: "https://redirector.test/play",
-      headers: { "user-agent": "NuvioPlayer/1.0", range: "bytes=800-" }
+      headers: { "user-agent": "TwssPlayer/1.0", range: "bytes=800-" }
     });
     assert.equal(hits.redirector, 1);
     assert.equal(hits.cdn, 3);
@@ -307,7 +307,7 @@ for (const platform of platforms) {
 
     await harness.call({
       target: "https://redirector.test/play",
-      headers: { "user-agent": "NuvioPlayer/1.0", range: "bytes=0-" }
+      headers: { "user-agent": "TwssPlayer/1.0", range: "bytes=0-" }
     });
     assert.deepEqual(hits, { redirector: 1, v1: 1, v2: 0 });
 
@@ -315,7 +315,7 @@ for (const platform of platforms) {
     target = "https://cdn.test/cdn-v2/movie.mkv";
     const fallback = await harness.call({
       target: "https://redirector.test/play",
-      headers: { "user-agent": "NuvioPlayer/1.0", range: "bytes=500-" }
+      headers: { "user-agent": "TwssPlayer/1.0", range: "bytes=500-" }
     });
     assert.equal(fallback.result.status, 206);
     assert.equal(url.format(fallback.dest), "https://cdn.test/cdn-v2/movie.mkv");
@@ -333,7 +333,7 @@ for (const platform of platforms) {
 
     const third = await harness.call({
       target: "https://redirector.test/play",
-      headers: { "user-agent": "NuvioPlayer/1.0", range: "bytes=900-" }
+      headers: { "user-agent": "TwssPlayer/1.0", range: "bytes=900-" }
     });
     assert.equal(third.result.status, 206);
     assert.equal(hits.redirector, 2, "new target must be pinned");
@@ -665,7 +665,7 @@ test("redirect pinning survives packaging tools that rename functions", async ()
     "utf8"
   );
   const patched = packaged.exports(runtime);
-  const start = patched.indexOf("/* NUVIO_PROXY_REDIRECT_PINNING */");
+  const start = patched.indexOf("/* TWSS_PROXY_REDIRECT_PINNING */");
   const handler = patched.slice(start, patched.indexOf("module.exports={getRouter", start));
   assert.equal(vm.runInNewContext(`${handler};typeof handleFetchWithRedirects`), "function");
 });

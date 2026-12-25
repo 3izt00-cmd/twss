@@ -1236,7 +1236,7 @@
     <string name="plugin_tv_model_unsupported">Plugin không khả dụng trên mẫu TV này. Add-on, phát lại, thư viện và đồng bộ hóa vẫn hoạt động.</string>
     <string name="plugin_dex_unsupported">Plugin CloudStream/DEX không được hỗ trợ trên Web TV.</string>
     <string name="plugin_unknown_preserved">Loại kho lưu trữ không xác định; kho được giữ lại và tắt cho đến khi có thể nhận dạng an toàn.</string>
-    <string name="plugin_type_nuvio_js">JS · có thể thực thi</string>
+    <string name="plugin_type_twss_js">JS · có thể thực thi</string>
     <string name="plugin_type_external_dex">CloudStream DEX · chỉ siêu dữ liệu</string>
     <string name="plugin_type_legacy">Mẫu URL cũ · chỉ được giữ lại</string>
     <string name="plugin_type_unknown">Loại không xác định · đã tắt</string>
@@ -1332,8 +1332,8 @@
 <string name="official_server_description">Bạn sẽ bị đăng xuất khỏi máy chủ tùy chỉnh và ứng dụng sẽ khởi động lại với dịch vụ chính thức.</string>
 <string name="official_server_action">Sử dụng máy chủ chính thức</string>
 <string name="custom_server_error_invalid_url">Nhập URL Backend HTTP hoặc HTTPS hợp lệ.</string>
-<string name="custom_server_error_official_active">api.nuvio.tv là máy chủ chính thức và đã được chọn.</string>
-<string name="custom_server_error_official_available">api.nuvio.tv là máy chủ chính thức. Vui lòng đóng hộp thoại này và chọn “Sử dụng máy chủ chính thức” để chuyển trở lại.</string>
+<string name="custom_server_error_official_active">TWSS là máy chủ chính thức và đã được chọn.</string>
+<string name="custom_server_error_official_available">TWSS là máy chủ chính thức. Vui lòng đóng hộp thoại này và chọn “Sử dụng máy chủ chính thức” để chuyển trở lại.</string>
 <string name="custom_server_error_connection">Không thể tiếp cận điểm cuối phát hiện. Vui lòng kiểm tra lại URL và trạng thái hoạt động của máy chủ.</string>
 <string name="custom_server_error_http">Điểm cuối phát hiện đã trả về HTTP %1$d.</string>
 <string name="custom_server_error_response_too_large">Tài liệu khám phá có kích thước vượt quá giới hạn cho phép.</string>
@@ -1813,7 +1813,7 @@
     <string name="web_import_error_source_missing_trakt_id">Bộ sưu tập \"{collection}\", thư mục \"{folder}\", nguồn {index}: thiếu ID danh sách Trakt</string>
     <string name="web_import_success">Đã nhập {count} bộ sưu tập. Đánh giá và nhấn Lưu thay đổi để áp dụng..</string>
     <string name="web_import_invalid_json">JSON không hợp lệ</string>
-    <string name="auth_notice_nuvio_logged_out">Bạn đã đăng xuất khỏi TWSS. Vui lòng đăng nhập lại.</string>
+    <string name="auth_notice_twss_logged_out">Bạn đã đăng xuất khỏi TWSS. Vui lòng đăng nhập lại.</string>
     <string name="auth_notice_trakt_logged_out">Bạn đã đăng xuất khỏi Trakt. Vui lòng kết nối lại.</string>
     <string name="error_state_generic_issue">Đã xảy ra lỗi.</string>
     <string name="error_state_possible_fix">Gợi ý sửa lỗi: %1$s</string>
@@ -1957,8 +1957,8 @@
     <string name="licenses_attributions_section_app">GIẤY PHÉP ỨNG DỤNG</string>
     <string name="licenses_attributions_section_data">DỮ LIỆU &amp; DỊCH VỤ</string>
     <string name="licenses_attributions_section_playback">GIẤY PHÉP PHÁT LẠI TRÊN ANDROID</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio (GPL-3.0)</string>
-    <string name="licenses_attributions_nuvio_body">Mã nguồn và các điều khoản cấp phép có sẵn trong kho lưu trữ của dự án. Phần mềm được cấp phép theo Giấy phép Công cộng GNU phiên bản 3.0.</string>
+    <string name="licenses_attributions_twss_title">TWSS (GPL-3.0)</string>
+    <string name="licenses_attributions_twss_body">Mã nguồn và các điều khoản cấp phép có sẵn trong kho lưu trữ của dự án. Phần mềm được cấp phép theo Giấy phép Công cộng GNU phiên bản 3.0.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">TWSS sử dụng API TMDB để lấy dữ liệu phim và TV, ảnh hiển thị, trailer, diễn viên, thông tin sản xuất, bộ sưu tập và đề xuất. Sản phẩm này sử dụng API TMDB nhưng không được TMDB xác thực hoặc chứng nhận.</string>
     <string name="licenses_attributions_trakt_title">Trakt</string>
@@ -2059,8 +2059,8 @@
     <string name="advanced_section_dv_diagnostics" translatable="false">DV Diagnostics</string>
     <string name="advanced_fast_horizontal_navigation">Điều hướng ngang nhanh</string>
     <string name="advanced_fast_horizontal_navigation_subtitle">Tăng tốc độ lặp của phím điều hướng trong các hàng nhưng vẫn bật tính năng giới hạn tốc độ lặp.</string>
-    <string name="advanced_nuvio_focus_scroll">Cuộn theo tiêu điểm TWSS</string>
-    <string name="advanced_nuvio_focus_scroll_subtitle">Sử dụng hiệu ứng chuyển động cuộn và định vị theo tiêu điểm toàn cục tùy chỉnh của TWSS.</string>
+    <string name="advanced_twss_focus_scroll">Cuộn theo tiêu điểm TWSS</string>
+    <string name="advanced_twss_focus_scroll_subtitle">Sử dụng hiệu ứng chuyển động cuộn và định vị theo tiêu điểm toàn cục tùy chỉnh của TWSS.</string>
     <string name="advanced_memory_only_vertical_scroll">Cuộn dọc chỉ trong bộ nhớ:</string>
     <string name="advanced_memory_only_vertical_scroll_subtitle">Bỏ qua các yêu cầu tải ảnh từ đĩa và mạng trong khi cuộn dọc qua các hàng trên trang chủ.</string>
     <string name="advanced_compose_highlighter">Bộ tô sáng Compose</string>
@@ -2286,13 +2286,13 @@
     <string name="trakt_watch_progress_dialog_title">Tiến trình xem</string>
     <string name="trakt_watch_progress_dialog_subtitle">Chọn nguồn tiến trình dùng để phát tiếp và tiếp tục xem như Trakt hoặc Đồng bộ TWSS, trong khi tính năng ghi nhật ký phát lại của Trakt vẫn hoạt động.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">Đồng bộ TWSS</string>
+    <string name="trakt_watch_progress_source_twss">Đồng bộ TWSS</string>
     <string name="trakt_library_source_dialog_title">Nguồn thư viện</string>
     <string name="trakt_library_source_dialog_subtitle">Chọn nguồn mà TWSS sử dụng cho Thư viện của bạn</string>
     <string name="trakt_library_source_trakt">Trakt</string>
-    <string name="trakt_library_source_nuvio">Thư viện TWSS</string>
+    <string name="trakt_library_source_twss">Thư viện TWSS</string>
     <string name="trakt_library_source_trakt_selected">Đã chọn thư viện Trakt</string>
-    <string name="trakt_library_source_nuvio_selected">Đã chọn thư viện TWSS</string>
+    <string name="trakt_library_source_twss_selected">Đã chọn thư viện TWSS</string>
     <string name="trakt_setting_on">Bật</string>
     <string name="trakt_setting_off">Tắt</string>
     <string name="mdblist_name">MDBList</string>
@@ -2313,7 +2313,7 @@
     <string name="tracking_ratings_simkl_description">Đánh giá phim và chương trình. Đánh giá một nội dung chưa có trong danh sách Simkl của bạn sẽ thêm nội dung đó vào danh sách.</string>
     <string name="tracking_ratings_mdblist_description">Đánh giá phim, chương trình và tập phim.</string>
     <string name="trakt_watch_progress_trakt_selected">Đã đặt nguồn tiến trình xem là Trakt</string>
-    <string name="trakt_watch_progress_nuvio_selected">Đã đặt nguồn tiến trình xem là Đồng bộ TWSS</string>
+    <string name="trakt_watch_progress_twss_selected">Đã đặt nguồn tiến trình xem là Đồng bộ TWSS</string>
     <string name="trakt_comments_dialog_title">Bình luận</string>
     <string name="trakt_comments_dialog_subtitle">Chọn có hiển thị đánh giá Trakt trên các trang thông tin khi tài khoản của bạn đã được kết nối hay không.</string>
     <string name="trakt_comments_now_shown">Đánh giá Trakt trên các trang thông tin hiện đang hiển thị</string>
@@ -2518,7 +2518,7 @@
     <string name="library_sort_title_asc">Tên A-Z</string>
     <string name="library_sort_title_desc">Tên Z-A</string>
     <string name="library_error_list_name_required">Tên danh sách là bắt buộc</string>
-    <string name="library_source_nuvio">TWSS</string>
+    <string name="library_source_twss">TWSS</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_watchlist">Danh sách theo dõi</string>
     <string name="library_syncing_library">Đang đồng bộ thư viện\u2026</string>
@@ -2628,7 +2628,7 @@
     <string name="cd_preview">Xem trước</string>
     <string name="cd_test">Kiểm tra</string>
     <string name="cd_unlink">Hủy liên kết</string>
-    <string name="cd_nuvio_logo">TWSS</string>
+    <string name="cd_twss_logo">TWSS</string>
     <string name="cd_trakt_logo">Logo Trakt</string>
     <string name="cd_trakt_qr">Mã QR kích hoạt Trakt</string>
     <string name="cd_imdb">IMDb</string>
@@ -2639,7 +2639,7 @@
     <string name="cd_expand">Mở rộng %1$s</string>
     <string name="cd_collapse">Thu gọn %1$s</string>
     <string name="cd_qr_login">Mã QR đăng nhập</string>
-    <string name="cd_nuvio">TWSS</string>
+    <string name="cd_twss">TWSS</string>
     <string name="debug_signin_success">Đăng nhập thành công</string>
     <string name="debug_generate_description">Mục %1$s được tạo để gỡ lỗi #%2$d</string>
     <string name="debug_generate_result_failed">Thất bại: %1$s</string>
@@ -2671,7 +2671,7 @@
     <string name="collections_paste_clipboard">Dán từ bảng nhớ tạm</string>
     <string name="collections_validate">Xác minh</string>
     <string name="collections_paste_hint">Dán JSON bộ sưu tập vào đây…</string>
-    <string name="collections_file_description">Đọc tệp nuvio-collections.json từ thư mục Tải xuống.</string>
+    <string name="collections_file_description">Đọc tệp twss-collections.json từ thư mục Tải xuống.</string>
     <string name="collections_load_file">Tải tệp</string>
     <string name="collections_file_loaded">Đã tải tệp (%1$d ký tự)</string>
     <string name="collections_fetch_url">Truy xuất URL</string>
@@ -3196,9 +3196,9 @@
     <string name="tracking_removal_impact_rating">đánh giá</string>
     <string name="tracking_removal_impact_history_rating">lịch sử đã xem và đánh giá</string>
     <string name="playback_net_device_memory_info">Bộ nhớ thiết bị: %1$s | Giới hạn an toàn khuyến nghị: %2$d MB</string>
-    <string name="playback_net_nuvio_performance_mode">Bộ nhớ gốc ExoPlayer</string>
-    <string name="playback_net_nuvio_performance_mode_sub">Bật trình cấp phát gốc bộ nhớ ngoài vùng nhớ đống và các tối ưu hóa tua nhanh.</string>
-    <string name="playback_net_nuvio_performance_mode_not_supported">Thiết bị của bạn không hỗ trợ tính năng này.</string>
+    <string name="playback_net_twss_performance_mode">Bộ nhớ gốc ExoPlayer</string>
+    <string name="playback_net_twss_performance_mode_sub">Bật trình cấp phát gốc bộ nhớ ngoài vùng nhớ đống và các tối ưu hóa tua nhanh.</string>
+    <string name="playback_net_twss_performance_mode_not_supported">Thiết bị của bạn không hỗ trợ tính năng này.</string>
     <string name="playback_buffer_target_danger_warning">Nguy hiểm: vượt quá giới hạn cảnh báo (%1$d MB). Nguy cơ lỗi rất cao.</string>
     <string name="playback_estimated_memory_usage">Mức sử dụng bộ nhớ ước tính: %1$d / %2$d MB</string>
     <string name="licenses_attributions_simkl_body">TWSS kết nối với Simkl để xác thực tài khoản, đồng bộ danh sách theo dõi, lịch sử đã xem, tiến trình phát lại và ghi nhật ký phát lại. Dữ liệu theo dõi phim, TV và anime do Simkl cung cấp. TWSS không liên kết hoặc được xác nhận bởi Simkl.</string>

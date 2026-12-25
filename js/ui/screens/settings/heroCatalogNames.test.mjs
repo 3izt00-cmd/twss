@@ -32,7 +32,7 @@ test("Hero Catalogs lists the installed rows by name, in Home order", async () =
     },
     {
       id: "media-server-1",
-      baseUrl: "nuvio-server://1",
+      baseUrl: "twss-server://1",
       displayName: "Server",
       catalogs: [{ id: "lib", apiType: "movie", name: "Server Movies" }]
     }

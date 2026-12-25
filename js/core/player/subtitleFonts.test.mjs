@@ -119,5 +119,5 @@ test("custom ids are kept by appearance normalization and map to a CSS family", 
   const id = subtitleFontContentId(buildFont());
   assert.equal(normalizeSubtitleAppearance({ fontId: id }).fontId, id);
   assert.equal(normalizeSubtitleAppearance({ fontId: "custom-x" }).fontId, "default");
-  assert.match(subtitleFontFamilyCss(id), /NuvioSubtitle-custom-/);
+  assert.match(subtitleFontFamilyCss(id), /TwssSubtitle-custom-/);
 });

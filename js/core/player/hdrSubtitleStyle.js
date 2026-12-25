@@ -1,4 +1,4 @@
-// HDR subtitle style and control dimming, ported from Android NuvioTV
+// HDR subtitle style and control dimming, ported from Android TwssTV
 // PlayerSettingsDataStore.SubtitleStyleSettings. On HDR/Dolby Vision video the optional
 // style replaces the text color and dims every subtitle color, and the player controls
 // and menus can follow the same brightness.

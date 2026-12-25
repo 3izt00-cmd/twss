@@ -35,7 +35,7 @@ function detachScreenTrailerIframesForHistoryBack(screen) {
 
 function notifyRouteChanged() {
   if (typeof globalThis.dispatchEvent === "function" && typeof Event === "function") {
-    globalThis.dispatchEvent(new Event("nuvio-route-changed"));
+    globalThis.dispatchEvent(new Event("twss-route-changed"));
   }
 }
 
@@ -184,7 +184,7 @@ export function createRouterMethods03() {
       }
 
       let previousScreen = previousEntry;
-      if (previousEntry.__nuvioChunkedRoute) {
+      if (previousEntry.__twssChunkedRoute) {
         previousScreen = typeof this.resolveRouteScreen === "function" ? await this.resolveRouteScreen(previousRoute) : previousEntry;
         if (!previousScreen) {
           return;

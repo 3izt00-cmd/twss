@@ -9,8 +9,8 @@ globalThis.localStorage = {
   setItem: (key, value) => stored.set(key, value),
   removeItem: (key) => stored.delete(key)
 };
-globalThis.__NUVIO_PLATFORM__ = "tizen";
-globalThis.__NUVIO_TIZEN_VERSION__ = "6.0";
+globalThis.__TWSS_PLATFORM__ = "tizen";
+globalThis.__TWSS_TIZEN_VERSION__ = "6.0";
 globalThis.document = {
   createElement: (tagName) =>
     String(tagName).toLowerCase() === "canvas"

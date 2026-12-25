@@ -1,4 +1,4 @@
-/* global importScripts, __NUVIO_CRYPTO_JS_SOURCE__ */
+/* global importScripts, __TWSS_CRYPTO_JS_SOURCE__ */
 
 import * as CheerioModule from "cheerio";
 
@@ -240,29 +240,29 @@ function pluginPolyfill() {
     // the host are removed immediately after this polyfill is evaluated, so a
     // plugin can use the small public compatibility surface but cannot call
     // private bridge functions directly.
-    var __nuvioNativeFetch = __native_fetch;
-    var __nuvioNativeCancel = __native_cancel;
-    var __nuvioNativeLog = __native_log;
-    var __nuvioFetchCounter = 0;
-    var __nuvioParseUrl = __parse_url;
-    var __nuvioCheerioLoad = __cheerio_load;
-    var __nuvioCheerioSelect = __cheerio_select;
-    var __nuvioCheerioFind = __cheerio_find;
-    var __nuvioCheerioText = __cheerio_text;
-    var __nuvioCheerioHtml = __cheerio_html;
-    var __nuvioCheerioInnerHtml = __cheerio_innerHtml;
-    var __nuvioCheerioAttr = __cheerio_attr;
-    var __nuvioCheerioNext = __cheerio_next;
-    var __nuvioCheerioPrev = __cheerio_prev;
-    var __nuvioCheerioParent = __cheerio_parent;
-    var __nuvioCheerioChildren = __cheerio_children;
-    var __nuvioCheerioFilter = __cheerio_filter;
-    var __nuvioCheerioEq = __cheerio_eq;
+    var __twssNativeFetch = __native_fetch;
+    var __twssNativeCancel = __native_cancel;
+    var __twssNativeLog = __native_log;
+    var __twssFetchCounter = 0;
+    var __twssParseUrl = __parse_url;
+    var __twssCheerioLoad = __cheerio_load;
+    var __twssCheerioSelect = __cheerio_select;
+    var __twssCheerioFind = __cheerio_find;
+    var __twssCheerioText = __cheerio_text;
+    var __twssCheerioHtml = __cheerio_html;
+    var __twssCheerioInnerHtml = __cheerio_innerHtml;
+    var __twssCheerioAttr = __cheerio_attr;
+    var __twssCheerioNext = __cheerio_next;
+    var __twssCheerioPrev = __cheerio_prev;
+    var __twssCheerioParent = __cheerio_parent;
+    var __twssCheerioChildren = __cheerio_children;
+    var __twssCheerioFilter = __cheerio_filter;
+    var __twssCheerioEq = __cheerio_eq;
 
     globalThis.global = globalThis;
     globalThis.window = globalThis;
     globalThis.self = globalThis;
-    function __nuvioFormatLogValue(value) {
+    function __twssFormatLogValue(value) {
       try {
         if (value && value.stack) return String(value.stack);
       } catch (_) {}
@@ -276,10 +276,10 @@ function pluginPolyfill() {
         return String(value);
       }
     }
-    function __nuvioForwardPluginLog(level, args) {
+    function __twssForwardPluginLog(level, args) {
       var values = [];
-      for (var i = 0; i < args.length; i++) values.push(__nuvioFormatLogValue(args[i]));
-      try { __nuvioNativeLog(level, values.join(' ')); } catch (_) {}
+      for (var i = 0; i < args.length; i++) values.push(__twssFormatLogValue(args[i]));
+      try { __twssNativeLog(level, values.join(' ')); } catch (_) {}
     }
     // Keep provider info/debug logs quiet, but forward warnings and errors to
     // the host. The host writes them through console.warn/error so they are
@@ -287,28 +287,28 @@ function pluginPolyfill() {
     globalThis.console = {
       log: function() {},
       info: function() {},
-      warn: function() { __nuvioForwardPluginLog('warn', arguments); },
-      error: function() { __nuvioForwardPluginLog('error', arguments); },
+      warn: function() { __twssForwardPluginLog('warn', arguments); },
+      error: function() { __twssForwardPluginLog('error', arguments); },
       debug: function() {}
     };
     globalThis.SCRAPER_ID = __get_scraper_id();
     globalThis.SCRAPER_SETTINGS = JSON.parse(__get_scraper_settings());
     globalThis.TMDB_API_KEY = __get_tmdb_api_key();
 
-    function __nuvioEncodeBytes(bytes) {
+    function __twssEncodeBytes(bytes) {
       var chunks = [];
       for (var i = 0; i < bytes.length; i += 8192) {
         chunks.push(String.fromCharCode.apply(null, bytes.subarray(i, i + 8192)));
       }
       return btoa(chunks.join(''));
     }
-    function __nuvioDecodeBytes(base64) {
+    function __twssDecodeBytes(base64) {
       var binary = atob(base64);
       var bytes = new Uint8Array(binary.length);
       for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
       return bytes.buffer;
     }
-    function __nuvioNormalizeFetchBody(body) {
+    function __twssNormalizeFetchBody(body) {
       if (body === undefined || body === null) return { kind: 'none', value: '' };
       if (typeof body === 'string') return { kind: 'text', value: body };
       var bytes = null;
@@ -318,24 +318,24 @@ function pluginPolyfill() {
                  typeof ArrayBuffer.isView === 'function' && ArrayBuffer.isView(body)) {
         bytes = new Uint8Array(body.buffer, body.byteOffset, body.byteLength);
       }
-      if (bytes !== null) return { kind: 'base64', value: __nuvioEncodeBytes(bytes) };
+      if (bytes !== null) return { kind: 'base64', value: __twssEncodeBytes(bytes) };
       return { kind: 'text', value: String(body) };
     }
     var fetch = function(url, options) {
       options = options || {};
       var method = String(options.method || 'GET').toUpperCase();
       var headers = options.headers || {};
-      var body = __nuvioNormalizeFetchBody(options.body);
+      var body = __twssNormalizeFetchBody(options.body);
       var signal = options.signal;
       if (signal && signal.aborted) { var before = new Error('The operation was aborted.'); before.name = 'AbortError'; return Promise.reject(before); }
       if (!headers['User-Agent']) headers['User-Agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36';
-      var abortToken = signal ? 'fetch-' + (++__nuvioFetchCounter) : '';
-      var abortListener = abortToken ? function() { try { __nuvioNativeCancel(abortToken); } catch (_) {} } : null;
+      var abortToken = signal ? 'fetch-' + (++__twssFetchCounter) : '';
+      var abortListener = abortToken ? function() { try { __twssNativeCancel(abortToken); } catch (_) {} } : null;
       var cleanup = function() { if (signal && abortListener) signal.removeEventListener('abort', abortListener); };
       if (signal && abortListener) signal.addEventListener('abort', abortListener);
       var request = { url: String(url && url.href || url || ''), method: method, headers: headers, bodyKind: body.kind, body: body.kind === 'text' ? body.value : '', responseEncoding: 'base64' };
       if (body.kind === 'base64') request.bodyBase64 = body.value;
-      return __nuvioNativeFetch(JSON.stringify(request), abortToken).then(function(raw) {
+      return __twssNativeFetch(JSON.stringify(request), abortToken).then(function(raw) {
         cleanup();
         var payload = JSON.parse(raw);
         if (signal && signal.aborted) { var after = new Error('The operation was aborted.'); after.name = 'AbortError'; return Promise.reject(after); }
@@ -353,7 +353,7 @@ function pluginPolyfill() {
           arrayBuffer: function() {
             var encoded = typeof payload.bodyBase64 === 'string' ? payload.bodyBase64 :
               btoa(unescape(encodeURIComponent(payload.body || '')));
-            return Promise.resolve(__nuvioDecodeBytes(encoded));
+            return Promise.resolve(__twssDecodeBytes(encoded));
           },
           json: function() {
             try {
@@ -395,7 +395,7 @@ function pluginPolyfill() {
           fullUrl = baseString.replace(new RegExp('/[^/]*$'), '/') + urlString;
         }
       }
-      var parsed = JSON.parse(__nuvioParseUrl(fullUrl));
+      var parsed = JSON.parse(__twssParseUrl(fullUrl));
       this.href = fullUrl; this.protocol = parsed.protocol; this.host = parsed.host; this.hostname = parsed.hostname; this.port = parsed.port; this.pathname = parsed.pathname; this.search = parsed.search; this.hash = parsed.hash;
       this.origin = parsed.protocol + '//' + parsed.host;
       this.searchParams = new URLSearchParams(parsed.search);
@@ -428,44 +428,44 @@ function pluginPolyfill() {
     URLSearchParams.prototype.getAll = function(key) { return this._params.hasOwnProperty(key) ? [this._params[key]] : []; };
     URLSearchParams.prototype.sort = function() { var sorted = {}; var self = this; Object.keys(this._params).sort().forEach(function(key) { sorted[key] = self._params[key]; }); this._params = sorted; };
 
-    function __nuvioWrap(docId, ids) {
+    function __twssWrap(docId, ids) {
       ids = ids || [];
       var wrapper = { _docId: docId, _elementIds: ids, length: ids.length };
-      wrapper.each = function(callback) { for (var i = 0; i < ids.length; i++) { var item = __nuvioWrap(docId, [ids[i]]); callback.call(item, i, item); } return wrapper; };
-      wrapper.find = function(selector) { var allIds = []; for (var i = 0; i < ids.length; i++) { var found = JSON.parse(__nuvioCheerioFind(docId, ids[i], selector)); allIds = allIds.concat(found); } return __nuvioWrap(docId, allIds); };
-      wrapper.text = function() { if (ids.length === 0) return ''; return __nuvioCheerioText(docId, ids.join(',')); };
-      wrapper.html = function() { if (ids.length === 0) return ''; return __nuvioCheerioInnerHtml(docId, ids[0]); };
-      wrapper.attr = function(name) { if (ids.length === 0) return undefined; var value = __nuvioCheerioAttr(docId, ids[0], name); return value === '__UNDEFINED__' ? undefined : value; };
-      wrapper.first = function() { return __nuvioWrap(docId, ids.length > 0 ? [ids[0]] : []); };
-      wrapper.last = function() { return __nuvioWrap(docId, ids.length > 0 ? [ids[ids.length - 1]] : []); };
-      wrapper.next = function() { var nextIds = []; for (var i = 0; i < ids.length; i++) { var nextId = __nuvioCheerioNext(docId, ids[i]); if (nextId && nextId !== '__NONE__') nextIds.push(nextId); } return __nuvioWrap(docId, nextIds); };
-      wrapper.prev = function() { var prevIds = []; for (var i = 0; i < ids.length; i++) { var prevId = __nuvioCheerioPrev(docId, ids[i]); if (prevId && prevId !== '__NONE__') prevIds.push(prevId); } return __nuvioWrap(docId, prevIds); };
-      wrapper.eq = function(index) { if (index >= 0 && index < ids.length) return __nuvioWrap(docId, [ids[index]]); return __nuvioWrap(docId, []); };
-      wrapper.get = function(index) { if (typeof index === 'number') { if (index >= 0 && index < ids.length) return __nuvioWrap(docId, [ids[index]]); return undefined; } return ids.map(function(id) { return __nuvioWrap(docId, [id]); }); };
-      wrapper.map = function(callback) { var values = []; for (var i = 0; i < ids.length; i++) { var item = __nuvioWrap(docId, [ids[i]]); var value = callback.call(item, i, item); if (value !== undefined && value !== null) values.push(value); } return { length: values.length, get: function(index) { return typeof index === 'number' ? values[index] : values; }, toArray: function() { return values; } }; };
-      wrapper.filter = function(selectorOrCallback) { if (typeof selectorOrCallback !== 'function') return wrapper; var filtered = []; for (var i = 0; i < ids.length; i++) { var item = __nuvioWrap(docId, [ids[i]]); if (selectorOrCallback.call(item, i, item)) filtered.push(ids[i]); } return __nuvioWrap(docId, filtered); };
+      wrapper.each = function(callback) { for (var i = 0; i < ids.length; i++) { var item = __twssWrap(docId, [ids[i]]); callback.call(item, i, item); } return wrapper; };
+      wrapper.find = function(selector) { var allIds = []; for (var i = 0; i < ids.length; i++) { var found = JSON.parse(__twssCheerioFind(docId, ids[i], selector)); allIds = allIds.concat(found); } return __twssWrap(docId, allIds); };
+      wrapper.text = function() { if (ids.length === 0) return ''; return __twssCheerioText(docId, ids.join(',')); };
+      wrapper.html = function() { if (ids.length === 0) return ''; return __twssCheerioInnerHtml(docId, ids[0]); };
+      wrapper.attr = function(name) { if (ids.length === 0) return undefined; var value = __twssCheerioAttr(docId, ids[0], name); return value === '__UNDEFINED__' ? undefined : value; };
+      wrapper.first = function() { return __twssWrap(docId, ids.length > 0 ? [ids[0]] : []); };
+      wrapper.last = function() { return __twssWrap(docId, ids.length > 0 ? [ids[ids.length - 1]] : []); };
+      wrapper.next = function() { var nextIds = []; for (var i = 0; i < ids.length; i++) { var nextId = __twssCheerioNext(docId, ids[i]); if (nextId && nextId !== '__NONE__') nextIds.push(nextId); } return __twssWrap(docId, nextIds); };
+      wrapper.prev = function() { var prevIds = []; for (var i = 0; i < ids.length; i++) { var prevId = __twssCheerioPrev(docId, ids[i]); if (prevId && prevId !== '__NONE__') prevIds.push(prevId); } return __twssWrap(docId, prevIds); };
+      wrapper.eq = function(index) { if (index >= 0 && index < ids.length) return __twssWrap(docId, [ids[index]]); return __twssWrap(docId, []); };
+      wrapper.get = function(index) { if (typeof index === 'number') { if (index >= 0 && index < ids.length) return __twssWrap(docId, [ids[index]]); return undefined; } return ids.map(function(id) { return __twssWrap(docId, [id]); }); };
+      wrapper.map = function(callback) { var values = []; for (var i = 0; i < ids.length; i++) { var item = __twssWrap(docId, [ids[i]]); var value = callback.call(item, i, item); if (value !== undefined && value !== null) values.push(value); } return { length: values.length, get: function(index) { return typeof index === 'number' ? values[index] : values; }, toArray: function() { return values; } }; };
+      wrapper.filter = function(selectorOrCallback) { if (typeof selectorOrCallback !== 'function') return wrapper; var filtered = []; for (var i = 0; i < ids.length; i++) { var item = __twssWrap(docId, [ids[i]]); if (selectorOrCallback.call(item, i, item)) filtered.push(ids[i]); } return __twssWrap(docId, filtered); };
       wrapper.children = function(selector) { return wrapper.find(selector || '*'); };
-      wrapper.parent = function() { return __nuvioWrap(docId, []); };
-      wrapper.toArray = function() { return ids.map(function(id) { return __nuvioWrap(docId, [id]); }); };
+      wrapper.parent = function() { return __twssWrap(docId, []); };
+      wrapper.toArray = function() { return ids.map(function(id) { return __twssWrap(docId, [id]); }); };
       return wrapper;
     }
-    function __nuvioLoad(html) {
-      var docId = __nuvioCheerioLoad(String(html || ''));
+    function __twssLoad(html) {
+      var docId = __twssCheerioLoad(String(html || ''));
       var $ = function(selector, context) {
         if (selector && selector._elementIds) return selector;
         if (context && context._elementIds && context._elementIds.length > 0) {
           var contextIds = [];
           for (var i = 0; i < context._elementIds.length; i++) {
-            JSON.parse(__nuvioCheerioFind(docId, context._elementIds[i], selector)).forEach(function(id) { contextIds.push(id); });
+            JSON.parse(__twssCheerioFind(docId, context._elementIds[i], selector)).forEach(function(id) { contextIds.push(id); });
           }
-          return __nuvioWrap(docId, contextIds);
+          return __twssWrap(docId, contextIds);
         }
-        return __nuvioWrap(docId, JSON.parse(__nuvioCheerioSelect(docId, String(selector || ''))));
+        return __twssWrap(docId, JSON.parse(__twssCheerioSelect(docId, String(selector || ''))));
       };
-      $.html = function(element) { return element && element._elementIds && element._elementIds.length > 0 ? __nuvioCheerioHtml(docId, element._elementIds[0]) : __nuvioCheerioHtml(docId, ''); };
+      $.html = function(element) { return element && element._elementIds && element._elementIds.length > 0 ? __twssCheerioHtml(docId, element._elementIds[0]) : __twssCheerioHtml(docId, ''); };
       return $;
     }
-    var cheerio = { load: __nuvioLoad };
+    var cheerio = { load: __twssLoad };
     var require = function(name) { if (name === 'cheerio' || name === 'cheerio-without-node-native' || name === 'react-native-cheerio') return cheerio; if (name === 'crypto-js') return globalThis.CryptoJS; throw new Error('Module not allowed: ' + name); };
     // Android exposes these as top-level compatibility bindings. Publish only
     // the lowercase module/function names that providers can use there; do not
@@ -688,7 +688,7 @@ async function execute(message) {
   runtime.setMemoryLimit?.(Number(quota.memoryLimitBytes || 32 * 1024 * 1024));
   // Keep QuickJS's compiled default stack policy, as Android does. The old
   // 512 KiB override was a stricter Tizen-only limit and caused compatible
-  // Nuvio JS providers to fail with "Maximum call stack size exceeded".
+  // TWSS JS providers to fail with "Maximum call stack size exceeded".
   var deadline = Number(request.deadline) || Date.now() + Number(request.timeoutMs || 60000);
   runtime.setInterruptHandler?.(() => Date.now() > deadline);
 
@@ -846,10 +846,10 @@ async function execute(message) {
   });
   nativeFetch.consume((value) => context.setProp(context.global, "__native_fetch", value));
   var polyfill = pluginPolyfill();
-  var polyfillResult = context.evalCode(polyfill, "nuvio-plugin-polyfill.js");
+  var polyfillResult = context.evalCode(polyfill, "twss-plugin-polyfill.js");
   context.unwrapResult(polyfillResult).dispose();
   var cryptoJsSource =
-    typeof __NUVIO_CRYPTO_JS_SOURCE__ === "string" ? __NUVIO_CRYPTO_JS_SOURCE__ : "";
+    typeof __TWSS_CRYPTO_JS_SOURCE__ === "string" ? __TWSS_CRYPTO_JS_SOURCE__ : "";
   if (!cryptoJsSource) throw new Error("CryptoJS source asset unavailable");
   // Android evaluates the published CryptoJS UMD source directly after the
   // standard polyfill. Keep the same bootstrap: with no CommonJS module
@@ -863,7 +863,7 @@ async function execute(message) {
   context.unwrapResult(cryptoJsResult).dispose();
   var bridgeCleanup = context.evalCode(
     '["__native_fetch","__native_cancel","__native_log","__parse_url","__get_scraper_id","__get_scraper_settings","__get_tmdb_api_key","__cheerio_load","__cheerio_select","__cheerio_find","__cheerio_text","__cheerio_html","__cheerio_innerHtml","__cheerio_attr","__cheerio_next","__cheerio_prev","__cheerio_parent","__cheerio_children","__cheerio_filter","__cheerio_eq"].forEach(function(name){ try { globalThis[name] = undefined; delete globalThis[name]; } catch (_) {} }); true;',
-    "nuvio-plugin-bridge-cleanup.js"
+    "twss-plugin-bridge-cleanup.js"
   );
   context.unwrapResult(bridgeCleanup).dispose();
   var source = String(request.code || "");
@@ -893,7 +893,7 @@ async function execute(message) {
       "(async function(){ try { var exported = globalThis.__pluginModuleExports || {}; var fn = exported.getStreams || globalThis.getStreams; if (typeof fn !== 'function') return JSON.stringify([]); var args = " +
         JSON.stringify(request.args || {}) +
         "; var value = await fn(args.tmdbId, args.mediaType, args.season, args.episode); return JSON.stringify(Array.isArray(value) ? value : []); } catch (_) { try { console.error('getStreams failed:', _); } catch (__) {} return JSON.stringify([]); } })()",
-      "nuvio-plugin-call.js"
+      "twss-plugin-call.js"
     );
     callHandle = context.unwrapResult(callResult);
   } catch (error) {

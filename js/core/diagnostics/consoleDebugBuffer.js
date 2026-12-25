@@ -194,7 +194,7 @@ export function installConsoleDebugBuffer() {
     // out: they are emitted per percent and would push the useful events out
     // of the buffer.
     const isTizenAvPlayDiagnostic =
-      globalThis.__NUVIO_DEBUG_TIZEN_AVPLAY__ === true &&
+      globalThis.__TWSS_DEBUG_TIZEN_AVPLAY__ === true &&
       typeof args[0] === "string" &&
       (args[0].startsWith("Tizen AVPlay subtitle") ||
         args[0].startsWith("Tizen AVPlay seek") ||

@@ -69,7 +69,7 @@ function createAmbient() {
       clock += ms;
     },
     exit() {
-      document.dispatch("nuvio:beforeExitApp");
+      document.dispatch("twss:beforeExitApp");
     },
     hide() {
       document.hidden = true;

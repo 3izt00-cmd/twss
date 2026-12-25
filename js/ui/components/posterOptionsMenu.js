@@ -11,7 +11,7 @@ import {
   toggleMembershipSelection
 } from "../../core/tracking/trackingLibraryMembership.js";
 import { ListPickerDialog } from "./listPickerDialog.js";
-import { NuvioDialog } from "./nuvioDialog.js";
+import { TwssDialog } from "./twssDialog.js";
 import {
   beginWatchedToggle,
   buildWatchedTitleIdSet,
@@ -260,7 +260,7 @@ export async function createPosterListPickerState(state) {
   };
 }
 
-// Trakt lists carry no provider id; the Nuvio library's own keys start with "local".
+// Trakt lists carry no provider id; the TWSS library's own keys start with "local".
 function listSource(tab) {
   return tab.trackingProviderId || (String(tab.key).startsWith("local") ? "local" : "trakt");
 }
@@ -341,7 +341,7 @@ export class PosterOptionsDialogController {
     this.dialog?.destroy?.();
     const item = this.state.item;
     const options = getPosterOptions(this.state);
-    this.dialog = new NuvioDialog({
+    this.dialog = new TwssDialog({
       title: item.title || item.name || item.id || "Untitled",
       subtitle: t("home_poster_dialog_subtitle", {}, "Title actions"),
       widthVw: 37.5,

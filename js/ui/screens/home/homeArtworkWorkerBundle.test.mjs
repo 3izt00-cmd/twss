@@ -86,7 +86,7 @@ async function bundleAndExtractExport(entryRelative, exportName) {
     target: ["es2018"],
     write: false,
     define: {
-      __NUVIO_APP_VERSION__: '"1.5.0"'
+      __TWSS_APP_VERSION__: '"1.5.0"'
     }
   });
   const code = result.outputFiles[0].text;

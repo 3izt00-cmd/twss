@@ -1,8 +1,8 @@
 import { httpRequest } from "../../../core/network/httpClient.js";
-import { withNuvioUserAgentFallback } from "../../../core/network/nuvioClientHeaders.js";
+import { withTwssUserAgentFallback } from "../../../core/network/twssClientHeaders.js";
 
 function request(url, options = {}) {
-  return withNuvioUserAgentFallback(url, options.headers, (headers) =>
+  return withTwssUserAgentFallback(url, options.headers, (headers) =>
     httpRequest(url, {
       ...options,
       headers,

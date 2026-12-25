@@ -83,7 +83,7 @@
   color: var(--text-secondary);
 }
 
-.tmdb-entity-rail-loading .nuvio-loading-indicator {
+.tmdb-entity-rail-loading .twss-loading-indicator {
   width: 52px;
   height: 52px;
 }

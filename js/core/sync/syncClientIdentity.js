@@ -1,5 +1,5 @@
-const CLIENT_ID_KEY = "nuvio_web_installation_id";
-const CLIENT_ID_PREFIX = "nuvio-web-";
+const CLIENT_ID_KEY = "twss_web_installation_id";
+const CLIENT_ID_PREFIX = "twss-web-";
 const CLIENT_ID_LENGTH = 32;
 const CLIENT_ID_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
 

@@ -1,7 +1,7 @@
 /* global module, require */
 "use strict";
 
-var SERVICE_TAG = "[Nuvio PluginService]";
+var SERVICE_TAG = "[TWSS PluginService]";
 var DEFAULT_PORT = 2711;
 var server = null;
 var activePort = 0;

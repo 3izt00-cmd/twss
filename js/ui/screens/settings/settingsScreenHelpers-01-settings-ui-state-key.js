@@ -1,4 +1,4 @@
-/* global __NUVIO_APP_VERSION__ */
+/* global __TWSS_APP_VERSION__ */
 
 import { I18n } from "../../../i18n/index.js";
 
@@ -14,11 +14,11 @@ export const SETTINGS_RAIL_SCROLL_DAMPING_RATIO = 0.95;
 
 export const SETTINGS_MARQUEE_VELOCITY_PX_PER_SECOND = 90;
 
-export const CURRENT_APP_VERSION = typeof __NUVIO_APP_VERSION__ !== "undefined" ? __NUVIO_APP_VERSION__ : "0.0.0";
+export const CURRENT_APP_VERSION = typeof __TWSS_APP_VERSION__ !== "undefined" ? __TWSS_APP_VERSION__ : "0.0.0";
 
 export const SETTINGS_VERSION_LABEL = formatSettingsVersionLabel(CURRENT_APP_VERSION);
 
-export const PRIVACY_URL = "https://nuvio.tv/privacy-policy";
+export const PRIVACY_URL = "https://github.com/3izt00-cmd/twss/privacy-policy";
 
 export function formatHalfStepSettingValue(value, suffix = "") {
   const rounded = Math.round(Number(value || 0) * 2) / 2;

@@ -4,7 +4,7 @@
 const os = require("node:os");
 const path = require("node:path");
 
-const appName = "Nuvio TV Installer";
+const appName = "TWSS TV Installer";
 
 function appDataPath() {
   if (process.platform === "win32") return process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming");
@@ -19,7 +19,7 @@ const app = {
   on() {},
   quit() {},
   getPath(name) {
-    if (name === "userData") return process.env.NUVIO_INSTALLER_DATA_DIR || path.join(appDataPath(), appName);
+    if (name === "userData") return process.env.TWSS_INSTALLER_DATA_DIR || path.join(appDataPath(), appName);
     if (name === "appData") return appDataPath();
     if (name === "temp") return os.tmpdir();
     if (name === "downloads") return path.join(os.homedir(), "Downloads");

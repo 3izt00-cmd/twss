@@ -8,7 +8,7 @@ import { PluginExecutionFlight } from "./pluginExecutionFlight.js";
 import { PluginServiceClient } from "../../platform/pluginServiceClient.js";
 import { Platform } from "../../platform/index.js";
 import { getPluginCapabilitySnapshot } from "./pluginPolicy.js";
-import { NUVIO_USER_AGENT, withNuvioUserAgentHeader } from "../network/nuvioClientHeaders.js";
+import { TWSS_USER_AGENT, withTwssUserAgentHeader } from "../network/twssClientHeaders.js";
 import { pluginBingeGroup } from "../streams/pluginBingeGroup.js";
 import { planPluginRun, pluginProviderPlayStats } from "./pluginProviderPriority.js";
 import {
@@ -126,7 +126,7 @@ function diagnosticState(state = {}) {
 // events go through console.warn/error so they remain visible both in the TV
 // Inspector and in the in-app Settings > Console debug screen.
 function logPluginDiagnostic(event, details = {}) {
-  emitPluginDiagnosticEvent(event, details, { prefix: "[Nuvio PluginManager]" });
+  emitPluginDiagnosticEvent(event, details, { prefix: "[TWSS PluginManager]" });
 }
 
 function canEdit(profileId = null) {
@@ -372,7 +372,7 @@ async function mergeRepositoryScrapers(state, repository, manifest, profileId = 
   const scrapers = await Promise.all(
     manifest.scrapers.map(async (entry) => {
       const old = previousByKey.get(`${entry.id}`) || previousByKey.get(`${entry.filename}`) || {};
-      // Android identifies a new Nuvio JS scraper as repository UUID plus
+      // Android identifies a new TWSS JS scraper as repository UUID plus
       // manifest id. Keep an existing Smart id when refreshing so its code
       // cache and per-scraper settings remain addressable.
       const id = old.id || androidJsScraperId(repository.id, entry.id);
@@ -381,7 +381,7 @@ async function mergeRepositoryScrapers(state, repository, manifest, profileId = 
         id,
         repositoryId: repository.id,
         manifestId: entry.id,
-        type: PLUGIN_REPOSITORY_TYPES.NUVIO_JS,
+        type: PLUGIN_REPOSITORY_TYPES.TWSS_JS,
         // Android keeps an existing user choice, but newly discovered
         // VideoEasy providers start disabled until the user confirms the risk.
         enabled:
@@ -410,7 +410,7 @@ async function mergeRepositoryScrapers(state, repository, manifest, profileId = 
       ...state.repositories.filter((entry) => entry.id !== repository.id),
       {
         ...repository,
-        type: PLUGIN_REPOSITORY_TYPES.NUVIO_JS,
+        type: PLUGIN_REPOSITORY_TYPES.TWSS_JS,
         scraperCount: scrapers.length,
         lastUpdated: Date.now(),
         metadata: manifest
@@ -427,9 +427,9 @@ async function fetchJson(url, quota) {
   const response = await PluginServiceClient.fetch({
     url,
     method: "GET",
-    headers: withNuvioUserAgentHeader({
+    headers: withTwssUserAgentHeader({
       Accept: "application/json",
-      "User-Agent": NUVIO_USER_AGENT,
+      "User-Agent": TWSS_USER_AGENT,
       "Cache-Control": "no-cache"
     }),
     timeoutMs: quota.providerTimeoutMs,
@@ -538,9 +538,9 @@ async function resolvePluginShortCode(code) {
     const response = await PluginServiceClient.fetch({
       url: shortUrl,
       method: "GET",
-      headers: withNuvioUserAgentHeader({
+      headers: withTwssUserAgentHeader({
         Accept: "text/html, application/xhtml+xml",
-        "User-Agent": NUVIO_USER_AGENT
+        "User-Agent": TWSS_USER_AGENT
       }),
       timeoutMs: quotaFor().providerTimeoutMs,
       maxBodyBytes: 16 * 1024,
@@ -609,7 +609,7 @@ async function classifyRemoteRepository(remote, quota) {
     hasExplicitType
   });
   // The extension is an unambiguous CloudStream binary marker. Even a stale
-  // or malicious cloud row claiming NUVIO_JS must never make Web TV fetch it
+  // or malicious cloud row claiming TWSS_JS must never make Web TV fetch it
   // as a JavaScript manifest.
   if (/\.cs3(?:$|[?#])/i.test(url)) {
     const result = { type: PLUGIN_REPOSITORY_TYPES.EXTERNAL_DEX, url };
@@ -625,7 +625,7 @@ async function classifyRemoteRepository(remote, quota) {
   // not let it bypass the same auto-detection path on Smart TV.
   if (explicitType !== PLUGIN_REPOSITORY_TYPES.UNKNOWN) {
     if (
-      [PLUGIN_REPOSITORY_TYPES.NUVIO_JS, PLUGIN_REPOSITORY_TYPES.EXTERNAL_DEX].includes(
+      [PLUGIN_REPOSITORY_TYPES.TWSS_JS, PLUGIN_REPOSITORY_TYPES.EXTERNAL_DEX].includes(
         explicitType
       )
     ) {
@@ -656,7 +656,7 @@ async function classifyRemoteRepository(remote, quota) {
         }
         if (manifest && Array.isArray(loaded.document?.scrapers)) {
           const result = {
-            type: PLUGIN_REPOSITORY_TYPES.NUVIO_JS,
+            type: PLUGIN_REPOSITORY_TYPES.TWSS_JS,
             url: loaded.sourceUrl,
             document: loaded.document,
             manifest
@@ -698,7 +698,7 @@ async function classifyRemoteRepository(remote, quota) {
       }
     }
     if (
-      explicitType !== PLUGIN_REPOSITORY_TYPES.NUVIO_JS &&
+      explicitType !== PLUGIN_REPOSITORY_TYPES.TWSS_JS &&
       explicitType !== PLUGIN_REPOSITORY_TYPES.EXTERNAL_DEX
     ) {
       const result = { type: explicitType, url };
@@ -735,7 +735,7 @@ async function classifyRemoteRepository(remote, quota) {
     }
     if (manifest && Array.isArray(loaded.document?.scrapers)) {
       const result = {
-        type: PLUGIN_REPOSITORY_TYPES.NUVIO_JS,
+        type: PLUGIN_REPOSITORY_TYPES.TWSS_JS,
         url: loaded.sourceUrl,
         document: loaded.document,
         manifest
@@ -800,9 +800,9 @@ async function downloadCode(scraper, repository, quota, profileId = null) {
     const response = await PluginServiceClient.fetch({
       url: scraper.codeUrl,
       method: "GET",
-      headers: withNuvioUserAgentHeader({
+      headers: withTwssUserAgentHeader({
         Accept: "application/javascript, text/javascript, */*",
-        "User-Agent": NUVIO_USER_AGENT,
+        "User-Agent": TWSS_USER_AGENT,
         "Cache-Control": "no-cache"
       }),
       timeoutMs: quota.providerTimeoutMs,
@@ -1007,7 +1007,7 @@ async function hydrateDetectedJsRepository(state, existing, remote, detected, pr
       url: manifestUrl,
       name: manifest.name,
       description: manifest.description,
-      type: PLUGIN_REPOSITORY_TYPES.NUVIO_JS
+      type: PLUGIN_REPOSITORY_TYPES.TWSS_JS
     },
     manifest,
     { profileId }
@@ -1441,7 +1441,7 @@ export const PluginManager = {
       return repository;
     };
     // Android tries a specific external .json feed before treating it as a
-    // Nuvio manifest. Keep that precedence for mixed/ambiguous documents.
+    // TWSS manifest. Keep that precedence for mixed/ambiguous documents.
     if (external && isExplicitExternalJsonEndpoint(normalizedUrl)) {
       return saveExternalRepository();
     }
@@ -1456,7 +1456,7 @@ export const PluginManager = {
         enabled:
           state.repositories.find((entry) => entry.url === canonicalizePluginUrl(sourceUrl))
             ?.enabled !== false,
-        type: PLUGIN_REPOSITORY_TYPES.NUVIO_JS
+        type: PLUGIN_REPOSITORY_TYPES.TWSS_JS
       };
       const hydrationRevision = PluginStore.getRevision(targetProfileId);
       const next = await hydrateJsRepository(state, repository, manifest, {
@@ -1613,7 +1613,7 @@ export const PluginManager = {
           if (repositoryScrapers.length < repository.scraperCount) return true;
           return repositoryScrapers.some(
             (scraper) =>
-              scraper.type === PLUGIN_REPOSITORY_TYPES.NUVIO_JS && scraper.codeAvailable !== true
+              scraper.type === PLUGIN_REPOSITORY_TYPES.TWSS_JS && scraper.codeAvailable !== true
           );
         })
         .map((repository) => repository.id);
@@ -1699,8 +1699,8 @@ export const PluginManager = {
       !scraper ||
       !repository ||
       isExternalDexRepository(repository) ||
-      repository?.type !== PLUGIN_REPOSITORY_TYPES.NUVIO_JS ||
-      scraper.type !== PLUGIN_REPOSITORY_TYPES.NUVIO_JS
+      repository?.type !== PLUGIN_REPOSITORY_TYPES.TWSS_JS ||
+      scraper.type !== PLUGIN_REPOSITORY_TYPES.TWSS_JS
     )
       return false;
     PluginStore.replace({
@@ -1721,13 +1721,13 @@ export const PluginManager = {
     if (
       !repository ||
       isExternalDexRepository(repository) ||
-      repository.type !== PLUGIN_REPOSITORY_TYPES.NUVIO_JS
+      repository.type !== PLUGIN_REPOSITORY_TYPES.TWSS_JS
     )
       return false;
     PluginStore.replace({
       ...state,
       scrapers: state.scrapers.map((entry) =>
-        entry.repositoryId === repositoryId && entry.type === PLUGIN_REPOSITORY_TYPES.NUVIO_JS
+        entry.repositoryId === repositoryId && entry.type === PLUGIN_REPOSITORY_TYPES.TWSS_JS
           ? { ...entry, enabled: Boolean(enabled) }
           : entry
       ),
@@ -1911,8 +1911,8 @@ export const PluginManager = {
             continue;
           }
           if (
-            type === PLUGIN_REPOSITORY_TYPES.NUVIO_JS &&
-            existing.type !== PLUGIN_REPOSITORY_TYPES.NUVIO_JS
+            type === PLUGIN_REPOSITORY_TYPES.TWSS_JS &&
+            existing.type !== PLUGIN_REPOSITORY_TYPES.TWSS_JS
           ) {
             try {
               next = await hydrateDetectedJsRepository(
@@ -1944,7 +1944,7 @@ export const PluginManager = {
           });
           continue;
         }
-        if (type === PLUGIN_REPOSITORY_TYPES.NUVIO_JS) {
+        if (type === PLUGIN_REPOSITORY_TYPES.TWSS_JS) {
           try {
             const manifestUrl =
               detected.url || canonicalizePluginUrl(remote.url, { manifest: true });
@@ -2008,7 +2008,7 @@ export const PluginManager = {
         );
         await Promise.all(
           removed
-            .filter((entry) => entry.type === PLUGIN_REPOSITORY_TYPES.NUVIO_JS)
+            .filter((entry) => entry.type === PLUGIN_REPOSITORY_TYPES.TWSS_JS)
             .flatMap((entry) =>
               next.scrapers
                 .filter((scraper) => scraper.repositoryId === entry.id)

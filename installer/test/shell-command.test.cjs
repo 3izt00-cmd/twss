@@ -15,9 +15,9 @@ test("leaves arguments without shell metacharacters untouched", () => {
 test("quotes a path that contains spaces", () => {
   assert.equal(
     quoteShellArgument(
-      "C:\\Users\\movie fan\\AppData\\Roaming\\Nuvio TV Installer\\resigned\\app.wgt",
+      "C:\\Users\\movie fan\\AppData\\Roaming\\TWSS TV Installer\\resigned\\app.wgt",
     ),
-    '"C:\\Users\\movie fan\\AppData\\Roaming\\Nuvio TV Installer\\resigned\\app.wgt"',
+    '"C:\\Users\\movie fan\\AppData\\Roaming\\TWSS TV Installer\\resigned\\app.wgt"',
   );
 });
 

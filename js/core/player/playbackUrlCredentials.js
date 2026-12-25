@@ -83,7 +83,7 @@ function streamHints(stream = {}) {
 /**
  * Android findCachedSourceRefreshCandidate: among freshly fetched streams, the one
  * from the same add-on that best matches the failed source. A stream must offer a
- * new URL, or be resolvable again (a debrid result Nuvio resolved, or a torrent the
+ * new URL, or be resolvable again (a debrid result TWSS resolved, or a torrent the
  * debrid resolver can play). Same torrent > same name > same file > same group.
  */
 export function findSourceRefreshCandidate(

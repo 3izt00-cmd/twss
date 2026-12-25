@@ -4,7 +4,7 @@ module.exports = function patchPlaybackProxy(source) {
   source = require("./playback-user-agent-fallback-patch.cjs")(source);
   source = require("./playback-http2-fallback-patch.cjs")(source);
   source = require("./playback-connection-reuse-patch.cjs")(source);
-  if (source.indexOf("/* NUVIO_FIX_PROXY */") !== -1) return source;
+  if (source.indexOf("/* TWSS_FIX_PROXY */") !== -1) return source;
 
   function replaceOnce(target, replacement) {
     var position = source.indexOf(target);
@@ -54,7 +54,7 @@ module.exports = function patchPlaybackProxy(source) {
   // This node-fetch version does not propagate body destruction to its socket.
   replaceOnce(
     "response_options={url:request.url,status:res.statusCode",
-    "response_options={nuvioSource:res,url:request.url,status:res.statusCode"
+    "response_options={twssSource:res,url:request.url,status:res.statusCode"
   );
 
   // Attach to the final body too: gzip/deflate may wrap the PassThrough.
@@ -63,9 +63,9 @@ module.exports = function patchPlaybackProxy(source) {
   replaceOnce(
     "Body.call(this,body,opts);var status=opts.status||200",
     [
-      "Body.call(this,body,opts);if(body&&opts.nuvioSource){",
-      'body.on("close",function(){opts.nuvioSource.destroy()});',
-      'opts.nuvioSource.on("aborted",function(){body.emit("error",new Error("Upstream connection closed"))})}',
+      "Body.call(this,body,opts);if(body&&opts.twssSource){",
+      'body.on("close",function(){opts.twssSource.destroy()});',
+      'opts.twssSource.on("aborted",function(){body.emit("error",new Error("Upstream connection closed"))})}',
       "var status=opts.status||200"
     ].join("")
   );
@@ -88,5 +88,5 @@ module.exports = function patchPlaybackProxy(source) {
   );
   source = require("./playback-redirect-pinning-patch.cjs")(source);
   source = require("./playback-url-encoding-patch.cjs")(source);
-  return source + "\n/* NUVIO_FIX_PROXY */\n";
+  return source + "\n/* TWSS_FIX_PROXY */\n";
 };

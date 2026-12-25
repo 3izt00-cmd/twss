@@ -15,7 +15,7 @@ test("renderFatalError escapes HTML metacharacters before rendering error pre bl
   const body = { innerHTML: "" };
   const ctx = vm.createContext({
     document: { body },
-    NuvioBootGuard: null,
+    TwssBootGuard: null,
     String
   });
   ctx.globalThis = ctx;

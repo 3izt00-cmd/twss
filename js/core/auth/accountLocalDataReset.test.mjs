@@ -72,7 +72,7 @@ test("signOut removes account-scoped caches including non-envelope keys and rese
     "Device torrentSettings must remain preserved"
   );
   assert.equal(
-    storageMap.has("nuvioSyncBackoffState"),
+    storageMap.has("twssSyncBackoffState"),
     false,
     "Stored sync backoff must be removed after signOut"
   );
@@ -112,7 +112,7 @@ test("signOut resets sync backoff after in-flight session requests drain", async
     unregister();
   }
 
-  assert.equal(storageMap.has("nuvioSyncBackoffState"), false);
+  assert.equal(storageMap.has("twssSyncBackoffState"), false);
   assert.equal(isSyncBackoffActive(), false);
 });
 

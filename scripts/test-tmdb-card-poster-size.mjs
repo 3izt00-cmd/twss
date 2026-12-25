@@ -27,7 +27,7 @@ function withRuntime(
   } = {},
   run
 ) {
-  const previousOverride = globalThis.__NUVIO_PLATFORM__;
+  const previousOverride = globalThis.__TWSS_PLATFORM__;
   const hadOffscreenCanvas = Object.prototype.hasOwnProperty.call(globalThis, "OffscreenCanvas");
   const previousOffscreenCanvas = globalThis.OffscreenCanvas;
   const hadScreen = Object.prototype.hasOwnProperty.call(globalThis, "screen");
@@ -38,9 +38,9 @@ function withRuntime(
   const previousDevicePixelRatio = globalThis.devicePixelRatio;
   try {
     if (platform) {
-      globalThis.__NUVIO_PLATFORM__ = platform;
+      globalThis.__TWSS_PLATFORM__ = platform;
     } else {
-      delete globalThis.__NUVIO_PLATFORM__;
+      delete globalThis.__TWSS_PLATFORM__;
     }
     if (offscreenCanvas) {
       globalThis.OffscreenCanvas = class OffscreenCanvasStub {};
@@ -55,9 +55,9 @@ function withRuntime(
     return run();
   } finally {
     if (previousOverride === undefined) {
-      delete globalThis.__NUVIO_PLATFORM__;
+      delete globalThis.__TWSS_PLATFORM__;
     } else {
-      globalThis.__NUVIO_PLATFORM__ = previousOverride;
+      globalThis.__TWSS_PLATFORM__ = previousOverride;
     }
     if (hadOffscreenCanvas) {
       globalThis.OffscreenCanvas = previousOffscreenCanvas;

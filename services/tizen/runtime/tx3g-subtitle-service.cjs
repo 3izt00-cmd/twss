@@ -124,7 +124,7 @@ function handleRequest(request, response) {
   }
 
   if (parsed.pathname === "/settings") {
-    sendJson(response, 200, { tx3g: true, embeddedText: true, bitmapSubtitle: true, audioTranscode: true, service: "nuvio-tx3g" });
+    sendJson(response, 200, { tx3g: true, embeddedText: true, bitmapSubtitle: true, audioTranscode: true, service: "twss-tx3g" });
     return;
   }
 
@@ -224,10 +224,10 @@ function handleRequest(request, response) {
       );
       console.warn(
         isBitmapSubtitleRequest
-          ? "[Nuvio bitmap subtitle] extraction failed"
+          ? "[TWSS bitmap subtitle] extraction failed"
           : isEmbeddedTextRequest || isEmbeddedTextTimelineRequest
-            ? "[Nuvio embedded text] extraction failed"
-            : "[Nuvio TX3G] extraction failed",
+            ? "[TWSS embedded text] extraction failed"
+            : "[TWSS TX3G] extraction failed",
         errorCode,
         error && error.message ? error.message : error
       );
@@ -253,7 +253,7 @@ function start(port) {
   }
   service = http.createServer(handleRequest);
   service.on("error", function (error) {
-    console.warn("[Nuvio TX3G] local subtitle server unavailable", error && error.message ? error.message : error);
+    console.warn("[TWSS TX3G] local subtitle server unavailable", error && error.message ? error.message : error);
   });
   service.listen(Number(port || process.env.TX3G_PORT || DEFAULT_PORT), "127.0.0.1");
   return service;

@@ -11,7 +11,7 @@ export function isP2pEnabledForActiveProfile() {
 export const LOCAL_HOST_NAMES = new Set(["127.0.0.1", "localhost", "::1"]);
 
 export function logEngineFsDebug(...args) {
-  if (globalThis.__NUVIO_DEBUG_ENGINEFS__) {
+  if (globalThis.__TWSS_DEBUG_ENGINEFS__) {
     console.info(...args);
   }
 }

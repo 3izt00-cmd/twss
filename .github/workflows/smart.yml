@@ -27,7 +27,7 @@ jobs:
         run: |
           bash ../.github/signing-key.sh "$RUNNER_TEMP/twss.keystore" "$RUNNER_TEMP/pass"
           pass="$(cat "$RUNNER_TEMP/pass")"; echo "::add-mask::$pass"
-          export NUVIO_ANDROID_KEYSTORE="$RUNNER_TEMP/twss.keystore" NUVIO_ANDROID_KEYSTORE_PASSWORD="$pass" NUVIO_ANDROID_KEY_ALIAS=twss NUVIO_ANDROID_KEY_PASSWORD="$pass"
+          export TWSS_ANDROID_KEYSTORE="$RUNNER_TEMP/twss.keystore" TWSS_ANDROID_KEYSTORE_PASSWORD="$pass" TWSS_ANDROID_KEY_ALIAS=twss TWSS_ANDROID_KEY_PASSWORD="$pass"
           bash android/build-apk.sh 1.0.0 out/TWSS-TV-Installer-Android.apk
       - uses: actions/upload-artifact@v7
         with: { name: installer-android, path: installer/out/*.apk, if-no-files-found: error, retention-days: 30 }

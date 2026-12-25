@@ -81,8 +81,8 @@ export function createPlayerScreenMethods46() {
       }
       const diagnosticSelectionAt = Number(detail?.diagnosticSelectionAt || 0);
       const logTizenSubtitleRendererDiagnostic = (stage, values = {}) => {
-        const captureStartedAt = Number(globalThis.__NUVIO_DEBUG_TIZEN_AVPLAY_STARTED_AT__ || 0);
-        if (diagnosticSelectionAt <= 0 || diagnosticSelectionAt < captureStartedAt || globalThis.__NUVIO_DEBUG_TIZEN_AVPLAY__ !== true) {
+        const captureStartedAt = Number(globalThis.__TWSS_DEBUG_TIZEN_AVPLAY_STARTED_AT__ || 0);
+        if (diagnosticSelectionAt <= 0 || diagnosticSelectionAt < captureStartedAt || globalThis.__TWSS_DEBUG_TIZEN_AVPLAY__ !== true) {
           return;
         }
         console.info("Tizen AVPlay subtitle renderer", {

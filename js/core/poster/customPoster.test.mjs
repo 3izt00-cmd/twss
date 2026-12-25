@@ -61,8 +61,8 @@ test("a TV asks a resizing poster service for card-sized artwork, nobody else do
   const plain = "https://easyposters.realbestia.com/key/poster/tt1.jpg?type=movie&shape=poster";
   assert.equal(poster(), plain, "a browser keeps the service's own size");
 
-  const previous = globalThis.__NUVIO_PLATFORM__;
-  globalThis.__NUVIO_PLATFORM__ = "tizen";
+  const previous = globalThis.__TWSS_PLATFORM__;
+  globalThis.__TWSS_PLATFORM__ = "tizen";
   Platform.current = null;
   try {
     assert.match(poster(), /^https:\/\/easyposters\.realbestia\.com\/.*&w=(342|500)$/);
@@ -78,8 +78,8 @@ test("a TV asks a resizing poster service for card-sized artwork, nobody else do
       "a service without a width parameter is left alone"
     );
   } finally {
-    if (previous === undefined) delete globalThis.__NUVIO_PLATFORM__;
-    else globalThis.__NUVIO_PLATFORM__ = previous;
+    if (previous === undefined) delete globalThis.__TWSS_PLATFORM__;
+    else globalThis.__TWSS_PLATFORM__ = previous;
     Platform.current = null;
   }
 });

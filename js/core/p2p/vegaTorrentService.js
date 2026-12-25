@@ -7,7 +7,7 @@ import {
 import { selectDebridFile } from "../debrid/debridFileSelection.js";
 import { DEFAULT_TORRENT_TRACKERS } from "./defaultTorrentTrackers.js";
 
-// Torrents on Vega run in Nuvio Engine, the library the mobile and desktop apps
+// Torrents on Vega run in TWSS Engine, the library the mobile and desktop apps
 // use, inside the native shell (vega/src/torrentEngine.ts).
 // The shell gives up on a torrent without peers after 90 seconds.
 const METADATA_TIMEOUT_MS = 100000;

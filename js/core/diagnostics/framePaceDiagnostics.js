@@ -96,7 +96,7 @@ export function recordFramePaceDemotion({ lostMs = 0, stats = {}, homeActivity =
 }
 
 export function getFramePaceStatsView() {
-  const monitor = globalThis.__NUVIO_FRAME_PACE__;
+  const monitor = globalThis.__TWSS_FRAME_PACE__;
   const stats = typeof monitor?.getStats === "function" ? monitor.getStats() : null;
   if (!stats) {
     return "";

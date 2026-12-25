@@ -9,7 +9,7 @@ const CHECKOUT_REQUEST_TIMEOUT_MS = 6000;
 
 const supportUrl = SUPPORT_URL.replace(/\/+$/, "");
 const apiBaseUrl = SUPPORTERS_API_BASE_URL.replace(/\/+$/, "");
-const isHosted = supportUrl === "https://nuvio.tv/support" && apiBaseUrl === "https://nuvio.tv";
+const isHosted = supportUrl === "https://github.com/3izt00-cmd/twss/support" && apiBaseUrl === "https://github.com/3izt00-cmd/twss";
 
 /** The access token, only for an account on the official server. */
 async function hostedAccessToken() {

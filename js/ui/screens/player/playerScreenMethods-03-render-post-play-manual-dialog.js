@@ -11,13 +11,13 @@ export function createPlayerScreenMethods03() {
         return "";
       }
       return `
-          <div class="nuvio-dialog-backdrop nuvio-dialog-backdrop-enter" data-player-post-play-modal="manual">
-            <section class="nuvio-dialog-panel nuvio-dialog-panel-enter player-post-play-manual-dialog" role="dialog" aria-modal="true" aria-label="${escapeAttribute(recommendation.title || "")}" style="max-width:${formatCssVw(45.73)}">
-              <div class="nuvio-dialog-title">${escapeHtml(recommendation.title || "")}</div>
-              <div class="nuvio-dialog-subtitle">${escapeHtml(t("hero_play", {}, { fallback: "Play" }))}</div>
-              <div class="nuvio-dialog-actions">
-                <button class="nuvio-dialog-button focusable focused" type="button" tabindex="-1" data-player-post-play-action="manualPlay">
-                  <span class="nuvio-dialog-button-label">${escapeHtml(t("player_post_play_play_manually", {}, "Play manually"))}</span>
+          <div class="twss-dialog-backdrop twss-dialog-backdrop-enter" data-player-post-play-modal="manual">
+            <section class="twss-dialog-panel twss-dialog-panel-enter player-post-play-manual-dialog" role="dialog" aria-modal="true" aria-label="${escapeAttribute(recommendation.title || "")}" style="max-width:${formatCssVw(45.73)}">
+              <div class="twss-dialog-title">${escapeHtml(recommendation.title || "")}</div>
+              <div class="twss-dialog-subtitle">${escapeHtml(t("hero_play", {}, { fallback: "Play" }))}</div>
+              <div class="twss-dialog-actions">
+                <button class="twss-dialog-button focusable focused" type="button" tabindex="-1" data-player-post-play-action="manualPlay">
+                  <span class="twss-dialog-button-label">${escapeHtml(t("player_post_play_play_manually", {}, "Play manually"))}</span>
                 </button>
               </div>
             </section>

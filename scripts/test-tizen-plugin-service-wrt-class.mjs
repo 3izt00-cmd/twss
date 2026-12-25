@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 // Tizen 9/10 (#1325): wrt:service exports the Service class instead of
 // startService(), application.launch is acknowledged without starting the
 // service, and Service#start() may stay pending while the service runs.
-globalThis.__NUVIO_PLATFORM__ = "tizen";
-globalThis.__NUVIO_TIZEN_PLUGIN_SERVICE_ID__ = "DemoPkg.PluginService";
+globalThis.__TWSS_PLATFORM__ = "tizen";
+globalThis.__TWSS_TIZEN_PLUGIN_SERVICE_ID__ = "DemoPkg.PluginService";
 
 let serviceStarted = false;
 let serviceStartCalls = 0;
@@ -26,7 +26,7 @@ globalThis.tizen = {
   }
 };
 
-globalThis.__NUVIO_TIZEN_WRT_SERVICE__ = {
+globalThis.__TWSS_TIZEN_WRT_SERVICE__ = {
   Service: class Service {
     constructor(serviceId) {
       assert.equal(serviceId, "DemoPkg.PluginService");
@@ -45,7 +45,7 @@ globalThis.fetch = async () => {
     ok: true,
     json: async () => ({
       returnValue: true,
-      service: "nuvio-plugin-network",
+      service: "twss-plugin-network",
       protocolVersion: 1
     })
   };

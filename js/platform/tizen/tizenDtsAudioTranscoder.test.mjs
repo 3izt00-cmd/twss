@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
-globalThis.__NUVIO_PLATFORM__ = "tizen";
+globalThis.__TWSS_PLATFORM__ = "tizen";
 
 const { createTizenDtsAudioMethods } = await import("./tizenDtsAudioTranscoder.js");
 const methods = createTizenDtsAudioMethods();

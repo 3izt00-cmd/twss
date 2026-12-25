@@ -1,4 +1,4 @@
-import { NuvioEngine } from "nuvio-engine-vega";
+import { TwssEngine } from "twss-engine-vega";
 import { resolveAspectScale, handleCompanionRequest, setNativeBridge } from "../companion/bundle";
 import { cancelPluginFetch, pluginFetch } from "./pluginFetch";
 import { handleTorrentRequest, isTorrentRequest } from "./torrentEngine";
@@ -21,7 +21,7 @@ import { useTVEventHandler } from "@amazon-devices/react-native-kepler";
 import { WebView } from "@amazon-devices/webview";
 
 const source = { uri: "file:///pkg/assets/index.html" };
-setNativeBridge((operation: string, data: string) => NuvioEngine.local(operation, data));
+setNativeBridge((operation: string, data: string) => TwssEngine.local(operation, data));
 
 export function App() {
   const handleRef = React.useRef<string | null>(null);
@@ -39,7 +39,7 @@ export function App() {
           if (message.state?.width && message.state?.height)
             setRatio(message.state.width / message.state.height);
           web.current?.injectJavaScript(
-            `__NUVIO_VEGA_PLAYER__(${session},${JSON.stringify(message)});true;`
+            `__TWSS_VEGA_PLAYER__(${session},${JSON.stringify(message)});true;`
           );
         },
         setVideo,
@@ -48,7 +48,7 @@ export function App() {
           if (handleRef.current === null) return undefined;
           try {
             const tag = findNodeHandle(surface.current);
-            return !!tag && NuvioEngine.videoViewport(tag, zoom);
+            return !!tag && TwssEngine.videoViewport(tag, zoom);
           } catch {
             return false;
           }
@@ -58,17 +58,17 @@ export function App() {
   const [field, setField] = React.useState<any>(null);
   const sendText = (text: string, submitted: boolean) =>
     web.current?.injectJavaScript(
-      `__NUVIO_VEGA_TEXT__(${JSON.stringify(text)},${submitted});true;`
+      `__TWSS_VEGA_TEXT__(${JSON.stringify(text)},${submitted});true;`
     );
   const [failed, setFailed] = React.useState(false);
   // The page asks media servers for the formats this device can decode.
   const [capabilities] = React.useState(
-    () => `window.__NUVIO_VEGA_HEVC__ = ${!missingHevcDecoder()};true;`
+    () => `window.__TWSS_VEGA_HEVC__ = ${!missingHevcDecoder()};true;`
   );
   useTVEventHandler(({ eventType, eventKeyAction }: any) => {
     if (field) return;
     web.current?.injectJavaScript(
-      `globalThis.__NUVIO_VEGA_KEY__?.(${JSON.stringify(eventType)},${eventKeyAction === 1});true;`
+      `globalThis.__TWSS_VEGA_KEY__?.(${JSON.stringify(eventType)},${eventKeyAction === 1});true;`
     );
   });
   React.useEffect(() => {
@@ -101,7 +101,7 @@ export function App() {
         : handleCompanionRequest(message.method, message.parameters, player.session?.headers);
       void answer.then((payload: object) =>
         web.current?.injectJavaScript(
-          `__NUVIO_VEGA_COMPANION_REPLY__(${JSON.stringify(message.id)},${JSON.stringify(payload)});true;`
+          `__TWSS_VEGA_COMPANION_REPLY__(${JSON.stringify(message.id)},${JSON.stringify(payload)});true;`
         )
       );
     }
@@ -109,7 +109,7 @@ export function App() {
     if (message.type === "plugin-fetch") {
       pluginFetch(message.id, message.payload, (result) =>
         web.current?.injectJavaScript(
-          `__NUVIO_VEGA_PLUGIN_REPLY__(${JSON.stringify(message.id)},${JSON.stringify(result)});true;`
+          `__TWSS_VEGA_PLUGIN_REPLY__(${JSON.stringify(message.id)},${JSON.stringify(result)});true;`
         )
       );
     }
@@ -153,7 +153,7 @@ export function App() {
           Holding the system splash would bring the window below back to the front. */}
       <Modal visible transparent>
         {failed ? (
-          <Text style={{ color: "white" }}>Nuvio could not load.</Text>
+          <Text style={{ color: "white" }}>TWSS could not load.</Text>
         ) : (
           <WebView
             ref={web}

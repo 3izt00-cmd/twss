@@ -70,7 +70,7 @@ function makeScreen(name) {
 
 function makeChunkedRoute(name, load) {
   return {
-    __nuvioChunkedRoute: true,
+    __twssChunkedRoute: true,
     routeName: name,
     load
   };
@@ -114,7 +114,7 @@ function createRouterHarness(routes, { isWebOS = false, bootGuard = null } = {})
       ...(pending?.params || {})
     })
   };
-  const globals = { window, ...(bootGuard ? { NuvioBootGuard: bootGuard } : {}) };
+  const globals = { window, ...(bootGuard ? { TwssBootGuard: bootGuard } : {}) };
   const router = {
     current: null,
     currentParams: {},
@@ -163,7 +163,7 @@ test("navigate loads a chunked route only when visited and keeps the current scr
     "home",
     "the previous screen stays mounted while the chunk loads"
   );
-  assert.equal(router.routes.player.__nuvioChunkedRoute, true);
+  assert.equal(router.routes.player.__twssChunkedRoute, true);
 
   loadGate.resolve(player);
   await navigation;
@@ -216,8 +216,8 @@ test("a failed route chunk load keeps the current screen and can be retried", as
     await router.navigate("player", { id: "1" });
     assert.equal(router.getCurrent(), "home");
     assert.equal(home.mountCalls.length, 1);
-    assert.equal(router.routes.player.__nuvioChunkedRoute, true);
-    assert.equal(router.routes.player.__nuvioLoadPromise, null);
+    assert.equal(router.routes.player.__twssChunkedRoute, true);
+    assert.equal(router.routes.player.__twssLoadPromise, null);
     assert.ok(
       warnings.some((entry) => String(entry[0]).includes('Failed to load route screen "player"'))
     );
@@ -246,7 +246,7 @@ test("a chunk that does not provide a mountable screen is rejected without chang
     await router.navigate("home");
     await router.navigate("player");
     assert.equal(router.getCurrent(), "home");
-    assert.equal(router.routes.player.__nuvioChunkedRoute, true);
+    assert.equal(router.routes.player.__twssChunkedRoute, true);
     assert.ok(
       warnings.some((entry) => String(entry[0]).includes('Failed to load route screen "player"'))
     );
@@ -294,7 +294,7 @@ test("a failed first chunk load falls back to Home, releases the boot guard and 
       warnings.some((entry) => String(entry[0]).includes('Failed to load route screen "library"'))
     );
     assert.equal(router.routes.library, libraryRoute);
-    assert.equal(router.routes.library.__nuvioLoadPromise, null);
+    assert.equal(router.routes.library.__twssLoadPromise, null);
     assert.deepEqual(JSON.parse(JSON.stringify(historyEntries)), [
       { route: "home", params: {}, previousRoute: null }
     ]);
@@ -391,7 +391,7 @@ test("a failed first Home chunk does not recurse into another fallback", async (
     assert.equal(router.getCurrent(), null);
     assert.equal(router.historyInitialized, false);
     assert.deepEqual(historyEntries, []);
-    assert.equal(router.routes.home.__nuvioLoadPromise, null);
+    assert.equal(router.routes.home.__twssLoadPromise, null);
   } finally {
     console.warn = originalWarn;
   }

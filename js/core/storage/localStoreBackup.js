@@ -4,7 +4,7 @@ import {
   createIndexedDbHandle
 } from "./indexedDbBackupHelpers.js";
 
-const DATABASE_NAME = "nuvio_local_store_backup";
+const DATABASE_NAME = "twss_local_store_backup";
 const DATABASE_VERSION = 1;
 const STORE_NAME = "kv";
 const IDB_TIMEOUT_MS = DEFAULT_IDB_TIMEOUT_MS;
@@ -17,8 +17,8 @@ const MAX_BACKUP_RAW_LENGTH = 64 * 1024;
 // fingerprints of their mirrored values. It lives in localStorage so it is
 // wiped together with local data. When every listed key is still intact with
 // the same value, cold start can skip the IndexedDB open/read entirely. The
-// `nuvio.` prefix keeps it out of the backup itself (see EXCLUDED_PREFIXES).
-const BACKUP_INDEX_KEY = "nuvio.localStoreBackupKeys.v1";
+// `twss.` prefix keeps it out of the backup itself (see EXCLUDED_PREFIXES).
+const BACKUP_INDEX_KEY = "twss.localStoreBackupKeys.v1";
 const BACKUP_INDEX_VERSION = 1;
 
 const EXCLUDED_KEYS = new Set([
@@ -38,17 +38,17 @@ const EXCLUDED_KEYS = new Set([
   "addonManifestCacheV2",
   "streamLinkCache",
   "pluginCodeCache",
-  "nuvioServerConfigurationV1",
-  "nuvio.tvMeasuredTier",
-  "nuvio_tmdb_negative_v1",
+  "twssServerConfigurationV1",
+  "twss.tvMeasuredTier",
+  "twss_tmdb_negative_v1",
   "memberAccessCache",
   "profileLockStateCache",
-  "nuvioSyncBackoffState",
+  "twssSyncBackoffState",
   "webos_last_resume_route",
   "settingsScreenUiState"
 ]);
 
-const EXCLUDED_PREFIXES = ["traktCachedStats:", "nuvio."];
+const EXCLUDED_PREFIXES = ["traktCachedStats:", "twss."];
 
 const dbHandle = createIndexedDbHandle({
   databaseName: DATABASE_NAME,
@@ -412,7 +412,7 @@ function uninstallLifecycleListeners() {
     doc?.removeEventListener?.("webkitvisibilitychange", onWebkitVisibilityChange);
   } catch (_) {}
   try {
-    doc?.removeEventListener?.("nuvio:beforeExitApp", onBeforeExitApp);
+    doc?.removeEventListener?.("twss:beforeExitApp", onBeforeExitApp);
   } catch (_) {}
   lifecycleTargets = null;
 }
@@ -451,7 +451,7 @@ function installLifecycleListeners() {
     doc?.addEventListener?.("webkitvisibilitychange", onWebkitVisibilityChange);
   } catch (_) {}
   try {
-    doc?.addEventListener?.("nuvio:beforeExitApp", flushNow);
+    doc?.addEventListener?.("twss:beforeExitApp", flushNow);
   } catch (_) {}
 
   lifecycleTargets = {

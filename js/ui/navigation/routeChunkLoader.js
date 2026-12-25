@@ -1,9 +1,9 @@
 // Classic-script route chunking kept compatible with packaged file:// TVs.
-// Modern bundles expose their overlapping modules on globalThis.__NUVIO_SHARED_MODULES__
+// Modern bundles expose their overlapping modules on globalThis.__TWSS_SHARED_MODULES__
 // so a route chunk can reference the already-evaluated eager instances instead of
 // bundling a second copy of stateful stores, services or event listeners.
 
-const ROUTE_CHUNK_GLOBAL_NAME = "NuvioRouteChunks";
+const ROUTE_CHUNK_GLOBAL_NAME = "TwssRouteChunks";
 const ROUTE_CHUNK_LOAD_TIMEOUT_MS = 15000;
 
 const registeredChunkExports = Object.create(null);
@@ -62,15 +62,15 @@ function loadChunkScript(route, source) {
     const script = doc.createElement("script");
     script.async = true;
     script.defer = false;
-    const routeChunkUrls = globalThis.__NUVIO_ROUTE_CHUNK_URLS__;
+    const routeChunkUrls = globalThis.__TWSS_ROUTE_CHUNK_URLS__;
     script.src =
       (routeChunkUrls &&
         Object.prototype.hasOwnProperty.call(routeChunkUrls, source) &&
         routeChunkUrls[source]) ||
-      (source === "chunks/player.js" && globalThis.__NUVIO_VEGA_PLAYER_URL__) ||
+      (source === "chunks/player.js" && globalThis.__TWSS_VEGA_PLAYER_URL__) ||
       source;
     if (typeof script.setAttribute === "function") {
-      script.setAttribute("data-nuvio-route-chunk", route);
+      script.setAttribute("data-twss-route-chunk", route);
     }
 
     const cleanup = () => {
@@ -157,7 +157,7 @@ async function loadRouteChunk(routeName, chunkSrc, exportName) {
 
 export function createChunkedRoute(routeName, chunkSrc, exportName = "default") {
   return {
-    __nuvioChunkedRoute: true,
+    __twssChunkedRoute: true,
     routeName,
     chunkSrc,
     exportName,

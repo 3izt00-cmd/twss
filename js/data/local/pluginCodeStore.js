@@ -2,7 +2,7 @@ import { getEffectivePluginProfileId } from "./pluginStore.js";
 import { safePluginId, stablePluginHash } from "../../core/player/pluginModels.js";
 
 const LEGACY_CACHE_KEY = "pluginCodeCache";
-const DATABASE_NAME = "nuvio_plugin_code_cache";
+const DATABASE_NAME = "twss_plugin_code_cache";
 const DATABASE_VERSION = 1;
 const STORE_NAME = "code";
 // Every record key is `${profile}:plugin_...`; U+FFFF is the highest single

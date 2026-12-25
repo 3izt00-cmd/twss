@@ -141,7 +141,7 @@ function createEnvironment() {
 }
 
 let env = createEnvironment();
-globalThis.__NUVIO_PLATFORM__ = "tizen";
+globalThis.__TWSS_PLATFORM__ = "tizen";
 
 const [
   { Platform },
@@ -252,7 +252,7 @@ function setupController() {
 beforeEach(() => {
   env = createEnvironment();
   avplayInstance = null;
-  globalThis.__NUVIO_PLATFORM__ = "tizen";
+  globalThis.__TWSS_PLATFORM__ = "tizen";
   Platform.current = tizenAdapter;
   Router.current = "home";
   Router.getCurrent = () => Router.current;
@@ -311,13 +311,13 @@ test("screensaver reasons stay independent and the exit guard suppresses re-enab
 
   env.screenSaverCalls.length = 0;
   screenSaver.block(PLAYER_REASON);
-  env.document.dispatchEvent(new globalThis.CustomEvent("nuvio:beforeExitApp"));
+  env.document.dispatchEvent(new globalThis.CustomEvent("twss:beforeExitApp"));
   screenSaver.unblock(PLAYER_REASON);
   screenSaver.block("ambient-mode");
   assert.deepEqual(
     env.screenSaverCalls,
     [SCREEN_SAVER_OFF],
-    "after nuvio:beforeExitApp no SCREEN_SAVER_ON may cover the app teardown"
+    "after twss:beforeExitApp no SCREEN_SAVER_ON may cover the app teardown"
   );
 });
 

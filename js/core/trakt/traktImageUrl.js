@@ -1,4 +1,4 @@
-// Ported from Android NuvioTV core/trakt/TraktImageUtils.kt so web renders the
+// Ported from Android TwssTV core/trakt/TraktImageUtils.kt so web renders the
 // same Trakt artwork as the app.
 //
 // The Trakt API returns image URLs without a scheme, e.g.

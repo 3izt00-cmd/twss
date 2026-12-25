@@ -46,7 +46,7 @@ const removeRequestsByInfoHash = new Map();
 const LOCAL_HOST_NAMES = new Set(["127.0.0.1", "localhost", "::1"]);
 
 function logTizenP2pDebug(...args) {
-  if (globalThis.__NUVIO_DEBUG_ENGINEFS__ || globalThis.__NUVIO_DEBUG_TIZEN_P2P__) {
+  if (globalThis.__TWSS_DEBUG_ENGINEFS__ || globalThis.__TWSS_DEBUG_TIZEN_P2P__) {
     console.info(...args);
   }
 }

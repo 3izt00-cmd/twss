@@ -1,7 +1,7 @@
 /* Selects the requested season/episode video file inside an NZB pack. ES5 for TV runtimes. */
 module.exports = function patchUsenetNzbSelection(source) {
   var code = String(source || "");
-  if (code.indexOf("/* NUVIO_USENET_NZB_SELECTION */") !== -1) {
+  if (code.indexOf("/* TWSS_USENET_NZB_SELECTION */") !== -1) {
     return code;
   }
   var tizenTarget =
@@ -17,7 +17,7 @@ module.exports = function patchUsenetNzbSelection(source) {
     throw new Error("Unsupported Usenet NZB runtime layout");
   }
   var helper =
-    "/* NUVIO_USENET_NZB_SELECTION */" +
+    "/* TWSS_USENET_NZB_SELECTION */" +
     "(function(){" +
     "var body=req&&req.body||{};" +
     "var list=interestingFiles;" +

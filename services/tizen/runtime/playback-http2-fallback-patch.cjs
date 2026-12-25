@@ -3,7 +3,7 @@
 // for a protocol upgrade (426, or 403 on streams with addon proxy headers) is
 // retried once over HTTP/2. A successful retry remembers the host.
 module.exports = function patchPlaybackHttp2Fallback(source) {
-  if (source.indexOf("/* NUVIO_PROXY_HTTP2_FALLBACK */") >= 0) return source;
+  if (source.indexOf("/* TWSS_PROXY_HTTP2_FALLBACK */") >= 0) return source;
   function replaceOnce(target, replacement) {
     var index = source.indexOf(target);
     if (index < 0 || source.indexOf(target, index + target.length) >= 0) {
@@ -13,10 +13,10 @@ module.exports = function patchPlaybackHttp2Fallback(source) {
   }
   var helperTarget = "function handleFetchWithRedirects(dest,req,headers,httpsAgent,opts,cfgOpts){";
   var helper = [
-    "/* NUVIO_PROXY_HTTP2_FALLBACK */",
-    "var nuvioHttp2Hosts={},nuvioHttp2HostsMax=64;",
-    "function nuvioHttp2RememberHost(host){var keys=Object.keys(nuvioHttp2Hosts);if(keys.length>=nuvioHttp2HostsMax){keys.forEach(function(key){delete nuvioHttp2Hosts[key]})}nuvioHttp2Hosts[host]=!0}",
-    "function nuvioHttp2Fetch(targetUrl,method,headers){return new Promise(function(resolve,reject){",
+    "/* TWSS_PROXY_HTTP2_FALLBACK */",
+    "var twssHttp2Hosts={},twssHttp2HostsMax=64;",
+    "function twssHttp2RememberHost(host){var keys=Object.keys(twssHttp2Hosts);if(keys.length>=twssHttp2HostsMax){keys.forEach(function(key){delete twssHttp2Hosts[key]})}twssHttp2Hosts[host]=!0}",
+    "function twssHttp2Fetch(targetUrl,method,headers){return new Promise(function(resolve,reject){",
     "var http2;try{http2=require(\"http2\")}catch(error){reject(error);return}",
     "if(!http2||typeof http2.connect!==\"function\"){reject(new Error(\"HTTP/2 unavailable\"));return}",
     "var parsed=url.parse(targetUrl);if(parsed.protocol!==\"https:\"){reject(new Error(\"HTTP/2 requires HTTPS\"));return}",
@@ -50,11 +50,11 @@ module.exports = function patchPlaybackHttp2Fallback(source) {
     "var targetUrl=url.format(dest),targetHost=url.parse(targetUrl).host;",
     "var hasDeclaredHeaders=ensureArray(opts[cfgOpts.DestinationHeader]).length>0;",
     "function fetchHttp1(){return fetch(targetUrl,{method:req.method,headers:headers,agent:httpsAgent,redirect:\"manual\"})}",
-    "if(dest.protocol===\"https:\"&&nuvioHttp2Hosts[targetHost]){return nuvioHttp2Fetch(targetUrl,req.method,headers).catch(fetchHttp1)}",
+    "if(dest.protocol===\"https:\"&&twssHttp2Hosts[targetHost]){return twssHttp2Fetch(targetUrl,req.method,headers).catch(fetchHttp1)}",
     "return fetchHttp1().then(function(result){",
     "if(dest.protocol!==\"https:\"||(result.status!==426&&!(result.status===403&&hasDeclaredHeaders)))return result;",
-    "return nuvioHttp2Fetch(targetUrl,req.method,headers).then(function(retry){",
-    "if(retry.status>=200&&retry.status<400){nuvioHttp2RememberHost(targetHost);if(result.body&&typeof result.body.destroy===\"function\")result.body.destroy();return retry}",
+    "return twssHttp2Fetch(targetUrl,req.method,headers).then(function(retry){",
+    "if(retry.status>=200&&retry.status<400){twssHttp2RememberHost(targetHost);if(result.body&&typeof result.body.destroy===\"function\")result.body.destroy();return retry}",
     "if(retry.body&&typeof retry.body.destroy===\"function\")retry.body.destroy();",
     "return result;",
     "}).catch(function(){return result});",
@@ -62,5 +62,5 @@ module.exports = function patchPlaybackHttp2Fallback(source) {
     "}"
   ].join("");
   replaceOnce(fetchTarget, fetchReplacement);
-  return source + "\n/* NUVIO_PROXY_HTTP2_FALLBACK */\n";
+  return source + "\n/* TWSS_PROXY_HTTP2_FALLBACK */\n";
 };

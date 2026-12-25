@@ -4,8 +4,8 @@ const state = {
   view: 'os' // 'os' | 'mode' | 'installer'
 };
 
-const t = (key, params) => window.NuvioI18n ? window.NuvioI18n.t(key, params) : key;
-window.NuvioI18n?.localizeDocument();
+const t = (key, params) => window.TwssI18n ? window.TwssI18n.t(key, params) : key;
+window.TwssI18n?.localizeDocument();
 
 // Elements
 const views = {
@@ -596,7 +596,7 @@ async function runAction(action) {
   }
 
   const guidedVega = targetOs === 'vega' && action === 'install' && Boolean(window.installer?.findVega);
-  if (targetOs === 'vega' && !(guidedVega && !ip) && !window.NuvioVegaSetup.isIPv4(ip)) {
+  if (targetOs === 'vega' && !(guidedVega && !ip) && !window.TwssVegaSetup.isIPv4(ip)) {
     appendLog(t("vega.err.ip"), "error");
     return;
   }
@@ -650,7 +650,7 @@ async function runAction(action) {
           if (!res.ok) appendLog(t("logs.failed", { error: res.error }), 'error');
           return res;
         };
-        await window.NuvioVegaSetup.installVega({
+        await window.TwssVegaSetup.installVega({
           installer: window.installer,
           ip,
           install: (address) => run('install', address),
@@ -701,7 +701,7 @@ async function finishLogCapture() {
   const text = capturedLines.join('\n') + '\n';
   capturedLines = [];
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const saved = await window.installer.saveText(text, `nuvio-${currentPlatform()}-log-${stamp}.txt`);
+  const saved = await window.installer.saveText(text, `twss-${currentPlatform()}-log-${stamp}.txt`);
   appendLog(saved ? t("logs.debugSaved", { path: saved }) : t("logs.debugNotSaved"), saved ? 'success' : 'info');
 }
 

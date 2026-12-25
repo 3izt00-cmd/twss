@@ -31,7 +31,7 @@ function createHarness() {
   const actionRequests = [];
   const saveRequests = [];
 
-  class FakeNuvioDialog {
+  class FakeTwssDialog {
     constructor(options) {
       this.options = options;
       this.title = options.title;
@@ -67,8 +67,8 @@ function createHarness() {
     watchProgressRepository: {},
     watchedSeriesReconciliationService: {},
     supportsMembershipFor: () => true,
-    NuvioDialog: FakeNuvioDialog,
-    ListPickerDialog: FakeNuvioDialog,
+    TwssDialog: FakeTwssDialog,
+    ListPickerDialog: FakeTwssDialog,
     ...watchedTitleBadge
   });
   context.globalThis = context;

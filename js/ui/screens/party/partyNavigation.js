@@ -1,4 +1,4 @@
-// Android NuvioNavHost.openPartyMedia: open the party's title on the stream
+// Android TwssNavHost.openPartyMedia: open the party's title on the stream
 // screen with manual selection, so everyone picks (or is shown) a source.
 import { Router } from "../../navigation/routerState.js";
 

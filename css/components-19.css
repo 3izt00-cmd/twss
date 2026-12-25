@@ -122,10 +122,10 @@
   margin-bottom: 0;
 }
 
-.nuvio-route-slide-enter,
+.twss-route-slide-enter,
 .trakt-route-shell.trakt-route-enter .settings-trakt-panel {
-  --nuvio-route-slide-distance: 8.333vw;
-  animation: nuvioRouteSlideEnter 350ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  --twss-route-slide-distance: 8.333vw;
+  animation: twssRouteSlideEnter 350ms cubic-bezier(0.4, 0, 0.2, 1) both;
   will-change: opacity, transform;
 }
 
@@ -133,12 +133,12 @@
    addon and plugin managers on the same transition surface instead of making
    their entry depend on the content width or a horizontal slide distance. */
 
-.nuvio-route-fade-enter {
-  animation: nuvioRouteFadeEnter 350ms cubic-bezier(0.4, 0, 0.2, 1) both;
+.twss-route-fade-enter {
+  animation: twssRouteFadeEnter 350ms cubic-bezier(0.4, 0, 0.2, 1) both;
   will-change: opacity;
 }
 
-@keyframes nuvioRouteFadeEnter {
+@keyframes twssRouteFadeEnter {
   from {
     opacity: 0;
   }
@@ -332,8 +332,8 @@
 }
 
 .supporters-route-shell.supporters-route-enter .supporters-route-content {
-  --nuvio-route-slide-distance: 8.333vw;
-  animation: nuvioRouteSlideEnter 350ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  --twss-route-slide-distance: 8.333vw;
+  animation: twssRouteSlideEnter 350ms cubic-bezier(0.4, 0, 0.2, 1) both;
   will-change: opacity, transform;
 }
 

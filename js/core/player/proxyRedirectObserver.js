@@ -5,7 +5,7 @@ function isMatchingLocalReportUrl(reportUrl, playbackUrl) {
     const report = new URL(reportUrl);
     const playback = new URL(playbackUrl);
     const options = (url) => new URLSearchParams(url.pathname.slice(7).split("/")[0]);
-    const trace = options(playback).get("nuvioTrace");
+    const trace = options(playback).get("twssTrace");
     return (
       /^https?:$/.test(playback.protocol) &&
       ["127.0.0.1", "localhost", "[::1]"].includes(playback.hostname) &&
@@ -15,8 +15,8 @@ function isMatchingLocalReportUrl(reportUrl, playbackUrl) {
       report.pathname.startsWith("/proxy/") &&
       playback.pathname.startsWith("/proxy/") &&
       /^[0-9a-f]{32}$/.test(trace || "") &&
-      options(report).get("nuvioTrace") === trace &&
-      options(report).get("nuvioReport") === "1" &&
+      options(report).get("twssTrace") === trace &&
+      options(report).get("twssReport") === "1" &&
       !options(report).has("d")
     );
   } catch (_) {

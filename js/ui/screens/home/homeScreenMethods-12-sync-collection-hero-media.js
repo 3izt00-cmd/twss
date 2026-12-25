@@ -224,7 +224,7 @@ export function createHomeScreenMethods12() {
         try {
           activeFrame.contentWindow?.postMessage(
             {
-              source: "nuvio-detail-trailer",
+              source: "twss-detail-trailer",
               type: "command",
               command: "pause",
               payload: {}

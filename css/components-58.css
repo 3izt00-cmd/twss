@@ -400,4 +400,4 @@ html[dir="rtl"] .player-post-play-player-window {
 
 /* Android SynopsisOverlay is a full-screen Dialog, not a centered card. Keep
    its geometry and the TV D-pad scroll surface independent from the regular
-   NuvioDialog component used by the manual-play override. */
+   TwssDialog component used by the manual-play override. */

@@ -3,7 +3,7 @@ import Foundation
 import JavaScriptCore
 import os
 
-/// nuvio-core.js (the desktop signing/certificate code) in a JSContext: Shortcuts runs actions in the
+/// twss-core.js (the desktop signing/certificate code) in a JSContext: Shortcuts runs actions in the
 /// background, where the UI's WebView does not exist.
 @MainActor
 final class HeadlessCore {
@@ -15,9 +15,9 @@ final class HeadlessCore {
     private init() {
         let web = Bundle.main.url(forResource: "web", withExtension: nil)!
         context.evaluateScript("var window = globalThis, self = globalThis;") // the bundle targets a WebView
-        context.evaluateScript(try! String(contentsOf: web.appendingPathComponent("nuvio-core.js"), encoding: .utf8))
+        context.evaluateScript(try! String(contentsOf: web.appendingPathComponent("twss-core.js"), encoding: .utf8))
         // Same contract as WKWebView.callAsyncJavaScript: `body` sees each argument as a local variable.
-        context.evaluateScript("var __nuvioRun = (body, args) => Function(...Object.keys(args), 'return (async () => {' + body + '})()')(...Object.values(args));")
+        context.evaluateScript("var __twssRun = (body, args) => Function(...Object.keys(args), 'return (async () => {' + body + '})()')(...Object.values(args));")
     }
 
     /// One JS execution at a time: a Check can overlap an Update from another automation.
@@ -34,7 +34,7 @@ final class HeadlessCore {
         await acquire()
         defer { release() }
         context.exception = nil
-        guard let promise = context.objectForKeyedSubscript("__nuvioRun").call(withArguments: [body, args]), context.exception == nil else {
+        guard let promise = context.objectForKeyedSubscript("__twssRun").call(withArguments: [body, args]), context.exception == nil else {
             throw InstallerError("Signing core failed: \(context.exception?.toString() ?? "unknown error")")
         }
         return try await withCheckedThrowingContinuation { cont in
@@ -59,7 +59,7 @@ enum InstallLock {
 final class IntentLog: @unchecked Sendable {
     private let lock = NSLock()
     private var lines: [String] = []
-    private let logger = Logger(subsystem: "com.nuvio.installer", category: "shortcuts")
+    private let logger = Logger(subsystem: "com.twss.installer", category: "shortcuts")
     var progress: Progress?
 
     func emit(_ type: String, _ text: String) {
@@ -74,7 +74,7 @@ final class IntentLog: @unchecked Sendable {
 
 /// The installer logic the Shortcuts actions share.
 @MainActor
-enum NuvioTV {
+enum TwssTV {
     static let ipKey = "samsungTVIP"
 
     static let config: InstallerConfig = {
@@ -101,7 +101,7 @@ enum NuvioTV {
     }
 
     /// Fills `status` step by step so a failure still returns everything learned before it.
-    static func inspect(_ status: inout NuvioTVStatus, ip: String?, latest: Bool, log: IntentLog) async throws {
+    static func inspect(_ status: inout TwssTVStatus, ip: String?, latest: Bool, log: IntentLog) async throws {
         if latest {
             let release = (try await HTTP.fetchJson(try await Releases.releaseUrl(config, nil).0)) as? [String: Any] ?? [:]
             status.releaseId = "\(release["id"] ?? "")"
@@ -122,7 +122,7 @@ enum NuvioTV {
                                                   needsProfile: Samsung.isTizenNeedingDeviceProfile(status.tizenVersion)).first?.config
         status.certificateSaved = saved != nil
         if let saved {
-            let expiry = try await HeadlessCore.shared.call("return __nuvioCore.certificateExpiry(a, d, p)",
+            let expiry = try await HeadlessCore.shared.call("return __twssCore.certificateExpiry(a, d, p)",
                 ["a": saved["authorCert"] as? String ?? "", "d": saved["distributorCert"] as? String ?? "", "p": saved["password"] as? String ?? ""]) as? String ?? ""
             status.certificateExpires = String(expiry.prefix(10))
             status.certificateExpired = !expiry.isEmpty && parseISODate(expiry) < Date().timeIntervalSince1970 * 1000
@@ -131,9 +131,9 @@ enum NuvioTV {
     }
 
     /// Check actions report failures in the result instead of throwing, so an automation can branch on them.
-    static func check(ip: String?, latest: Bool) async -> NuvioTVStatus {
+    static func check(ip: String?, latest: Bool) async -> TwssTVStatus {
         let log = IntentLog()
-        var status = NuvioTVStatus()
+        var status = TwssTVStatus()
         do {
             try await inspect(&status, ip: ip, latest: latest, log: log)
             status.message = latest
@@ -148,12 +148,12 @@ enum NuvioTV {
     }
 
     /// Installs the latest stable release when it is newer than the TV's; throws on any failure.
-    static func update(ip: String?, log: IntentLog) async throws -> NuvioTVStatus {
-        guard !InstallLock.busy else { throw InstallerError("Another Nuvio installation is already running. Try again when it finishes.") }
+    static func update(ip: String?, log: IntentLog) async throws -> TwssTVStatus {
+        guard !InstallLock.busy else { throw InstallerError("Another TWSS installation is already running. Try again when it finishes.") }
         InstallLock.busy = true
         defer { InstallLock.busy = false }
 
-        var status = NuvioTVStatus()
+        var status = TwssTVStatus()
         do {
             try await inspect(&status, ip: ip, latest: true, log: log)
             if !status.updateAvailable {
@@ -178,11 +178,11 @@ enum NuvioTV {
     }
 }
 
-struct NuvioTVStatus: AppEntity {
+struct TwssTVStatus: AppEntity {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "TWSS Status"
     static let defaultQuery = Query()
     struct Query: EntityQuery {
-        func entities(for identifiers: [String]) async throws -> [NuvioTVStatus] { [] } // results are not stored
+        func entities(for identifiers: [String]) async throws -> [TwssTVStatus] { [] } // results are not stored
     }
 
     var id = UUID().uuidString
@@ -211,43 +211,43 @@ struct NuvioTVStatus: AppEntity {
 
 struct CheckSamsungTVConnectionIntent: AppIntent {
     static let title: LocalizedStringResource = "Check Samsung TV Connection"
-    static let description = IntentDescription("Checks that the Samsung TV accepts the Developer Mode connection and reports its DUID, Tizen version, installed Nuvio version and saved certificate.")
+    static let description = IntentDescription("Checks that the Samsung TV accepts the Developer Mode connection and reports its DUID, Tizen version, installed TWSS version and saved certificate.")
 
     @Parameter(title: "TV IP Address", description: "Leave empty to use the saved TV.")
     var ip: String?
 
-    func perform() async throws -> some IntentResult & ReturnsValue<NuvioTVStatus> & ProvidesDialog {
-        let status = await NuvioTV.check(ip: ip, latest: false)
+    func perform() async throws -> some IntentResult & ReturnsValue<TwssTVStatus> & ProvidesDialog {
+        let status = await TwssTV.check(ip: ip, latest: false)
         return .result(value: status, dialog: "\(status.message)")
     }
 }
 
-struct CheckNuvioUpdateIntent: AppIntent {
-    static let title: LocalizedStringResource = "Check Nuvio Update"
+struct CheckTwssUpdateIntent: AppIntent {
+    static let title: LocalizedStringResource = "Check TWSS Update"
     static let description = IntentDescription("Compares the TWSS version on the Samsung TV with the latest stable release. Installs nothing.")
 
     @Parameter(title: "TV IP Address", description: "Leave empty to use the saved TV.")
     var ip: String?
 
-    func perform() async throws -> some IntentResult & ReturnsValue<NuvioTVStatus> & ProvidesDialog {
-        let status = await NuvioTV.check(ip: ip, latest: true)
+    func perform() async throws -> some IntentResult & ReturnsValue<TwssTVStatus> & ProvidesDialog {
+        let status = await TwssTV.check(ip: ip, latest: true)
         return .result(value: status, dialog: "\(status.message)")
     }
 }
 
-struct UpdateNuvioTVIntent: ProgressReportingIntent {
+struct UpdateTwssTVIntent: ProgressReportingIntent {
     static let title: LocalizedStringResource = "Update TWSS"
     static let description = IntentDescription("Installs the latest stable TWSS release on the Samsung TV with the saved certificate when it is newer than the installed version. App data and settings are kept.")
 
     @Parameter(title: "TV IP Address", description: "Leave empty to use the saved TV.")
     var ip: String?
 
-    func perform() async throws -> some IntentResult & ReturnsValue<NuvioTVStatus> & ProvidesDialog {
+    func perform() async throws -> some IntentResult & ReturnsValue<TwssTVStatus> & ProvidesDialog {
         progress.totalUnitCount = 100
         let log = IntentLog()
         log.progress = progress
         let ip = ip
-        let work = { @MainActor in try await NuvioTV.update(ip: ip, log: log) }
+        let work = { @MainActor in try await TwssTV.update(ip: ip, log: log) }
         // The standard background limit is 30 s; iOS 27 extends it for an intent that keeps reporting progress.
         // The release runners still ship Xcode 26, whose SDK lacks the iOS 27 API, so the call is compile-time gated.
         #if compiler(>=6.4)
@@ -262,15 +262,15 @@ struct UpdateNuvioTVIntent: ProgressReportingIntent {
 
 #if compiler(>=6.4)
 @available(iOS 27, *)
-extension UpdateNuvioTVIntent: LongRunningIntent {}
+extension UpdateTwssTVIntent: LongRunningIntent {}
 #endif
 
-struct NuvioShortcuts: AppShortcutsProvider {
+struct TwssShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
-        AppShortcut(intent: UpdateNuvioTVIntent(), phrases: ["Update TWSS with \(.applicationName)"],
+        AppShortcut(intent: UpdateTwssTVIntent(), phrases: ["Update TWSS with \(.applicationName)"],
                     shortTitle: "Update TWSS", systemImageName: "arrow.down.circle")
-        AppShortcut(intent: CheckNuvioUpdateIntent(), phrases: ["Check Nuvio update with \(.applicationName)"],
-                    shortTitle: "Check Nuvio Update", systemImageName: "magnifyingglass")
+        AppShortcut(intent: CheckTwssUpdateIntent(), phrases: ["Check TWSS update with \(.applicationName)"],
+                    shortTitle: "Check TWSS Update", systemImageName: "magnifyingglass")
         AppShortcut(intent: CheckSamsungTVConnectionIntent(), phrases: ["Check Samsung TV connection with \(.applicationName)"],
                     shortTitle: "Check TV Connection", systemImageName: "tv")
     }

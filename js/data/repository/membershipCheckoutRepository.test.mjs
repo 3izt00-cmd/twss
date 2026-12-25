@@ -20,7 +20,7 @@ const { MembershipCheckoutRepository } = await import("./membershipCheckoutRepos
 
 const originalFetch = globalThis.fetch;
 const originalGetActive = ServerConfigurationStore.getActive;
-const plain = { url: "https://nuvio.tv/support", reference: null };
+const plain = { url: "https://github.com/3izt00-cmd/twss/support", reference: null };
 const checkout = (letter, reference = "1248") => ({
   code: letter.repeat(43),
   reference,
@@ -67,12 +67,12 @@ const watch = async () => {
 
 test("a signed-in account gets its own link, renewed before it expires", async () => {
   await watch();
-  assert.equal(requests[0].url, "https://nuvio.tv/api/supporter/tv-checkout");
+  assert.equal(requests[0].url, "https://github.com/3izt00-cmd/twss/api/supporter/tv-checkout");
   assert.equal(requests[0].init.method, "POST");
   assert.equal(requests[0].init.headers.Authorization, "Bearer token");
   assert.deepEqual(links, [
     null,
-    { url: `https://nuvio.tv/support/tv#${"a".repeat(43)}`, reference: "1248" }
+    { url: `https://github.com/3izt00-cmd/twss/support/tv#${"a".repeat(43)}`, reference: "1248" }
   ]);
   reply = () => checkout("b", "9001");
   mock.timers.tick(53999);

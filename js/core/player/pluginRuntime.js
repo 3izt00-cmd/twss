@@ -80,8 +80,8 @@ function terminateIdleWorkers() {
 }
 
 function workerUrl() {
-  if (globalThis.__NUVIO_PLUGIN_WORKER_URL__) {
-    return String(globalThis.__NUVIO_PLUGIN_WORKER_URL__);
+  if (globalThis.__TWSS_PLUGIN_WORKER_URL__) {
+    return String(globalThis.__TWSS_PLUGIN_WORKER_URL__);
   }
   try {
     return new URL("assets/runtime/plugin-worker.js", document.baseURI || location.href).toString();
@@ -232,7 +232,7 @@ export const PluginRuntime = {
       emitPluginDiagnosticEvent(
         "plugin code rejected",
         { ...runtimeDetails, error: diagnosticError(error) },
-        { prefix: "[Nuvio PluginRuntime]" }
+        { prefix: "[TWSS PluginRuntime]" }
       );
       throw error;
     }
@@ -243,7 +243,7 @@ export const PluginRuntime = {
         emitPluginDiagnosticEvent(
           "plugin service readiness failed",
           { ...runtimeDetails, error: diagnosticError(error) },
-          { prefix: "[Nuvio PluginRuntime]" }
+          { prefix: "[TWSS PluginRuntime]" }
         );
         throw error;
       }
@@ -253,14 +253,14 @@ export const PluginRuntime = {
       emitPluginDiagnosticEvent(
         "plugin worker unavailable",
         { ...runtimeDetails, error: diagnosticError(error) },
-        { prefix: "[Nuvio PluginRuntime]" }
+        { prefix: "[TWSS PluginRuntime]" }
       );
       throw error;
     }
 
     // bytes, not a compiled Module: Chromium 63 cannot post a WebAssembly.Module
     const quickJSWasm = await loadQuickJSMvpBytes();
-    if (globalThis.__NUVIO_PLATFORM__ === "vega") await prepareVegaPluginWorker();
+    if (globalThis.__TWSS_PLATFORM__ === "vega") await prepareVegaPluginWorker();
     let worker;
     try {
       worker = acquireWorker();
@@ -269,7 +269,7 @@ export const PluginRuntime = {
       emitPluginDiagnosticEvent(
         "plugin worker creation failed",
         { ...runtimeDetails, error: diagnosticError(error) },
-        { prefix: "[Nuvio PluginRuntime]" }
+        { prefix: "[TWSS PluginRuntime]" }
       );
       throw error;
     }
@@ -314,7 +314,7 @@ export const PluginRuntime = {
         emitPluginDiagnosticEvent(
           "plugin execution timed out",
           { ...runtimeDetails, timeoutMs, error: diagnosticError(error) },
-          { prefix: "[Nuvio PluginRuntime]" }
+          { prefix: "[TWSS PluginRuntime]" }
         );
         finish(error);
       }, timeoutMs);
@@ -331,7 +331,7 @@ export const PluginRuntime = {
             columnNumber: event?.colno || 0,
             error: diagnosticError(error)
           },
-          { prefix: "[Nuvio PluginRuntime]" }
+          { prefix: "[TWSS PluginRuntime]" }
         );
         finish(error);
       };
@@ -346,7 +346,7 @@ export const PluginRuntime = {
               ...runtimeDetails,
               message: String(message.message || "").slice(0, 4000)
             },
-            { prefix: "[Nuvio Plugin]" }
+            { prefix: "[TWSS Plugin]" }
           );
           return;
         }
@@ -403,7 +403,7 @@ export const PluginRuntime = {
           emitPluginDiagnosticEvent(
             "plugin execution failed",
             { ...runtimeDetails, error: diagnosticError(error) },
-            { prefix: "[Nuvio PluginRuntime]" }
+            { prefix: "[TWSS PluginRuntime]" }
           );
           finish(error);
         }
@@ -430,7 +430,7 @@ export const PluginRuntime = {
         emitPluginDiagnosticEvent(
           "plugin worker message failed",
           { ...runtimeDetails, error: diagnosticError(error) },
-          { prefix: "[Nuvio PluginRuntime]" }
+          { prefix: "[TWSS PluginRuntime]" }
         );
         finish(error);
       }

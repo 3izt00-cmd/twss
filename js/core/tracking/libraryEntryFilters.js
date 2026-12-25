@@ -51,7 +51,7 @@ export function simklStatusKey(entry = {}) {
   return null;
 }
 
-// Android isPausedOrDropped: On Hold and Dropped, on Simkl or in the Nuvio library, are both opt-outs.
+// Android isPausedOrDropped: On Hold and Dropped, on Simkl or in the TWSS library, are both opt-outs.
 const PAUSED_OR_DROPPED_LOCAL_KEYS = new Set(["local:status:hold", "local:status:dropped"]);
 
 export function isPausedOrDroppedEntry(entry = {}) {

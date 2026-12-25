@@ -401,28 +401,28 @@
   animation: none !important;
 }
 
-.performance-constrained .nuvio-loading-indicator-arc {
+.performance-constrained .twss-loading-indicator-arc {
   animation-duration: 2000ms !important;
   animation-iteration-count: infinite !important;
 }
 
-.performance-constrained .player-loading-spinner.hidden .nuvio-loading-indicator-arc,
-.performance-constrained .player-loading-overlay.hidden .nuvio-loading-indicator-arc {
+.performance-constrained .player-loading-spinner.hidden .twss-loading-indicator-arc,
+.performance-constrained .player-loading-overlay.hidden .twss-loading-indicator-arc {
   animation-play-state: paused !important;
 }
 
 .performance-constrained
   .detail-trailer-ready
   .detail-trailer-loading-spinner
-  .nuvio-loading-indicator-arc,
+  .twss-loading-indicator-arc,
 .performance-constrained
   #playerUiRoot.post-play-visible
   .player-loading-overlay
-  .nuvio-loading-indicator-arc,
+  .twss-loading-indicator-arc,
 .performance-constrained
   #playerUiRoot.post-play-visible
   .player-loading-spinner
-  .nuvio-loading-indicator-arc {
+  .twss-loading-indicator-arc {
   animation: none !important;
 }
 
@@ -441,7 +441,7 @@
   animation: none !important;
 }
 
-.performance-constrained .nuvio-route-slide-enter,
+.performance-constrained .twss-route-slide-enter,
 .performance-constrained .home-route-content-enter,
 .performance-constrained .search-route-enter,
 .performance-constrained .library-route-enter,
@@ -450,8 +450,8 @@
   animation: none !important;
 }
 
-.performance-constrained .addons-route-content.nuvio-route-fade-enter,
-.performance-constrained .plugins-route-content.nuvio-route-fade-enter {
+.performance-constrained .addons-route-content.twss-route-fade-enter,
+.performance-constrained .plugins-route-content.twss-route-fade-enter {
   /* Tizen fast path: whole-route fade repaints the full catalog layer in
      software. Enter instantly like the other route-enters above. */
   animation: none !important;

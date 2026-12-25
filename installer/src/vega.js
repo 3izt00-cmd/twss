@@ -84,14 +84,14 @@ async function exchange(host, service, data, timeout = 30000) {
 async function run(host, action, bytes, log) {
   if (!net.isIP(host)) throw new Error("Enter the Fire TV IP address");
   const shell = async command => {
-    const result = await exchange(host, "shell:" + command + " && echo NUVIO_OK");
-    if (!result.endsWith("NUVIO_OK")) throw new Error(result || "Vega command failed");
+    const result = await exchange(host, "shell:" + command + " && echo TWSS_OK");
+    if (!result.endsWith("TWSS_OK")) throw new Error(result || "Vega command failed");
     log(result.slice(0, -8).trim() || command);
   };
-  if (action === "launch") return shell("vmsgr send pkg://com.nuvio.tv.main");
-  if (action === "uninstall") return shell("vpm uninstall com.nuvio.tv");
+  if (action === "launch") return shell("vmsgr send pkg://com.twss.tv.main");
+  if (action === "uninstall") return shell("vpm uninstall com.twss.tv");
   if (!["install", "update"].includes(action) || !bytes?.length) throw new Error("Expected a Vega package");
-  const path = "/tmp/nuvio-" + randomUUID() + ".vpkg";
+  const path = "/tmp/twss-" + randomUUID() + ".vpkg";
   try {
     await exchange(host, "sync:", { path, bytes });
     await shell("vpm install " + path);
@@ -102,7 +102,7 @@ async function run(host, action, bytes, log) {
 
 async function installedVersion(host) {
   if (!net.isIP(host)) throw new Error("Enter the Fire TV IP address");
-  const info = await exchange(host, "shell:vpm info com.nuvio.tv --package");
+  const info = await exchange(host, "shell:vpm info com.twss.tv --package");
   return info.match(/^version:\s*(\d+\.\d+\.\d+)\s*$/m)?.[1] || "";
 }
 
@@ -151,7 +151,7 @@ function isAmazonPage(url) {
 
 async function logs(ip) {
   if (!net.isIP(ip)) throw new Error("Enter the Fire TV IP address");
-  return exchange(ip, "shell:loggingctl log -v com.nuvio.tv | tail -c 131072");
+  return exchange(ip, "shell:loggingctl log -v com.twss.tv | tail -c 131072");
 }
 
 module.exports = { run, installedVersion, discover, status, amazonRequest, isAmazonPage, logs };

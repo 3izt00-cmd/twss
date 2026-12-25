@@ -16,7 +16,7 @@ const DEFAULT_BUDGET_BYTES = 240 * MIB;
 const MIN_SCALE = 0.25;
 const SCALE_RECOVERY_STEP = 0.05;
 const MAIN_HEAP_PRESSURE_RATIO = 0.8;
-const STORAGE_KEY = "nuvio.pluginRuntime.resources";
+const STORAGE_KEY = "twss.pluginRuntime.resources";
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));

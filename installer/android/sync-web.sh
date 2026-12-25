@@ -14,7 +14,7 @@ cp "$ROOT"/installer.config.json "$WEB/"
 cp "$ROOT"/ios/web/ios.css "$WEB/mobile.css"
 [ -x "$ROOT"/ios/core/node_modules/.bin/esbuild ] || (cd "$ROOT"/ios/core && npm ci --no-audit --no-fund)
 "$ROOT"/ios/core/build.sh
-cp "$ROOT"/ios/web/nuvio-core.js "$WEB/nuvio-core.js"
+cp "$ROOT"/ios/web/twss-core.js "$WEB/twss-core.js"
 rm -rf "$ASSETS/samsung-certificate-authorities"
 mkdir -p "$ASSETS/samsung-certificate-authorities"
 cp "$ROOT"/src/samsung-certificate-authorities/* "$ASSETS/samsung-certificate-authorities/"

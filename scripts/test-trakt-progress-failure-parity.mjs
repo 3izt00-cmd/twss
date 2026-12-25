@@ -219,7 +219,7 @@ deferred = new Promise((r) => {
 const sourceRequest = repo.getAllForContinueWatching();
 const sourceRejected = assert.rejects(sourceRequest);
 await Promise.resolve();
-TraktSettingsStore.set({ watchProgressSource: "nuvio_sync" }, { silentSync: true });
+TraktSettingsStore.set({ watchProgressSource: "twss_sync" }, { silentSync: true });
 resolveSource([]);
 await sourceRejected;
 deferred = null;

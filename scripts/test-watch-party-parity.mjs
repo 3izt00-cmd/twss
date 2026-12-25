@@ -448,15 +448,15 @@ assert(!models.partySourceMatches({ name: "TB HD" }, directStream));
 // ---------- Realtime socket ----------
 assert.equal(
   realtimeUrl("https://api.example.com/"),
-  "wss://api.example.com/realtime/v1?nuvio_realtime=1"
+  "wss://api.example.com/realtime/v1?twss_realtime=1"
 );
 assert.equal(
   realtimeUrl("http://192.168.1.5:8000"),
-  "ws://192.168.1.5:8000/realtime/v1?nuvio_realtime=1"
+  "ws://192.168.1.5:8000/realtime/v1?twss_realtime=1"
 );
 assert.equal(
   realtimeWebsocketUrl("https://api.example.com", "pk"),
-  "wss://api.example.com/realtime/v1/websocket?nuvio_realtime=1&apikey=pk&vsn=1.0.0",
+  "wss://api.example.com/realtime/v1/websocket?twss_realtime=1&apikey=pk&vsn=1.0.0",
   "same URL supabase-kt builds from the custom URL"
 );
 
@@ -858,7 +858,7 @@ function setupRepository({ api = fakeApi(), auth = fakeAuth(), capable = true } 
   const state = t.repo.getState();
   assert.equal(state.party.code, "ABC234");
   assert.equal(state.party.mediaKey, MEDIA_KEY);
-  assert.equal(state.party.inviteLink, "https://nuvio.tv/party/ABC234");
+  assert.equal(state.party.inviteLink, "https://github.com/3izt00-cmd/twss/party/ABC234");
   assert.equal(t.socket.topic, "watch-party:p1");
   assert.deepEqual(t.socket.options, { presenceKey: "m1", isPrivate: true });
   assert.equal(t.api.calls[0][0], "create");

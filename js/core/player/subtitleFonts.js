@@ -4,7 +4,7 @@
 import { LocalStore } from "../storage/localStore.js";
 
 const INDEX_KEY = "subtitleFontsIndex";
-const DB_NAME = "nuvio_subtitle_fonts";
+const DB_NAME = "twss_subtitle_fonts";
 const STORE_NAME = "fonts";
 const MAX_BYTES = 10 * 1024 * 1024;
 const CUSTOM_ID = /^custom-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
@@ -35,7 +35,7 @@ export function subtitleFontName(fontId, fonts = SubtitleFontStore.get().list())
 }
 
 export function subtitleFontFamilyName(fontId) {
-  return `NuvioSubtitle-${String(fontId || "").replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  return `TwssSubtitle-${String(fontId || "").replace(/[^a-zA-Z0-9_-]/g, "")}`;
 }
 
 function toBytes(value) {
@@ -485,14 +485,14 @@ export function ensureSubtitleFontFace(fontId) {
     const bytes = await store.getFontBytes(id);
     if (!bytes) return null;
     const family = subtitleFontFamilyName(id);
-    const existing = document.getElementById(`nuvio-subtitle-font-${id}`);
+    const existing = document.getElementById(`twss-subtitle-font-${id}`);
     if (!existing) {
       try {
         const isOpenType = decodeAscii(bytes, 0, 4) === "OTTO";
         const blob = new Blob([bytes], { type: isOpenType ? "font/otf" : "font/ttf" });
         const url = URL.createObjectURL(blob);
         const style = document.createElement("style");
-        style.id = `nuvio-subtitle-font-${id}`;
+        style.id = `twss-subtitle-font-${id}`;
         style.textContent = `@font-face{font-family:"${family}";src:url("${url}") format("${
           isOpenType ? "opentype" : "truetype"
         }");font-display:swap;}`;

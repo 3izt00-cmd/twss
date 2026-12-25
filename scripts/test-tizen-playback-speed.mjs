@@ -9,7 +9,7 @@ globalThis.localStorage = {
   setItem: (key, value) => storage.set(key, String(value)),
   removeItem: (key) => storage.delete(key)
 };
-globalThis.__NUVIO_PLATFORM__ = "tizen";
+globalThis.__TWSS_PLATFORM__ = "tizen";
 
 const { PlayerController } = await import("../js/core/player/playerController.js");
 const ALL = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];

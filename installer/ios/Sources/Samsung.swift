@@ -2,7 +2,7 @@ import Foundation
 import ZIPFoundation
 import Security
 
-/// Calls into nuvio-core.js (the desktop signing/certificate code) running in the WebView.
+/// Calls into twss-core.js (the desktop signing/certificate code) running in the WebView.
 typealias CoreCall = (_ body: String, _ args: [String: Any]) async throws -> Any?
 
 /// runSamsung and helpers from main.js.
@@ -101,7 +101,7 @@ struct Samsung {
         let requirement = required.isEmpty ? "This package requires a newer Samsung Tizen version. "
             : "This package requires Tizen \(required) or later\(modelRange). "
         let detected = actual.isEmpty ? "" : " The TV reported Tizen \(actual)."
-        return InstallerError("This Samsung TV is not compatible with this Nuvio package. \(requirement)The standalone WGT was not installed.\(detected)",
+        return InstallerError("This Samsung TV is not compatible with this TWSS package. \(requirement)The standalone WGT was not installed.\(detected)",
                               code: "SAMSUNG_UNSUPPORTED_PLATFORM")
     }
 
@@ -268,7 +268,7 @@ struct Samsung {
 
     func metadata(_ url: URL) async throws -> [String: String] {
         let entries = try Zip.read(Data(contentsOf: url))
-        let result = try await core("return await __nuvioCore.metadata(entries)", ["entries": coreEntries(entries)])
+        let result = try await core("return await __twssCore.metadata(entries)", ["entries": coreEntries(entries)])
         return (result as? [String: Any] ?? [:]).mapValues { "\($0)" }
     }
 
@@ -276,7 +276,7 @@ struct Samsung {
     func prepare(_ t: SamsungTransport, _ packagePath: URL, _ options: [String: Any]) async throws -> (URL, String, [Candidate], String) {
         var path = packagePath
         var entries = try Zip.read(Data(contentsOf: path))
-        let inspected = try await core("return await __nuvioCore.inspect(entries)", ["entries": coreEntries(entries)]) as? [String: Any] ?? [:]
+        let inspected = try await core("return await __twssCore.inspect(entries)", ["entries": coreEntries(entries)]) as? [String: Any] ?? [:]
         for log in inspected["logs"] as? [[String: String]] ?? [] { emit(log["type"] ?? "info", log["text"] ?? "") }
         if let normalized = inspected["normalizedConfig"] as? String {
             entries = entries.map { $0.name == "config.xml" ? ZipEntryData(name: $0.name, isDirectory: false, data: Data(normalized.utf8)) : $0 }
@@ -288,7 +288,7 @@ struct Samsung {
         }
         let metadata = (inspected["metadata"] as? [String: Any] ?? [:]).mapValues { "\($0)" }
         let platformVersion = try await validatePlatformVersion(t, metadata["requiredVersion"] ?? "")
-        let logs = try await core("return await __nuvioCore.validate(entries)", ["entries": coreEntries(entries)]) as? [[String: String]] ?? []
+        let logs = try await core("return await __twssCore.validate(entries)", ["entries": coreEntries(entries)]) as? [[String: String]] ?? []
         for log in logs { emit(log["type"] ?? "info", log["text"] ?? "") }
         let (duid, candidates) = try await certificateCandidates(t, options, needsProfile: Self.isTizenNeedingDeviceProfile(platformVersion))
         return (path, duid, candidates, platformVersion)
@@ -349,7 +349,7 @@ struct Samsung {
     }
 
     func hasValidAuthorChain(_ c: [String: Any]) async -> Bool {
-        (try? await core("return __nuvioCore.hasValidSamsungAuthorChain(a, p)",
+        (try? await core("return __twssCore.hasValidSamsungAuthorChain(a, p)",
                          ["a": c["authorCert"] as? String ?? "", "p": c["password"] as? String ?? ""])) as? Bool ?? false
     }
 
@@ -448,7 +448,7 @@ struct Samsung {
     }
 
     func extensionRepository() async throws -> String {
-        let (data, resp) = try await HTTP.get(Self.extensionInfoUrl, headers: ["User-Agent": "Nuvio-TV-Installer"], timeout: 30)
+        let (data, resp) = try await HTTP.get(Self.extensionInfoUrl, headers: ["User-Agent": "Twss-TV-Installer"], timeout: 30)
         guard (200..<300).contains(resp.statusCode) else {
             throw InstallerError("Samsung certificate extension info failed: \(resp.statusCode) \(HTTP.statusText(resp.statusCode))")
         }
@@ -481,7 +481,7 @@ struct Samsung {
 
         if !repository.isEmpty {
             emit("info", "The cached Samsung certificate authorities are out of date; refreshing them before signing.")
-            let archive = Paths.temp.appendingPathComponent("nuvio-samsung-certificate-extension-\(Int(Date().timeIntervalSince1970 * 1000)).zip")
+            let archive = Paths.temp.appendingPathComponent("twss-samsung-certificate-extension-\(Int(Date().timeIntervalSince1970 * 1000)).zip")
             defer { try? FileManager.default.removeItem(at: archive) }
             do {
                 try await HTTP.downloadFile(emit, repository, to: archive, progressLabel: "Downloading Samsung certificate authorities")
@@ -524,11 +524,11 @@ struct Samsung {
         let password = Data(bytes).base64EncodedString().replacingOccurrences(of: "+", with: "-")
             .replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
         let email = accessInfo["inputEmailID"].flatMap { $0.isEmpty ? nil : $0 } ?? accessInfo["email"].flatMap { $0.isEmpty ? nil : $0 } ?? userId
-        let authorInfo: [String: Any] = ["name": "Nuvio", "email": email, "password": password, "privilegeLevel": "Partner"]
+        let authorInfo: [String: Any] = ["name": "TWSS", "email": email, "password": password, "privilegeLevel": "Partner"]
 
         try await ensureAuthorities()
         emit("info", "Creating the Samsung certificate for this TV. This may take 30-60 seconds.")
-        let requests = try await core("return __nuvioCore.createRequests(info, duids)", ["info": authorInfo, "duids": [duid]]) as? [String: Any] ?? [:]
+        let requests = try await core("return __twssCore.createRequests(info, duids)", ["info": authorInfo, "duids": [duid]]) as? [String: Any] ?? [:]
         let authorCsr = (requests["author"] as? [String: Any])?["csr"] as? String ?? ""
         let distributorCsr = (requests["distributor"] as? [String: Any])?["csr"] as? String ?? ""
 
@@ -548,7 +548,7 @@ struct Samsung {
 
         var caTexts: [String: String] = [:]
         for f in Self.caFiles { caTexts[f] = (try? String(contentsOf: Self.caDirectory.appendingPathComponent(f), encoding: .utf8)) ?? "" }
-        let built = try await core("return __nuvioCore.buildPkcs12(req, a, d, info, ca)",
+        let built = try await core("return __twssCore.buildPkcs12(req, a, d, info, ca)",
                                    ["req": requests, "a": authorVD, "d": distributorVD, "info": authorInfo, "ca": caTexts]) as? [String: Any] ?? [:]
         let authorCert = built["authorCert"] as? String ?? "", distributorCert = built["distributorCert"] as? String ?? ""
         if authorCert.isEmpty || distributorCert.isEmpty { throw InstallerError("Samsung did not return a valid certificate.") }
@@ -641,7 +641,7 @@ struct Samsung {
         let entries = try Zip.read(Data(contentsOf: packagePath))
         let unsigned = entries.filter { !$0.isDirectory && $0.name != "author-signature.xml" && $0.name != "signature1.xml" }
         let files = unsigned.map { ["name": $0.name, "digest": sha512Base64($0.data)] }
-        let signed = try await core("return await __nuvioCore.sign(files, a, d, p)", [
+        let signed = try await core("return await __twssCore.sign(files, a, d, p)", [
             "files": files, "a": c["authorCert"] as? String ?? "", "d": c["distributorCert"] as? String ?? "", "p": c["password"] as? String ?? ""
         ]) as? [[String: Any]] ?? []
         var byName: [String: Data] = [:]
@@ -667,7 +667,7 @@ struct Samsung {
         let metadata = try await metadata(packagePath)
         let installIds = candidates([metadata["packageId"], metadata["appId"]])
         if installIds.isEmpty { throw InstallerError("Unable to read the application id or package id from the Tizen package.") }
-        let remote = "/home/owner/share/tmp/sdk_tools/nuvio-package.\(metadata["extension"] ?? "wgt")"
+        let remote = "/home/owner/share/tmp/sdk_tools/twss-package.\(metadata["extension"] ?? "wgt")"
         emit("info", "Detected package id: \(metadata["packageId"] ?? "")")
         if let appId = metadata["appId"], !appId.isEmpty { emit("info", "Detected application id: \(appId)") }
 
@@ -714,7 +714,7 @@ struct Samsung {
         let app = try await findInstalled(t, configuredIds)
         let launchId = app?["app_id"] ?? app?["app_tizen_id"] ?? configuredIds.first
         guard let launchId, !launchId.isEmpty else {
-            throw InstallerError("Samsung app was not found. Install Nuvio or check appId in installer.config.json.")
+            throw InstallerError("Samsung app was not found. Install TWSS or check appId in installer.config.json.")
         }
         let out = try await t.shell(emit, ["0", "was_execute", launchId])
         try Self.throwIfFailed(out, "Samsung app launch failed")
@@ -731,7 +731,7 @@ struct Samsung {
         let defaultDir = (caps["platform_version"] ?? "").hasPrefix("2.") ? "/opt/usr/apps/tmp" : "/home/owner/share/tmp/sdk_tools"
         var dir = caps["sdk_toolpath"].flatMap { $0.isEmpty ? nil : $0 } ?? defaultDir
         while dir.hasSuffix("/") { dir.removeLast() }
-        let remote = "\(dir)/nuvio-package.\(metadata["extension"] ?? "wgt")"
+        let remote = "\(dir)/twss-package.\(metadata["extension"] ?? "wgt")"
         let data = try Data(contentsOf: packagePath)
         try await t.pushChecked(remote, data)
         emit("stdout", "pushed \(packagePath.lastPathComponent) 100% (\(data.count) bytes)")
@@ -763,7 +763,7 @@ struct Samsung {
         }
         let line = lastOutput.lines.map(\.trimmed).last(where: { !$0.isEmpty }) ?? ""
         throw InstallerError("The TV did not remove TWSS\(line.isEmpty ? " (no answer from vd_appuninstall)" : ": \(line)"). " +
-            "Remove it from the TV instead: Apps, Settings, Nuvio, Delete.")
+            "Remove it from the TV instead: Apps, Settings, TWSS, Delete.")
     }
 
     /// assertSamsungDeveloperHost: the TV starts `debug` only for its Host PC IP (sometimes reported byte-reversed).
@@ -785,7 +785,7 @@ struct Samsung {
         defer { t.close() }
         let app = try await findInstalled(t, configuredIds)
         guard let appId = candidates([app?["app_tizen_id"], app?["app_id"]] + configuredIds).first(where: { $0.contains(".") }) else {
-            throw InstallerError("Samsung app was not found. Install Nuvio first.")
+            throw InstallerError("Samsung app was not found. Install TWSS first.")
         }
         let isTizen3 = compareTizenVersions(await readPlatformVersion(t), "4.0") == -1
         let out = try await t.shell(emit, ["0", "debug", appId] + (isTizen3 ? ["0"] : []),
@@ -794,7 +794,7 @@ struct Samsung {
         if port == 0 {
             throw InstallerError("Samsung TV did not open a debug port. Check that Host PC IP on the TV matches this computer. Output: \(out.trimmed.isEmpty ? "(empty)" : out.trimmed)")
         }
-        emit("info", "Nuvio started in debug mode on port \(port).")
+        emit("info", "TWSS started in debug mode on port \(port).")
         var lastError: Error?
         for _ in 0..<10 {
             do {
@@ -892,7 +892,7 @@ struct Samsung {
             if Self.isCertificateRejection(error) {
                 throw InstallerError("\(errorMessage(error))\n\nTried \(list.count) saved signing \(list.count == 1 ? "identity" : "identities") for this TV. " +
                     (installedApp != nil
-                        ? "TWSS is already installed on this TV, most likely with a different Samsung certificate, and Samsung only updates an app signed with the same one. Sign in to your Nuvio account on the TV first (settings saved only on the TV are lost), delete TWSS from the TV, then press Install again."
+                        ? "TWSS is already installed on this TV, most likely with a different Samsung certificate, and Samsung only updates an app signed with the same one. Sign in to your TWSS account on the TV first (settings saved only on the TV are lost), delete TWSS from the TV, then press Install again."
                         : "The TV did not accept any available signing identity. Keep the working author certificate for future updates and, if this is a new installation, verify the Samsung certificate/profile and TV DUID."))
             }
             emit("error", "Samsung direct package install failed before fallback: \(errorMessage(error))")

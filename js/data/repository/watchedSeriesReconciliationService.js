@@ -256,7 +256,7 @@ async function waitForCompleteProvider(profileId, timeoutMs) {
   const source = watchProgressRepository.getContinueWatchingSource?.();
   // Local progress needs no remote provider; only a remote source that has not
   // emitted its first snapshot is incomplete.
-  if (!source || source === "nuvio_sync") return { complete: true, pending: null };
+  if (!source || source === "twss_sync") return { complete: true, pending: null };
   const loadPromise = Promise.resolve(
     watchProgressRepository.getAllForContinueWatching?.()
   ).catch(() => null);

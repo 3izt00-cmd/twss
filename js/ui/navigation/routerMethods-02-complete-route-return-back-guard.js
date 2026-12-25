@@ -3,7 +3,7 @@ import { startSidebarExitTransition } from "./sidebarExitTransition.js";
 
 function notifyRouteChanged() {
   if (typeof globalThis.dispatchEvent === "function" && typeof Event === "function") {
-    globalThis.dispatchEvent(new Event("nuvio-route-changed"));
+    globalThis.dispatchEvent(new Event("twss-route-changed"));
   }
 }
 
@@ -33,17 +33,17 @@ export function createRouterMethods02() {
       if (!route) {
         return null;
       }
-      if (!route.__nuvioChunkedRoute) {
+      if (!route.__twssChunkedRoute) {
         return route;
       }
-      if (!route.__nuvioLoadPromise) {
+      if (!route.__twssLoadPromise) {
         let loadPromise;
         try {
           loadPromise = Promise.resolve(route.load());
         } catch (error) {
           loadPromise = Promise.reject(error);
         }
-        route.__nuvioLoadPromise = loadPromise
+        route.__twssLoadPromise = loadPromise
           .then((screen) => {
             if (!screen || typeof screen.mount !== "function") {
               throw new Error(`Route chunk did not provide a screen for "${routeName}"`);
@@ -54,12 +54,12 @@ export function createRouterMethods02() {
             return screen;
           })
           .catch((error) => {
-            route.__nuvioLoadPromise = null;
+            route.__twssLoadPromise = null;
             console.warn(`Failed to load route screen "${routeName}"`, error);
             return null;
           });
       }
-      return route.__nuvioLoadPromise;
+      return route.__twssLoadPromise;
     },
     completeRouteReturnBackGuard(navigationId) {
       if (navigationId !== this.routeReturnBackGuardNavigationId || !this.routeReturnBackGuardActive) {
@@ -152,7 +152,7 @@ export function createRouterMethods02() {
           try {
             routeName = "catalogSeeAll";
             params = {
-              addonBaseUrl: `nuvio-server://${decodeURIComponent(ref[1])}`,
+              addonBaseUrl: `twss-server://${decodeURIComponent(ref[1])}`,
               catalogId: `collection-${decodeURIComponent(ref[2])}`,
               type: "mixed",
               catalogName: params.fallbackTitle || params.itemTitle || "",
@@ -195,7 +195,7 @@ export function createRouterMethods02() {
       const navigationSequence = Number(this._navigationSequence || 0) + 1;
       this._navigationSequence = navigationSequence;
       let Screen = routeEntry;
-      if (routeEntry.__nuvioChunkedRoute) {
+      if (routeEntry.__twssChunkedRoute) {
         Screen = await this.resolveRouteScreen(routeName);
         if (!Screen) {
           // Startup on webOS can restore a lazy route before Home is mounted.
@@ -228,7 +228,7 @@ export function createRouterMethods02() {
 
       const routeReturnBackGuardNavigationId = this.beginRouteReturnBackGuard(options?.isBackNavigation);
 
-      const bootGuard = globalThis.NuvioBootGuard;
+      const bootGuard = globalThis.TwssBootGuard;
       if (bootGuard && typeof bootGuard.stage === "function") {
         bootGuard.stage(`Opening ${routeName} screen`);
       }

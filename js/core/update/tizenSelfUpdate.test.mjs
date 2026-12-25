@@ -10,7 +10,7 @@ import { getLatestAppUpdateWithRetry, parseLatestRelease } from "./appUpdateServ
 const loaderSource = readFileSync(
   new URL("../../../scripts/tizen-update-loader.js", import.meta.url),
   "utf8"
-).replace("__NUVIO_PACKAGE_VERSION__", "1.7.0");
+).replace("__TWSS_PACKAGE_VERSION__", "1.7.0");
 
 test("reads a file out of a zip through its central directory", async () => {
   const zip = new JSZip();
@@ -95,11 +95,11 @@ test("reads the Tizen WGT of a release", () => {
     tag_name: "1.7.1",
     assets: [
       {
-        name: "NuvioTV-Tizen-1.7.1.wgt",
+        name: "TwssTV-Tizen-1.7.1.wgt",
         size: 1234,
         digest: "sha256:" + "a".repeat(64),
         browser_download_url:
-          "https://github.com/NuvioMedia/NuvioTVSmart/releases/download/1.7.1/NuvioTV-Tizen-1.7.1.wgt"
+          "https://github.com/3izt00-cmd/twss/releases/download/1.7.1/TwssTV-Tizen-1.7.1.wgt"
       }
     ]
   });
@@ -108,12 +108,12 @@ test("reads the Tizen WGT of a release", () => {
 });
 
 test("accepts a Tizen package only with the official GitHub digest and sidecar manifest", () => {
-  const base = "https://github.com/NuvioMedia/NuvioTVSmart/releases/download/1.7.1/";
+  const base = "https://github.com/3izt00-cmd/twss/releases/download/1.7.1/";
   const asset = {
-    name: "NuvioTV-Tizen-1.7.1.wgt",
+    name: "TwssTV-Tizen-1.7.1.wgt",
     size: 1234,
     digest: "sha256:" + "a".repeat(64),
-    browser_download_url: base + "NuvioTV-Tizen-1.7.1.wgt"
+    browser_download_url: base + "TwssTV-Tizen-1.7.1.wgt"
   };
   const sidecar = {
     name: asset.name + ".json",
@@ -140,11 +140,11 @@ test("accepts a Tizen package only with the official GitHub digest and sidecar m
 
 test("Tizen announces a release only once its WGT is uploaded", async () => {
   const wgt = {
-    name: "NuvioTV-Tizen-1.7.1.wgt",
+    name: "TwssTV-Tizen-1.7.1.wgt",
     size: 17 * 1024 * 1024,
     digest: "sha256:" + "a".repeat(64),
     browser_download_url:
-      "https://github.com/NuvioMedia/NuvioTVSmart/releases/download/1.7.1/NuvioTV-Tizen-1.7.1.wgt"
+      "https://github.com/3izt00-cmd/twss/releases/download/1.7.1/TwssTV-Tizen-1.7.1.wgt"
   };
   const check = (assets, platform = "tizen") =>
     getLatestAppUpdateWithRetry({
@@ -162,7 +162,7 @@ test("Tizen announces a release only once its WGT is uploaded", async () => {
 });
 
 function runLoader(state, { bootGuard, tizen, storage = {} } = {}) {
-  const store = new Map([["nuvio.selfUpdate", JSON.stringify(state)]]);
+  const store = new Map([["twss.selfUpdate", JSON.stringify(state)]]);
   const written = [];
   const intervals = [];
   let reloaded = false;
@@ -180,7 +180,7 @@ function runLoader(state, { bootGuard, tizen, storage = {} } = {}) {
     setInterval: (fn) => intervals.push(fn),
     clearInterval: () => intervals.splice(0),
     addEventListener: (type, fn) => (listeners[type] = fn),
-    NuvioBootGuard: bootGuard,
+    TwssBootGuard: bootGuard,
     tizen
   };
   const document = {
@@ -190,12 +190,12 @@ function runLoader(state, { bootGuard, tizen, storage = {} } = {}) {
   };
   vm.runInNewContext(loaderSource, { window, document, JSON, String, Number, Math, parseInt });
   return {
-    api: window.NuvioUpdateLoader,
+    api: window.TwssUpdateLoader,
     written,
     tick: () => intervals.forEach((fn) => fn()),
     listeners,
-    state: () => JSON.parse(store.get("nuvio.selfUpdate")),
-    hasState: () => store.has("nuvio.selfUpdate"),
+    state: () => JSON.parse(store.get("twss.selfUpdate")),
+    hasState: () => store.has("twss.selfUpdate"),
     reloaded: () => reloaded
   };
 }
@@ -222,7 +222,7 @@ function makeTizen({ installDate = 111 } = {}) {
   };
 }
 
-const next = { version: "1.7.1", dir: "file:///opt/data/nuvio-update/1.7.1/", minShell: 2 };
+const next = { version: "1.7.1", dir: "file:///opt/data/twss-update/1.7.1/", minShell: 2 };
 
 test("the loader runs a newer update on trial and keeps it once the first screen shows", () => {
   const guard = {
@@ -233,7 +233,7 @@ test("the loader runs a newer update on trial and keeps it once the first screen
   };
   const run = runLoader({ next }, { bootGuard: guard });
   assert.equal(run.api.running, "1.7.1");
-  assert.match(run.written[0], /<base href="file:\/\/\/opt\/data\/nuvio-update\/1\.7\.1\/">/);
+  assert.match(run.written[0], /<base href="file:\/\/\/opt\/data\/twss-update\/1\.7\.1\/">/);
   guard.active = false;
   run.tick();
   assert.equal(run.state().active.version, "1.7.1");
@@ -250,7 +250,7 @@ test("the loader sets aside an update whose file is missing and reloads the pack
 
 test("the loader ignores updates that are not newer than the package or need a newer shell", () => {
   assert.equal(runLoader({ active: { ...next, version: "1.7.0" } }).api.fromUpdate, false);
-  assert.equal(runLoader({ next: { ...next, minShell: 3 } }).api.fromUpdate, false);
+  assert.equal(runLoader({ next: { ...next, minShell: 4 } }).api.fromUpdate, false);
   assert.equal(runLoader({ next: { ...next, dir: "https://evil/" } }).api.fromUpdate, false);
 });
 
@@ -283,8 +283,8 @@ test("a failed reload clears the stored state when the failure cannot be written
 });
 
 test("a confirmed update that breaks on a later start falls back to the previous copy", () => {
-  const prev = { version: "1.7.1", dir: "file:///opt/data/nuvio-update/1.7.1/", minShell: 2 };
-  const active = { version: "1.7.2", dir: "file:///opt/data/nuvio-update/1.7.2/", minShell: 2 };
+  const prev = { version: "1.7.1", dir: "file:///opt/data/twss-update/1.7.1/", minShell: 2 };
+  const active = { version: "1.7.2", dir: "file:///opt/data/twss-update/1.7.2/", minShell: 2 };
   const run = runLoader(
     { packageVersion: "1.7.0", active, previous: prev, announced: "1.7.2" },
     { bootGuard: { isActive: () => true } }
@@ -301,7 +301,7 @@ test("a confirmed update that breaks on a later start falls back to the previous
 });
 
 test("a broken confirmed update with no previous copy returns to the package", () => {
-  const active = { version: "1.7.1", dir: "file:///opt/data/nuvio-update/1.7.1/", minShell: 2 };
+  const active = { version: "1.7.1", dir: "file:///opt/data/twss-update/1.7.1/", minShell: 2 };
   const run = runLoader(
     { packageVersion: "1.7.0", active, announced: "1.7.1" },
     { bootGuard: { isActive: () => true } }
@@ -314,7 +314,7 @@ test("a broken confirmed update with no previous copy returns to the package", (
 });
 
 test("installing an older package turns automatic updates off and drops the overlay", () => {
-  const active = { version: "1.7.2", dir: "file:///opt/data/nuvio-update/1.7.2/", minShell: 2 };
+  const active = { version: "1.7.2", dir: "file:///opt/data/twss-update/1.7.2/", minShell: 2 };
   const run = runLoader({ packageVersion: "1.7.1", active, next: null, autoInstall: true });
   const state = run.state();
   assert.equal(run.api.fromUpdate, false);
@@ -332,7 +332,7 @@ test("automatic updates are off by default and survive a normal package upgrade"
 });
 
 test("reinstalling the same package version resets an overlay using the install date", () => {
-  const active = { version: "1.7.1", dir: "file:///data/nuvio-update/1.7.1/", minShell: 2 };
+  const active = { version: "1.7.1", dir: "file:///data/twss-update/1.7.1/", minShell: 2 };
   const { tizen } = makeTizen({ installDate: 222 });
   const run = runLoader(
     { packageVersion: "1.7.0", stamp: 111, active, announced: "1.7.1", autoInstall: true },
@@ -346,7 +346,7 @@ test("reinstalling the same package version resets an overlay using the install 
 });
 
 test("a downloaded but not installed update is kept aside until install is confirmed", () => {
-  const ready = { ...next, dir: "file:///data/nuvio-update/1.7.1/", minShell: 2 };
+  const ready = { ...next, dir: "file:///data/twss-update/1.7.1/", minShell: 2 };
   const { tizen } = makeTizen({ installDate: 111 });
   const run = runLoader({ packageVersion: "1.7.0", stamp: 111, ready }, { tizen });
   assert.equal(run.api.running, "1.7.0");
@@ -355,7 +355,7 @@ test("a downloaded but not installed update is kept aside until install is confi
 });
 
 test("a stable install date keeps the update candidate across starts", () => {
-  const candidate = { ...next, dir: "file:///data/nuvio-update/1.7.1/", minShell: 2 };
+  const candidate = { ...next, dir: "file:///data/twss-update/1.7.1/", minShell: 2 };
   const { tizen } = makeTizen({ installDate: 111 });
   const run = runLoader({ packageVersion: "1.7.0", stamp: 111, next: candidate }, { tizen });
   assert.equal(run.api.running, "1.7.1");
@@ -365,9 +365,9 @@ test("a stable install date keeps the update candidate across starts", () => {
 
 test("the loader rejects a candidate outside its private update directory", () => {
   const { tizen } = makeTizen();
-  const foreign = { ...next, dir: "file:///other/nuvio-update/1.7.1/", minShell: 2 };
+  const foreign = { ...next, dir: "file:///other/twss-update/1.7.1/", minShell: 2 };
   assert.equal(runLoader({ next: foreign }, { tizen }).api.fromUpdate, false);
-  const local = { ...next, dir: "file:///data/nuvio-update/1.7.1/", minShell: 2 };
+  const local = { ...next, dir: "file:///data/twss-update/1.7.1/", minShell: 2 };
   assert.equal(runLoader({ next: local }, { tizen }).api.running, "1.7.1");
 });
 
@@ -375,13 +375,13 @@ test("the loader points services at the selected version and clears the selectio
   const { tizen, writes } = makeTizen();
   const candidate = {
     ...next,
-    dir: "file:///data/nuvio-update/1.7.1/",
+    dir: "file:///data/twss-update/1.7.1/",
     minShell: 2,
     services: true,
     digest: "abc"
   };
   const run = runLoader({ next: candidate }, { tizen, bootGuard: { isActive: () => true } });
-  const pointer = "wgt-private/nuvio-services-1.7.0.json";
+  const pointer = "wgt-private/twss-services-1.7.0.json";
   assert.deepEqual(JSON.parse(writes[pointer]), { version: "1.7.1", digest: "abc" });
   run.listeners.error({ target: { src: candidate.dir + "app.bundle.js" } });
   assert.deepEqual(JSON.parse(writes[pointer]), {});
