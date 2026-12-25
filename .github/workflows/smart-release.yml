@@ -20,6 +20,13 @@ jobs:
           # Named by a bare number: the TVs look for that. Never "latest", which the phones look at.
           # No APK may stand here, or phones on the beta channel would take it for their own update.
           if ls tv/*.apk 2>/dev/null; then exit 1; fi
+          # Nothing goes out under another name: the very files to be published are opened and searched.
+          clean() { for f in "$@"; do d="$(mktemp -d)"; case "$f" in
+            *.ipk) (cd "$d" && ar x "$OLDPWD/$f" && for t in *.tar.gz; do tar xzf "$t"; done && rm -f ./*.tar.gz) ;;
+            *.wgt|*.apk|*.ipa) unzip -q "$f" -d "$d" ;;
+            *) continue ;; esac
+            if grep -rlai nuvio "$d" || find "$d" -iname '*nuvio*' | grep .; then echo "::error::old name inside $f"; exit 1; fi; echo "clean: $f, $(find "$d" -type f | wc -l) files"; done; }
+          clean tv/*
           gh release view "$v" >/dev/null 2>&1 || gh release create "$v" --latest=false --target "$GITHUB_SHA" --title "TWSS for LG and Samsung TVs $v" \
             --notes "TWSS for LG webOS and Samsung Tizen TVs. It includes no streaming addons. GPL-3.0; source and authors: https://github.com/3izt00-cmd/twss/tree/$GITHUB_SHA"
           missing() { have="$(gh release view "$1" --json assets --jq '.assets[].name')"; for f in "${@:2}"; do grep -qxF "$(basename "$f")" <<< "$have" || gh release upload "$1" "$f"; done; }
@@ -27,6 +34,7 @@ jobs:
           run="$(sed -n 2p .github/smart-release)"
           if [ -n "$run" ]; then
             gh run download "$run" -p 'installer-*' -D inst
+            clean inst/*/TWSS-*
             gh release view tv-installer >/dev/null 2>&1 || gh release create tv-installer --latest=false --prerelease --target "$GITHUB_SHA" --title "TWSS TV Installer" \
               --notes "Puts TWSS on an LG or Samsung TV from a computer or phone on the same network. GPL-3.0; source and authors: https://github.com/3izt00-cmd/twss/tree/$GITHUB_SHA"
             gh release upload tv-installer inst/*/TWSS-* --clobber
