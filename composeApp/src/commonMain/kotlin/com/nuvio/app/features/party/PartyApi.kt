@@ -1,9 +1,5 @@
 package com.nuvio.app.features.party
 
-import com.nuvio.app.core.network.SupabaseProvider
-import io.github.jan.supabase.postgrest.exception.PostgrestRestException
-import io.github.jan.supabase.postgrest.postgrest
-import io.github.jan.supabase.postgrest.rpc
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -49,7 +45,7 @@ internal object PartyApi {
         })
 
     suspend fun preview(code: String): PartyPreview {
-        val body = SupabaseProvider.client.postgrest.rpc("watch_party_preview", buildJsonObject { put("p_code", code) }).data
+        val body = PartyServer.call("watch_party_preview", buildJsonObject { put("p_code", code) })
         return json.decodeFromString(PartyPreview.serializer(), body)
     }
 
@@ -100,7 +96,7 @@ internal object PartyApi {
             put("p_body", body)
             put("p_client_id", clientId)
         }
-        val response = SupabaseProvider.client.postgrest.rpc("watch_party_send_message", params).data
+        val response = PartyServer.call("watch_party_send_message", params)
         return json.decodeFromString(PartyChatSendResult.serializer(), response)
     }
 
@@ -110,29 +106,24 @@ internal object PartyApi {
             put("p_device_id", deviceId)
             after?.let { put("p_after", it) }
         }
-        val response = SupabaseProvider.client.postgrest.rpc("watch_party_list_messages", params).data
+        val response = PartyServer.call("watch_party_list_messages", params)
         return json.decodeFromString(PartyChatHistory.serializer(), response)
     }
 
     suspend fun clock(): Long =
-        SupabaseProvider.client.postgrest.rpc("watch_party_clock").data.trim().toLong()
+        PartyServer.call("watch_party_clock").trim().toLong()
 
     suspend fun enabled(): Boolean =
-        SupabaseProvider.client.postgrest.rpc("watch_party_enabled").data.trim().toBooleanStrict()
+        PartyServer.call("watch_party_enabled").trim().toBooleanStrict()
 
     private suspend fun call(function: String, params: JsonObject): PartySnapshot {
-        val body = SupabaseProvider.client.postgrest.rpc(function, params).data
+        val body = PartyServer.call(function, params)
         return json.decodeFromString(PartySnapshot.serializer(), body)
     }
 
     private suspend fun callWithProfile(function: String, profileIndex: Int?, params: JsonObject): PartySnapshot {
         if (profileIndex == null) return call(function, params)
-        return try {
-            call(function, JsonObject(params + ("p_profile_index" to JsonPrimitive(profileIndex))))
-        } catch (error: PostgrestRestException) {
-            if (error.code != MISSING_FUNCTION) throw error
-            call(function, params)
-        }
+        return call(function, JsonObject(params + ("p_profile_index" to JsonPrimitive(profileIndex))))
     }
 
     private fun JsonObjectBuilder.putIdentity(identity: PartyIdentity) {
@@ -141,6 +132,4 @@ internal object PartyApi {
         put("p_avatar_url", identity.avatarUrl)
         put("p_avatar_color", identity.avatarColor)
     }
-
-    private const val MISSING_FUNCTION = "PGRST202"
 }
