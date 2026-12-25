@@ -1,0 +1,11 @@
+{
+  "name": "mushtarikeen-bot",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }],
+  // كل يوم 5 العصر بتوقيت الرياض
+  "triggers": { "crons": ["0 14 * * *"] },
+  "vars": { "TG_API": "https://api.telegram.org" },
+  "observability": { "enabled": true }
+}
