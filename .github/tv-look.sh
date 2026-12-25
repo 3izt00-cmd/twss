@@ -4,7 +4,7 @@ set -u
 mkdir -p clip; n=0
 key() { for k in "$@"; do adb shell input keyevent "$k"; sleep 0.8; done; }
 shot() { n=$((n+1)); local f; f="clip/$(printf %02d $n)-$1"; adb exec-out screencap -p > "$f.png"; [ "${2:-}" = blind ] && return; timeout 15 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > "$f.xml"; }
-tap() { local b i; for i in 1 2 3 4; do timeout 15 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; b=$(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep -E "(text|content-desc)=\"$1" | tail -1 | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr -c '0-9\n' ' '); set -- "$1" $b; [ $# -ge 5 ] && { adb shell input tap $((($2+$4)/2)) $((($3+$5)/2)); return 0; }; sleep 2; done; echo "NOTAP $1"; return 1; }
+tap() { local b i; for i in $(seq 14); do timeout 15 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; b=$(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep -E "(text|content-desc)=\"$1" | tail -1 | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr -c '0-9\n' ' '); set -- "$1" $b; [ $# -ge 5 ] && { adb shell input tap $((($2+$4)/2)) $((($3+$5)/2)); return 0; }; sleep 2; done; echo "NOTAP $1"; return 1; }
 U=19 D=20 L=21 R=22 OK=23 BACK=4
 node win/.github/player-addon.js > addon.txt 2>&1 &
 adb install -r apk/*.apk
@@ -14,8 +14,8 @@ adb shell cmd locale set-app-locales "$pkg" --user 0 --locales ar-SA
 pictures() { local f b; for f in clip/*.png; do b=$(basename "$f" .png); convert "$f" -quality 80 p.jpg; echo "PIC $b $(base64 -w0 p.jpg)"; [ -f "clip/$b.xml" ] && echo "XML $b $(gzip -c "clip/$b.xml" | base64 -w0)"; done; }
 open_app() { adb shell monkey -p "$pkg" -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null; }
 page() { adb shell am start -a android.intent.action.VIEW -d "nuvio://$1" "$pkg" >/dev/null; sleep 13; }
-open_app; sleep 4; adb shell pm clear "$pkg" >/dev/null; open_app; sleep 17; tap "Without an account"; sleep 14; tap "Add Profile"; sleep 5; tap "Profile name"; sleep 3; shot typing; adb shell input text Me; sleep 2; shot typed; key 66; sleep 2; shot typed-done; tap "Create Profile"; sleep 9; shot profiles-2; tap "Me" ; sleep 16; shot home
-grep -q "Profile name\|Without an account" clip/*home.xml && { echo STUCK; pictures; exit 1; }
+open_app; sleep 20; tap "Without an account"; sleep 14; tap "Add Profile"; sleep 5; tap "Profile name"; sleep 3; shot typing; adb shell input text Me; sleep 2; shot typed; key 66; sleep 2; shot typed-done; tap "Create Profile"; sleep 9; shot profiles-2; tap "Me"; sleep 16; shot home
+grep -q "Profile name\|Without an account" clip/*-home.xml && { echo STUCK; pictures; exit 1; }
 key $D; shot home-1; key $D; shot home-2; key $D; shot home-3; key $D; shot home-4; key $D; shot home-5; key $OK; sleep 9; shot folder; key $D $L; shot folder-down; key $BACK; sleep 4
 adb shell am start -a android.intent.action.VIEW -d "stremio://raw.githubusercontent.com/3izt00-cmd/twss/$GITHUB_SHA/.github/test-addon/manifest.json" "$pkg" >/dev/null; sleep 10; shot addon-ask; key $OK; sleep 8; shot addons
 adb shell am force-stop "$pkg"; open_app; sleep 17; key $OK; sleep 12
