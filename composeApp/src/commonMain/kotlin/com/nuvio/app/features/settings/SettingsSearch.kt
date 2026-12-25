@@ -401,6 +401,14 @@ internal fun settingsSearchEntries(
         )
     }
     addRow(
+        page = SettingsPage.Layout,
+        key = "tile-pictures",
+        title = stringResource(Res.string.tile_picture_title),
+        description = stringResource(Res.string.tile_picture_description),
+        pageLabel = layoutPage,
+        section = stringResource(Res.string.tile_picture_title),
+    )
+    addRow(
         page = SettingsPage.Appearance,
         key = "story-language",
         title = stringResource(Res.string.story_language_title),

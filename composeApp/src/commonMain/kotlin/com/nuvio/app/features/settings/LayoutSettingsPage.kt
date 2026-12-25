@@ -14,6 +14,9 @@ import com.nuvio.app.isIos
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Box
 import com.nuvio.app.features.house.PlatformLookPicker
+import com.nuvio.app.features.house.TilePictureSheet
+import nuvio.composeapp.generated.resources.tile_picture_description
+import nuvio.composeapp.generated.resources.tile_picture_title
 import com.nuvio.app.features.house.HouseAddon
 import com.nuvio.app.features.collection.CollectionRepository
 import androidx.compose.foundation.lazy.LazyListScope
@@ -193,6 +196,20 @@ internal fun LazyListScope.layoutSettingsContent(
                 SettingsGroup(isTablet = isTablet) { PlatformLookPicker(HouseAddon.lookOf(row)) }
             }
         }
+    }
+    item {
+        var showsTilePictures by remember { mutableStateOf(false) }
+        SettingsSection(title = stringResource(Res.string.tile_picture_title), isTablet = isTablet) {
+            SettingsGroup(isTablet = isTablet) {
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.tile_picture_title),
+                    description = stringResource(Res.string.tile_picture_description),
+                    isTablet = isTablet,
+                    onClick = { showsTilePictures = true },
+                )
+            }
+        }
+        if (showsTilePictures) TilePictureSheet(onDismiss = { showsTilePictures = false })
     }
     run {
         item {

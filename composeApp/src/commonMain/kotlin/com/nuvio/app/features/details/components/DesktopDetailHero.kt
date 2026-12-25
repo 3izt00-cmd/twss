@@ -394,7 +394,7 @@ fun DesktopDetailHero(
                 modifier = Modifier.widthIn(max = 520.dp),
                 playLabel = if (isPrimaryPlayEnabled) playButtonLabel else stringResource(Res.string.playback_unavailable),
                 playEnabled = isPrimaryPlayEnabled,
-                pinnedAction = shuffleAction?.takeIf { shuffleEnabled },
+                pinnedActions = listOfNotNull(shuffleAction?.takeIf { shuffleEnabled }),
                 secondaryActions = buildList {
                     if (!shuffleEnabled) shuffleAction?.let(::add)
                     add(DetailSecondaryAction(

@@ -1,5 +1,6 @@
 package com.nuvio.app.features.house
 
+import com.nuvio.app.core.poster.PosterChoiceRepository
 import com.nuvio.app.core.storage.ProfileScopedKey
 import com.nuvio.app.features.addons.AddonRepository
 import com.nuvio.app.features.addons.httpRequestRaw
@@ -8,6 +9,7 @@ import com.nuvio.app.features.collection.CollectionRepository
 import com.nuvio.app.features.profiles.ProfilePinCrypto
 import com.nuvio.app.features.share.ShareConfig
 import com.nuvio.app.features.share.ShareRepository
+import io.ktor.http.encodeURLPathPart
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -37,6 +39,9 @@ private data class HouseRecord(
 
 @Serializable
 private data class MetaAnswer(val meta: MetaGenres)
+
+@Serializable
+private data class PicturesAnswer(val pictures: List<String> = emptyList())
 
 @Serializable
 private data class MetaGenres(val genres: List<String> = emptyList())
@@ -128,8 +133,29 @@ internal object HouseAddon {
         return PlatformLook.entries.firstOrNull { it.key == found } ?: PlatformLook.Own
     }
 
+    /** The key of a picture picked for one tile, in [PosterChoiceRepository]; the row itself stays as it was given. */
+    fun tileKey(folderId: String): String = "tile:$folderId"
+
+    /** Where the server lists the pictures a ready tile can wear; null for a person's own folder. */
+    fun picturesAddress(folderId: String, base: String? = this.base): String? {
+        val ready = folderId.removePrefix("twss-").takeIf { it != folderId && '-' in it } ?: return null
+        return base?.let { "$it/en/pictures/${ready.substringBefore('-')}/${ready.substringAfter('-').encodeURLPathPart()}.json" }
+    }
+
+    suspend fun picturesOf(folderId: String): List<String> =
+        try {
+            val url = picturesAddress(folderId) ?: return emptyList()
+            val answer = httpRequestRaw(method = "GET", url = url, headers = mapOf("Accept" to "application/json"), body = "")
+            if (answer.status == 200) json.decodeFromString<PicturesAnswer>(answer.body).pictures else emptyList()
+        } catch (error: Throwable) {
+            if (error is CancellationException) throw error
+            emptyList()
+        }
+
     fun setLook(look: PlatformLook) {
         val row = CollectionRepository.getCollection(PLATFORMS_ROW) ?: return
+        // One look for all of them: what was picked for one alone gives way.
+        row.folders.forEach { PosterChoiceRepository.reset(tileKey(it.id)) }
         if (lookOf(row) != look) CollectionRepository.updateCollection(row.drawnAs(look))
     }
 

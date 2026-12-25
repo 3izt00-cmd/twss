@@ -6,4 +6,8 @@
     <string name="platform_look_dark">داكن</string>
     <string name="platform_look_light">فاتح</string>
     <string name="platform_look_line">إطار</string>
+    <string name="tile_picture_title">صور الكولكشنات</string>
+    <string name="tile_picture_description">غيّر شكل نتفليكس وتوب 250 وأي وحدة ثانية</string>
+    <string name="tile_picture_all">كل الكولكشنات</string>
+    <string name="tile_picture_original">الأصلية</string>
 </resources>
