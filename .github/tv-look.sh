@@ -14,7 +14,7 @@ adb shell cmd locale set-app-locales "$pkg" --user 0 --locales ar-SA
 pictures() { local f b; for f in clip/*.png; do b=$(basename "$f" .png); convert "$f" -quality 80 p.jpg; echo "PIC $b $(base64 -w0 p.jpg)"; [ -f "clip/$b.xml" ] && echo "XML $b $(gzip -c "clip/$b.xml" | base64 -w0)"; done; }
 open_app() { adb shell monkey -p "$pkg" -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null; }
 page() { adb shell am start -a android.intent.action.VIEW -d "nuvio://$1" "$pkg" >/dev/null; sleep 13; }
-open_app; sleep 20; tap "Without an account"; sleep 14; tap "Add Profile"; sleep 5; tap "Profile name"; sleep 3; shot typing; adb shell input text Me; sleep 2; shot typed; key 66; sleep 2; shot typed-done; tap "Create Profile"; sleep 9; shot profiles-2; tap "Me"; sleep 16; shot home
+open_app; sleep 20; tap "Without an account"; sleep 14; tap "Add Profile"; sleep 5; key $D; for i in 1 2 3 4 5 6; do key $OK; sleep 4; adb shell input text Me; sleep 3; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -q 'text="[^"]*Me"' && break; done; key 66; sleep 3; shot typed; tap "Create Profile"; sleep 9; shot profiles-2; key $OK; sleep 16; shot home
 grep -q "Profile name\|Without an account" clip/*-home.xml && { echo STUCK; pictures; exit 1; }
 key $D; shot home-1; key $D; shot home-2; key $D; shot home-3; key $D; shot home-4; key $D; shot home-5; key $OK; sleep 9; shot folder; key $D $L; shot folder-down; key $BACK; sleep 4
 adb shell am start -a android.intent.action.VIEW -d "stremio://raw.githubusercontent.com/3izt00-cmd/twss/$GITHUB_SHA/.github/test-addon/manifest.json" "$pkg" >/dev/null; sleep 10; shot addon-ask; key $OK; sleep 8; shot addons
