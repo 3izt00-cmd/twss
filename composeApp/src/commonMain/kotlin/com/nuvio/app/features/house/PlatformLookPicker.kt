@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
@@ -19,26 +20,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.LocalIsTelevision
+import com.nuvio.app.features.home.components.PatientImage
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-private class LookSample(val label: StringResource, val page: Color, val ink: Color, val frame: Color)
-
-private fun sampleOf(look: PlatformLook): LookSample = when (look) {
-    PlatformLook.Own -> LookSample(Res.string.platform_look_own, Color(0xFF000000), Color(0xFFE50914), Color(0x33FFFFFF))
-    PlatformLook.Colour -> LookSample(Res.string.platform_look_colour, Color(0xFF7A1F24), Color(0xFFF4EBD8), Color.Transparent)
-    PlatformLook.Dark -> LookSample(Res.string.platform_look_dark, Color(0xFF1B1B1D), Color(0xFFF2F2F2), Color.Transparent)
-    PlatformLook.Light -> LookSample(Res.string.platform_look_light, Color(0xFFE8DDC4), Color(0xFF232A35), Color.Transparent)
-    PlatformLook.Line -> LookSample(Res.string.platform_look_line, Color(0xFF0B0B0C), Color(0xFFF4EBD8), Color(0xFF7A1F24))
+private fun labelOf(look: PlatformLook): StringResource = when (look) {
+    PlatformLook.Own -> Res.string.platform_look_own
+    PlatformLook.Icon -> Res.string.platform_look_icon
+    PlatformLook.Wall -> Res.string.platform_look_wall
+    PlatformLook.Show -> Res.string.platform_look_show
 }
 
-/** The ways the platforms' tiles can look: their own signs, or one style for all of them. */
+/** The ways the platforms' tiles can look: one for all of them. */
 @Composable
 internal fun PlatformLookPicker(picked: PlatformLook) {
     Column(
@@ -57,7 +56,6 @@ internal fun PlatformLookPicker(picked: PlatformLook) {
 
 @Composable
 private fun LookTile(look: PlatformLook, isPicked: Boolean, modifier: Modifier) {
-    val sample = sampleOf(look)
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
@@ -73,14 +71,20 @@ private fun LookTile(look: PlatformLook, isPicked: Boolean, modifier: Modifier) 
                 .padding(4.dp)
                 .aspectRatio(16f / 9f)
                 .clip(RoundedCornerShape(11.dp))
-                .background(sample.page)
-                .border(2.dp, sample.frame, RoundedCornerShape(11.dp)),
+                .background(Color.Black)
+                .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(11.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text = "Netflix", style = MaterialTheme.typography.titleMedium, color = sample.ink, fontWeight = FontWeight.Bold)
+            val isSign = look == PlatformLook.Own
+            PatientImage(
+                model = HouseAddon.sampleOf(look),
+                contentDescription = null,
+                modifier = if (isSign) Modifier.fillMaxSize(0.66f) else Modifier.fillMaxSize(),
+                contentScale = if (isSign) ContentScale.Fit else ContentScale.Crop,
+            )
         }
         Text(
-            text = stringResource(sample.label),
+            text = stringResource(labelOf(look)),
             style = MaterialTheme.typography.labelMedium,
             color = if (isPicked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
         )
