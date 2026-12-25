@@ -11,6 +11,7 @@ import io.github.jan.supabase.realtime.Realtime
 import io.github.jan.supabase.realtime.websocket.KtorRealtimeWebsocketFactory
 import io.github.jan.supabase.supabaseJson
 import io.ktor.client.plugins.websocket.WebSockets
+import io.ktor.http.encodeURLParameter
 import io.ktor.serialization.kotlinx.KotlinxWebsocketSerializationConverter
 import kotlinx.serialization.json.JsonObject
 import kotlin.time.Duration.Companion.seconds
@@ -41,18 +42,20 @@ internal object PartyServer {
     /** A line of its own for each room, because the room is part of its address. */
     @OptIn(SupabaseInternal::class)
     fun connect(partyId: String): SupabaseClient {
+        val device = SyncClientIdentity.currentClientId()
+        val address = base.replaceFirst("http", "ws") + "/party/live/$partyId/websocket?apikey=${device.encodeURLParameter()}&vsn=1.0.0"
         lateinit var client: SupabaseClient
-        client = createSupabaseClient(supabaseUrl = base, supabaseKey = SyncClientIdentity.currentClientId()) {
+        client = createSupabaseClient(supabaseUrl = base, supabaseKey = device) {
             httpConfig {
                 install(WebSockets) {
                     contentConverter = KotlinxWebsocketSerializationConverter(supabaseJson)
                 }
             }
             install(Realtime) {
-                customUrl = base.replaceFirst("http", "ws") + "/party/live/$partyId"
                 reconnectDelay = 3.seconds
-                websocketFactory = RealtimeSocketFactory { url ->
-                    KtorRealtimeWebsocketFactory(client.httpClient.httpClient).create(url)
+                // The library only knows one address for everything, so the room's own is given here.
+                websocketFactory = RealtimeSocketFactory { _ ->
+                    KtorRealtimeWebsocketFactory(client.httpClient.httpClient).create(address)
                 }
             }
         }
