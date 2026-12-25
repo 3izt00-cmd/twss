@@ -1337,7 +1337,12 @@ kotlin {
             )
             resources.srcDir(desktopSentryResourceDir)
             dependencies {
-                implementation(compose.desktop.currentOs)
+                // An Intel Mac can put together the app for Apple's own chips: see .github/mac-m.sh.
+                if (isMacHost && macosPlayerBridgeArch != macosHostJvmArch && macosPlayerBridgeArch == "arm64") {
+                    implementation(compose.desktop.macos_arm64)
+                } else {
+                    implementation(compose.desktop.currentOs)
+                }
                 if (!isWindowsHost) {
                     implementation(project(":composeMediaPlayer"))
                 }
