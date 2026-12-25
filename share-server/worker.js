@@ -238,17 +238,17 @@ async function social(request, env, [action, target, detail]) {
     } else if (me.key !== digest) {
       throw new Refusal(403);
     }
-    return json({ name, page: await env.SHARES.get("page:" + name, "json") });
+    return json({ name, page: eachOnce(await env.SHARES.get("page:" + name, "json")) });
   }
   if (!me || me.key !== digest) throw new Refusal(me ? 403 : 401);
 
   if (request.method === "GET" && !action) {
-    const friends = await Promise.all(me.friends.map(async (it) => ({ name: it, page: await env.SHARES.get("page:" + it, "json") })));
+    const friends = await Promise.all(me.friends.map(async (it) => ({ name: it, page: eachOnce(await env.SHARES.get("page:" + it, "json")) })));
     const notes = (await Promise.all([name, ...me.friends].map((who) => notesOf(env, who)))).flat();
     return json({ friends, asked: me.asked, talk: notes.sort((a, b) => a.at - b.at).slice(-MAX_TALK) });
   }
   if (request.method === "PUT" && action === "page") {
-    await env.SHARES.put("page:" + name, JSON.stringify(cleanPage(await request.json().catch(() => null))));
+    await env.SHARES.put("page:" + name, JSON.stringify(eachOnce(cleanPage(await request.json().catch(() => null)))));
     return json({ ok: true });
   }
 
@@ -332,6 +332,13 @@ function cleanTitle(it) {
 }
 
 const count = (value) => (Number.isInteger(value) && value >= 0 && value < 100_000 ? value : null);
+
+/** Apps up to 1.1.0-beta.45 sent a film twice when it was watched twice, and no app can draw a list with the same title in it twice. */
+function eachOnce(page) {
+  if (!page) return page;
+  const seen = new Set();
+  return { ...page, reviews: (page.reviews || []).filter((it) => !seen.has(it.type + ":" + it.id) && seen.add(it.type + ":" + it.id)) };
+}
 
 function cleanPage(input) {
   if (!input || !Array.isArray(input.top) || !Array.isArray(input.reviews)) throw new Refusal(400);

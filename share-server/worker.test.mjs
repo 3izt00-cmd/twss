@@ -66,7 +66,7 @@ assert.equal((await call("/social", { headers: ali })).status, 401);
 for (const who of [ali, sara]) assert.equal((await call("/social/enter", { method: "POST", headers: who })).status, 200);
 assert.equal((await call("/social/enter", { method: "POST", headers: bad })).status, 403);
 assert.equal((await call("/social", { headers: bad })).status, 403);
-const mine = { top: Array(6).fill({ id: "tt1", type: "movie", name: "One", poster: "javascript:x" }), reviews: [{ id: "tt2", type: "series", name: "Two", rating: 99, text: "حلو" }] };
+const mine = { top: Array(6).fill({ id: "tt1", type: "movie", name: "One", poster: "javascript:x" }), reviews: ["حلو", "مرة ثانية"].map((text) => ({ id: "tt2", type: "series", name: "Two", rating: 99, text })) };
 assert.equal((await call("/social/page", { method: "PUT", headers: sara, body: JSON.stringify(mine) })).status, 200);
 const all = async (who) => (await call("/social", { headers: who })).json();
 const to = (who, name, method = "POST") => call("/social/friends/" + encodeURIComponent(name), { method, headers: who });
@@ -87,6 +87,7 @@ assert.deepEqual(await (await to(sara, "علي")).json(), { state: "friends" });
 assert.deepEqual(await (await scenes(sara, "tt0000002:1:3")).json(), { scenes: [5, 25] });
 const page = (await all(ali)).friends[0].page;
 assert.equal(page.top.length, 4); assert.equal(page.top[0].poster, null); assert.equal(page.reviews[0].rating, 10);
+assert.deepEqual(page.reviews.map((it) => it.text), ["حلو"]); // the same title twice would close the friend's app
 assert.ok(!JSON.stringify(await all(ali)).includes("key"));
 assert.deepEqual(page.watched, []);
 await call("/social/page", { method: "PUT", headers: sara, body: JSON.stringify({ ...mine, watched: Array(20).fill({ id: "tt3", type: "series", name: "Three", season: 1, episode: "x", date: "2026-12-24" }) }) });
