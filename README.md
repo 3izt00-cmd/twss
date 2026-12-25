@@ -1,6 +1,8 @@
-# That's What She Said
+# TWSS
 
-A personal, restyled build of [Nuvio Mobile](https://github.com/NuvioMedia/NuvioMobile) by NuvioMedia: new name, logo, colours and app id. Changed on 2026-12-22. It is not an official Nuvio app and is not connected to NuvioMedia.
+Films and series on iPhone, Android, TV, Windows and Mac.
+
+Downloads: [Releases](https://github.com/3izt00-cmd/twss/releases)
 
 ## Build the iPhone app
 
@@ -8,4 +10,4 @@ Open **Actions > Build IPA > Run workflow**. When it finishes, download **TWSS-i
 
 ## License
 
-[GNU General Public License v3.0](./LICENSE), the same as the original. Copyright of the original code stays with its authors.
+[GNU General Public License v3.0](./LICENSE). Who wrote what: [NOTICE](./NOTICE).
