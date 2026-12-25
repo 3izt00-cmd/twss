@@ -21,7 +21,10 @@ internal object MacAppIconUpdater {
         if (DesktopHostOs.current != DesktopHostOs.MACOS) return
         runCatching {
             val appBundle = applicationBundle() ?: return@runCatching
-            val destination = appBundle.resolve("Contents/Resources/nuvio-app-icon.icns")
+            // Named after the app itself when it is packaged.
+            val destination = Files.list(appBundle.resolve("Contents/Resources")).use { files ->
+                files.filter { it.fileName.toString().endsWith(".icns") }.findFirst().orElse(null)
+            } ?: return@runCatching
             val resource = "icons/app-icon-${icon.key}-transparent.icns"
             Thread.currentThread().contextClassLoader.getResourceAsStream(resource)?.use { input ->
                 Files.copy(input, destination, StandardCopyOption.REPLACE_EXISTING)

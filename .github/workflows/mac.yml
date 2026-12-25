@@ -1,0 +1,67 @@
+name: Build Mac app
+on:
+  push:
+    branches: [windows]
+    paths: ['.github/mac-build', '.github/workflows/mac.yml', '.github/mac-walk.sh']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mac-build
+  cancel-in-progress: true
+jobs:
+  mac:
+    name: Build for ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # An Intel build also runs on the newer Macs (Rosetta); GitHub is often out of those.
+        include:
+          - { mac: macos-15-intel, arch: x86_64 }
+          - { mac: macos-15, arch: arm64 }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 120
+    env:
+      SHARE_SERVER_URL: https://twss-share.f6j2b4msvy.workers.dev
+      TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+    steps:
+      - uses: actions/checkout@v6
+      # The repository keeps only their names and sums; the files are where Nuvio Desktop has them.
+      - name: Fetch the mpv library
+        run: |
+          cd composeApp/src/desktopMain/native/macos/runtime/${{ matrix.arch }}
+          for f in *.dylib; do
+            sum="$(sed -n 's/^oid sha256://p' "$f")"; [ -n "$sum" ] || continue
+            curl -fsSL --retry 5 -o "$f.new" "https://media.githubusercontent.com/media/NuvioMedia/NuvioDesktop/0.1.44-beta/composeApp/src/desktopMain/native/macos/runtime/${{ matrix.arch }}/$f"
+            echo "$sum  $f.new" | shasum -a 256 -c - > /dev/null || { echo "::error::$f is not the one expected"; exit 1; }
+            mv "$f.new" "$f"
+          done
+          ls | wc -l; file libmpv.2.dylib
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build the app
+        run: |
+          mkdir -p ~/.gradle; printf 'org.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1g\nkotlin.daemon.jvmargs=-Xmx5g\n' >> ~/.gradle/gradle.properties
+          ./gradlew :composeApp:packageReleaseDmg -Pcompose.desktop.packaging.checkJdkVendor=false --no-configuration-cache --no-daemon --stacktrace > build.log 2>&1 || { grep -E "^e: |rror:|wrong|FAILED|Caused" build.log | head -40 | sed 's/^/::error::/'; tail -60 build.log; exit 1; }
+          ls -la composeApp/build/compose/release-dmgs
+      # Without an Apple account it can only be sealed, not vouched for: the first opening has to be allowed by hand.
+      - name: Seal it
+        run: |
+          hdiutil attach composeApp/build/compose/release-dmgs/*.dmg -mountpoint /tmp/in -nobrowse -quiet
+          mkdir -p out/disk && cp -R "/tmp/in/"*.app out/disk/ && hdiutil detach /tmp/in -quiet
+          app="$(ls -d out/disk/*.app)"; codesign --force --deep --sign - "$app"; codesign --verify --deep "$app" && echo "::notice::sealed ${{ matrix.arch }}"
+          lipo -archs "$app/Contents/MacOS/"* || true; du -sh "$app"
+          ln -s /Applications out/disk/Applications
+          hdiutil create -volname "That's What She Said" -srcfolder out/disk -format UDZO -quiet out/TWSS-mac-${{ matrix.arch }}.dmg; ls -la out
+      - uses: actions/upload-artifact@v7
+        with:
+          name: TWSS-mac-${{ matrix.arch }}
+          path: out/*.dmg
+          if-no-files-found: error
+          retention-days: 14
+      - name: Walk
+        continue-on-error: true
+        run: bash .github/mac-walk.sh "$(ls -d out/disk/*.app)"
