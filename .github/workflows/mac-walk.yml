@@ -1,0 +1,23 @@
+name: Mac walk
+on:
+  push:
+    paths: [".github/mac-walk-run"]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  walk:
+    strategy:
+      fail-fast: false
+      matrix: { os: [macos-26-intel, macos-15-intel] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$(cat .github/mac-walk-run)" -R "$GITHUB_REPOSITORY" -p 'TWSS-mac-x86_64-*' -D got
+          hdiutil attach "$(find got -name '*.dmg' | head -1)" -mountpoint /tmp/dmg -nobrowse
+          mkdir -p "$HOME/Applications" && cp -R /tmp/dmg/*.app "$HOME/Applications/"
+          bash .github/mac-walk.sh "$HOME/Applications/"*.app
