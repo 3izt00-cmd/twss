@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ChatBubbleOutline
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -74,6 +75,7 @@ internal sealed interface SocialView {
     data object Everyone : SocialView
     data object PickTop : SocialView
     data class One(val name: String) : SocialView
+    data class Chat(val name: String) : SocialView
 }
 
 /** Friends, their reviews and the top four. [onOpen] is absent where a title cannot be opened from. */
@@ -125,7 +127,15 @@ internal fun SocialSheet(
                     if (friend == null) {
                         LaunchedEffect(Unit) { view = SocialView.Everyone }
                     } else {
-                        FriendPage(state, friend, open, onBack = { view = SocialView.Everyone })
+                        FriendPage(state, friend, open, onChat = { view = SocialView.Chat(friend.name) }, onBack = { view = SocialView.Everyone })
+                    }
+                }
+                shown is SocialView.Chat -> {
+                    if (state.friends.none { it.name == shown.name }) {
+                        LaunchedEffect(Unit) { view = SocialView.Everyone }
+                    } else {
+                        Heading("@${shown.name}", onBack = { view = SocialView.One(shown.name) })
+                        ChatPage(shown.name)
                     }
                 }
                 else -> Everyone(state, open, onView = { view = it })
@@ -158,6 +168,7 @@ private fun Everyone(state: SocialState, onOpen: ((MyReview) -> Unit)?, onView: 
             .take(NEWEST_SHOWN)
     }
     val talks = remember(state.talk) { state.talk.titles(TALKS_SHOWN) }
+    val chats by SocialChat.state.collectAsStateWithLifecycle()
     var typed by remember { mutableStateOf("") }
     LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 620.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item(key = "me") {
@@ -244,6 +255,14 @@ private fun Everyone(state: SocialState, onOpen: ((MyReview) -> Unit)?, onView: 
                         )
                         Note(stringResource(Res.string.social_review_count, friend.page?.reviews?.size ?: 0))
                     }
+                    UnreadMark(chats.unreadFrom(friend.name))
+                    IconButton(onClick = { onView(SocialView.Chat(friend.name)) }) {
+                        Icon(
+                            imageVector = Icons.Rounded.ChatBubbleOutline,
+                            contentDescription = stringResource(Res.string.social_chat),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                 }
             }
         }
@@ -267,10 +286,17 @@ private fun Everyone(state: SocialState, onOpen: ((MyReview) -> Unit)?, onView: 
 }
 
 @Composable
-private fun FriendPage(state: SocialState, friend: Friend, onOpen: ((MyReview) -> Unit)?, onBack: () -> Unit) {
+private fun FriendPage(state: SocialState, friend: Friend, onOpen: ((MyReview) -> Unit)?, onChat: () -> Unit, onBack: () -> Unit) {
+    val chats by SocialChat.state.collectAsStateWithLifecycle()
     Heading("@${friend.name}", onBack = onBack)
     LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 620.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         val page = friend.page ?: SocialPage()
+        item(key = "chat") {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                NuvioPrimaryButton(text = stringResource(Res.string.social_chat), onClick = onChat, modifier = Modifier.weight(1f))
+                UnreadMark(chats.unreadFrom(friend.name))
+            }
+        }
         if (page.top.isNotEmpty()) {
             item(key = "top") { TopFour(page.top, stringResource(Res.string.social_top), onTitle = onOpen) }
         }

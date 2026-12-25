@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PlaylistAddCheckCircle
 import androidx.compose.material.icons.filled.Refresh
@@ -67,6 +68,7 @@ fun EpisodeWatchedActionSheet(
     onToggleSeasonWatched: () -> Unit,
     showPlayManually: Boolean = false,
     onPlayManually: (() -> Unit)? = null,
+    onDownload: (() -> Unit)? = null,
     ratingMedia: TrackingMediaReference? = null,
     isEpisodeRewatched: Boolean = false,
     hasActiveRewatch: Boolean = false,
@@ -190,6 +192,16 @@ fun EpisodeWatchedActionSheet(
                                     }
                                 } else {
                                     null
+                                },
+                            )
+                        }
+                        if (onDownload != null) {
+                            NuvioBottomSheetActionRow(
+                                icon = Icons.Default.Download,
+                                title = stringResource(Res.string.episode_download),
+                                onClick = {
+                                    onDownload()
+                                    dismiss()
                                 },
                             )
                         }

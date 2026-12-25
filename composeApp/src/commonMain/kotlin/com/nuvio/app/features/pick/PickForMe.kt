@@ -3,6 +3,8 @@ package com.nuvio.app.features.pick
 import com.nuvio.app.features.catalog.fetchCatalogPage
 import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.house.HouseAddon
+import com.nuvio.app.features.house.StoryLanguage
+import com.nuvio.app.features.tmdb.TmdbMetadataService
 import com.nuvio.app.features.library.LibraryRepository
 import com.nuvio.app.features.reviews.MyReviewsRepository
 import com.nuvio.app.features.watched.WatchedRepository
@@ -127,7 +129,8 @@ internal object PickForMe {
                 favourite -> PickReason.Favourite
                 else -> PickReason.Often
             }
-            return Pick(title, reason, taste)
+            val story = StoryLanguage.wanted()?.let { TmdbMetadataService.story(title.id, type, it) }
+            return Pick(if (story == null) title else title.copy(description = story), reason, taste)
         }
         return null
     }

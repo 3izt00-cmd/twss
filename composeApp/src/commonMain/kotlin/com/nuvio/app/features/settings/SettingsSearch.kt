@@ -402,6 +402,13 @@ internal fun settingsSearchEntries(
     }
     addRow(
         page = SettingsPage.Appearance,
+        key = "story-language",
+        title = stringResource(Res.string.story_language_title),
+        pageLabel = appearancePage,
+        section = stringResource(Res.string.settings_appearance_section_display),
+    )
+    addRow(
+        page = SettingsPage.Appearance,
         key = "app-language",
         title = stringResource(Res.string.settings_appearance_app_language),
         pageLabel = appearancePage,

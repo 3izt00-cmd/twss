@@ -45,6 +45,8 @@ data class DownloadItem(
     val torrentSource: DownloadTorrentSource? = null,
     val subtitleRequests: List<SubtitleAddonRequest> = emptyList(),
     val sourceSubtitles: List<StreamSubtitle> = emptyList(),
+    /** The file is not fetched until there is a subtitle to go with it. */
+    val requiresSubtitles: Boolean = false,
     val localFileUri: String? = null,
     val fileName: String,
     val status: DownloadStatus,

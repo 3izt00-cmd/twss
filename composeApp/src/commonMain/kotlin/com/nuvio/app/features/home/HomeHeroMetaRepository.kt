@@ -10,6 +10,7 @@ import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.features.details.MetaDetailsRepository
 import com.nuvio.app.features.details.MetaExternalRating
 import com.nuvio.app.features.details.MetaScreenSettingsRepository
+import com.nuvio.app.features.house.StoryLanguage
 import com.nuvio.app.features.mdblist.MdbListMetadataService
 import com.nuvio.app.features.mdblist.MdbListSettings
 import com.nuvio.app.features.mdblist.MdbListSettingsRepository
@@ -122,6 +123,8 @@ internal object HomeHeroMetaRepository {
 internal fun MetaPreview.withHeroMeta(meta: HomeHeroMeta): MetaPreview {
     val details = meta.details
     return copy(
+        // As its page tells it, in the language chosen for stories.
+        description = details?.description?.takeIf { it.isNotBlank() } ?: description,
         genres = details?.genres?.takeIf { it.isNotEmpty() } ?: genres,
         imdbRating = details?.imdbRating?.takeIf { it.isNotBlank() } ?: imdbRating,
         runtime = details?.runtime?.takeIf { it.isNotBlank() } ?: runtime,
@@ -144,12 +147,14 @@ internal fun HomeHeroMetaLoadEffect(items: List<MetaPreview>) {
     }.collectAsStateWithLifecycle()
     val showMdbListRatings = mdbListSettings.isActive && mdbListSettings.showOnHero
 
-    LaunchedEffect(items, mdbListSettings, tmdbSettings) {
+    val storyChanges by StoryLanguage.changes.collectAsStateWithLifecycle()
+
+    LaunchedEffect(items, mdbListSettings, tmdbSettings, storyChanges) {
         delay(LOAD_DEBOUNCE_MS)
         HomeHeroMetaRepository.load(
             items = items,
-            ratingSettings = mdbListSettings.takeIf { showMdbListRatings },
-            useOpenRatings = !mdbListSettings.isActive,
+            ratingSettings = mdbListSettings.takeIf { showMdbListRatings && !it.usesBuiltInKey },
+            useOpenRatings = !mdbListSettings.isActive || (showMdbListRatings && mdbListSettings.usesBuiltInKey),
         )
     }
 }
@@ -167,8 +172,12 @@ internal fun rememberHomeHeroState(items: List<MetaPreview>): HomeHeroState {
     val metas by HomeHeroMetaRepository.metas.collectAsStateWithLifecycle()
     val showMdbListRatings = mdbListSettings.isActive && mdbListSettings.showOnHero
 
-    val heroItems = remember(items, metas) {
-        items.map { item -> metas[item.stableKey()]?.let(item::withHeroMeta) ?: item }
+    val heroItems = remember(items, metas, mdbListSettings) {
+        val chosen = mdbListSettings.takeIf { it.isActive }?.enabledProvidersInPriorityOrder()
+        items.map { item ->
+            val full = metas[item.stableKey()]?.let(item::withHeroMeta) ?: return@map item
+            if (chosen == null) full else full.copy(externalRatings = full.externalRatings.filter { it.source in chosen })
+        }
     }
     return HomeHeroState(
         items = heroItems,

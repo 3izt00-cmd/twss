@@ -201,7 +201,11 @@ internal fun CollectionFolderCard(
                     }
                 }
 
-                folder.note?.let { SceneName(folder.title, it, tint ?: MaterialTheme.colorScheme.primary) }
+                val sign = folder.titleLogoUrl?.takeIf { isScene && it.isNotBlank() }
+                when {
+                    sign != null -> SceneSign(sign, folder.title)
+                    folder.note != null -> SceneName(folder.title, folder.note, tint ?: MaterialTheme.colorScheme.primary)
+                }
 
                 if (onClick != null) {
                     Box(
@@ -224,6 +228,14 @@ internal fun CollectionFolderCard(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+    }
+}
+
+/** A studio's own sign over its scene, in place of its name. */
+@Composable
+private fun SceneSign(url: String, title: String) {
+    Box(Modifier.fillMaxSize().background(Color(0x99000000)), contentAlignment = Alignment.Center) {
+        PatientImage(url, title, Modifier.fillMaxWidth(0.72f).fillMaxHeight(0.36f), ContentScale.Fit)
     }
 }
 

@@ -47,6 +47,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CheckCircleOutline
 import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PlaylistAddCheckCircle
 import androidx.compose.material.icons.filled.Refresh
@@ -210,6 +211,7 @@ fun MetaDetailsScreen(
     onBack: () -> Unit,
     onPlay: ((type: String, videoId: String, parentMetaId: String, parentMetaType: String, title: String, logo: String?, poster: String?, background: String?, seasonNumber: Int?, episodeNumber: Int?, episodeTitle: String?, episodeThumbnail: String?, pauseDescription: String?, resumePositionMs: Long?) -> Unit)? = null,
     onPlayManually: ((type: String, videoId: String, parentMetaId: String, parentMetaType: String, title: String, logo: String?, poster: String?, background: String?, seasonNumber: Int?, episodeNumber: Int?, episodeTitle: String?, episodeThumbnail: String?, pauseDescription: String?, resumePositionMs: Long?) -> Unit)? = null,
+    onDownload: ((type: String, videoId: String, parentMetaId: String, parentMetaType: String, title: String, logo: String?, poster: String?, background: String?, seasonNumber: Int?, episodeNumber: Int?, episodeTitle: String?, episodeThumbnail: String?, pauseDescription: String?, resumePositionMs: Long?) -> Unit)? = null,
     onOpenMeta: ((MetaPreview) -> Unit)? = null,
     onCastClick: ((MetaPerson, String?) -> Unit)? = null,
     onCompanyClick: ((MetaCompany, String) -> Unit)? = null,
@@ -219,6 +221,7 @@ fun MetaDetailsScreen(
     episodeFocus: DetailEpisodeFocus? = null,
 ) {
     val playbackAvailability = rememberPlaybackAvailability()
+    val onTelevision = LocalIsTelevision.current
     val shuffleProfile by remember {
         EpisodeShuffleRepository.ensureLoaded()
         EpisodeShuffleRepository.uiState
@@ -969,6 +972,53 @@ fun MetaDetailsScreen(
                             }
                         }
                     }
+                // Watching from the sofa is what a television is for; files are fetched on phones and tablets.
+                val downloadHandler = onDownload.takeUnless { onTelevision }
+                val onPrimaryDownloadClick: (() -> Unit)? = downloadHandler
+                    ?.takeIf { playbackAvailability.canStream(meta.type, primaryVideoId) }
+                    ?.let { startDownload ->
+                        {
+                            when {
+                                (meta.type == "series" || hasEpisodes) && seriesAction != null -> {
+                                    startDownload(
+                                        meta.type,
+                                        seriesStreamVideoId ?: seriesAction.videoId,
+                                        meta.id,
+                                        meta.type,
+                                        meta.name,
+                                        meta.logo,
+                                        meta.poster,
+                                        meta.background,
+                                        seriesAction.seasonNumber,
+                                        seriesAction.episodeNumber,
+                                        seriesAction.episodeTitle,
+                                        seriesAction.episodeThumbnail,
+                                        seriesPauseDescription,
+                                        seriesAction.resumePositionMs,
+                                    )
+                                }
+
+                                else -> {
+                                    startDownload(
+                                        meta.type,
+                                        meta.id,
+                                        meta.id,
+                                        meta.type,
+                                        meta.name,
+                                        meta.logo,
+                                        meta.poster,
+                                        meta.background,
+                                        null,
+                                        null,
+                                        null,
+                                        null,
+                                        meta.description,
+                                        movieProgress?.lastPositionMs,
+                                    )
+                                }
+                            }
+                        }
+                    }
                 val onEpisodePlayClick: (MetaVideo) -> Unit = { video ->
                     val season = video.season
                     val episode = video.episode
@@ -1021,6 +1071,40 @@ fun MetaDetailsScreen(
                     )
                         ?.takeUnless { it.isCompleted }
                     onPlayManually?.invoke(
+                        meta.type,
+                        streamVideoId,
+                        meta.id,
+                        meta.type,
+                        meta.name,
+                        meta.logo,
+                        meta.poster,
+                        meta.background,
+                        season,
+                        episode,
+                        video.title,
+                        video.thumbnail,
+                        video.overview,
+                        savedProgress?.lastPositionMs,
+                    )
+                }
+                val onEpisodeDownloadClick: (MetaVideo) -> Unit = { video ->
+                    val season = video.season
+                    val episode = video.episode
+                    val playbackVideoId = buildPlaybackVideoId(
+                        parentMetaId = meta.id,
+                        seasonNumber = season,
+                        episodeNumber = episode,
+                        fallbackVideoId = video.id,
+                    )
+                    val streamVideoId = video.id.takeIf { it.isNotBlank() } ?: playbackVideoId
+                    val savedProgress = watchProgressUiState.progressForVideo(
+                        videoId = streamVideoId,
+                        parentMetaId = meta.id,
+                        seasonNumber = season,
+                        episodeNumber = episode,
+                    )
+                        ?.takeUnless { it.isCompleted }
+                    downloadHandler?.invoke(
                         meta.type,
                         streamVideoId,
                         meta.id,
@@ -1280,8 +1364,8 @@ fun MetaDetailsScreen(
                                                 meta = meta,
                                                 showOverview = isSectionEnabled(MetaScreenSectionKey.OVERVIEW),
                                                 showOverallRatings = metaScreenSettingsUiState.showOverallRatings,
-                                                isMdbListActive = mdbListSettings.isActive ||
-                                            (metaScreenSettingsUiState.showOverallRatings && meta.externalRatings.isNotEmpty()),
+                                                isMdbListActive = meta.externalRatings.isNotEmpty() &&
+                                            (mdbListSettings.isActive || metaScreenSettingsUiState.showOverallRatings),
                                                 ratingOrder = mdbListSettings.ratingOrder,
                                                 horizontalPadding = contentHorizontalPadding,
                                                 heroTrailerSourceUrl = heroTrailerSourceUrl,
@@ -1304,6 +1388,7 @@ fun MetaDetailsScreen(
                                                             onWatchedClick = toggleWatched,
                                                             onSaveClick = toggleSaved,
                                                             onSaveLongClick = openLibraryListPicker,
+                                                            onDownloadClick = onPrimaryDownloadClick,
                                                         )
                                                     }
                                                 } else {
@@ -1347,8 +1432,8 @@ fun MetaDetailsScreen(
                                     configuredMetaSectionItems(
                                         settings = sectionSettings,
                                         sectionGroups = sectionGroups,
-                                        isMdbListActive = mdbListSettings.isActive ||
-                                            (metaScreenSettingsUiState.showOverallRatings && meta.externalRatings.isNotEmpty()),
+                                        isMdbListActive = meta.externalRatings.isNotEmpty() &&
+                                            (mdbListSettings.isActive || metaScreenSettingsUiState.showOverallRatings),
                                         ratingOrder = mdbListSettings.ratingOrder,
                                         meta = meta,
                                         isTablet = isTablet,
@@ -1362,6 +1447,7 @@ fun MetaDetailsScreen(
                                         onShuffleClick = onShuffleClick,
                                         shuffleEnabled = shuffleSettings.enabled,
                                         onPrimaryPlayLongClick = onPrimaryPlayLongClick,
+                                        onPrimaryDownloadClick = onPrimaryDownloadClick,
                                         onSaveClick = toggleSaved,
                                         onSaveLongClick = openLibraryListPicker,
                                         onWatchedClick = toggleWatched,
@@ -1568,6 +1654,8 @@ fun MetaDetailsScreen(
                                 onPlayManually = {
                                     onEpisodeManualPlayClick(selectedEpisode)
                                 },
+                                onDownload = { onEpisodeDownloadClick(selectedEpisode) }
+                                    .takeIf { downloadHandler != null && playbackAvailability.canStream(meta.type, selectedEpisode.id) },
                                 ratingMedia = remember(meta, selectedEpisode) { meta.ratingReference(selectedEpisode) },
                                 isEpisodeRewatched = selectedEpisodeRewatches.isRewatched(selectedEpisode),
                                 hasActiveRewatch = selectedEpisodeRewatches.isNotEmpty(),
@@ -1966,6 +2054,44 @@ fun MetaDetailsScreen(
                             ),
                         )
                     }
+                    if (
+                        onDownload != null && !onTelevision &&
+                        playbackAvailability.canStream(meta.type, selectedEpisode.id)
+                    ) {
+                        add(
+                            PosterZoomOverlayAction(
+                                icon = Icons.Default.Download,
+                                label = stringResource(Res.string.episode_download),
+                                onSelected = {
+                                    val playbackVideoId = buildPlaybackVideoId(
+                                        parentMetaId = meta.id,
+                                        seasonNumber = selectedEpisode.season,
+                                        episodeNumber = selectedEpisode.episode,
+                                        fallbackVideoId = selectedEpisode.id,
+                                    )
+                                    val streamVideoId = selectedEpisode.id.takeIf { it.isNotBlank() } ?: playbackVideoId
+                                    val savedProgress = progressByVideoId[streamVideoId]
+                                        ?.takeUnless { it.isCompleted }
+                                    onDownload.invoke(
+                                        meta.type,
+                                        streamVideoId,
+                                        meta.id,
+                                        meta.type,
+                                        meta.name,
+                                        meta.logo,
+                                        meta.poster,
+                                        meta.background,
+                                        selectedEpisode.season,
+                                        selectedEpisode.episode,
+                                        selectedEpisode.title,
+                                        selectedEpisode.thumbnail,
+                                        selectedEpisode.overview,
+                                        savedProgress?.lastPositionMs,
+                                    )
+                                },
+                            ),
+                        )
+                    }
                 },
                 hazeState = episodeOverlayHazeState,
                 onDismissed = {
@@ -2207,6 +2333,7 @@ private fun LazyListScope.configuredMetaSectionItems(
     onShuffleClick: (() -> Unit)?,
     shuffleEnabled: Boolean,
     onPrimaryPlayLongClick: (() -> Unit)?,
+    onPrimaryDownloadClick: (() -> Unit)?,
     onSaveClick: () -> Unit,
     onSaveLongClick: (() -> Unit)?,
     onWatchedClick: () -> Unit,
@@ -2272,6 +2399,7 @@ private fun LazyListScope.configuredMetaSectionItems(
                     onShuffleClick = onShuffleClick,
                     shuffleEnabled = shuffleEnabled,
                     onPrimaryPlayLongClick = onPrimaryPlayLongClick,
+                    onPrimaryDownloadClick = onPrimaryDownloadClick,
                     onSaveClick = onSaveClick,
                     onSaveLongClick = onSaveLongClick,
                     onWatchedClick = onWatchedClick,
@@ -2455,6 +2583,7 @@ private fun ConfiguredMetaSections(
     onShuffleClick: (() -> Unit)?,
     shuffleEnabled: Boolean,
     onPrimaryPlayLongClick: (() -> Unit)?,
+    onPrimaryDownloadClick: (() -> Unit)?,
     onSaveClick: () -> Unit,
     onSaveLongClick: (() -> Unit)?,
     onWatchedClick: () -> Unit,
@@ -2511,6 +2640,7 @@ private fun ConfiguredMetaSections(
                     onWatchedClick = onWatchedClick,
                     onSaveClick = onSaveClick,
                     onSaveLongClick = onSaveLongClick,
+                    onDownloadClick = onPrimaryDownloadClick,
                 )
             }
             MetaScreenSectionKey.OVERVIEW -> {

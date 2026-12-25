@@ -150,7 +150,7 @@ object MdbListSettingsRepository {
         useLetterboxd = MdbListSettingsStorage.loadUseLetterboxd() ?: true
         useAudience = MdbListSettingsStorage.loadUseAudience() ?: true
         useMal = MdbListSettingsStorage.loadUseMal() ?: true
-        showOnHero = MdbListSettingsStorage.loadShowOnHero() ?: false
+        showOnHero = MdbListSettingsStorage.loadShowOnHero() ?: MdbListConfig.API_KEY.isNotBlank()
         ratingOrder = parseMdbListRatingOrder(MdbListSettingsStorage.loadRatingOrder())
         publish()
     }

@@ -34,7 +34,7 @@ import nuvio.composeapp.generated.resources.media_movie
 import nuvio.composeapp.generated.resources.media_series
 import org.jetbrains.compose.resources.stringResource
 
-private const val HERO_RATINGS_LIMIT = 3
+private const val HERO_RATINGS_LIMIT = 4
 
 @Composable
 internal fun HomeHeroMetaRows(

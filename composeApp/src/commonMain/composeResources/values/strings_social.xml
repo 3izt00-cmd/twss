@@ -54,4 +54,8 @@
     <string name="social_ratings">Ratings and reviews</string>
     <string name="social_share_watched">Friends see what I watched lately</string>
     <string name="social_share_watched_help">The last 12 films and series, with the episode you reached.</string>
+    <string name="social_chat">Message</string>
+    <string name="social_chat_write">Write a message</string>
+    <string name="social_chat_empty">No messages yet. Say something.</string>
+    <string name="social_chat_new">New message from %1$s</string>
 </resources>

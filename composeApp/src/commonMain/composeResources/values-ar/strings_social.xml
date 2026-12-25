@@ -54,4 +54,8 @@
     <string name="social_ratings">تقييماته ومراجعاته</string>
     <string name="social_share_watched">أخوياي يشوفون آخر ما تابعت</string>
     <string name="social_share_watched_help">آخر 12 فيلم ومسلسل، والحلقة اللي وصلت لها.</string>
+    <string name="social_chat">راسله</string>
+    <string name="social_chat_write">اكتب رسالة</string>
+    <string name="social_chat_empty">ما بينكم رسائل للحين. ابدأ أنت.</string>
+    <string name="social_chat_new">رسالة جديدة من %1$s</string>
 </resources>

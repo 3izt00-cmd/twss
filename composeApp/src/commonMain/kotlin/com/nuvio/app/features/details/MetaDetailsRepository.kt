@@ -8,6 +8,7 @@ import com.nuvio.app.features.addons.enabledAddons
 import com.nuvio.app.features.addons.fetchAddonResponseText
 import com.nuvio.app.core.poster.withCustomPosterUrls
 import com.nuvio.app.features.addons.supportsResource
+import com.nuvio.app.features.house.StoryLanguage
 import com.nuvio.app.features.home.HomeCatalogSettingsRepository
 import com.nuvio.app.features.home.filterReleasedItems
 import com.nuvio.app.features.mdblist.MdbListMetadataService
@@ -289,13 +290,13 @@ object MetaDetailsRepository {
             val payload = fetchAddonResponseText(url)
             log.d { "Raw payload length=${payload.length}, first 500 chars: ${payload.take(500)}" }
             val result = MetaDetailsParser.parse(payload)
-            val tmdbEnriched = withTimeoutOrNull(TMDB_ENRICH_TIMEOUT_MS) {
+            val tmdbEnriched = (withTimeoutOrNull(TMDB_ENRICH_TIMEOUT_MS) {
                 TmdbMetadataService.enrichMeta(
                     meta = result,
                     fallbackItemId = id,
                     settings = TmdbSettingsRepository.snapshot(),
                 )
-            } ?: result
+            } ?: result).inStoryLanguage(id)
             val enriched = if (includeMdbList) {
                 MdbListSettingsRepository.ensureLoaded()
                 withTimeoutOrNull(MDBLIST_ENRICH_TIMEOUT_MS) {
@@ -371,7 +372,12 @@ object MetaDetailsRepository {
                 id = id,
                 settings = TmdbSettingsRepository.snapshot(),
             )
-        }
+        }?.inStoryLanguage(id)
+
+    private suspend fun MetaDetails.inStoryLanguage(id: String): MetaDetails {
+        val language = StoryLanguage.wanted() ?: return this
+        return withTimeoutOrNull(TMDB_ENRICH_TIMEOUT_MS) { TmdbMetadataService.tellIn(language, this@inStoryLanguage, id) } ?: this
+    }
 
     private suspend fun publishLoadedMeta(
         requestKey: String,
@@ -420,17 +426,31 @@ object MetaDetailsRepository {
         settings: com.nuvio.app.features.mdblist.MdbListSettings,
         settingsFingerprint: String,
     ): MetaDetails {
-        val mdbListEnrichedMeta = withTimeoutOrNull(MDBLIST_ENRICH_TIMEOUT_MS) {
+        suspend fun fromMdbList(): MetaDetails = withTimeoutOrNull(MDBLIST_ENRICH_TIMEOUT_MS) {
             MdbListMetadataService.enrichMeta(
                 meta = meta,
                 fallbackItemId = fallbackItemId,
                 settings = settings,
             )
         } ?: meta
+
+        fun MetaDetails.onlyChosenRatings(): MetaDetails {
+            if (!settings.isActive) return this
+            val chosen = settings.enabledProvidersInPriorityOrder()
+            return copy(externalRatings = externalRatings.filter { it.source in chosen })
+        }
+
+        val asksServerFirst = settings.isActive && settings.usesBuiltInKey
+        val mdbListEnrichedMeta = if (asksServerFirst) meta.copy(externalRatings = emptyList()) else fromMdbList()
         val enrichedMeta = coroutineScope {
             val rated = async {
-                if (settings.isActive && mdbListEnrichedMeta.externalRatings.isNotEmpty()) mdbListEnrichedMeta
-                else OpenRatingsService.enrich(mdbListEnrichedMeta)
+                if (settings.isActive && mdbListEnrichedMeta.externalRatings.isNotEmpty()) {
+                    mdbListEnrichedMeta
+                } else {
+                    val open = OpenRatingsService.enrich(mdbListEnrichedMeta)
+                    val listed = if (asksServerFirst && open.externalRatings.isEmpty()) fromMdbList().externalRatings else emptyList()
+                    (if (listed.isEmpty()) open else open.copy(externalRatings = listed)).onlyChosenRatings()
+                }
             }
             val related = applyMoreLikeThisSource(
                 meta = mdbListEnrichedMeta,

@@ -49,6 +49,9 @@ internal object HouseAddon {
     const val PLATFORMS_ROW = "twss-platforms"
     private const val SUBTITLES = "https://opensubtitles-v3.strem.io/manifest.json"
     private const val KEY = "house_given"
+
+    /** Up to 1.1.0-beta.47 the collections stood inside one another in this row. */
+    internal const val NESTED_ROW = "twss-shelves"
     private val lookInAddress = Regex("/cover/([a-z]+)/")
 
     private val json = Json {
@@ -77,22 +80,32 @@ internal object HouseAddon {
         AddonRepository.moveTo(otherAddress, address)
         // Without the addon its rows would open on nothing.
         if (AddonRepository.uiState.value.addons.none { it.manifestUrl == address }) return
-        val ready = fetchRows("$base/collections.json?v=2") ?: return
+        val ready = fetchRows("$base/collections.json?v=3") ?: return
         // The person may have been changed while the server was answering.
         if (key != ProfileScopedKey.of(KEY)) return
+        val nested = CollectionRepository.getCollection(NESTED_ROW)
+        if (nested != null) CollectionRepository.removeCollection(NESTED_ROW)
+        record = record.copy(rows = rowsAfterNested(record.rows, isNestedHere = nested != null, ready = ready.associate { it.id to digest(it) }))
+        var others: List<Collection>? = null
         ready.forEach { row ->
             val now = digest(row)
             val given = record.rows[row.id]
             val here = CollectionRepository.getCollection(row.id)
             when {
-                given == null && here == null -> CollectionRepository.addCollection(row)
+                given == null && here == null ->
+                    CollectionRepository.addCollection(if (nested != null) row.copy(pinToTop = nested.pinToTop) else row)
                 given != null && given != now && here != null && (digest(here) == given || digestBeforeScenes(here) == given) ->
                     CollectionRepository.updateCollection(row.drawnAs(lookOf(here)).copy(pinToTop = here.pinToTop))
-                given == now -> return@forEach
+                // A row that was changed keeps its changes, but not the names of the language the app was in then.
+                here != null && here.title != row.title -> {
+                    val before = others ?: fetchRows("${otherAddress.removeSuffix("manifest.json")}collections.json?v=3").orEmpty().also { others = it }
+                    if (key != ProfileScopedKey.of(KEY)) return
+                    before.firstOrNull { it.id == row.id && it.title == here.title }?.let { CollectionRepository.updateCollection(here.renamed(it, row)) }
+                }
                 // Removed or changed by the person: noted as seen, and left alone.
                 else -> Unit
             }
-            record = record.copy(rows = record.rows + (row.id to now))
+            if (given != now) record = record.copy(rows = record.rows + (row.id to now))
         }
         HouseStorage.save(key, json.encodeToString(record))
     }
@@ -157,6 +170,33 @@ internal object HouseAddon {
             if (error is CancellationException) throw error
             null
         }
+}
+
+/**
+ * What was given, once each collection has a row of its own. Whoever had taken the one row out had
+ * enough of them, so the new ones count as given and do not come.
+ */
+internal fun rowsAfterNested(given: Map<String, String>, isNestedHere: Boolean, ready: Map<String, String>): Map<String, String> = when {
+    HouseAddon.NESTED_ROW !in given -> given
+    isNestedHere -> given - HouseAddon.NESTED_ROW
+    else -> ready.filterKeys { it !in given } + given - HouseAddon.NESTED_ROW
+}
+
+/** The names of [before] turned into those of [now]; whatever a person called differently stays. */
+internal fun Collection.renamed(before: Collection, now: Collection): Collection {
+    val old = before.folders.associateBy { it.id }
+    val new = now.folders.associateBy { it.id }
+    return copy(
+        title = if (title == before.title) now.title else title,
+        folders = folders.map { folder ->
+            val was = old[folder.id] ?: return@map folder
+            val becomes = new[folder.id] ?: return@map folder
+            folder.copy(
+                title = if (folder.title == was.title) becomes.title else folder.title,
+                note = if (folder.note == was.note) becomes.note else folder.note,
+            )
+        },
+    )
 }
 
 /** Remembers for each profile what it was given. */

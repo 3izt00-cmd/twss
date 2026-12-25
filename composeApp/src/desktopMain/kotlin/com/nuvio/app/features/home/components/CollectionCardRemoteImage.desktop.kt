@@ -19,8 +19,6 @@ import androidx.compose.ui.layout.ContentScale
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import com.nuvio.app.core.storage.DesktopStorage
-import com.nuvio.app.core.ui.NuvioAsyncImage as AsyncImage
-import com.nuvio.app.core.ui.NuvioDesktopImageScaling
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.cio.CIO
@@ -381,13 +379,11 @@ internal actual fun CollectionCardRemoteImage(
 
     Box(modifier = modifier.hoverable(hoverInteractionSource)) {
         // Stacked Base Layer: uses NuvioAsyncImage with desktop high-quality background downscaling
-        AsyncImage(
+        PatientImage(
             model = request,
             contentDescription = contentDescription,
             modifier = Modifier.matchParentSize(),
             contentScale = contentScale,
-            filterQuality = FilterQuality.Medium,
-            desktopImageScaling = NuvioDesktopImageScaling.Card,
         )
 
         val animatedFrame = composeBitmap

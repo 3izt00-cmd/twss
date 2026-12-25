@@ -101,7 +101,9 @@ import com.nuvio.app.features.home.components.HomePosterCard
 import com.nuvio.app.features.home.components.HomeSkeletonRow
 import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.tracking.TrackingRefreshIntent
+import com.nuvio.app.features.social.SocialChat
 import com.nuvio.app.features.social.SocialRepository
+import com.nuvio.app.features.social.UnreadMark
 import com.nuvio.app.features.social.SocialSheet
 import com.nuvio.app.features.watched.WatchedRepository
 import com.nuvio.app.features.watching.application.WatchingState
@@ -437,12 +439,16 @@ fun LibraryScreen(
                                     }
                                 }
                                 if (SocialRepository.isAvailable && !LocalIsTelevision.current) {
-                                    IconButton(onClick = { showFriends = true }) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Group,
-                                            contentDescription = stringResource(Res.string.social_title),
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
+                                    val chats by SocialChat.state.collectAsStateWithLifecycle()
+                                    Box {
+                                        IconButton(onClick = { showFriends = true }) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Group,
+                                                contentDescription = stringResource(Res.string.social_title),
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                        UnreadMark(chats.unread, Modifier.align(Alignment.TopEnd))
                                     }
                                 }
                                 if (!LocalIsTelevision.current) IconButton(onClick = { showMyReviews = true }) {

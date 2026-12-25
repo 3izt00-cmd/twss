@@ -80,6 +80,11 @@ internal data class AccountState(
     val suggestions: List<String> = emptyList(),
 )
 
+private const val LONG_AWAY_MS = 30L * 60L * 1000L
+
+/** Only someone who left the app for a good while finds it opening afresh. */
+internal fun opensAgainAfter(awayMs: Long): Boolean = awayMs >= LONG_AWAY_MS
+
 /**
  * A name and a password that bring everything back on any device. The server (share-server/) only
  * holds a locked parcel: the key is made here from the password, and the password goes nowhere.
@@ -207,15 +212,27 @@ internal object AccountRepository {
 
     suspend fun awaitStart() = start.await()
 
-    /** On coming back to the main pages: opens the app again on what another device saved in the meantime. */
+    /**
+     * On coming back to the main pages: asks how the account stands, and changes nothing on the screen.
+     * What another device saved comes in at the next opening, or by [comeBack]; opening the app again
+     * under someone who is using it took them out of what they were doing.
+     */
     fun refresh() {
         ensureLoaded()
         val now = WatchedClock.nowEpochMs()
         if (record == null || !isAvailable || !start.isCompleted || now - checkedAt in 0 until FRESH_MS) return
+        scope.launch { attempt { turn.withLock { fetchNewer(null, isOnlyLooking = true) } } }
+    }
+
+    /** After the app was away for [awayMs]. [isAtRest] is asked again once the answer is here: nobody is taken out of a film. */
+    fun comeBack(awayMs: Long, isAtRest: () -> Boolean) {
+        ensureLoaded()
+        if (!opensAgainAfter(awayMs) || record == null || !isAvailable || !start.isCompleted || !isAtRest()) return
         scope.launch {
             attempt {
                 turn.withLock {
-                    val newer = fetchNewer(null) ?: return@withLock
+                    val newer = withTimeoutOrNull(CATCH_UP_MS) { fetchNewer(null) } ?: return@withLock
+                    if (!withContext(Dispatchers.Main) { isAtRest() }) return@withLock
                     val user = (AuthRepository.state.value as? AuthState.Authenticated)?.userId ?: return@withLock
                     if (putInPlace(newer)) AuthRepository.openAgain(user)
                 }
@@ -332,7 +349,7 @@ internal object AccountRepository {
         return AccountProblem.NoConnection
     }
 
-    private suspend fun fetchNewer(withinMs: Long?): Opened.Here? {
+    private suspend fun fetchNewer(withinMs: Long?, isOnlyLooking: Boolean = false): Opened.Here? {
         val me = record ?: return null
         val look: suspend () -> Opened.Here? = {
             val answer = ask("GET", "/vault/version", me.folded, me.key)
@@ -347,7 +364,7 @@ internal object AccountRepository {
                     checkedAt = WatchedClock.nowEpochMs()
                     val there = json.decodeFromString<VersionAnswer>(answer.body)
                     _state.update { it.copy(devices = there.devices) }
-                    if (there.version == me.version) null else open(me.folded, me.key, me.seal) as? Opened.Here
+                    if (isOnlyLooking || there.version == me.version) null else open(me.folded, me.key, me.seal) as? Opened.Here
                 }
             }
         }

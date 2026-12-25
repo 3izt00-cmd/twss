@@ -37,6 +37,8 @@ import nuvio.composeapp.generated.resources.action_resume
 import nuvio.composeapp.generated.resources.action_retry
 import nuvio.composeapp.generated.resources.compose_action_pause
 import nuvio.composeapp.generated.resources.cw_action_go_to_details
+import nuvio.composeapp.generated.resources.downloads_no_subtitles
+import nuvio.composeapp.generated.resources.downloads_without_subtitles
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -49,6 +51,7 @@ internal fun DownloadActionSheet(
     onToggleTransfer: () -> Unit,
     onOpenDetails: () -> Unit,
     onDelete: () -> Unit,
+    onDownloadWithoutSubtitles: () -> Unit = {},
 ) {
     if (item == null) return
     val tokens = MaterialTheme.nuvio
@@ -99,6 +102,15 @@ internal fun DownloadActionSheet(
                     icon = Icons.Rounded.Refresh,
                     title = stringResource(Res.string.action_retry),
                     onClick = { dismissAfter(onToggleTransfer) },
+                )
+            }
+            if (item.status == DownloadStatus.Failed && item.requiresSubtitles &&
+                item.errorMessage == stringResource(Res.string.downloads_no_subtitles)
+            ) {
+                NuvioBottomSheetActionRow(
+                    icon = Icons.Rounded.Download,
+                    title = stringResource(Res.string.downloads_without_subtitles),
+                    onClick = { dismissAfter(onDownloadWithoutSubtitles) },
                 )
             }
             NuvioBottomSheetActionRow(

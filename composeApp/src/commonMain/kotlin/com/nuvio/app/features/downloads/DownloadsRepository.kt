@@ -219,6 +219,7 @@ object DownloadsRepository {
                 extras = SubtitleRequestExtras.from(stream.behaviorHints, sourceUrl),
             ),
             sourceSubtitles = stream.externalSubtitles,
+            requiresSubtitles = true,
             localFileUri = null,
             fileName = fileName,
             status = DownloadStatus.Downloading,
@@ -287,6 +288,11 @@ object DownloadsRepository {
         replaceItem(reset)
         persist()
         startDownload(reset)
+    }
+
+    fun downloadWithoutSubtitles(downloadId: String) {
+        mutateItem(downloadId) { it.copy(requiresSubtitles = false) }
+        resumeDownload(downloadId)
     }
 
     fun retryDownload(downloadId: String) {
