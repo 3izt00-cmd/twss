@@ -96,4 +96,4 @@ jobs:
             echo "::notice::published $5"
           }
           put "$(sed -n 2p .github/tv-release)" 'TWSS-windows' msi windows twss.msi "That's What She Said for Windows"
-          put "$(sed -n 3p .github/tv-release)" '*' ipa iphone twss.ipa "That's What She Said for iPhone"
+          put "$(sed -n 3p .github/tv-release)" 'TWSS-ipa-*' ipa iphone twss.ipa "That's What She Said for iPhone"
