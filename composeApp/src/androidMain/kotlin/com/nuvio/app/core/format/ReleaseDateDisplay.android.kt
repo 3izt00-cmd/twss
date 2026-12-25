@@ -13,5 +13,6 @@ internal actual fun formatCalendarDate(
 ): String {
     val locale = Locale.forLanguageTag(localeTag)
     val pattern = DateFormat.getBestDateTimePattern(locale, calendarDateSkeleton(includeYear, abbreviatedMonth))
-    return DateTimeFormatter.ofPattern(pattern, locale).format(LocalDate.parse(isoDate))
+    // A date nobody can read is shown as it is; it is no reason to close the app.
+    return runCatching { DateTimeFormatter.ofPattern(pattern, locale).format(LocalDate.parse(isoDate)) }.getOrDefault(isoDate)
 }

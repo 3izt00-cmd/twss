@@ -66,7 +66,7 @@ assert.equal((await call("/social", { headers: ali })).status, 401);
 for (const who of [ali, sara]) assert.equal((await call("/social/enter", { method: "POST", headers: who })).status, 200);
 assert.equal((await call("/social/enter", { method: "POST", headers: bad })).status, 403);
 assert.equal((await call("/social", { headers: bad })).status, 403);
-const mine = { top: Array(6).fill({ id: "tt1", type: "movie", name: "One", poster: "javascript:x" }), reviews: ["حلو", "مرة ثانية"].map((text) => ({ id: "tt2", type: "series", name: "Two", rating: 99, text })) };
+const mine = { top: Array(6).fill({ id: "tt1", type: "movie", name: "One", poster: "javascript:x" }), reviews: ["حلو", "مرة ثانية"].map((text) => ({ id: "tt2", type: "series", name: "Two", rating: 99, text, date: "٢٠٢٦-١٢-٢٤" })) };
 assert.equal((await call("/social/page", { method: "PUT", headers: sara, body: JSON.stringify(mine) })).status, 200);
 const all = async (who) => (await call("/social", { headers: who })).json();
 const to = (who, name, method = "POST") => call("/social/friends/" + encodeURIComponent(name), { method, headers: who });
@@ -88,11 +88,12 @@ assert.deepEqual(await (await scenes(sara, "tt0000002:1:3")).json(), { scenes: [
 const page = (await all(ali)).friends[0].page;
 assert.equal(page.top.length, 4); assert.equal(page.top[0].poster, null); assert.equal(page.reviews[0].rating, 10);
 assert.deepEqual(page.reviews.map((it) => it.text), ["حلو"]); // the same title twice would close the friend's app
+assert.equal(page.reviews[0].date, "2026-12-24"); // and so would these digits
 assert.ok(!JSON.stringify(await all(ali)).includes("key"));
 assert.deepEqual(page.watched, []);
-await call("/social/page", { method: "PUT", headers: sara, body: JSON.stringify({ ...mine, watched: Array(20).fill({ id: "tt3", type: "series", name: "Three", season: 1, episode: "x", date: "2026-12-24" }) }) });
+await call("/social/page", { method: "PUT", headers: sara, body: JSON.stringify({ ...mine, watched: Array(20).fill({ id: "tt3", type: "series", name: "Three", season: 1, episode: "x", date: "۲۰۲۶-۱۲-۲۴" }) }) });
 const watched = (await all(ali)).friends[0].page.watched;
-assert.equal(watched.length, 12); assert.equal(watched[0].season, 1); assert.equal(watched[0].episode, null);
+assert.equal(watched.length, 12); assert.equal(watched[0].season, 1); assert.equal(watched[0].episode, null); assert.equal(watched[0].date, "2026-12-24");
 
 // Friends talk about a title and answer each other; a stranger sees none of it.
 const say = (who, it) => call("/social/talk", { method: "POST", headers: who, body: JSON.stringify(it) });

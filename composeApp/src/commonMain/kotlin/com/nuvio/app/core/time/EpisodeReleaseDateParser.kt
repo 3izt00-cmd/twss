@@ -68,8 +68,12 @@ internal fun parseIsoCalendarDate(value: String?): String? {
     val month = date.substring(5, 7).toIntOrNull()?.takeIf { it in 1..12 } ?: return null
     val day = date.substring(8, 10).toIntOrNull() ?: return null
     if (day !in 1..daysInMonth(year, month)) return null
-    return date
+    // Written again: a phone in Arabic may have put it down in digits that others cannot read.
+    return isoDate(year, month, day)
 }
+
+private fun isoDate(year: Int, month: Int, day: Int): String =
+    year.toString().padStart(4, '0') + "-" + month.toString().padStart(2, '0') + "-" + day.toString().padStart(2, '0')
 
 internal fun parseZonedIsoDateTimeToEpochMs(value: String): Long? {
     val match = ZonedIsoDateTimeRegex.matchEntire(value.trim()) ?: return null
