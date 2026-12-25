@@ -20,8 +20,8 @@ test("only a TV that reports UHD false takes the Full HD package", () => {
   assert.equal(parseLgFullHd('{"UHD": "true"}'), false);
   assert.equal(parseLgFullHd(""), false);
 
-  const uhd = { name: "TwssTV-webOS-1.9.0.ipk" };
-  const fullHd = { name: "TwssTV-webOS-FullHD-1.9.0.ipk" };
+  const uhd = { name: "TWSS-webOS-1.9.0.ipk" };
+  const fullHd = { name: "TWSS-webOS-FullHD-1.9.0.ipk" };
   assert.equal(releaseAssetForPlatform({ assets: [fullHd, uhd] }, "webos"), uhd);
   assert.equal(releaseAssetForPlatform({ assets: [uhd, fullHd] }, "webos", true), fullHd);
   assert.equal(releaseAssetForPlatform({ assets: [uhd] }, "webos", true), uhd);

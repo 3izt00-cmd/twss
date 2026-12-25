@@ -56,6 +56,6 @@ test("the IP of this device is refused as TV IP", () => {
 });
 
 test("a rejected signature asks to delete TWSS TV only when it is installed", () => {
-  assert.match(samsungSigningRejectedAdvice(true), /delete TWSS TV from the TV/);
+  assert.match(samsungSigningRejectedAdvice(true), /delete TWSS from the TV/);
   assert.doesNotMatch(samsungSigningRejectedAdvice(false), /delete TWSS TV/);
 });
