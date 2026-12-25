@@ -17,10 +17,12 @@ concurrency:
 jobs:
   tv-check:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     continue-on-error: true
     steps:
       - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with: { ref: windows, path: win, sparse-checkout: .github }
       - run: echo "RUN=$(head -1 .github/tv-walk)" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v7
         with:
@@ -46,3 +48,6 @@ jobs:
           disable-animations: false
           emulator-options: -no-snapshot-save -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none -prop persist.sys.locale=ar-SA
           script: bash .github/$(sed -n 2p .github/tv-walk)
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: { name: tv-look, path: clip, if-no-files-found: ignore }
