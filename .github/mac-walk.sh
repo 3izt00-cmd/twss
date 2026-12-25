@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+( sleep 170; echo "too long, stopping"; pkill -f TWSS.app; pkill -f http.server; kill $$ ) &
 # Opens the finished app on a Mac, films the opening, then plays a small film of its own in the app's player.
 app="$1"; exe="$(ls "$app/Contents/MacOS/"* | head -1)"
 shot() { screencapture -x s.png && sips -Z 1280 -s format jpeg -s formatOptions 70 s.png --out s.jpg >/dev/null; echo "PIC $1 $(base64 -i s.jpg | tr -d '\n')"; }
