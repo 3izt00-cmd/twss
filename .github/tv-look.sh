@@ -13,9 +13,7 @@ adb reverse tcp:7011 tcp:7011
 adb shell cmd locale set-app-locales "$pkg" --user 0 --locales ar-SA
 open_app() { adb shell monkey -p "$pkg" -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null; }
 page() { adb shell am start -a android.intent.action.VIEW -d "nuvio://$1" "$pkg" >/dev/null; sleep 13; }
-open_app; sleep 17; shot door
-key $OK; sleep 2; shot door-signin; key $BACK; sleep 2; key $D $OK; sleep 2; shot door-create; key $BACK; sleep 2; key $D $OK; sleep 2; shot door-code; key $BACK; sleep 2
-key $D $D $D $OK; sleep 12; shot profiles; key $OK; sleep 5; key $D $OK; sleep 2; adb shell input text Me; sleep 1; key 66; sleep 2; key $D $D $D $D $OK; sleep 8; shot profiles-2; key $OK; sleep 16; shot home
+open_app; sleep 4; adb shell pm clear "$pkg" >/dev/null; open_app; sleep 17; key $D $D $D $OK; sleep 14; key $OK; sleep 5; key $D $OK; sleep 2; adb shell input text Me; sleep 1; key 66; sleep 2; key $D $D $D $D $OK; sleep 8; shot profiles-2; key $OK; sleep 16; shot home
 key $D; shot home-1; key $D; shot home-2; key $D; shot home-3; key $D; shot home-4; key $D; shot home-5; key $OK; sleep 9; shot folder; key $D $L; shot folder-down; key $BACK; sleep 4
 adb shell am start -a android.intent.action.VIEW -d "stremio://raw.githubusercontent.com/3izt00-cmd/twss/$GITHUB_SHA/.github/test-addon/manifest.json" "$pkg" >/dev/null; sleep 10; shot addon-ask; key $OK; sleep 8; shot addons
 adb shell am force-stop "$pkg"; open_app; sleep 17; key $OK; sleep 12
@@ -26,4 +24,7 @@ adb shell am force-stop "$pkg"; open_app; sleep 17; key $OK; sleep 12
 key $U $U $U $U; key $R $R $R $R $L $OK; sleep 9; shot search; key $D $D $D; shot search-down; key $U $U $U $U; key $D $OK; sleep 1; adb shell input text Batman; sleep 1; key 66; sleep 10; shot search-typed; key $D; shot search-results
 key $U $U $U $U $U; key $R $R $R $R $L $L $OK; sleep 7; shot library; key $U $U $U $U; key $R $R $R $R $L $L $L $OK; sleep 7; shot me; key $D; shot me-1
 for i in 1 2 3 4 5; do key $OK; sleep 2; shot "cat$i"; key $L; shot "cat$i-in"; key $OK; sleep 3; shot "cat$i-page"; key $D $D $D $D $D; shot "cat$i-page-down"; key $BACK; sleep 2; key $R $R; key $D; shot "cat$i-next"; done
-ls clip | wc -l; pkill -f player-addon || true
+# The same in Arabic, from right to left.
+adb shell cmd locale set-app-locales "$pkg" --user 0 --locales ar; adb shell am force-stop "$pkg"; open_app; sleep 17; key $OK; sleep 13; shot ar-home; page series/tt0903747; shot ar-series; key $BACK; sleep 3; key $U $U $U $U; key $L $L $L $L $OK; sleep 6; shot ar-me
+for f in clip/*.png; do b=$(basename "$f" .png); convert "$f" -quality 80 p.jpg; echo "PIC $b $(base64 -w0 p.jpg)"; [ -f "clip/$b.xml" ] && echo "XML $b $(gzip -c "clip/$b.xml" | base64 -w0)"; done
+pkill -f player-addon || true
