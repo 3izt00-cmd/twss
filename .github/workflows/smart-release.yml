@@ -22,11 +22,23 @@ jobs:
           if ls tv/*.apk 2>/dev/null; then exit 1; fi
           gh release view "$v" >/dev/null 2>&1 || gh release create "$v" --latest=false --target "$GITHUB_SHA" --title "TWSS for LG and Samsung TVs $v" \
             --notes "TWSS for LG webOS and Samsung Tizen TVs. It includes no streaming addons. Based on NuvioTVSmart (GPL-3.0); source: https://github.com/3izt00-cmd/twss/tree/$GITHUB_SHA"
-          gh release upload "$v" tv/*
+          missing() { have="$(gh release view "$1" --json assets --jq '.assets[].name')"; for f in "${@:2}"; do grep -qxF "$(basename "$f")" <<< "$have" || gh release upload "$1" "$f"; done; }
+          missing "$v" tv/*
           run="$(sed -n 2p .github/smart-release)"
           if [ -n "$run" ]; then
             gh run download "$run" -p 'installer-*' -D inst
             gh release view tv-installer >/dev/null 2>&1 || gh release create tv-installer --latest=false --prerelease --target "$GITHUB_SHA" --title "TWSS TV Installer" \
               --notes "Puts TWSS on an LG or Samsung TV from a computer or phone on the same network. Based on NuvioTVSmart-Installer (GPL-3.0); source: https://github.com/3izt00-cmd/twss/tree/$GITHUB_SHA/installer"
-            find inst -type f -name 'TWSS-*' -print0 | xargs -0 gh release upload tv-installer
+            missing tv-installer inst/*/TWSS-*
           fi
+
+      # The same bot and channel as the other apps. announced-smart.json is what the channel has been told so far.
+      - name: Tell the Telegram channel
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHANNEL" ]; then echo "::warning::telegram: no bot or channel yet"; exit 0; fi
+          if gh release view tv-installer --json assets --jq '.assets[].name' | grep -qx announced-smart.json; then gh release download tv-installer -p announced-smart.json; fi
+          VERSION="$(node -p 'require("./package.json").version')" node .github/telegram.mjs
+          if [ -f announced-smart.json ]; then gh release upload tv-installer announced-smart.json --clobber; fi
