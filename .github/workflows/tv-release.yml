@@ -70,8 +70,10 @@ jobs:
         run: |
           tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           version="$("$tools/aapt2" dump badging out/twss.apk | sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p")"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
           if ! "$tools/apksigner" verify --print-certs out/twss.apk | grep -qi "$OWNER_KEY"; then
             echo "::warning::version $version carries a throwaway key: installed apps are not told about it"
+            echo "ANDROID_OFFERED=no" >> "$GITHUB_ENV"
             exit 0
           fi
           git show HEAD:.github/release-notes.txt > notes.txt 2>/dev/null || echo "TWSS $version" > notes.txt
@@ -99,3 +101,23 @@ jobs:
           put "$(sed -n 3p .github/tv-release)" 'TWSS-ipa-*' ipa iphone twss.ipa "TWSS for iPhone"
           put "$(sed -n 4p .github/tv-release)" 'TWSS-mac-x86_64-*' dmg mac twss.dmg "TWSS for Mac"
           put "$(sed -n 5p .github/tv-release)" 'TWSS-mac-arm64-*' dmg mac twss-m.dmg "TWSS for Mac"
+
+      # Last, so every link in the post already works. A post that fails does not undo the release.
+      # announced.json, kept with the TV release, is what the channel has been told so far.
+      - name: Tell the Telegram channel
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHANNEL" ]; then
+            echo "::warning::telegram: no bot or channel yet"
+            exit 0
+          fi
+          assets="$(gh release view tv --json assets --jq '.assets[].name')"
+          if grep -qx announced.json <<< "$assets"; then
+            gh release download tv -p announced.json
+          fi
+          node .github/telegram.mjs
+          if [ -f announced.json ]; then gh release upload tv announced.json --clobber; fi
