@@ -98,3 +98,4 @@ jobs:
           put "$(sed -n 2p .github/tv-release)" 'TWSS-windows' msi windows twss.msi "TWSS for Windows"
           put "$(sed -n 3p .github/tv-release)" 'TWSS-ipa-*' ipa iphone twss.ipa "TWSS for iPhone"
           put "$(sed -n 4p .github/tv-release)" 'TWSS-mac-x86_64-*' dmg mac twss.dmg "TWSS for Mac"
+          put "$(sed -n 5p .github/tv-release)" 'TWSS-mac-arm64-*' dmg mac twss-m.dmg "TWSS for Mac"
