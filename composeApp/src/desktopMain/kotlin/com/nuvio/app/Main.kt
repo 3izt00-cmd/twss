@@ -122,7 +122,7 @@ fun main(args: Array<String>) {
 
         SwingWindow(
             onCloseRequest = closeApplication,
-            title = if (smokePlayerUrl == null) "That’s What She Said" else "Nuvio Player Smoke",
+            title = if (smokePlayerUrl == null) "TWSS" else "Nuvio Player Smoke",
             state = windowState,
             icon = remember(appIconState.selected) { windowsIconPreview(appIconState.selected) }
                 ?: painterResource(appIconState.selected.transparentPreviewResource),

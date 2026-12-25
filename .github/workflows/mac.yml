@@ -57,7 +57,7 @@ jobs:
           app="$(ls -d out/disk/*.app)"; codesign --force --deep --sign - "$app"; codesign --verify --deep "$app" && echo "::notice::sealed ${{ matrix.arch }}"
           lipo -archs "$app/Contents/MacOS/"* || true; du -sh "$app"
           ln -s /Applications out/disk/Applications
-          hdiutil create -volname "That's What She Said" -srcfolder out/disk -format UDZO -quiet out/TWSS-mac-${{ matrix.arch }}.dmg; ls -la out
+          hdiutil create -volname "TWSS" -srcfolder out/disk -format UDZO -quiet out/TWSS-mac-${{ matrix.arch }}.dmg; ls -la out
       - uses: actions/upload-artifact@v7
         with:
           name: TWSS-mac-${{ matrix.arch }}-${{ matrix.mac }}

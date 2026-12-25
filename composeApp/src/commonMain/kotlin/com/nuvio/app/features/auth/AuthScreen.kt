@@ -102,7 +102,7 @@ private fun FrontDoor(language: AppLanguage, modifier: Modifier) {
             SmileMark(Modifier.size(markSize))
             Spacer(modifier = Modifier.height(28.dp))
             Text(
-                text = "That\u2019s What She Said",
+                text = "TWSS",
                 style = MaterialTheme.typography.displayLarge.copy(
                     fontSize = nameSize,
                     lineHeight = nameSize * 1.15f,

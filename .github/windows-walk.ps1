@@ -23,7 +23,7 @@ function Shot($name) {
 function Click($x, $y) { [Mouse]::SetCursorPos($x, $y) | Out-Null; Start-Sleep -m 250; [Mouse]::mouse_event(2,0,0,0,0); Start-Sleep -m 60; [Mouse]::mouse_event(4,0,0,0,0); Start-Sleep -m 400 }
 function Wheel($n) { [Mouse]::mouse_event(0x800,0,0,$n,0); Start-Sleep -m 700 }
 function Keys($k) { [System.Windows.Forms.SendKeys]::SendWait($k); Start-Sleep -m 500 }
-$exe = Get-ChildItem "$env:LOCALAPPDATA","$env:ProgramFiles" -Recurse -Filter "Thats What She Said.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+$exe = Get-ChildItem "$env:LOCALAPPDATA","$env:ProgramFiles" -Recurse -Filter "TWSS.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
 "EXE $($exe.FullName)"
 $log = "$PWD\shots\out.txt"
 $p = Start-Process $exe.FullName -PassThru -RedirectStandardOutput $log -RedirectStandardError "$PWD\shots\err.txt"

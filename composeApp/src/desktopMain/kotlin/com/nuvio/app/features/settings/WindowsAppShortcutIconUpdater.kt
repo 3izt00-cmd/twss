@@ -74,18 +74,18 @@ internal object WindowsAppShortcutIconUpdater {
         val commonDesktop = knownFolder("CommonDesktopDirectory")
         val commonPrograms = knownFolder("CommonPrograms")
 
-        desktop?.let { yield(it.resolve("Thats What She Said.lnk")) }
+        desktop?.let { yield(it.resolve("TWSS.lnk")) }
         programs?.let {
-            yield(it.resolve("Thats What She Said.lnk"))
-            yield(it.resolve("Thats What She Said/Thats What She Said.lnk"))
+            yield(it.resolve("TWSS.lnk"))
+            yield(it.resolve("TWSS/TWSS.lnk"))
         }
         applicationData?.let {
-            yield(it.resolve("Microsoft/Internet Explorer/Quick Launch/User Pinned/TaskBar/Thats What She Said.lnk"))
+            yield(it.resolve("Microsoft/Internet Explorer/Quick Launch/User Pinned/TaskBar/TWSS.lnk"))
         }
-        commonDesktop?.let { yield(it.resolve("Thats What She Said.lnk")) }
+        commonDesktop?.let { yield(it.resolve("TWSS.lnk")) }
         commonPrograms?.let {
-            yield(it.resolve("Thats What She Said/Thats What She Said.lnk"))
-            yield(it.resolve("Thats What She Said.lnk"))
+            yield(it.resolve("TWSS/TWSS.lnk"))
+            yield(it.resolve("TWSS.lnk"))
         }
     }
 

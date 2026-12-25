@@ -1470,7 +1470,7 @@ compose.desktop {
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage)
-            packageName = "Thats What She Said"
+            packageName = "TWSS"
             packageVersion = desktopReleasePackageVersion
             vendor = "TWSS"
             if (isMacHost) {
@@ -1529,14 +1529,14 @@ compose.desktop {
                 upgradeUuid = windowsMsiUpgradeUuid
                 shortcut = true
                 menu = true
-                menuGroup = "Thats What She Said"
+                menuGroup = "TWSS"
             }
             linux {
                 iconFile.set(project.file("src/desktopMain/resources/icons/nuvio-app-icon-transparent.png"))
                 debMaintainer = "contact@nuvio.tv"
                 appRelease = "1"
                 shortcut = true
-                menuGroup = "Thats What She Said"
+                menuGroup = "TWSS"
                 appCategory = "AudioVideo"
             }
         }
@@ -1573,7 +1573,7 @@ fun renameMacosDmgOutput(release: Boolean) {
     val distributionName = if (release) "main-release" else "main"
     val outputDir = layout.buildDirectory.dir("compose/binaries/$distributionName/dmg").get().asFile
     val finalDmg = outputDir.resolve("TWSS-macOS-$macosDmgArchName-$desktopReleaseVersionName.dmg")
-    val defaultDmg = outputDir.resolve("Thats What She Said-$desktopReleasePackageVersion.dmg")
+    val defaultDmg = outputDir.resolve("TWSS-$desktopReleasePackageVersion.dmg")
     val sourceDmg = defaultDmg.takeIf { it.exists() }
         ?: finalDmg.takeIf { it.exists() }
         ?: error("Expected macOS DMG output in ${outputDir.absolutePath}")
@@ -1610,7 +1610,7 @@ fun publishWindowsMsiOutput(release: Boolean) {
     val distributionName = if (release) "main-release" else "main"
     val outputDir = layout.buildDirectory.dir("compose/binaries/$distributionName/msi").get().asFile
     val finalMsi = outputDir.resolve("TWSS-Windows-$windowsPlayerBridgeArch-$desktopReleaseVersionName.msi")
-    val defaultMsi = outputDir.resolve("Thats What She Said-$desktopReleasePackageVersion.msi")
+    val defaultMsi = outputDir.resolve("TWSS-$desktopReleasePackageVersion.msi")
     val sourceMsi = defaultMsi.takeIf { it.exists() }
         ?: finalMsi.takeIf { it.exists() }
         ?: error("Expected Windows MSI output in ${outputDir.absolutePath}")
