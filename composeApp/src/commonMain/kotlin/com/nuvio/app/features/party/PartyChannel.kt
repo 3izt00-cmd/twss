@@ -1,6 +1,6 @@
 package com.nuvio.app.features.party
 
-import com.nuvio.app.core.network.SupabaseProvider
+import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.realtime.Presence
 import io.github.jan.supabase.realtime.RealtimeChannel
 import io.github.jan.supabase.realtime.broadcastFlow
@@ -18,6 +18,7 @@ internal class PartyChannel(
     private val memberId: String,
     private val events: List<String> = PARTY_EVENTS,
 ) {
+    private var client: SupabaseClient? = null
     private var channel: RealtimeChannel? = null
     private var jobs: List<Job> = emptyList()
 
@@ -30,7 +31,9 @@ internal class PartyChannel(
         onConnected: (Boolean) -> Unit,
         onPresence: ((joins: Map<String, Presence>, leaves: Map<String, Presence>) -> Unit)? = null,
     ) {
-        val created = SupabaseProvider.client.channel("watch-party:$partyId") {
+        val line = PartyServer.connect(partyId)
+        client = line
+        val created = line.channel("watch-party:$partyId") {
             isPrivate = true
             broadcast {
                 receiveOwnBroadcasts = false
@@ -73,9 +76,13 @@ internal class PartyChannel(
     suspend fun close() {
         jobs.forEach { it.cancel() }
         jobs = emptyList()
-        val current = channel ?: return
+        val current = channel
+        val line = client
         channel = null
-        runCatching { SupabaseProvider.client.realtime.removeChannel(current) }
+        client = null
+        if (line == null) return
+        if (current != null) runCatching { line.realtime.removeChannel(current) }
+        runCatching { line.close() }
     }
 
     companion object {

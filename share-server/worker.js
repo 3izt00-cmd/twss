@@ -4,6 +4,7 @@
 import { COVERS } from "./covers.js";
 import { EVENTS, byEvents } from "./events.js";
 import { FLAGS } from "./flags.js";
+import { party, Room } from "./party.js";
 import { SCENES } from "./scenes.js";
 import { SHELVES, WINNERS, askedOf, shelfRow } from "./shelves.js";
 
@@ -51,7 +52,8 @@ export default {
       // Never echo the cause: it can hold an addon's address.
       answer = json({ error: "failed" }, error instanceof Refusal ? error.status : 502);
     }
-    return isOpen ? opened(answer) : answer;
+    // A live line cannot be wrapped in another answer.
+    return isOpen && !answer.webSocket ? opened(answer) : answer;
   },
 };
 
@@ -72,7 +74,7 @@ const OPEN = {
   "Access-Control-Expose-Headers": "Accept-Ranges, Content-Length, Content-Range",
   "Access-Control-Max-Age": "86400",
 };
-const OPEN_TO_PAGES = new Set(["addon", "vault", "g", "a", "p"]);
+const OPEN_TO_PAGES = new Set(["addon", "vault", "g", "a", "p", "party"]);
 
 function opened(answer) {
   const open = new Response(answer.body, answer);
@@ -88,6 +90,7 @@ async function route(request, env) {
   if (head === "shares") return owner(request, env, parts[1]);
   if (head === "social") return social(request, env, parts.slice(1));
   if (head === "vault") return vault(request, env, parts.slice(1));
+  if (head === "party") return party(request, env, parts.slice(1));
   if (head === "addon" && request.method === "GET") return ownAddon(env, url, parts.slice(1));
   if (request.method !== "GET" && request.method !== "HEAD") throw new Refusal(405);
   if (head === "g" && parts.length === 2) return guest(env, url.origin, code);
@@ -440,10 +443,29 @@ function accountName(value) {
 export class Vault {
   constructor(state) {
     this.store = state.storage;
+    this.room = new Room(state);
+  }
+
+  // Watching together lives in boxes of its own, named "party:CODE"; the rest of this class never sees them.
+  webSocketMessage(line, text) {
+    return this.room.heard(line, text);
+  }
+
+  webSocketClose(line) {
+    return this.room.gone(line);
+  }
+
+  webSocketError(line) {
+    return this.room.gone(line);
+  }
+
+  alarm() {
+    return this.room.close();
   }
 
   async fetch(request) {
     const what = new URL(request.url).pathname.slice(1);
+    if (what.startsWith("party/")) return this.room.fetch(request, what.slice(6));
     const from = request.headers.get("X-From");
     if (what === "join" || what === "leave") return this.count(what, from);
     if (what === "chat") return this.chat(await request.json());
