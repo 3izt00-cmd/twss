@@ -133,7 +133,8 @@ try {
   const looks = (await read("/addon/ar/pictures/platforms/0.json")).pictures;
   assert.equal(looks.length, 10);
   for (const one of looks.slice(2)) assert.equal((await get(new URL(one).pathname)).headers.get("Content-Type"), "image/svg+xml");
-  assert.ok((await read("/addon/ar/pictures/years/1999.json")).pictures[0].startsWith("https://image.tmdb.org/t/p/w500/"));
+  assert.ok((await read("/addon/ar/pictures/directors/0.json")).pictures[0].startsWith("https://image.tmdb.org/t/p/w500/"));
+  assert.equal((await get("/addon/ar/pictures/years/1999.json")).status, 200);
   assert.equal((await get("/addon/ar/pictures/platforms/99.json")).status, 404);
   assert.equal((await get("/addon/ar/pictures/sagas/nothing.json")).status, 404);
   assert.equal((await get("/addon/ar/poster/years/1999")).headers.get("Location"), "https://image.tmdb.org/t/p/w500/p.jpg");
