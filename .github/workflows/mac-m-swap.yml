@@ -1,0 +1,36 @@
+name: Finish the Mac app for Apple chips
+on:
+  push:
+    branches: [windows]
+    paths: ['.github/mac-m-swap']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix: { os: [macos-26-intel, macos-15-intel] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$(cat .github/mac-m-swap)" -R "$GITHUB_REPOSITORY" -n raw-mac-arm64 -D raw
+      - name: Swap in the parts for Apple's chips and seal it
+        run: |
+          mkdir -p out/disk; tar xf raw/app.tar -C out/disk
+          app="$(ls -d out/disk/*.app)"
+          java="$(sed -n 's/^JAVA_VERSION="\([0-9]*\).*/\1/p' "$app/Contents/runtime/Contents/Home/release")"
+          bash .github/mac-m.sh "$app" "$java"
+          codesign --force --deep --sign - "$app"; codesign --verify --deep --strict "$app" && echo "::notice::sealed"
+          lipo -archs "$app/Contents/MacOS/"*; du -sh "$app"
+          ln -s /Applications out/disk/Applications
+          hdiutil create -volname "TWSS" -srcfolder out/disk -format UDZO -quiet out/TWSS-mac-arm64.dmg; ls -la out
+      - uses: actions/upload-artifact@v7
+        with:
+          name: TWSS-mac-arm64-${{ matrix.os }}
+          path: out/*.dmg
+          if-no-files-found: error
+          retention-days: 14

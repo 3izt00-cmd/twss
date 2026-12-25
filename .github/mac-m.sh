@@ -16,9 +16,12 @@ rm -f "$old/MacOS/libjli.dylib" && cp "$old/Home/lib/libjli.dylib" "$old/MacOS/l
 "$host/bin/jmod" extract --dir "$work/jp" "$jmods/jdk.jpackage.jmod"
 exe="$(ls "$app/Contents/MacOS/"* | head -1)"
 cp "$(find "$work/jp" -name jpackageapplauncher | head -1)" "$exe.new" && mv "$exe.new" "$exe" && chmod 755 "$exe"
-# The drawing library lies beside the app; the one for these chips is inside its jar.
+# The drawing library lies beside the app; the one for these chips comes from where the build gets it.
+skiko="$(ls "$app/Contents/app/" | sed -n 's/^skiko-awt-\([0-9][0-9.]*[0-9]\)-.*/\1/p' | head -1)"; echo "skiko $skiko"
+curl -fsSL --retry 4 -o "$work/skiko.jar" "https://repo1.maven.org/maven2/org/jetbrains/skiko/skiko-awt-runtime-macos-arm64/$skiko/skiko-awt-runtime-macos-arm64-$skiko.jar"
+unzip -l "$work/skiko.jar"
 rm -f "$app/Contents/app/"libskiko-macos-x64.dylib*
-unzip -o -j -q "$(ls "$app/Contents/app/"skiko-awt-runtime-all-*.jar)" 'libskiko-macos-arm64.dylib*' -d "$app/Contents/app"
+unzip -o -j -q "$work/skiko.jar" 'libskiko-macos-arm64.dylib*' -d "$app/Contents/app"
 # Nothing of the other chip may be left where the app needs it, and each piece needs its own seal here.
 bad=0; count=0
 while IFS= read -r f; do
