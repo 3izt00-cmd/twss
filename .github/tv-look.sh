@@ -11,10 +11,11 @@ adb install -r apk/*.apk
 pkg="$(adb shell pm list packages | tr -d '\r' | sed 's/package://' | grep -m1 -E "$APP")"; echo "APP $pkg"
 adb reverse tcp:7011 tcp:7011
 adb shell cmd locale set-app-locales "$pkg" --user 0 --locales ar-SA
+pictures() { local f b; for f in clip/*.png; do b=$(basename "$f" .png); convert "$f" -quality 80 p.jpg; echo "PIC $b $(base64 -w0 p.jpg)"; [ -f "clip/$b.xml" ] && echo "XML $b $(gzip -c "clip/$b.xml" | base64 -w0)"; done; }
 open_app() { adb shell monkey -p "$pkg" -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null; }
 page() { adb shell am start -a android.intent.action.VIEW -d "nuvio://$1" "$pkg" >/dev/null; sleep 13; }
-open_app; sleep 4; adb shell pm clear "$pkg" >/dev/null; open_app; sleep 17; tap "Without an account"; sleep 14; tap "Add Profile"; sleep 5; tap "Profile name"; sleep 3; adb shell input text Me; sleep 2; key 111; sleep 2; tap "Create Profile"; sleep 9; shot profiles-2; tap "Me" ; sleep 16; shot home
-grep -q "Profile name\|Without an account" clip/*home.xml && { echo "STUCK $(base64 -w0 clip/02-home.png | head -c 0)"; exit 1; }
+open_app; sleep 4; adb shell pm clear "$pkg" >/dev/null; open_app; sleep 17; tap "Without an account"; sleep 14; tap "Add Profile"; sleep 5; tap "Profile name"; sleep 3; shot typing; adb shell input text Me; sleep 2; shot typed; key 66; sleep 2; shot typed-done; tap "Create Profile"; sleep 9; shot profiles-2; tap "Me" ; sleep 16; shot home
+grep -q "Profile name\|Without an account" clip/*home.xml && { echo STUCK; pictures; exit 1; }
 key $D; shot home-1; key $D; shot home-2; key $D; shot home-3; key $D; shot home-4; key $D; shot home-5; key $OK; sleep 9; shot folder; key $D $L; shot folder-down; key $BACK; sleep 4
 adb shell am start -a android.intent.action.VIEW -d "stremio://raw.githubusercontent.com/3izt00-cmd/twss/$GITHUB_SHA/.github/test-addon/manifest.json" "$pkg" >/dev/null; sleep 10; shot addon-ask; key $OK; sleep 8; shot addons
 adb shell am force-stop "$pkg"; open_app; sleep 17; key $OK; sleep 12
@@ -27,5 +28,5 @@ key $U $U $U $U $U; key $R $R $R $R $L $OK; sleep 7; shot library; key $U $U $U 
 for i in 1 2 3 4 5; do key $OK; sleep 2; shot "cat$i"; key $R; shot "cat$i-in"; key $OK; sleep 3; shot "cat$i-page"; key $D $D $D $D $D; shot "cat$i-page-down"; key $BACK; sleep 2; key $L $L; key $D; shot "cat$i-next"; done
 # The same in Arabic, from right to left.
 adb shell cmd locale set-app-locales "$pkg" --user 0 --locales ar; adb shell am force-stop "$pkg"; open_app; sleep 17; key $OK; sleep 13; shot ar-home; page series/tt0903747; shot ar-series; key $BACK; sleep 3; key $U $U $U $U; key $L $L $L $L $OK; sleep 6; shot ar-me
-for f in clip/*.png; do b=$(basename "$f" .png); convert "$f" -quality 80 p.jpg; echo "PIC $b $(base64 -w0 p.jpg)"; [ -f "clip/$b.xml" ] && echo "XML $b $(gzip -c "clip/$b.xml" | base64 -w0)"; done
+pictures
 pkill -f player-addon || true
