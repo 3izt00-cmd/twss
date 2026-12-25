@@ -1,3 +1,4 @@
+import { renderArrange } from "../../../twss/arrange.js";
 import * as internals from "./streamScreen.js";
 import { focusWithoutScroll } from "../../navigation/focusWithoutScroll.js";
 import { startStreamBadgeMarquee, stopStreamBadgeMarquee } from "./streamBadgeMarquee.js";
@@ -68,6 +69,11 @@ export function createStreamScreenMethods06() {
         chip.setAttribute("aria-selected", selected ? "true" : "false");
       });
 
+      const bar = this.container.querySelector(".twss-arrange");
+      if (bar) {
+        const markup = renderArrange(this);
+        if (bar.innerHTML !== markup) bar.innerHTML = markup;
+      }
       const loadingRow = list.querySelector("[data-stream-loading-row]");
       if (loadingRow) {
         const visible = this.hasPendingSourceLoads(targetFilter) || (!visibleStreams.length && this.hasPendingSourceLoads("all"));

@@ -8,7 +8,7 @@
   "os.vega": "Vega OS",
   "os.vegaDesc": "Fire TV Stick · Vega OS",
   "platform.vega": "Vega OS",
-  "notice.vega": "Paspauskite „Įdiegti“: jei kūrėjo režimas išjungtas, diegimo programa padės jį įjungti. IP adresas neprivalomas. „Fire OS“ įrenginiams naudokite „Nuvio“, skirtą „Android TV“.",
+  "notice.vega": "Paspauskite „Įdiegti“: jei kūrėjo režimas išjungtas, diegimo programa padės jį įjungti. IP adresas neprivalomas. „Fire OS“ įrenginiams naudokite „TWSS“, skirtą „Android TV“.",
   "os.lg": "LG WebOS",
   "os.lgDesc": "Skirta LG Smart TV su WebOS.",
   "os.multi": "Noriu naudoti daugiau nei vieną OS",
@@ -49,7 +49,7 @@
   "btn.install": "Įdiegti",
   "btn.launch": "Paleisti",
   "btn.logs": "Žurnalai",
-  "btn.logsTitle": "Paleisti Nuvio derinimo režimu ir įrašyti konsolę į .txt failą",
+  "btn.logsTitle": "Paleisti TWSS derinimo režimu ir įrašyti konsolę į .txt failą",
   "btn.uninstall": "Pašalinti",
   "btn.copyLog": "Kopijuoti diegimo žurnalą",
   "btn.copyLogShort": "Kopijuoti žurnalą",
@@ -73,7 +73,7 @@
   "logs.deleteDeviceError": "Nepavyko ištrinti LG įrenginio: {{error}}",
   "logs.copyError": "Nepavyko nukopijuoti žurnalo: {{error}}",
   "logs.mock": "[MOCK] Vykdomas {{action}} ({{platform}}) su {{target}}",
-  "logs.debugStart": "Paleidžiamas Nuvio derinimo režimu, kad būtų įrašyti programos žurnalai...",
+  "logs.debugStart": "Paleidžiamas TWSS derinimo režimu, kad būtų įrašyti programos žurnalai...",
   "logs.debugSaved": "Programos žurnalas išsaugotas: {{path}}",
   "logs.debugNotSaved": "Programos žurnalas neišsaugotas.",
   "logs.recordingStarted": "[installer] Įrašymas pradėtas. Naudokite programą televizoriuje, tada spauskite „Stabdyti ir išsaugoti“.",
@@ -184,5 +184,5 @@
   "vega.err.enable": "„Amazon“ nepavyko įjungti kūrėjo režimo ({{detail}}). Vienai kūrėjo paskyrai leidžiama ne daugiau kaip 20 įrenginių.",
   "vega.err.ip": "Įveskite tinkamą IP adresą, pvz., 192.168.1.50.",
   "vega.err.closed": "Adresu {{ip}} neatsakė joks „Fire TV“. Patikrinkite adresą ir ar „Connection Mode“ nustatytas į TCP/IP su 5555 prievadu.",
-  "vega.err.notVega": "Įrenginys adresu {{ip}} nenaudoja „Vega OS“ arba atmeta ryšį. „Fire OS“ įrenginiams naudokite „Nuvio“, skirtą „Android TV“."
+  "vega.err.notVega": "Įrenginys adresu {{ip}} nenaudoja „Vega OS“ arba atmeta ryšį. „Fire OS“ įrenginiams naudokite „TWSS“, skirtą „Android TV“."
 }

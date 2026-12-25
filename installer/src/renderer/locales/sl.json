@@ -8,7 +8,7 @@
   "os.vega": "Vega OS",
   "os.vegaDesc": "Fire TV Stick · Vega OS",
   "platform.vega": "Vega OS",
-  "notice.vega": "Pritisnite Namesti: če je način za razvijalce izklopljen, vas namestitveni program vodi skozi vklop. Naslov IP ni obvezen. Za Fire OS uporabite Nuvio za Android TV.",
+  "notice.vega": "Pritisnite Namesti: če je način za razvijalce izklopljen, vas namestitveni program vodi skozi vklop. Naslov IP ni obvezen. Za Fire OS uporabite TWSS za Android TV.",
   "os.lg": "LG WebOS",
   "os.lgDesc": "Za televizorje LG Smart TV s sistemom WebOS.",
   "os.multi": "Želim uporabljati več operacijskih sistemov",
@@ -49,7 +49,7 @@
   "btn.install": "Namesti",
   "btn.launch": "Zaženi",
   "btn.logs": "Dnevniki",
-  "btn.logsTitle": "Zažene Nuvio v načinu za odpravljanje napak in shrani konzolo v datoteko .txt",
+  "btn.logsTitle": "Zažene TWSS v načinu za odpravljanje napak in shrani konzolo v datoteko .txt",
   "btn.uninstall": "Odinštaliraj",
   "btn.copyLog": "Kopiraj dnevnik namestitve",
   "btn.copyLogShort": "Kopiraj dnevnik",
@@ -73,7 +73,7 @@
   "logs.deleteDeviceError": "Naprave LG ni mogoče izbrisati: {{error}}",
   "logs.copyError": "Dnevnika ni mogoče kopirati: {{error}}",
   "logs.mock": "[MOCK] Izvaja se {{action}} na {{platform}} s {{target}}",
-  "logs.debugStart": "Zažene Nuvio v načinu za odpravljanje napak za beleženje dnevnikov aplikacije...",
+  "logs.debugStart": "Zažene TWSS v načinu za odpravljanje napak za beleženje dnevnikov aplikacije...",
   "logs.debugSaved": "Dnevnik aplikacije shranjen v {{path}}",
   "logs.debugNotSaved": "Dnevnik aplikacije ni bil shranjen.",
   "logs.recordingStarted": "[installer] Snemanje se je začelo. Uporabite aplikacijo na televizorju in nato pritisnite »Ustavi in shrani«.",
@@ -184,5 +184,5 @@
   "vega.err.enable": "Amazon ni mogel vklopiti načina za razvijalce ({{detail}}). Vsak račun za razvijalce je omejen na 20 naprav.",
   "vega.err.ip": "Vnesite veljaven naslov IP, na primer 192.168.1.50.",
   "vega.err.closed": "Na naslovu {{ip}} se ni odzval noben Fire TV. Preverite naslov in ali je Connection Mode nastavljen na TCP/IP z vrati 5555.",
-  "vega.err.notVega": "Naprava na naslovu {{ip}} ne uporablja Vega OS ali zavrača povezavo. Za Fire OS uporabite Nuvio za Android TV."
+  "vega.err.notVega": "Naprava na naslovu {{ip}} ne uporablja Vega OS ali zavrača povezavo. Za Fire OS uporabite TWSS za Android TV."
 }

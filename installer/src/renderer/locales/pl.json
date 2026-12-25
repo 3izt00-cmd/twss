@@ -8,7 +8,7 @@
   "os.vega": "Vega OS",
   "os.vegaDesc": "Fire TV Stick · Vega OS",
   "platform.vega": "Vega OS",
-  "notice.vega": "Naciśnij Zainstaluj: jeśli tryb programisty jest wyłączony, instalator pomoże Ci go włączyć. Adres IP jest opcjonalny. W przypadku Fire OS użyj Nuvio dla Android TV.",
+  "notice.vega": "Naciśnij Zainstaluj: jeśli tryb programisty jest wyłączony, instalator pomoże Ci go włączyć. Adres IP jest opcjonalny. W przypadku Fire OS użyj TWSS dla Android TV.",
   "os.lg": "LG WebOS",
   "os.lgDesc": "Dla telewizorów LG Smart TV z systemem WebOS.",
   "os.multi": "Chcę używać więcej niż jednego systemu",
@@ -49,7 +49,7 @@
   "btn.install": "Zainstaluj",
   "btn.launch": "Uruchom",
   "btn.logs": "Logi",
-  "btn.logsTitle": "Uruchom Nuvio w trybie debug i zapisz konsolę do pliku .txt",
+  "btn.logsTitle": "Uruchom TWSS w trybie debug i zapisz konsolę do pliku .txt",
   "btn.uninstall": "Odinstaluj",
   "btn.copyLog": "Kopiuj log instalacji",
   "btn.copyLogShort": "Kopiuj log",
@@ -73,7 +73,7 @@
   "logs.deleteDeviceError": "Nie można usunąć urządzenia LG: {{error}}",
   "logs.copyError": "Nie można skopiować logu: {{error}}",
   "logs.mock": "[MOCK] Uruchamianie {{action}} na {{platform}} z {{target}}",
-  "logs.debugStart": "Uruchamianie Nuvio w trybie debug w celu zapisania logów aplikacji...",
+  "logs.debugStart": "Uruchamianie TWSS w trybie debug w celu zapisania logów aplikacji...",
   "logs.debugSaved": "Log aplikacji zapisano w {{path}}",
   "logs.debugNotSaved": "Log aplikacji nie został zapisany.",
   "logs.recordingStarted": "[installer] Nagrywanie rozpoczęte. Użyj aplikacji na telewizorze, a następnie naciśnij „Zatrzymaj i zapisz”.",
@@ -184,5 +184,5 @@
   "vega.err.enable": "Amazon nie mógł włączyć trybu programisty ({{detail}}). Każde konto programisty ma limit 20 urządzeń.",
   "vega.err.ip": "Wpisz prawidłowy adres IP, np. 192.168.1.50.",
   "vega.err.closed": "Żaden Fire TV nie odpowiedział pod adresem {{ip}}. Sprawdź adres i czy Connection Mode jest ustawiony na TCP/IP z portem 5555.",
-  "vega.err.notVega": "Urządzenie pod adresem {{ip}} nie działa na Vega OS lub odrzuca połączenie. W przypadku Fire OS użyj Nuvio dla Android TV."
+  "vega.err.notVega": "Urządzenie pod adresem {{ip}} nie działa na Vega OS lub odrzuca połączenie. W przypadku Fire OS użyj TWSS dla Android TV."
 }

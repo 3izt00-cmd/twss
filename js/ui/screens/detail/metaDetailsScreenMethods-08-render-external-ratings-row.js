@@ -1,3 +1,4 @@
+import { sectionName } from "../../../twss/filmWords.js";
 import * as internals from "./metaDetailsScreenContext.js";
 import { MdbListSettingsStore, MDBLIST_PROVIDER_SETTINGS } from "../../../data/local/mdbListSettingsStore.js";
 
@@ -16,7 +17,6 @@ export function createMetaDetailsScreenMethods08() {
     mdbListRatingIcon,
     renderLoadingIndicator,
     EPISODE_VIRTUALIZATION_THRESHOLD,
-    t,
     isRtlDetailLocale,
     resolveDetailBackdropUrl,
     isSeriesDetailMeta,
@@ -24,7 +24,6 @@ export function createMetaDetailsScreenMethods08() {
     formatMdbListRating,
     escapeHtml,
     escapeAttribute,
-    resolveTrailerItems,
     captureHorizontalScrollMap
   } = internals;
 
@@ -64,14 +63,12 @@ export function createMetaDetailsScreenMethods08() {
     renderCompanySections(meta = {}) {
       const production = this.renderCompanyLogosSection(
         meta.productionCompanies || meta.production_companies || [],
-        t("detail.productionCompanies", {}, "Production"),
+        sectionName("production"),
         "company"
       );
-      const networks = this.renderCompanyLogosSection(meta.networks || [], t("detail.networks", {}, "Network"), "network");
-      if (isSeriesLikeType(meta.type)) {
-        return `${networks}${production}`;
-      }
-      return `${production}${networks}`;
+      const networks = this.renderCompanyLogosSection(meta.networks || [], sectionName("networks"), "network");
+      // One row, as on Android: who shows a series, who made a film.
+      return isSeriesLikeType(meta.type) ? networks || production : production || networks;
     },
     renderMovieLayout(meta) {
       const backdrop = resolveDetailBackdropUrl(meta);
@@ -80,6 +77,7 @@ export function createMetaDetailsScreenMethods08() {
       const insightMarkup = this.renderMovieInsightSection(meta);
       const commentsMarkup = this.renderStandaloneCommentsSection();
       const companyMarkup = this.renderCompanySections(meta);
+      const moreMarkup = this.renderMoreSections("movie");
 
       const safeBackdrop = backdrop ? escapeAttribute(backdrop.replace(/'/g, "%27")) : "";
       this.container.innerHTML = `
@@ -92,9 +90,10 @@ export function createMetaDetailsScreenMethods08() {
 
             <div class="series-detail-content movie-detail-content">
               <div id="detailHeroSection">${heroMarkup}</div>
+              <div id="detailCompanySectionsMount">${companyMarkup}</div>
               <div id="detailInsightSectionMount">${insightMarkup}</div>
               <div id="detailCommentsSectionMount">${commentsMarkup}</div>
-              <div id="detailCompanySectionsMount">${companyMarkup}</div>
+              <div id="detailMoreSectionMount">${moreMarkup}</div>
             </div>
             <div id="movieStreamChooserMount"></div>
           </div>
@@ -108,6 +107,7 @@ export function createMetaDetailsScreenMethods08() {
       this._detailInsightMarkup = insightMarkup;
       this._detailCommentsMarkup = commentsMarkup;
       this._detailCompanyMarkup = companyMarkup;
+      this._detailMoreMarkup = moreMarkup;
       this.bindDetailChrome();
     },
     captureRenderedChromeState() {
@@ -229,55 +229,22 @@ export function createMetaDetailsScreenMethods08() {
         }
       }
 
+      const moreMount = this.container.querySelector("#detailMoreSectionMount");
+      if (moreMount) {
+        const moreMarkup = this.renderMoreSections(isSeries ? "series" : "movie");
+        if (moreMarkup !== this._detailMoreMarkup) {
+          moreMount.innerHTML = moreMarkup;
+          this._detailMoreMarkup = moreMarkup;
+        }
+      }
+
       ScreenUtils.indexFocusables(this.container);
       this.pendingFocusRestore = focusRestore;
       this.bindDetailChrome();
       this.scheduleEpisodeVirtualizationSync(this.getRememberedEpisodeIndex());
     },
-    renderMovieInsightSection(meta) {
-      const trailerItems = resolveTrailerItems(meta);
-      // Android shows the Ratings tab only for series (episode ratings); movie ratings live in the hero.
-      if (this.movieInsightTab === "ratings") {
-        this.movieInsightTab = "cast";
-      }
-      const tabItems = [
-        ["cast", t("detail.creatorCast", {}, "Creator and Cast")],
-        ...(this.moreLikeThisItems.length ? [["morelike", t("detail.moreLikeThis", {}, "More Like This")]] : []),
-        ...(trailerItems.length ? [["trailer", t("detail_tab_trailer", {}, "Trailer")]] : []),
-        ...(this.collectionItems.length ? [["collection", this.collectionName || "Collection"]] : [])
-      ];
-      const tabs = tabItems.length > 1 ? this.renderPeopleTabs("movie", this.movieInsightTab, tabItems) : "";
-      if (this.movieInsightTab === "collection") {
-        return `
-            <section class="series-insight-section">
-              ${tabs}
-              ${this.renderPreviewRail(this.collectionItems, "movie", "collection:movie")}
-            </section>
-          `;
-      }
-      if (this.movieInsightTab === "morelike") {
-        return `
-            <section class="series-insight-section">
-              ${tabs}
-              ${this.renderPreviewRail(this.moreLikeThisItems, "movie", "morelike:movie")}
-              ${this.renderMoreLikeThisAttribution()}
-            </section>
-          `;
-      }
-      if (this.movieInsightTab === "trailer") {
-        return `
-            <section class="series-insight-section is-switching">
-              ${tabs}
-              ${this.renderTrailerRail(trailerItems, "movie")}
-            </section>
-          `;
-      }
-      return `
-          <section class="series-insight-section movie-cast-section is-switching">
-            ${tabs}
-            ${this.renderSeriesCastTrack("movie")}
-          </section>
-        `;
+    renderMovieInsightSection() {
+      return this.renderPeopleAndTrailers("movie");
     }
   };
 }

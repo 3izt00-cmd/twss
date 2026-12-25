@@ -5,6 +5,8 @@ export function createStreamScreenMethods11() {
 
   return {
     cleanup() {
+      this.arrangeDialog?.destroy?.();
+      this.arrangeDialog = null;
       this.unbindStreamParty();
       this.streamLoadAbortController?.abort?.();
       this.streamLoadAbortController = null;

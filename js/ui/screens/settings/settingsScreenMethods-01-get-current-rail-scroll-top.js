@@ -1,3 +1,4 @@
+import { SETTINGS_GROUPS, groupOf, renderGroupNav, renderPageHead } from "../../../twss/settingsGroups.js";
 import * as internals from "./settingsScreenContext.js";
 
 export function createSettingsScreenMethods01() {
@@ -28,12 +29,7 @@ export function createSettingsScreenMethods01() {
     TraktSettingsStore,
     getSidebarProfileState,
     SETTINGS_UI_STATE_KEY,
-    SECTION_META,
-    ROW_ICONS,
     escapeHtml,
-    iconSvg,
-    translateSectionCopy,
-    renderSectionNavIcon,
     settingsScrollIndicatorMarkup,
     getSessionEmail,
     fetchAccountSyncOverview,
@@ -95,14 +91,10 @@ export function createSettingsScreenMethods01() {
       this.restoreRailScrollTop = persistedUiState.railScrollTop;
       this.railScrollTop = persistedUiState.railScrollTop;
       this.suppressNextRailFocusScroll = Boolean(navigationContext?.isBackNavigation);
-      this.activeSection = persistedUiState.activeSection || this.activeSection || null;
+      this.activeSection = (navigationContext?.isBackNavigation && persistedUiState.activeSection) || "group:look";
       this.focusZone = "nav";
       this.sidebarFocusIndex = Number.isFinite(this.sidebarFocusIndex) ? this.sidebarFocusIndex : 0;
-      this.navIndex = Number.isFinite(persistedUiState.navIndex)
-        ? persistedUiState.navIndex
-        : Number.isFinite(this.navIndex)
-          ? this.navIndex
-          : SECTION_META.findIndex((section) => section.id === this.activeSection);
+      this.navIndex = Math.max(0, SETTINGS_GROUPS.indexOf(groupOf(this.activeSection)));
       this.contentFocusKey = persistedUiState.contentFocusKey || this.contentFocusKey || null;
       this.appearanceThemeFocusKey = persistedUiState.appearanceThemeFocusKey || this.appearanceThemeFocusKey || null;
       this.pluginDraft = this.pluginDraft || "";
@@ -319,38 +311,10 @@ export function createSettingsScreenMethods01() {
         });
     },
     renderNav() {
-      return this.visibleSections
-        .map(
-          (item, index) => `
-          <button class="settings-nav-item focusable${this.activeSection === item.id ? " selected" : ""}"
-                  data-zone="nav" role="tab" aria-selected="${this.activeSection === item.id ? "true" : "false"}"
-                  data-nav-index="${index}"
-                  data-focus-key="nav:${item.id}"
-                  data-section="${item.id}">
-            <span class="settings-nav-leading">
-              ${renderSectionNavIcon(item.id)}
-              <span class="settings-nav-label-wrap">
-                <span class="settings-nav-label">${escapeHtml(translateSectionCopy(item).label)}</span>
-              </span>
-            </span>
-            ${iconSvg(ROW_ICONS.chevron, "settings-nav-chevron")}
-          </button>
-        `
-        )
-        .join("");
+      return renderGroupNav(this.activeSection);
     },
     renderSectionHeader(section) {
-      const copy = translateSectionCopy(
-        section.id === "layout" || section.id === "playback"
-          ? { ...section, labelKey: `${section.id}_title`, subtitleKey: `${section.id}_subtitle` }
-          : section
-      );
-      return `
-          <header class="settings-content-header">
-            <h1 class="settings-title">${escapeHtml(copy.label)}</h1>
-            <p class="settings-subtitle">${escapeHtml(copy.subtitle)}</p>
-          </header>
-        `;
+      return renderPageHead(section.id);
     }
   };
 }

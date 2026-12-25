@@ -77,7 +77,7 @@ function showTizenManualInstallerNote(content, documentRef) {
   note.className = "app-update-manual-note";
   note.textContent = t(
     "update_tizen_manual_installer_note",
-    "This update requires a manual installation with Nuvio TV Installer: it cannot be installed directly on the TV. Once this version is installed, future ordinary updates will install automatically on the TV."
+    "This update requires a manual installation with TWSS Installer: it cannot be installed directly on the TV. Once this version is installed, future ordinary updates will install automatically on the TV."
   );
   content.appendChild(note);
 }
@@ -162,7 +162,7 @@ export function showAppUpdatePrompt(
       console.warn("Update install failed", failure);
       error.textContent = t(
         "update_homebrew_failed",
-        "The update could not be installed. Try again, or use Nuvio TV Installer."
+        "The update could not be installed. Try again, or use TWSS Installer."
       );
       content.appendChild(error);
       setLabel(t("action_retry", "Retry"));
@@ -175,7 +175,7 @@ export function showAppUpdatePrompt(
     title: t("update_title", "App Update"),
     subtitle: t(
       "update_installer_required",
-      "Use Nuvio TV Installer to update the app on your TV."
+      "Use TWSS Installer to update the app on your TV."
     ),
     widthVw: 52.1,
     panelClassName: "app-update-dialog",

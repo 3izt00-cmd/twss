@@ -283,6 +283,7 @@ export function createCatalogSeeAllScreenMethods02() {
       this.container.innerHTML = `
           <div class="seeall-shell">
             <header class="seeall-header">
+              <span class="twss-page-back material-icons icon-directional">arrow_back</span>
               <h2 class="seeall-title">${escapeHtml(title)}</h2>
               ${
                 this.layoutPrefs?.catalogAddonNameEnabled !== false && descriptor.addonName

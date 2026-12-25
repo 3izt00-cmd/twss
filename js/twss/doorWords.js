@@ -1,32 +1,34 @@
-// The door's own words. The rest of the app speaks from res/values*.
+// The words of the door, the same as on the Android TVs. The rest of the app speaks from res/values*.
 const WORDS = {
   en: {
     details: "View Details",
-    enter: "Sign in", make: "Create an account", code: "Come in with a code", guest: "Without an account",
-    name: "Name", password: "Password", codeField: "The code", back: "Back", wait: "One moment…",
-    makeHint: "A name and a password of 8 letters or more. They open your account on every device.",
+    enter: "Sign in", make: "Create an account", code: "Come in with a code", guest: "Without an account", open: "Open",
+    submitEnter: "Sign in", submitMake: "Create the account",
+    name: "Name", password: "Password", codeField: "XXXX-XXXX", back: "Back", wait: "One moment…", show: "Show the password",
+    nameHint: "3 to 20 letters or numbers, no spaces.", nameFree: "This name is free.", nameTaken: "This name is taken. Pick another:",
+    passwordHint: "8 characters or more. Keep it safe: nobody can bring it back.",
     enterHint: "The same name and password as on your phone.",
-    codeHint: "The code your friend gave you.",
-    wrong: "The name or the password is not right.", taken: "This name is taken.", name_: "The name needs 3 to 20 letters or digits.",
-    short: "The password needs 8 letters or more.", codeWrong: "This code does not open anything.",
-    devices: "Your account is open on six devices. Leave one of them first.", tries: "Too many tries. Wait a little.",
-    full: "There is no room for new accounts right now.", connection: "No connection. Check the TV's internet.",
+    wrong: "The name or the password is wrong.", taken: "This name is taken. Pick another:", name_: "3 to 20 letters or numbers, no spaces.",
+    short: "8 characters or more. Keep it safe: nobody can bring it back.", codeWrong: "This code is wrong or was stopped.",
+    devices: "This account is already on 6 devices. Sign out on one of them, then try again.", tries: "Too many tries. Wait a while and try again.",
+    full: "No room for new accounts right now.", connection: "Could not connect. Try again.",
     signedIn: "Signed in as", leave: "Sign out", leaving: "Saving, then signing out…", stay: "Back to the app",
-    saved: "Your addons, collections and what you watch are kept in your account."
+    saved: "Your library, addons and settings are kept in your account."
   },
   ar: {
     details: "عرض التفاصيل",
-    enter: "تسجيل الدخول", make: "إنشاء حساب", code: "الدخول بكود", guest: "بدون حساب",
-    name: "الاسم", password: "كلمة السر", codeField: "الكود", back: "رجوع", wait: "لحظة…",
-    makeHint: "اسم وكلمة سر من 8 خانات أو أكثر، تفتح لك حسابك على كل أجهزتك.",
+    enter: "سجّل دخول", make: "سوّ حساب جديد", code: "ادخل برمز", guest: "بدون حساب", open: "افتح",
+    submitEnter: "ادخل", submitMake: "سوّ الحساب",
+    name: "الاسم", password: "كلمة السر", codeField: "XXXX-XXXX", back: "رجوع", wait: "لحظة…", show: "أظهر كلمة السر",
+    nameHint: "من 3 إلى 20 حرف أو رقم، بدون مسافات.", nameFree: "الاسم فاضي، خذه.", nameTaken: "الاسم مأخوذ. اختر غيره:",
+    passwordHint: "8 خانات أو أكثر. لا تنساها، ما فيه طريقة ترجع.",
     enterHint: "نفس الاسم وكلمة السر اللي بجوالك.",
-    codeHint: "الكود اللي عطاك إياه خويك.",
-    wrong: "الاسم أو كلمة السر غير صحيحة.", taken: "الاسم هذا محجوز.", name_: "الاسم من 3 إلى 20 حرف أو رقم.",
-    short: "كلمة السر لازم 8 خانات أو أكثر.", codeWrong: "الكود هذا غير صحيح.",
-    devices: "حسابك مفتوح على 6 أجهزة. اطلع من واحد منها أول.", tries: "محاولات كثيرة. انتظر شوي.",
-    full: "ما فيه مكان لحسابات جديدة الحين.", connection: "ما فيه اتصال. تأكد من نت الشاشة.",
-    signedIn: "داخل بحساب", leave: "تسجيل الخروج", leaving: "نحفظ ونطلع…", stay: "الرجوع للتطبيق",
-    saved: "إضافاتك وكولكشناتك وكل اللي تشوفه محفوظ بحسابك."
+    wrong: "الاسم أو كلمة السر غلط.", taken: "الاسم مأخوذ. اختر غيره:", name_: "من 3 إلى 20 حرف أو رقم، بدون مسافات.",
+    short: "8 خانات أو أكثر. لا تنساها، ما فيه طريقة ترجع.", codeWrong: "الرمز غلط أو موقوف.",
+    devices: "الحساب مفتوح على 6 أجهزة، وهذا أقصى حد. اطلع من واحد منها وجرّب.", tries: "محاولات كثيرة. انتظر شوي وجرّب.",
+    full: "ما فيه مكان لحسابات جديدة حالياً.", connection: "ما قدرنا نتصل. جرّب مرة ثانية.",
+    signedIn: "داخل بحساب", leave: "اطلع من الحساب", leaving: "نحفظ ونطلع…", stay: "الرجوع للتطبيق",
+    saved: "مكتبتك وإضافاتك وإعداداتك محفوظة بحسابك."
   }
 };
 

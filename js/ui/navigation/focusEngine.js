@@ -398,6 +398,12 @@ export const FocusEngine = {
   },
 
   handlePointerClick(event) {
+    // OK on a focused button also makes the browser click it: the key was already answered.
+    if (event?.isTrusted && event.detail === 0) {
+      event.preventDefault?.();
+      event.stopPropagation?.();
+      return;
+    }
     if (!Platform.isWebOS()) {
       return;
     }

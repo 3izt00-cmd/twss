@@ -346,22 +346,22 @@
     <string name="about_licenses_attributions">লাইসেন্স এবং অ্যাট্রিবিউশন</string>
     <string name="about_licenses_attributions_subtitle">ডেটা সোর্স, স্বীকৃতি, এবং প্ল্যাটফর্ম লাইসেন্স</string>
     <string name="licenses_attributions_title">লাইসেন্স এবং অ্যাট্রিবিউশন</string>
-    <string name="licenses_attributions_subtitle">Nuvio TV-র ব্যবহৃত ডেটা প্রোভাইডার, সার্ভিস ক্রেডিট এবং Android প্লেব্যাক লাইসেন্স।</string>
+    <string name="licenses_attributions_subtitle">TWSS-র ব্যবহৃত ডেটা প্রোভাইডার, সার্ভিস ক্রেডিট এবং Android প্লেব্যাক লাইসেন্স।</string>
     <string name="licenses_attributions_section_app">অ্যাপ লাইসেন্স</string>
     <string name="licenses_attributions_section_data">ডেটা এবং পরিষেবা</string>
     <string name="licenses_attributions_section_playback">ANDROID PLAYBACK LICENSES</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio TV</string>
+    <string name="licenses_attributions_nuvio_title">Nuvio (GPL-3.0)</string>
     <string name="licenses_attributions_nuvio_body">প্রজেক্ট রিপোজিটরিতে সোর্স কোড এবং লাইসেন্সের শর্তাবলী পাওয়া যাবে। GNU General Public License v3.0-এর অধীনে লাইসেন্সকৃত।</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
-    <string name="licenses_attributions_tmdb_body">Nuvio মিডিয়া মেটাডেটা, আর্টওয়ার্ক, রেকমেন্ডেশন এবং পোস্টারের জন্য TMDB ব্যবহার করে। এই পণ্যটি TMDB API ব্যবহার করে কিন্তু TMDB দ্বারা অনুমোদিত বা প্রত্যয়িত নয়।</string>
+    <string name="licenses_attributions_tmdb_body">TWSS মিডিয়া মেটাডেটা, আর্টওয়ার্ক, রেকমেন্ডেশন এবং পোস্টারের জন্য TMDB ব্যবহার করে। এই পণ্যটি TMDB API ব্যবহার করে কিন্তু TMDB দ্বারা অনুমোদিত বা প্রত্যয়িত নয়।</string>
     <string name="licenses_attributions_trakt_title">Trakt</string>
-    <string name="licenses_attributions_trakt_body">Nuvio অ্যাকাউন্ট প্রমাণীকরণ, দেখার হিস্ট্রি, অগ্রগতি সিঙ্ক, লাইব্রেরি ডেটা, রেটিং, তালিকা এবং মন্তব্যের জন্য Trakt-এর সাথে সংযোগ করে। Nuvio Trakt দ্বারা অনুমোদিত বা প্রত্যয়িত নয়।</string>
+    <string name="licenses_attributions_trakt_body">TWSS অ্যাকাউন্ট প্রমাণীকরণ, দেখার হিস্ট্রি, অগ্রগতি সিঙ্ক, লাইব্রেরি ডেটা, রেটিং, তালিকা এবং মন্তব্যের জন্য Trakt-এর সাথে সংযোগ করে। TWSS Trakt দ্বারা অনুমোদিত বা প্রত্যয়িত নয়।</string>
     <string name="licenses_attributions_mdblist_title">MDBList</string>
-    <string name="licenses_attributions_mdblist_body">Nuvio রেটিং, দেখার হিস্ট্রি এবং প্লেব্যাক ট্র্যাকিংয়ের জন্য MDBList ব্যবহার করে। Nuvio MDBList দ্বারা অনুমোদিত বা প্রত্যয়িত নয়।</string>
+    <string name="licenses_attributions_mdblist_body">TWSS রেটিং, দেখার হিস্ট্রি এবং প্লেব্যাক ট্র্যাকিংয়ের জন্য MDBList ব্যবহার করে। TWSS MDBList দ্বারা অনুমোদিত বা প্রত্যয়িত নয়।</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
-    <string name="licenses_attributions_introdb_body">Nuvio স্কিপ কন্ট্রোলের মাধ্যমে ইন্ট্রো, রিক্যাপ, ক্রেডিট এবং প্রিভিউ টাইমস্ট্যাম্পের জন্য IntroDB API ব্যবহার করে। Nuvio IntroDB দ্বারা অনুমোদিত বা প্রত্যয়িত নয়।</string>
+    <string name="licenses_attributions_introdb_body">TWSS স্কিপ কন্ট্রোলের মাধ্যমে ইন্ট্রো, রিক্যাপ, ক্রেডিট এবং প্রিভিউ টাইমস্ট্যাম্পের জন্য IntroDB API ব্যবহার করে। TWSS IntroDB দ্বারা অনুমোদিত বা প্রত্যয়িত নয়।</string>
     <string name="licenses_attributions_imdb_title">IMDb অ-বাণিজ্যিক ডেটাসেট</string>
-    <string name="licenses_attributions_imdb_body">Nuvio IMDb রেটিং এবং ভোট কাউন্টের জন্য title.ratings.tsv.gz-সহ IMDb নন-কমার্শিয়াল ডেটাসেট ব্যবহার করে। তথ্যগুলো IMDb (https://www.imdb.com)-এর সৌজন্যে প্রাপ্ত। অনুমতিক্রমে ব্যবহৃত। IMDb-র শর্ত অনুযায়ী IMDb-র ডেটা ব্যক্তিগত এবং নন-কমার্শিয়াল ব্যবহারের জন্য।</string>
+    <string name="licenses_attributions_imdb_body">TWSS IMDb রেটিং এবং ভোট কাউন্টের জন্য title.ratings.tsv.gz-সহ IMDb নন-কমার্শিয়াল ডেটাসেট ব্যবহার করে। তথ্যগুলো IMDb (https://www.imdb.com)-এর সৌজন্যে প্রাপ্ত। অনুমতিক্রমে ব্যবহৃত। IMDb-র শর্ত অনুযায়ী IMDb-র ডেটা ব্যক্তিগত এবং নন-কমার্শিয়াল ব্যবহারের জন্য।</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Android প্লেব্যাক ইঞ্জিন হিসেবে ব্যবহৃত হয়। Apache License, Version 2.0-এর অধীনে লাইসেন্সকৃত।</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -1420,8 +1420,8 @@
 • আপনার IP অ্যাড্রেস নেটওয়ার্কের অন্যান্য পিয়ারদের কাছে দৃশ্যমান হবে
 • আপনি যে কন্টেন্ট অ্যাক্সেস করছেন তার জন্য আপনি সম্পূর্ণভাবে দায়ী
 • আপনার অঞ্চলে এই কন্টেন্ট স্ট্রিম করার আইনগত অধিকার আপনার রয়েছে
-• Nuvio কোনো P2P কন্টেন্ট হোস্ট, বিতরণ বা নিয়ন্ত্রণ করে না
-• P2P স্ট্রিমিং ব্যবহারের ফলে সৃষ্ট কোনো আইনি পরিণতির দায় Nuvio বহন করে না
+• TWSS কোনো P2P কন্টেন্ট হোস্ট, বিতরণ বা নিয়ন্ত্রণ করে না
+• P2P স্ট্রিমিং ব্যবহারের ফলে সৃষ্ট কোনো আইনি পরিণতির দায় TWSS বহন করে না
 
 আপনি সম্পূর্ণ নিজ ঝুঁকিতে এই ফিচারটি ব্যবহার করছেন। সেটিংস থেকে যেকোনো সময় P2P বন্ধ করা যাবে।</string>
     <string name="p2p_consent_enable">P2P চালু করুন</string>
@@ -1942,7 +1942,7 @@
     <string name="plugin_test_no_results">কোনো ফলাফল পাওয়া যায়নি</string>
     <string name="plugin_test_found_streams">%1$dটি স্ট্রিম পাওয়া গেছে</string>
     <string name="plugin_version">সংস্করণ %1$s</string>
-    <string name="plugin_type_nuvio_js">Nuvio JS · এক্সিকিউটেবল</string>
+    <string name="plugin_type_nuvio_js">JS · এক্সিকিউটেবল</string>
     <string name="plugin_type_external_dex">CloudStream DEX · শুধুমাত্র মেটাডেটা</string>
     <string name="plugin_type_legacy">পুরনো URL টেমপ্লেট · শুধুমাত্র সংরক্ষিত</string>
     <string name="plugin_type_unknown">অজানা ধরন · অক্ষম</string>
@@ -1954,10 +1954,10 @@
     <string name="plugin_runtime_ready">রuntime প্রস্তুত</string>
     <string name="plugin_runtime_error">রuntime চেক ব্যর্থ হয়েছে</string>
     <string name="plugin_runtime_checking">টিভি প্লাগইন রানটাইম পরীক্ষা করা হচ্ছে…</string>
-    <string name="plugin_runtime_tv_only">শুধুমাত্র Nuvio JS রিপোজিটরিগুলোই কার্যকর করা যায়; বাহ্যিক DEX এবং লিগ্যাসি সোর্সগুলো শুধুমাত্র মেটাডেটা হিসেবেই থাকে।</string>
+    <string name="plugin_runtime_tv_only">শুধুমাত্র JS রিপোজিটরিগুলোই কার্যকর করা যায়; বাহ্যিক DEX এবং লিগ্যাসি সোর্সগুলো শুধুমাত্র মেটাডেটা হিসেবেই থাকে।</string>
     <string name="plugin_runtime_heading">টিভি প্লাগইন রানটাইম</string>
     <string name="plugin_settings_heading">প্লাগইন সেটিংস</string>
-    <string name="plugin_settings_subtitle">গ্লোবাল কন্ট্রোলগুলো শুধুমাত্র কার্যকরযোগ্য Nuvio JS প্রদানকারীদের ক্ষেত্রে প্রযোজ্য।</string>
+    <string name="plugin_settings_subtitle">গ্লোবাল কন্ট্রোলগুলো শুধুমাত্র কার্যকরযোগ্য JS প্রদানকারীদের ক্ষেত্রে প্রযোজ্য।</string>
     <string name="plugin_repository_add_subtitle">একটি HTTP(S) ম্যানিফেস্ট URL বা একটি .cs3 URL যোগ করুন। এখানে DEX ফাইলগুলি কখনোই ডাউনলোড বা কার্যকর করা হয় না।</string>
     <string name="plugin_default_supported_types">মুভি/টিভি</string>
     <string name="plugin_external_lists_count">%1$d-এর বাহ্যিক প্লাগইন তালিকা সিঙ্ক করা হয়েছে; বাইনারিগুলি কার্যকর করা হয় না।</string>
@@ -3006,12 +3006,12 @@
     <string name="sub_secondary_lang_sub">পছন্দের ভাষা অনুপলব্ধ হলে বিকল্প ভাষা</string>
     <string name="debrid_selection_count_value">{{count}}টি নির্বাচিত</string>
     <string name="trakt_manual_code_description">এখানে একটি ম্যানুয়াল সক্রিয়করণ কোড দেখানো হবে। কোনো কিউআর কোডের প্রয়োজন নেই।</string>
-    <string name="licenses_attributions_simkl_body">Nuvio অ্যাকাউন্ট প্রমাণীকরণ, ওয়াচলিস্ট, দেখার হিস্ট্রি, প্লেব্যাক অগ্রগতি এবং স্ক্রবব্লিংয়ের জন্য Simkl-এর সাথে সংযোগ করে। সিনেমা, টিভি এবং অ্যানিমে ট্র্যাকিং ডেটা Simkl সরবরাহ করে। Nuvio Simkl দ্বারা অনুমোদিত বা প্রত্যয়িত নয়।</string>
+    <string name="licenses_attributions_simkl_body">TWSS অ্যাকাউন্ট প্রমাণীকরণ, ওয়াচলিস্ট, দেখার হিস্ট্রি, প্লেব্যাক অগ্রগতি এবং স্ক্রবব্লিংয়ের জন্য Simkl-এর সাথে সংযোগ করে। সিনেমা, টিভি এবং অ্যানিমে ট্র্যাকিং ডেটা Simkl সরবরাহ করে। TWSS Simkl দ্বারা অনুমোদিত বা প্রত্যয়িত নয়।</string>
     <string name="licenses_attributions_simkl_title">Simkl</string>
     <string name="licenses_attributions_premiumize_title">Premiumize</string>
-    <string name="licenses_attributions_premiumize_body">Nuvio অ্যাকাউন্ট প্রমাণীকরণ, ক্লাউড লাইব্রেরি অ্যাক্সেস, ক্যাশে চেক এবং ক্লাউড প্লেব্যাক ফিচারের জন্য Premiumize-এর সাথে সংযোগ করে। Nuvio Premiumize দ্বারা অনুমোদিত বা প্রত্যয়িত নয়।</string>
+    <string name="licenses_attributions_premiumize_body">TWSS অ্যাকাউন্ট প্রমাণীকরণ, ক্লাউড লাইব্রেরি অ্যাক্সেস, ক্যাশে চেক এবং ক্লাউড প্লেব্যাক ফিচারের জন্য Premiumize-এর সাথে সংযোগ করে। TWSS Premiumize দ্বারা অনুমোদিত বা প্রত্যয়িত নয়।</string>
     <string name="licenses_attributions_torbox_title">TorBox</string>
-    <string name="licenses_attributions_torbox_body">Nuvio অ্যাকাউন্ট প্রমাণীকরণ, ক্লাউড লাইব্রেরি অ্যাক্সেস, ক্যাশে চেক এবং ক্লাউড প্লেব্যাক ফিচারের জন্য TorBox-এর সাথে সংযোগ করে। Nuvio TorBox দ্বারা অনুমোদিত বা প্রত্যয়িত নয়।</string>
+    <string name="licenses_attributions_torbox_body">TWSS অ্যাকাউন্ট প্রমাণীকরণ, ক্লাউড লাইব্রেরি অ্যাক্সেস, ক্যাশে চেক এবং ক্লাউড প্লেব্যাক ফিচারের জন্য TorBox-এর সাথে সংযোগ করে। TWSS TorBox দ্বারা অনুমোদিত বা প্রত্যয়িত নয়।</string>
     <string name="layout_overall_ratings">সামগ্রিক রেটিং</string>
     <string name="layout_overall_ratings_sub_on">স্ট্যান্ডার্ড এবং TMDB রেটিং দেখানো হয়।</string>
     <string name="layout_overall_ratings_sub_off">স্ট্যান্ডার্ড এবং TMDB রেটিং হাইড করা আছে। MDBList প্রদানকারী সেটিংস বিস্তারিত পৃষ্ঠাগুলিতে অগ্রাধিকার নেয়।</string>

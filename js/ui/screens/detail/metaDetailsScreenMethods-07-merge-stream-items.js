@@ -1,5 +1,6 @@
 import { hasWatchProgressStarted, isWatchProgressCompleted } from "../../../domain/model/watchProgress.js";
 import { canShuffleDetailEpisodes, detailShuffleSettings } from "./detailEpisodeShuffle.js";
+import { seasonCount, sectionName } from "../../../twss/filmWords.js";
 import * as internals from "./metaDetailsScreenContext.js";
 
 export function createMetaDetailsScreenMethods07() {
@@ -32,12 +33,10 @@ export function createMetaDetailsScreenMethods07() {
     formatRuntimeMinutes,
     resolveEpisodeRuntimeForSeason,
     renderPlayGlyph,
-    renderTrailerGlyph,
     renderLibraryGlyph,
     renderWatchedGlyph,
     escapeHtml,
     escapeAttribute,
-    normalizeCountryLabel,
     resolveTrailerSource
   } = internals;
 
@@ -163,6 +162,7 @@ export function createMetaDetailsScreenMethods07() {
       const insightMarkup = this.renderSeriesInsightSection();
       const commentsMarkup = this.renderStandaloneCommentsSection();
       const companyMarkup = this.renderCompanySections(meta);
+      const moreMarkup = this.renderMoreSections("series");
 
       const safeBackdrop = backdrop ? escapeAttribute(backdrop.replace(/'/g, "%27")) : "";
       this.container.innerHTML = `
@@ -175,15 +175,17 @@ export function createMetaDetailsScreenMethods07() {
 
             <div class="series-detail-content">
               <div id="detailHeroSection">${heroMarkup}</div>
+              <div id="detailCompanySectionsMount">${companyMarkup}</div>
+              <div id="detailInsightSectionMount">${insightMarkup}</div>
+              <div id="detailCommentsSectionMount">${commentsMarkup}</div>
+              <h3 class="twss-section-title twss-seasons-title">${escapeHtml(sectionName("seasons"))}</h3>
               <div id="detailSeasonRowMount">
                 <div class="series-season-row" data-scroll-key="season-tabs">${this.renderSeasonButtons()}</div>
               </div>
               <div id="detailEpisodeTrackMount">
                 <div class="series-episode-track${this.getSelectedSeasonEpisodes().length > EPISODE_VIRTUALIZATION_THRESHOLD ? " is-virtualized" : ""}" data-scroll-key="episodes:${this.selectedSeason ?? 1}">${this.renderEpisodeCards()}</div>
               </div>
-              <div id="detailInsightSectionMount">${insightMarkup}</div>
-              <div id="detailCommentsSectionMount">${commentsMarkup}</div>
-              <div id="detailCompanySectionsMount">${companyMarkup}</div>
+              <div id="detailMoreSectionMount">${moreMarkup}</div>
             </div>
 
             <div id="episodeStreamChooserMount"></div>
@@ -198,6 +200,7 @@ export function createMetaDetailsScreenMethods07() {
       this._detailInsightMarkup = insightMarkup;
       this._detailCommentsMarkup = commentsMarkup;
       this._detailCompanyMarkup = companyMarkup;
+      this._detailMoreMarkup = moreMarkup;
       this.bindDetailChrome();
       this.scheduleEpisodeVirtualizationSync(this.getRememberedEpisodeIndex());
     },
@@ -230,45 +233,43 @@ export function createMetaDetailsScreenMethods07() {
         : `<h1 class="series-detail-title">${escapeHtml(heroTitle)}</h1>`;
       const externalRatings = this.renderExternalRatingsRow(meta);
       const trailerSource = this.trailerSource || resolveTrailerSource(meta);
-      const hasTrailerCandidate = Boolean(trailerSource);
       if (!this.trailerSource && trailerSource) {
         this.trailerSource = trailerSource;
       }
-      const trailerButtonEnabled = Boolean(LayoutPreferences.get().detailPageTrailerButtonEnabled);
-      const trailerButton =
-        trailerButtonEnabled && hasTrailerCandidate
-          ? `
-              <button class="series-circle-btn focusable" data-action="toggleTrailer" aria-label="${escapeAttribute(t("detail.playTrailer", {}, "Play trailer"))}">
-                ${renderTrailerGlyph()}
-              </button>
-            `
-          : "";
+      const poster = String(meta.poster || this.params?.poster || "").trim();
+      const isOpen = Boolean(this.areActionsOpen);
+      const inside = isOpen ? " focusable" : "";
+      const genres = normalizeGenreList(meta).slice(0, 4).map(localizedGenreLabel).join(" • ");
       return `
           <section class="detail-hero-section">
             <div class="detail-hero-brand">
               ${logoOrTitle}
               <p class="detail-trailer-hint">${escapeHtml(t("detail.pressBackToReturn", {}, "Press back to return to details"))}</p>
             </div>
-            <div class="detail-hero-body">
-              <div class="series-detail-actions">
-                <button class="series-primary-btn focusable" data-action="playDefault">
-                  <span class="series-btn-icon">${renderPlayGlyph()}</span>
-                  <span>${escapeHtml(playLabel)}</span>
-                </button>
-                ${showShuffleButton ? `<button class="series-secondary-btn focusable" data-action="shuffleEpisodes" aria-label="${escapeAttribute(t("random_episode_title"))}">${escapeHtml(t(shuffleSettings.enabled ? (shuffleSettings.includeWatched ? "shuffle_enabled_all" : "shuffle_enabled_unwatched") : "random_episode_title"))}</button>` : ""}
-                ${this.getActiveResumeProgress() ? `<button class="series-secondary-btn focusable" data-action="playFromBeginning">${escapeHtml(t("detail.playFromBeginning", {}, "Play from Beginning"))}</button>` : ""}
-                <button class="series-circle-btn focusable${this.isSavedInLibrary ? " is-library-selected" : ""}" data-action="toggleLibrary">
-                  ${renderLibraryGlyph(this.isSavedInLibrary)}
-                </button>
-                ${showWatchedButton ? `<button class="series-circle-btn focusable${this.isMarkedWatched ? " is-selected" : ""}" data-action="toggleWatched" aria-label="${escapeAttribute(this.isMarkedWatched ? t("common.markUnwatched", {}, "Mark Unwatched") : t("common.markWatched", {}, "Mark Watched"))}">${renderWatchedGlyph(this.isMarkedWatched)}</button>` : ""}
-                ${this.renderRatingButton()}
-                ${trailerButton}
+            <div class="twss-film">
+              ${poster ? `<img class="twss-film-poster" src="${escapeAttribute(poster)}" alt="" decoding="async">` : ""}
+              <div class="detail-hero-body">
+                ${this.renderHeroMetaRows(meta)}
+                ${externalRatings}
+                ${genres ? `<p class="twss-film-genres">${escapeHtml(genres)}</p>` : ""}
+                ${creditLine ? `<p class="series-detail-support">${escapeHtml(creditPrefix)}: <b>${escapeHtml(creditLine)}</b></p>` : ""}
+                <div class="series-detail-description" data-action="openSynopsis" dir="${contentTextDirection(heroDescription)}"><span class="detail-synopsis-preview">${escapeHtml(heroDescription)}</span><span class="detail-synopsis-more" hidden>${escapeHtml(t("hero_synopsis_read_more"))}</span></div>
+                ${this.renderResumeIndicator()}
+                <div class="series-detail-actions${isOpen ? " is-open" : ""}">
+                  <button class="series-primary-btn focusable" data-action="playDefault">
+                    <span class="series-btn-icon">${renderPlayGlyph()}</span>
+                    <span>${escapeHtml(playLabel)}</span>
+                  </button>
+                  ${showShuffleButton ? `<button class="series-secondary-btn twss-more-action${inside}" data-action="shuffleEpisodes" aria-label="${escapeAttribute(t("random_episode_title"))}">${escapeHtml(t(shuffleSettings.enabled ? (shuffleSettings.includeWatched ? "shuffle_enabled_all" : "shuffle_enabled_unwatched") : "random_episode_title"))}</button>` : ""}
+                  ${this.getActiveResumeProgress() ? `<button class="series-secondary-btn twss-more-action${inside}" data-action="playFromBeginning">${escapeHtml(t("detail.playFromBeginning", {}, "Play from Beginning"))}</button>` : ""}
+                  ${showWatchedButton ? `<button class="series-circle-btn twss-more-action${inside}${this.isMarkedWatched ? " is-selected" : ""}" data-action="toggleWatched" aria-label="${escapeAttribute(this.isMarkedWatched ? t("common.markUnwatched", {}, "Mark Unwatched") : t("common.markWatched", {}, "Mark Watched"))}">${renderWatchedGlyph(this.isMarkedWatched)}</button>` : ""}
+                  <button class="series-circle-btn twss-more-action${inside}${this.isSavedInLibrary ? " is-library-selected" : ""}" data-action="toggleLibrary">
+                    ${renderLibraryGlyph(this.isSavedInLibrary)}
+                  </button>
+                  ${this.renderRatingButton().replace("series-rating-btn focusable", `series-rating-btn twss-more-action${inside}`)}
+                  <button class="series-circle-btn twss-more focusable${isOpen ? " is-selected" : ""}" data-action="moreActions" aria-label="${escapeAttribute(sectionName("more"))}"><span class="material-icons">more_horiz</span></button>
+                </div>
               </div>
-              ${this.renderResumeIndicator()}
-              ${creditLine ? `<p class="series-detail-support">${escapeHtml(creditPrefix)}: ${escapeHtml(creditLine)}</p>` : ""}
-              ${externalRatings}
-              <div class="series-detail-description" data-action="openSynopsis" dir="${contentTextDirection(heroDescription)}"><span class="detail-synopsis-preview">${escapeHtml(heroDescription)}</span><span class="detail-synopsis-more" hidden>${escapeHtml(t("hero_synopsis_read_more"))}</span></div>
-              ${this.renderHeroMetaRows(meta)}
             </div>
           </section>
         `;
@@ -311,56 +312,21 @@ export function createMetaDetailsScreenMethods07() {
       return `<div class="detail-resume-indicator">${parts.map((part) => `<span>${escapeHtml(part)}</span>`).join("")}</div>`;
     },
     renderHeroMetaRows(meta) {
-      const hasExternalRatings = hasMdbListRatings(meta?.mdbListRatings);
-      const genresText = normalizeGenreList(meta).slice(0, 6).map(localizedGenreLabel).join(" • ");
-      const yearText = formatMovieReleaseDate(meta);
-      const imdbValue = resolveImdbRating(meta);
-      const imdbText = imdbValue != null && String(imdbValue).trim() !== "" ? String(imdbValue).replace(",", ".") : "";
-      const runtimeText =
+      const seasons = isSeriesType(meta.type || this.params?.itemType)
+        ? new Set((this.episodes || []).map((episode) => Number(episode.season || 0)).filter((season) => season > 0)).size
+        : 0;
+      const year = (String(meta?.releaseInfo || meta?.released || meta?.year || formatMovieReleaseDate(meta) || "").match(/(?:19|20)\d\d/) || [""])[0];
+      const runtime =
         formatHeroRuntime(meta?.runtime) ||
         formatRuntimeMinutes(meta?.runtimeMinutes || resolveEpisodeRuntimeForSeason(this.episodes, this.selectedSeason));
-      const countryText = normalizeCountryLabel(Array.isArray(meta?.country) ? meta.country.join(", ") : meta?.country || "");
-      const languageText = String(meta?.language || "")
-        .trim()
-        .toUpperCase();
-      const ageRating = String(meta?.ageRating || "").trim();
-      const status = String(meta?.status || "")
-        .trim()
-        .toUpperCase();
-      const primaryParts = [
-        genresText ? `<span class="detail-meta-genres">${escapeHtml(genresText)}</span>` : "",
-        yearText ? `<span>${escapeHtml(yearText)}</span>` : "",
-        imdbText && showStandardDetailRatings(LayoutPreferences.get().homeImdbRatingsVisibility, hasExternalRatings)
-          ? renderImdbBadge(imdbText)
-          : ""
-      ].filter(Boolean);
-      const secondaryParts = [];
-      if (ageRating && status) {
-        secondaryParts.push(`
-            <span class="detail-meta-badge combined">
-              <span>${escapeHtml(ageRating)}</span>
-              <span class="detail-meta-badge-divider"></span>
-              <span class="strong">${escapeHtml(status)}</span>
-            </span>
-          `);
-      } else {
-        if (ageRating) {
-          secondaryParts.push(`<span class="detail-meta-badge">${escapeHtml(ageRating)}</span>`);
-        }
-        if (status) {
-          secondaryParts.push(`<span class="detail-meta-badge strong">${escapeHtml(status)}</span>`);
-        }
-      }
-      [runtimeText, countryText, languageText].filter(Boolean).forEach((value) => {
-        secondaryParts.push(`<span>${escapeHtml(value)}</span>`);
-      });
-
-      return `
-          <div class="detail-meta-stack">
-            ${primaryParts.length ? `<div class="detail-meta-row">${primaryParts.join('<span class="detail-meta-dot"></span>')}</div>` : ""}
-            ${secondaryParts.length ? `<div class="detail-meta-row secondary">${secondaryParts.join('<span class="detail-meta-dot"></span>')}</div>` : ""}
-          </div>
-        `;
+      const imdb = resolveImdbRating(meta);
+      const hasExternalRatings = hasMdbListRatings(meta?.mdbListRatings);
+      const parts = [year, seasons ? seasonCount(seasons) : "", runtime].filter(Boolean).map((part) => `<span>${escapeHtml(part)}</span>`);
+      const age = String(meta?.ageRating || "").trim();
+      if (age) parts.push(`<span class="detail-meta-badge">${escapeHtml(age)}</span>`);
+      if (imdb != null && String(imdb).trim() !== "" && showStandardDetailRatings(LayoutPreferences.get().homeImdbRatingsVisibility, hasExternalRatings))
+        parts.push(renderImdbBadge(String(imdb).replace(",", ".")));
+      return parts.length ? `<div class="detail-meta-stack"><div class="detail-meta-row">${parts.join("")}</div></div>` : "";
     }
   };
 }

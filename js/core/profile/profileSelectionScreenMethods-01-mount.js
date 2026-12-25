@@ -1,3 +1,4 @@
+import { whoWords } from "../../twss/whoWords.js";
 import * as internals from "./profileSelectionScreen.js";
 
 export function createProfileSelectionScreenMethods01() {
@@ -8,7 +9,6 @@ export function createProfileSelectionScreenMethods01() {
     AvatarRepository,
     MemberAccessRepository,
     ProfileBackgroundRepository,
-    renderMemberBrandWordmark,
     t,
     getDefaultProfileColor,
     escapeHtml,
@@ -215,18 +215,9 @@ export function createProfileSelectionScreenMethods01() {
     },
     render() {
       const visibleProfiles = this.getVisibleProfiles();
-      const canAddProfile = visibleProfiles.length < MAX_PROFILES;
+      const canAddProfile = visibleProfiles.length < MAX_PROFILES && (this.isManagementMode || !visibleProfiles.length);
       const totalItems = visibleProfiles.length + (canAddProfile ? 1 : 0);
       const gridClass = totalItems >= 5 ? "profile-grid profile-grid-compact" : "profile-grid";
-      const title = this.isManagementMode
-        ? t("profile_manage_title", {}, "Manage Profiles")
-        : t("profile_selection_title", {}, "Who's watching?");
-      const subtitle = this.isManagementMode
-        ? t("profile_manage_subtitle", {}, "Select a profile to edit, switch, or create a new one")
-        : t("profile_selection_subtitle", {}, "Select a profile to continue");
-      const hint = this.isManagementMode
-        ? t("profile_manage_hint", {}, "Select a profile to manage")
-        : t("profile_selection_hint", {}, "Hold to manage profile");
       const renderedPinState = this.getRenderedPinOverlayState();
       const isPinActive = Boolean(renderedPinState);
       const pinScreenPhaseClass = isPinActive ? ` is-pin-${escapeHtml(this.pinOverlayPhase || "open")}` : "";
@@ -236,21 +227,20 @@ export function createProfileSelectionScreenMethods01() {
           <div class="profile-screen${pinScreenPhaseClass}${compactGridScreenClass}">
             <div class="profile-screen-background" data-role="profile-screen-background" aria-hidden="true"></div>
             <div class="profile-main-layer"${isPinActive ? ' aria-hidden="true"' : ""}>
-              ${renderMemberBrandWordmark({
-                access: this.memberAccess,
-                imageClass: "profile-logo",
-                wrapperClass: "profile-brand-lockup"
-              })}
-
-              <h1 class="profile-title">${escapeHtml(title)}</h1>
-              <p class="profile-subtitle">${escapeHtml(subtitle)}</p>
+              <span class="twss-sign"><img src="assets/brand/twss_mark.png" alt=""></span>
+              <p class="twss-sign-name">TWSS</p>
+              <h1 class="profile-title">${escapeHtml(whoWords().title)}</h1>
 
               <div class="${gridClass}" id="profileGrid" data-profile-item-count="${totalItems}">
                 ${visibleProfiles.map((profile) => this.renderProfileCard(profile)).join("")}
                 ${canAddProfile ? this.renderAddProfileCard() : ""}
               </div>
 
-              <p class="profile-hint">${escapeHtml(hint)}</p>
+              ${
+                visibleProfiles.length
+                  ? `<div class="twss-manage profile-focusable focusable${this.isManagementMode ? " is-on" : ""}" role="button" tabindex="0" data-profile-id="manage" data-focus-key="profile:manage">${escapeHtml(this.isManagementMode ? whoWords().done : whoWords().manage)}</div>`
+                  : ""
+              }
             </div>
             ${this.renderPinOverlay()}
           </div>
@@ -283,10 +273,9 @@ export function createProfileSelectionScreenMethods01() {
                     : escapeHtml(getProfileInitial(profile.name))
                 }
               </div>
-              ${profile.isPrimary ? `<span class="profile-primary-dot" aria-hidden="true">&#9733;</span>` : ""}
+              ${this.isManagementMode ? `<span class="twss-pencil material-icons" aria-hidden="true">edit</span>` : this.isProfilePinEnabled(profile.id) ? `<span class="twss-pencil is-lock material-icons" aria-hidden="true">lock</span>` : ""}
             </div>
             <div class="profile-name">${escapeHtml(profile.name)}</div>
-            ${profile.isPrimary ? `<div class="profile-badge">${escapeHtml(t("profile_selection_primary_badge", {}, "PRIMARY"))}</div>` : `<div class="profile-badge-slot" aria-hidden="true"></div>`}
           </div>
         `;
     },
@@ -297,10 +286,9 @@ export function createProfileSelectionScreenMethods01() {
                data-focus-key="profile:add"
                tabindex="0">
             <div class="profile-avatar-ring">
-              <div class="profile-avatar profile-avatar-add" aria-hidden="true"></div>
+              <div class="profile-avatar profile-avatar-add" aria-hidden="true"><span class="material-icons">add</span></div>
             </div>
             <div class="profile-name">${escapeHtml(t("profile_add_new", {}, "Add Profile"))}</div>
-            <div class="profile-badge-slot" aria-hidden="true"></div>
           </div>
         `;
     }

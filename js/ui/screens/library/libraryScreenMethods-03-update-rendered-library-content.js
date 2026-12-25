@@ -1,3 +1,4 @@
+import { isGrid } from "../../../twss/libraryShape.js";
 import { contentTextDirection } from "../../../core/util/contentTextDirection.js";
 import { isLayoutMirrored } from "../../../i18n/layoutDirection.js";
 import { customPosterForItem, posterFallbackAttributes } from "../../../core/poster/customPoster.js";
@@ -17,7 +18,6 @@ export function createLibraryScreenMethods03() {
     bindRootSidebarEvents,
     escapeHtml,
     t,
-    bookmarkOutlineSvg,
     selectorValue,
     groupLibraryItemsByType
   } = internals;
@@ -146,9 +146,9 @@ export function createLibraryScreenMethods03() {
     renderGrid(items) {
       items = items.map((item) => customPosterForItem(item, "library"));
       const state = this.controller.getState();
-      const sections = groupLibraryItemsByType(items);
+      const sections = isGrid() ? [{ key: "all", title: "", items }] : groupLibraryItemsByType(items);
       return `
-          <section class="library-grid-wrap">
+          <section class="library-grid-wrap${isGrid() ? "" : " library-shelves"}">
             ${sections
               .map(
                 (section) => `
@@ -189,7 +189,7 @@ export function createLibraryScreenMethods03() {
     renderEmptyState() {
       return `
           <section class="library-empty-state library-empty-state-items">
-            ${bookmarkOutlineSvg()}
+            <img class="twss-smile" src="assets/brand/twss_mark.png" alt="">
             <h3 class="library-empty-title">${escapeHtml(this.controller.getEmptyStateTitle())}</h3>
             <p class="library-empty-subtitle">${escapeHtml(this.controller.getEmptyStateSubtitle())}</p>
           </section>

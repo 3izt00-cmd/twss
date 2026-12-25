@@ -329,7 +329,7 @@
     <string name="licenses_attributions_section_app">செயலி உரிமம்</string>
     <string name="licenses_attributions_section_data">தரவு &amp; சேவைகள்</string>
     <string name="licenses_attributions_section_playback">ஆண்ட்ராய்டு இயக்க உரிமங்கள்</string>
-    <string name="licenses_attributions_nuvio_title">நுவியோ டிவி</string>
+    <string name="licenses_attributions_nuvio_title">Nuvio (GPL-3.0)</string>
     <string name="licenses_attributions_nuvio_body">மூலக் குறியீடு மற்றும் உரிம நிபந்தனைகள் திட்ட களஞ்சியத்தில் கிடைக்கின்றன. GNU பொது உரிமம் v3.0 கீழ் வழங்கப்படுகிறது.</string>
     <string name="licenses_attributions_tmdb_title">தி மூவி டேட்டாபேஸ் (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">நுவியோ திரைப்படம் மற்றும் டிவி தகவல்கள், கலைப்படங்கள், முன்னோட்டங்கள், நடிகர்கள், தயாரிப்பு விவரங்கள், தொகுப்புகள் மற்றும் பரிந்துரைகளுக்காக TMDB API-ஐ பயன்படுத்துகிறது. இந்த தயாரிப்பு TMDB API-ஐ பயன்படுத்தினாலும் TMDB ஆதரவு அல்லது சான்றளிப்பு பெறவில்லை.</string>
@@ -2349,7 +2349,7 @@
     <string name="plugin_tv_model_unsupported">இந்த டிவி மாடலில் பிளகின்கள் கிடைக்காது. ஆட்-ஆன்கள், இயக்கம், நூலகம் மற்றும் ஒத்திசைவு தொடர்ந்து கிடைக்கும்.</string>
     <string name="plugin_dex_unsupported">CloudStream/DEX பிளகின்கள் Web TV-யில் ஆதரிக்கப்படாது.</string>
     <string name="plugin_unknown_preserved">ரெப்பாசிட்டரியின் வகை தெரியவில்லை; பாதுகாப்பாக அடையாளம் காணும் வரை அது பாதுகாக்கப்பட்டு முடக்கப்படும்.</string>
-    <string name="plugin_type_nuvio_js">Nuvio JS · இயக்கக்கூடியது</string>
+    <string name="plugin_type_nuvio_js">JS · இயக்கக்கூடியது</string>
     <string name="plugin_type_external_dex">CloudStream DEX · மெட்டாடேட்டா மட்டும்</string>
     <string name="plugin_type_legacy">பழைய URL வார்ப்புரு · சேமிப்பு மட்டும்</string>
     <string name="plugin_type_unknown">அறியாத வகை · முடக்கப்பட்டது</string>
@@ -2358,10 +2358,10 @@
     <string name="plugin_runtime_checking">TV plugin runtime சரிபார்க்கப்படுகிறது…</string>
     <string name="plugin_runtime_unsupported">இந்த TV runtime-ல் இயக்கம் கிடைக்கவில்லை</string>
     <string name="plugin_runtime_limited">இந்த டிவியில் பிளகின் ஆதரவு வரம்பிடப்பட்டுள்ளது. சில வழங்குநர்கள் மெதுவாக இருக்கலாம் அல்லது கிடைக்காமல் இருக்கலாம்.</string>
-    <string name="plugin_runtime_tv_only">Nuvio JS repositoryகள் மட்டுமே இயக்கப்படும்; வெளிப்புற DEX மற்றும் பழைய மூலங்கள் மெட்டாடேட்டாவாக மட்டும் வைக்கப்படும்.</string>
+    <string name="plugin_runtime_tv_only">JS repositoryகள் மட்டுமே இயக்கப்படும்; வெளிப்புற DEX மற்றும் பழைய மூலங்கள் மெட்டாடேட்டாவாக மட்டும் வைக்கப்படும்.</string>
     <string name="plugin_runtime_heading">டிவி செருகுநிரல் இயக்கநேரம்</string>
     <string name="plugin_settings_heading">Plugin அமைப்புகள்</string>
-    <string name="plugin_settings_subtitle">உலகளாவிய கட்டுப்பாடுகள் இயக்கக்கூடிய Nuvio JS வழங்குநர்களுக்கு மட்டும் பொருந்தும்.</string>
+    <string name="plugin_settings_subtitle">உலகளாவிய கட்டுப்பாடுகள் இயக்கக்கூடிய JS வழங்குநர்களுக்கு மட்டும் பொருந்தும்.</string>
     <string name="plugin_repository_add_subtitle">பொது manifest URL அல்லது .cs3 URL-ஐச் சேர்க்கவும். DEX கோப்புகள் இங்கே ஒருபோதும் பதிவிறக்கம் செய்யப்படவோ இயக்கப்படவோ இல்லை.</string>
     <string name="plugin_external_lists_count">%1$d வெளிப்புற plugin பட்டியல்கள் ஒத்திசைக்கப்பட்டன; binaryகள் இயக்கப்படாது.</string>
     <string name="plugin_no_provider_code">இந்த repositoryயில் இயக்கக்கூடிய வழங்குநர்கள் எதுவும் இல்லை.</string>
@@ -2384,7 +2384,7 @@
     <string name="plugin_security_note">Plugin குறியீடு வரையறுக்கப்பட்ட Worker-ல் இயங்குகிறது. தொகுப்பில் உள்ள TV சேவை மூலம் நெட்வொர்க் அணுகல் நிர்வகிக்கப்படுகிறது; பொது HTTP(S) இலக்குகள், அளவு வரம்புகள், நேர முடிவுகள், ரத்து ஆகியவை உள்ளன; TV சேமிப்பு அல்லது native API அணுகல் இல்லை.</string>
     <string name="plugin_default_supported_types">திரைப்படம்/தொலைக்காட்சி</string>
     <string name="settings.plugins.addRepositoryPrompt">Repository URL சேர்க்கவும்</string>
-    <string name="settings.plugins.openSubtitle">இயக்கக்கூடிய Nuvio JS வழங்குநர்களையும் பாதுகாக்கப்பட்ட வெளிப்புற மெட்டாடேட்டாவையும் நிர்வகிக்கவும்</string>
+    <string name="settings.plugins.openSubtitle">இயக்கக்கூடிய JS வழங்குநர்களையும் பாதுகாக்கப்பட்ட வெளிப்புற மெட்டாடேட்டாவையும் நிர்வகிக்கவும்</string>
     <string name="settings.plugins.refreshRepository">Repository புதுப்பி</string>
     <string name="settings.plugins.removeRepository">Repository அகற்று</string>
     <string name="home.continueStatusWatchedPercent">{{percent}}% பார்க்கப்பட்டது</string>
@@ -3101,12 +3101,12 @@
     <string name="audio_trailer_delay_sub">டிரெய்லர் பிளேபேக் தொடங்குவதற்கு முன் தாமதம்</string>
     <string name="sub_secondary_lang_sub">முன்னுரிமை மொழி கிடைக்காதபோது பயன்படுத்தப்படும் மாற்று மொழி</string>
     <string name="trakt_manual_code_description">ஒரு கைமுறைச் செயல்படுத்தல் குறியீடு இங்கே காட்டப்படும். QR குறியீடு தேவையில்லை.</string>
-    <string name="licenses_attributions_simkl_body">Nuvio, கணக்குச் சரிபார்ப்பு, பார்க்க வேண்டிய பட்டியல்கள், பார்த்த வரலாறு, பிளேபேக் முன்னேற்றம் மற்றும் ஸ்கிராப்பிங் ஆகியவற்றிற்காக Simkl உடன் இணைகிறது. திரைப்படம், தொலைக்காட்சி மற்றும் அனிமே கண்காணிப்புத் தரவுகள் Simkl மூலம் வழங்கப்படுகின்றன. Nuvio, Simkl உடன் இணைக்கப்படவில்லை அல்லது Simkl ஆல் அங்கீகரிக்கப்படவில்லை.</string>
+    <string name="licenses_attributions_simkl_body">TWSS, கணக்குச் சரிபார்ப்பு, பார்க்க வேண்டிய பட்டியல்கள், பார்த்த வரலாறு, பிளேபேக் முன்னேற்றம் மற்றும் ஸ்கிராப்பிங் ஆகியவற்றிற்காக Simkl உடன் இணைகிறது. திரைப்படம், தொலைக்காட்சி மற்றும் அனிமே கண்காணிப்புத் தரவுகள் Simkl மூலம் வழங்கப்படுகின்றன. TWSS, Simkl உடன் இணைக்கப்படவில்லை அல்லது Simkl ஆல் அங்கீகரிக்கப்படவில்லை.</string>
     <string name="licenses_attributions_simkl_title">Simkl</string>
     <string name="licenses_attributions_premiumize_title">Premiumize</string>
-    <string name="licenses_attributions_premiumize_body">Nuvio, கணக்குச் சரிபார்ப்பு, கிளவுட் நூலக அணுகல், கேச் சரிபார்ப்புகள் மற்றும் கிளவுட் பிளேபேக் அம்சங்களுக்காக Premiumize உடன் இணைகிறது. Nuvio, Premiumize உடன் இணைக்கப்படவில்லை அல்லது Premiumize ஆல் அங்கீகரிக்கப்படவில்லை.</string>
+    <string name="licenses_attributions_premiumize_body">TWSS, கணக்குச் சரிபார்ப்பு, கிளவுட் நூலக அணுகல், கேச் சரிபார்ப்புகள் மற்றும் கிளவுட் பிளேபேக் அம்சங்களுக்காக Premiumize உடன் இணைகிறது. TWSS, Premiumize உடன் இணைக்கப்படவில்லை அல்லது Premiumize ஆல் அங்கீகரிக்கப்படவில்லை.</string>
     <string name="licenses_attributions_torbox_title">TorBox</string>
-    <string name="licenses_attributions_torbox_body">Nuvio, கணக்குச் சரிபார்ப்பு, கிளவுட் நூலக அணுகல், கேச் சரிபார்ப்புகள் மற்றும் கிளவுட் பிளேபேக் அம்சங்களுக்காக TorBox உடன் இணைகிறது. Nuvio, TorBox உடன் இணைக்கப்படவில்லை அல்லது TorBox ஆல் அங்கீகரிக்கப்படவில்லை.</string>
+    <string name="licenses_attributions_torbox_body">TWSS, கணக்குச் சரிபார்ப்பு, கிளவுட் நூலக அணுகல், கேச் சரிபார்ப்புகள் மற்றும் கிளவுட் பிளேபேக் அம்சங்களுக்காக TorBox உடன் இணைகிறது. TWSS, TorBox உடன் இணைக்கப்படவில்லை அல்லது TorBox ஆல் அங்கீகரிக்கப்படவில்லை.</string>
     <string name="layout_episode_ratings">அத்தியாய மதிப்பீடுகள்</string>
     <string name="layout_episode_ratings_sub">எந்த அத்தியாய மதிப்பீடுகள் தெரியும் என்பதைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="layout_ratings_show">காட்டு</string>

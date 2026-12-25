@@ -8,7 +8,7 @@
   "os.vega": "Vega OS",
   "os.vegaDesc": "Fire TV Stick · Vega OS",
   "platform.vega": "Vega OS",
-  "notice.vega": "לחצו על התקנה: אם מצב מפתחים כבוי, תוכנת ההתקנה תדריך אתכם איך להפעיל אותו. כתובת ה-IP היא אופציונלית. ב-Fire OS השתמשו ב-Nuvio עבור Android TV.",
+  "notice.vega": "לחצו על התקנה: אם מצב מפתחים כבוי, תוכנת ההתקנה תדריך אתכם איך להפעיל אותו. כתובת ה-IP היא אופציונלית. ב-Fire OS השתמשו ב-TWSS עבור Android TV.",
   "os.lg": "LG WebOS",
   "os.lgDesc": "לטלוויזיות LG Smart TV עם WebOS.",
   "os.multi": "אני רוצה להשתמש ביותר ממערכת הפעלה אחת",
@@ -49,7 +49,7 @@
   "btn.install": "התקנה",
   "btn.launch": "הפעלה",
   "btn.logs": "יומנים",
-  "btn.logsTitle": "הפעלת Nuvio במצב ניפוי באגים והקלטת הקונסולה לקובץ .txt",
+  "btn.logsTitle": "הפעלת TWSS במצב ניפוי באגים והקלטת הקונסולה לקובץ .txt",
   "btn.uninstall": "הסרה",
   "btn.copyLog": "העתקת יומן ההתקנה",
   "btn.copyLogShort": "העתקת יומן",
@@ -73,7 +73,7 @@
   "logs.deleteDeviceError": "לא ניתן למחוק מכשיר LG: {{error}}",
   "logs.copyError": "לא ניתן להעתיק את היומן: {{error}}",
   "logs.mock": "[MOCK] מריץ {{action}} ב-{{platform}} עם {{target}}",
-  "logs.debugStart": "מפעיל את Nuvio במצב ניפוי באגים כדי להקליט את יומני האפליקציה...",
+  "logs.debugStart": "מפעיל את TWSS במצב ניפוי באגים כדי להקליט את יומני האפליקציה...",
   "logs.debugSaved": "יומן האפליקציה נשמר ב-{{path}}",
   "logs.debugNotSaved": "יומן האפליקציה לא נשמר.",
   "logs.recordingStarted": "[installer] ההקלטה החלה. השתמשו באפליקציה בטלוויזיה ואז לחצו \"עצור ושמור\".",
@@ -184,5 +184,5 @@
   "vega.err.enable": "Amazon לא הצליחה להפעיל את מצב המפתחים ({{detail}}). כל חשבון מפתחים מוגבל ל-20 מכשירים.",
   "vega.err.ip": "הזינו כתובת IP תקינה, למשל 192.168.1.50.",
   "vega.err.closed": "אף Fire TV לא הגיב בכתובת {{ip}}. בדקו את הכתובת וש-Connection Mode מוגדר ל-TCP/IP ביציאה 5555.",
-  "vega.err.notVega": "המכשיר בכתובת {{ip}} אינו פועל עם Vega OS או מסרב לחיבור. ב-Fire OS השתמשו ב-Nuvio עבור Android TV."
+  "vega.err.notVega": "המכשיר בכתובת {{ip}} אינו פועל עם Vega OS או מסרב לחיבור. ב-Fire OS השתמשו ב-TWSS עבור Android TV."
 }

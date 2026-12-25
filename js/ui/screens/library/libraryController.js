@@ -1,3 +1,4 @@
+import { libraryEmpty } from "../../../twss/libraryShape.js";
 import { MdbListLibrary } from "../../../data/repository/mdbListLibrary.js";
 import { trackingErrorMessage } from "../../components/trackingErrorMessage.js";
 import {
@@ -901,7 +902,7 @@ export class LibraryController {
     if (sourceMode === LibrarySourceMode.SIMKL && this.isEmptyStateTrackingSignedOut(sourceMode)) {
       return t("library_empty_simkl_not_auth_title", {}, "Simkl not connected");
     }
-    return t("library_empty_title", {}, "No items to display");
+    return libraryEmpty()[0];
   }
 
   getEmptyStateSubtitle() {
@@ -934,11 +935,7 @@ export class LibraryController {
         "Change your filters or use + in details to add items to a Simkl status"
       );
     }
-    return t(
-      "library_empty_local_hint",
-      {},
-      "Change your filters or start saving your favorites to see them here"
-    );
+    return libraryEmpty()[1];
   }
 
   getPickerOptions(picker) {

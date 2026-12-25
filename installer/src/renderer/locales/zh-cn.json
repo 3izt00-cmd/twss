@@ -8,7 +8,7 @@
   "os.vega": "Vega OS",
   "os.vegaDesc": "Fire TV Stick · Vega OS",
   "platform.vega": "Vega OS",
-  "notice.vega": "点击“安装”：如果开发者模式未开启，安装程序会引导您开启。IP 地址可不填。Fire OS 设备请使用 Android TV 版 Nuvio。",
+  "notice.vega": "点击“安装”：如果开发者模式未开启，安装程序会引导您开启。IP 地址可不填。Fire OS 设备请使用 Android TV 版 TWSS。",
   "os.lg": "LG WebOS",
   "os.lgDesc": "适用于运行 WebOS 的 LG 智能电视。",
   "os.multi": "我想使用多个操作系统",
@@ -49,7 +49,7 @@
   "btn.install": "安装",
   "btn.launch": "启动",
   "btn.logs": "日志",
-  "btn.logsTitle": "以调试模式启动 Nuvio 并将其控制台记录到 .txt 文件",
+  "btn.logsTitle": "以调试模式启动 TWSS 并将其控制台记录到 .txt 文件",
   "btn.uninstall": "卸载",
   "btn.copyLog": "复制安装日志",
   "btn.copyLogShort": "复制日志",
@@ -73,7 +73,7 @@
   "logs.deleteDeviceError": "无法删除 LG 设备: {{error}}",
   "logs.copyError": "无法复制日志: {{error}}",
   "logs.mock": "[MOCK] 正在使用 {{target}} 在 {{platform}} 上执行{{action}}",
-  "logs.debugStart": "正在以调试模式启动 Nuvio 以记录应用日志...",
+  "logs.debugStart": "正在以调试模式启动 TWSS 以记录应用日志...",
   "logs.debugSaved": "应用日志已保存到 {{path}}",
   "logs.debugNotSaved": "应用日志未保存。",
   "logs.recordingStarted": "[installer] 已开始记录。在电视上使用应用，然后按「停止并保存」。",
@@ -184,5 +184,5 @@
   "vega.err.enable": "Amazon 无法开启开发者模式（{{detail}}）。每个开发者账户最多 20 台设备。",
   "vega.err.ip": "请输入有效的 IP 地址，例如 192.168.1.50。",
   "vega.err.closed": "{{ip}} 上没有 Fire TV 响应。请检查地址，并确认 Connection Mode 已设为 TCP/IP，端口为 5555。",
-  "vega.err.notVega": "{{ip}} 上的设备未运行 Vega OS 或拒绝连接。Fire OS 设备请使用 Android TV 版 Nuvio。"
+  "vega.err.notVega": "{{ip}} 上的设备未运行 Vega OS 或拒绝连接。Fire OS 设备请使用 Android TV 版 TWSS。"
 }

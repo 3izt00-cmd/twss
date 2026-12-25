@@ -1,3 +1,4 @@
+import { groupOf } from "../../../twss/settingsGroups.js";
 import { isMenuBlocked } from "../../../twss/topMenu.js";
 import * as internals from "./settingsScreenContext.js";
 
@@ -150,10 +151,7 @@ export function createSettingsScreenMethods13() {
     },
     moveNavFocus(index) {
       this.navIndex = clamp(index, 0, this.visibleSections.length - 1);
-      const section = this.visibleSections[this.navIndex];
-      if (section && this.activeSection !== section.id) {
-        void this.activateNavSelection().catch((error) => console.warn("Settings section could not open", error));
-      } else this.applyFocus();
+      this.applyFocus();
     },
     async activateNavSelection() {
       const section = this.visibleSections[this.navIndex];
@@ -166,7 +164,7 @@ export function createSettingsScreenMethods13() {
       await this.render({ refreshModel: false });
     },
     syncNavFocusToActive() {
-      const activeIndex = this.visibleSections.findIndex((item) => item.id === this.activeSection);
+      const activeIndex = this.visibleSections.indexOf(groupOf(this.activeSection));
       if (activeIndex >= 0) {
         this.navIndex = activeIndex;
       }

@@ -639,7 +639,7 @@ body.has-app-update-banner .screen {
   position: relative;
   width: 100%;
   min-height: 152px;
-  background: var(--bg-elevated, #1a1a1a);
+  background: var(--bg-elevated, #2b3340);
   border-bottom: 2px solid var(--border-color, #333333);
   overflow: hidden;
   box-sizing: border-box;
@@ -729,7 +729,7 @@ body.has-app-update-banner .screen {
   height: 88px;
   border-radius: 50%;
   border: none;
-  background: var(--card-bg, #222222);
+  background: var(--card-bg, #323b49);
   color: var(--text-color, #ffffff);
   display: inline-flex;
   align-items: center;
@@ -838,7 +838,7 @@ body.has-app-update-banner .screen {
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   border-radius: 24px;
-  background: var(--card-bg, #222222);
+  background: var(--card-bg, #323b49);
   padding: 16px 24px;
   box-sizing: border-box;
   outline: none;

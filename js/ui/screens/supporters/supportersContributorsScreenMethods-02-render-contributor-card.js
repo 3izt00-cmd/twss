@@ -79,8 +79,8 @@ export function createSupportersContributorsScreenMethods02() {
               ${this.renderPersonAvatar(supporter.name, supporter.avatarUrl, { large: true })}
               <p>${escapeHtml(
                 since
-                  ? t("supporters_since", { date: since }, `Supporting Nuvio since ${since}`)
-                  : t("supporters_since_unknown", {}, "Proudly supporting Nuvio")
+                  ? t("supporters_since", { date: since }, `Supporting TWSS since ${since}`)
+                  : t("supporters_since_unknown", {}, "Proudly supporting TWSS")
               )}</p>
             </div>
           `,
@@ -98,7 +98,7 @@ export function createSupportersContributorsScreenMethods02() {
             <div class="supporters-dialog-person-row">
               ${this.renderNameAvatar(sponsor.name)}
               <div>
-                <p>${escapeHtml(t("sponsors_detail_copy", {}, "Sponsors help move Nuvio forward through support across the different parts of development."))}</p>
+                <p>${escapeHtml(t("sponsors_detail_copy", {}, "Sponsors help move TWSS forward through support across the different parts of development."))}</p>
                 ${sponsor.channelUrl ? `<small>${escapeHtml(sponsor.channelUrl)}</small>` : ""}
               </div>
             </div>

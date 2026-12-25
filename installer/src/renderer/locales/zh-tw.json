@@ -8,7 +8,7 @@
   "os.vega": "Vega OS",
   "os.vegaDesc": "Fire TV Stick · Vega OS",
   "platform.vega": "Vega OS",
-  "notice.vega": "點選「安裝」：如果開發人員模式未開啟，安裝程式會引導您開啟。IP 位址可不填。Fire OS 裝置請使用 Android TV 版 Nuvio。",
+  "notice.vega": "點選「安裝」：如果開發人員模式未開啟，安裝程式會引導您開啟。IP 位址可不填。Fire OS 裝置請使用 Android TV 版 TWSS。",
   "os.lg": "LG WebOS",
   "os.lgDesc": "適用於執行 WebOS 的 LG 智慧電視。",
   "os.multi": "我想使用多個作業系統",
@@ -49,7 +49,7 @@
   "btn.install": "安裝",
   "btn.launch": "啟動",
   "btn.logs": "記錄",
-  "btn.logsTitle": "以偵錯模式啟動 Nuvio 並將其主控台記錄到 .txt 檔案",
+  "btn.logsTitle": "以偵錯模式啟動 TWSS 並將其主控台記錄到 .txt 檔案",
   "btn.uninstall": "解除安裝",
   "btn.copyLog": "複製安裝記錄",
   "btn.copyLogShort": "複製記錄",
@@ -73,7 +73,7 @@
   "logs.deleteDeviceError": "無法刪除 LG 裝置: {{error}}",
   "logs.copyError": "無法複製記錄: {{error}}",
   "logs.mock": "[MOCK] 正在使用 {{target}} 在 {{platform}} 上執行{{action}}",
-  "logs.debugStart": "正在以偵錯模式啟動 Nuvio 以記錄應用程式記錄...",
+  "logs.debugStart": "正在以偵錯模式啟動 TWSS 以記錄應用程式記錄...",
   "logs.debugSaved": "應用程式記錄已儲存至 {{path}}",
   "logs.debugNotSaved": "應用程式記錄未儲存。",
   "logs.recordingStarted": "[installer] 已開始錄製。在電視上使用應用程式，然後按「停止並儲存」。",
@@ -184,5 +184,5 @@
   "vega.err.enable": "Amazon 無法開啟開發人員模式（{{detail}}）。每個開發人員帳戶最多 20 台裝置。",
   "vega.err.ip": "請輸入有效的 IP 位址，例如 192.168.1.50。",
   "vega.err.closed": "{{ip}} 上沒有 Fire TV 回應。請檢查位址，並確認 Connection Mode 已設為 TCP/IP，連接埠為 5555。",
-  "vega.err.notVega": "{{ip}} 上的裝置未執行 Vega OS 或拒絕連線。Fire OS 裝置請使用 Android TV 版 Nuvio。"
+  "vega.err.notVega": "{{ip}} 上的裝置未執行 Vega OS 或拒絕連線。Fire OS 裝置請使用 Android TV 版 TWSS。"
 }

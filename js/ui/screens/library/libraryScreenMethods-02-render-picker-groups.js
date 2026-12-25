@@ -1,3 +1,4 @@
+import { hasServers, isGrid } from "../../../twss/libraryShape.js";
 import { MediaServerRepository } from "../../../data/mediaserver/mediaServerRepository.js";
 import * as internals from "./libraryScreen.js";
 
@@ -35,8 +36,10 @@ export function createLibraryScreenMethods02() {
             </section>
           `;
       }
+      if (!isGrid() && !state.visibleItems.length) return `<section class="library-picker-groups" id="libraryPickerGroupsMount"></section>`;
+      const isWhole = isGrid();
       const primaryPickerMarkup = [
-        state.listTabs?.length
+        isWhole && state.listTabs?.length
           ? this.renderPicker(
               "list",
               t("library_filter_list", {}, "List"),
@@ -45,7 +48,7 @@ export function createLibraryScreenMethods02() {
               "library-picker-flex"
             )
           : "",
-        this.renderPicker(
+        isWhole && this.renderPicker(
           "type",
           t("library_filter_type", {}, "Type"),
           this.controller.getSelectedTypeLabel(),
@@ -98,7 +101,7 @@ export function createLibraryScreenMethods02() {
             <div class="library-picker-row">
               ${primaryPickerMarkup}
             </div>
-            ${secondaryPickerMarkup ? `<div class="library-picker-row">${secondaryPickerMarkup}</div>` : ""}
+            ${isWhole && secondaryPickerMarkup ? `<div class="library-picker-row">${secondaryPickerMarkup}</div>` : ""}
           </section>
         `;
     },
@@ -137,7 +140,6 @@ export function createLibraryScreenMethods02() {
     renderViewModeTabs(state) {
       return `
           <div class="library-view-mode-row">
-            <button class="library-view-mode-button focusable${state.viewMode === LIBRARY_VIEW_MODE.SERVERS ? " selected" : ""}" data-action="selectLibraryViewMode" data-view-mode="servers">${escapeHtml(t("library_source_servers", {}, "Servers"))}</button>
             <button class="library-view-mode-button focusable${state.viewMode === LIBRARY_VIEW_MODE.SAVED ? " selected" : ""}"
                     data-action="selectLibraryViewMode" data-view-mode="saved">
               ${escapeHtml(t("library_source_saved", {}, "Saved"))}
@@ -146,6 +148,7 @@ export function createLibraryScreenMethods02() {
                     data-action="selectLibraryViewMode" data-view-mode="cloud">
               ${escapeHtml(t("library_source_cloud", {}, "Cloud"))}
             </button>
+            ${hasServers() ? `<button class="library-view-mode-button focusable${state.viewMode === LIBRARY_VIEW_MODE.SERVERS ? " selected" : ""}" data-action="selectLibraryViewMode" data-view-mode="servers">${escapeHtml(t("library_source_servers", {}, "Servers"))}</button>` : ""}
           </div>
         `;
     },

@@ -8,7 +8,7 @@
   "os.vega": "Vega OS",
   "os.vegaDesc": "Fire TV Stick · Vega OS",
   "platform.vega": "Vega OS",
-  "notice.vega": "اضغط على «تثبيت»: إذا كان وضع المطور متوقفًا، فسيرشدك المثبّت لتفعيله. عنوان IP اختياري. لنظام Fire OS استخدم Nuvio لنظام Android TV.",
+  "notice.vega": "اضغط على «تثبيت»: إذا كان وضع المطور متوقفًا، فسيرشدك المثبّت لتفعيله. عنوان IP اختياري. لنظام Fire OS استخدم TWSS لنظام Android TV.",
   "os.lg": "LG WebOS",
   "os.lgDesc": "لأجهزة LG Smart TV التي تعمل بنظام WebOS.",
   "os.multi": "أريد استخدام أكثر من نظام تشغيل",
@@ -49,7 +49,7 @@
   "btn.install": "تثبيت",
   "btn.launch": "تشغيل",
   "btn.logs": "السجلات",
-  "btn.logsTitle": "تشغيل Nuvio في وضع التصحيح وتسجيل وحدة التحكم في ملف .txt",
+  "btn.logsTitle": "تشغيل TWSS في وضع التصحيح وتسجيل وحدة التحكم في ملف .txt",
   "btn.uninstall": "إزالة",
   "btn.copyLog": "نسخ سجل التثبيت",
   "btn.copyLogShort": "نسخ السجل",
@@ -73,7 +73,7 @@
   "logs.deleteDeviceError": "تعذر حذف جهاز LG: {{error}}",
   "logs.copyError": "تعذر نسخ السجل: {{error}}",
   "logs.mock": "[MOCK] جارٍ تنفيذ {{action}} على {{platform}} مع {{target}}",
-  "logs.debugStart": "جارٍ تشغيل Nuvio في وضع التصحيح لتسجيل سجلات التطبيق...",
+  "logs.debugStart": "جارٍ تشغيل TWSS في وضع التصحيح لتسجيل سجلات التطبيق...",
   "logs.debugSaved": "تم حفظ سجل التطبيق في {{path}}",
   "logs.debugNotSaved": "لم يتم حفظ سجل التطبيق.",
   "logs.recordingStarted": "[installer] بدأ التسجيل. استخدم التطبيق على التلفاز ثم اضغط \"إيقاف وحفظ\".",
@@ -184,5 +184,5 @@
   "vega.err.enable": "تعذّر على Amazon تفعيل وضع المطور ({{detail}}). يقتصر كل حساب مطوّر على 20 جهازًا.",
   "vega.err.ip": "أدخل عنوان IP صالحًا، مثل 192.168.1.50.",
   "vega.err.closed": "لم يستجب أي جهاز Fire TV على {{ip}}. تحقق من العنوان ومن ضبط Connection Mode على TCP/IP بالمنفذ 5555.",
-  "vega.err.notVega": "الجهاز على {{ip}} لا يعمل بنظام Vega OS أو يرفض الاتصال. لنظام Fire OS استخدم Nuvio لنظام Android TV."
+  "vega.err.notVega": "الجهاز على {{ip}} لا يعمل بنظام Vega OS أو يرفض الاتصال. لنظام Fire OS استخدم TWSS لنظام Android TV."
 }

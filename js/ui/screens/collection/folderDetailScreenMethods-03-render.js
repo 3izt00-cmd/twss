@@ -1,3 +1,4 @@
+import { kindName } from "../../../twss/filmWords.js";
 import { renderClassicFocusBackdrop, syncClassicFocusGradient } from "../home/classicFocusGradient.js";
 import { posterFallbackAttributes, customPosterForItem } from "../../../core/poster/customPoster.js";
 import { LayoutPreferences } from "../../../data/local/layoutPreferences.js";
@@ -51,7 +52,7 @@ export function createFolderDetailScreenMethods03() {
         : this.folder?.coverEmoji
           ? `<span class="folder-detail-emoji" aria-hidden="true">${escapeHtml(this.folder.coverEmoji)}</span>`
           : "";
-      return `${icon}<h2 class="folder-detail-title" dir="auto">${escapeHtml(this.folder?.title || "")}</h2>`;
+      return `${icon}<span class="twss-page-back material-icons icon-directional">arrow_back</span><h2 class="folder-detail-title" dir="auto">${escapeHtml(this.folder?.title || "")}</h2>`;
     },
     // Poster sizes in the 1920 px page: 1 dp is 2 px.
     buildFolderPosterStyle({ widthDp = DEFAULT_POSTER_WIDTH_DP, radiusDp = DEFAULT_POSTER_RADIUS_DP } = {}) {
@@ -114,9 +115,16 @@ export function createFolderDetailScreenMethods03() {
           widthDp: Number(this.layoutPrefs?.posterCardWidthDp ?? DEFAULT_POSTER_WIDTH_DP),
           radiusDp: Number(this.layoutPrefs?.posterCardCornerRadiusDp ?? DEFAULT_POSTER_RADIUS_DP)
         });
+        // Inside "Netflix" the tabs only have to say films or series.
+        const kinds = this.tabs.filter((tab) => !tab.isAllTab).map((tab) => String(sourceType(tab.source || {}) || ""));
+        const isByKind = kinds.length === 2 && kinds[0] !== kinds[1] && kinds.every((kind) => kind === "movie" || kind === "series");
         const tabs = this.tabs
           .map((tab, index) => {
-            const label = tab.isAllTab ? I18n.t("collections_tab_all", {}, { fallback: "All" }) : tab.label;
+            const label = tab.isAllTab
+              ? I18n.t("collections_tab_all", {}, { fallback: "All" })
+              : isByKind
+                ? kindName(sourceType(tab.source || {}))
+                : tab.label;
             return `
               <button type="button" class="folder-detail-tab focusable${index === this.selectedTabIndex ? " is-selected" : ""}"
                       data-action="selectTab" data-tab-index="${index}" data-focus-key="tab:${index}">
@@ -127,7 +135,7 @@ export function createFolderDetailScreenMethods03() {
           .join("");
         this.container.innerHTML = `
           <div class="folder-detail-shell${enterClass}" style="${escapeAttribute(sizing)}">
-            <header class="folder-detail-header">
+            <header class="folder-detail-header${this.tabs.length > 1 ? " has-tabs" : ""}">
               ${this.renderFolderTitle()}
               ${this.tabs.length > 1 ? `<div class="folder-detail-tabs">${tabs}</div>` : ""}
             </header>

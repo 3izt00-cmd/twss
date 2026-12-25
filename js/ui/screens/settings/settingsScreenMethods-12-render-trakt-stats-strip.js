@@ -1,3 +1,5 @@
+import { SETTINGS_GROUPS, groupOf, isGroup, renderGroup } from "../../../twss/settingsGroups.js";
+import { isWatchPartySectionVisible } from "./settingsWatchPartySection.js";
 import {
   getUpdateState,
   isUpdateControllerActive,
@@ -29,7 +31,6 @@ export function createSettingsScreenMethods12() {
     syncLayoutPreviewMetricsSoon,
     updateSettingsScrollIndicatorsSoon,
     bindSettingsScrollIndicators,
-    getVisibleSections,
     getSettingsSectionById,
     updateSettingsRailIndicators,
     updateSettingsRailIndicatorsSoon,
@@ -110,7 +111,6 @@ export function createSettingsScreenMethods12() {
         }
         await this.render({ refreshModel: false });
       });
-      this.actionMap.set("about:debugConsole", () => Router.navigate("debugConsole"));
 
       return `
           ${this.renderSectionHeader(SECTION_META.find((item) => item.id === "about"))}
@@ -180,17 +180,31 @@ export function createSettingsScreenMethods12() {
                 title: t("about_licenses_attributions", {}, "Licenses & Attribution"),
                 subtitle: t("licenses_attributions_section_data", {}, "Data & services")
               })}
-              ${this.renderActionRow({
-                focusKey: "about:debugConsole",
-                title: t("about_debug_console_title", {}, "Console debug"),
-                subtitle: t("about_debug_console_subtitle", {}, "Show latest error/warning events"),
-                leadingIcon: "terminal"
-              })}
             </div>
           </div>
         `;
     },
+    /** A page takes the place of its group's tiles; the remote starts on the page's first row. */
+    async openSettingsPage(sectionId) {
+      this.setActiveSection(sectionId);
+      this.integrationView = "hub";
+      this.focusZone = "content";
+      await this.render({ refreshModel: false });
+      const rows = Array.from(this.container.querySelectorAll(".settings-content-focusable"));
+      const first = rows.find((row) => row.dataset.focusKey !== "page:back") || rows[0];
+      this.contentFocusKey = first ? String(first.dataset.focusKey || "") : null;
+      this.applyFocus();
+    },
+    async closeSettingsPage() {
+      const page = this.activeSection;
+      this.setActiveSection(groupOf(page)?.id || SETTINGS_GROUPS[1].id);
+      this.focusZone = "content";
+      this.contentFocusKey = `tile:${page}`;
+      await this.render({ refreshModel: false });
+      this.applyFocus();
+    },
     renderSection(section, model) {
+      if (isGroup(section.id)) return renderGroup(this, section.id);
       if (section.id === "account") return this.renderAccountSection(model);
       if (section.id === "profiles") return this.renderProfilesSection(model);
       if (section.id === "watchParty") return renderWatchPartySection.call(this);
@@ -217,23 +231,17 @@ export function createSettingsScreenMethods12() {
       }
       this.layoutPrefs = this.model.layout;
       this.sidebarExpanded = Boolean(this.layoutPrefs?.modernSidebar && this.sidebarExpanded);
-      this.visibleSections = getVisibleSections(this.model);
+      this.visibleSections = SETTINGS_GROUPS;
+      this.isWatchPartyShown = isWatchPartySectionVisible();
       this.actionMap = new Map();
-      if (!this.visibleSections.length) {
-        this.visibleSections = [SECTION_META.find((item) => item.id === "appearance") || SECTION_META[0]];
-      }
-      if (!this.visibleSections.some((section) => section.id === this.activeSection)) {
-        this.setActiveSection(this.visibleSections[0]?.id || "appearance");
-      }
+      if (!groupOf(this.activeSection)) this.setActiveSection("group:look");
       this.navIndex = clamp(
-        Number.isFinite(this.navIndex) ? this.navIndex : this.visibleSections.findIndex((item) => item.id === this.activeSection),
+        Number.isFinite(this.navIndex) ? this.navIndex : SETTINGS_GROUPS.indexOf(groupOf(this.activeSection)),
         0,
-        this.visibleSections.length - 1
+        SETTINGS_GROUPS.length - 1
       );
-      const section =
-        getSettingsSectionById(this.activeSection) ||
-        this.visibleSections.find((item) => item.id === this.activeSection) ||
-        this.visibleSections[0];
+      const section = isGroup(this.activeSection) ? groupOf(this.activeSection) : getSettingsSectionById(this.activeSection);
+      this.actionMap.set("page:back", () => this.closeSettingsPage());
       this.ensureExpandedState(section.id);
       this.persistUiState();
 
@@ -272,7 +280,7 @@ export function createSettingsScreenMethods12() {
         const navItems = canUpdateNavInPlace ? navSlot.querySelectorAll(".settings-nav-item") : null;
         if (navItems && navItems.length === this.visibleSections.length) {
           navItems.forEach((node, index) => {
-            const isSelected = this.visibleSections[index]?.id === this.activeSection;
+            const isSelected = this.visibleSections[index]?.id === groupOf(this.activeSection)?.id;
             node.classList.toggle("selected", isSelected);
             node.setAttribute("aria-selected", isSelected ? "true" : "false");
           });

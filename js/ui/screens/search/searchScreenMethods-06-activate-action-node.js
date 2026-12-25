@@ -1,3 +1,4 @@
+import { pressSearchStart } from "../../../twss/searchStart.js";
 import { requestAppExit } from "../../navigation/appExit.js";
 import * as internals from "./searchScreen.js";
 
@@ -21,7 +22,7 @@ export function createSearchScreenMethods06() {
       if (!node) return;
       if (Date.now() < Number(this.activationGuardUntil || 0)) return;
       const action = String(node.dataset.action || "");
-      if (!action) return;
+      if (!action || pressSearchStart(this, node)) return;
 
       if (action === "openDetail") this.openDetailFromNode(node);
       if (action === "openCatalogSeeAll") this.openCatalogSeeAllFromNode(node);
@@ -297,6 +298,7 @@ export function createSearchScreenMethods06() {
 
       const action = String(current.dataset.action || "");
       if (
+        action.indexOf("start") === 0 ||
         action === "openDiscover" ||
         action === "openVoice" ||
         action === "openDetail" ||
@@ -373,6 +375,8 @@ export function createSearchScreenMethods06() {
       resetDpadRepeat(this);
       this.cancelScheduledRender();
       this.cancelPendingPosterHold();
+      this.startDialog?.destroy?.();
+      this.startDialog = null;
       this.posterOptionsMenu = null;
       this.posterOptionsController?.destroy?.({ restoreFocus: false });
       this.posterOptionsController = null;

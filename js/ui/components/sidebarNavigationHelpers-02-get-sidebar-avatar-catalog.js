@@ -110,7 +110,10 @@ export function renderLegacySidebar({ selectedRoute = "home", profile = null, la
   const items = sidebarItems(layout);
   const selectedItem = getSelectedItem(selectedRoute);
   const profileState = profile || {};
-  const showProfileSelector = Boolean(profileState.showProfileSelector && profileState.activeProfileName);
+  const showProfileSelector = false;
+  const profileMark = profileState.activeProfileAvatarUrl
+    ? `<img class="sidebar-profile-avatar-image" src="${escapeHtml(profileState.activeProfileAvatarUrl)}" alt="">`
+    : escapeHtml(profileState.activeProfileInitial || "P");
   const collapsible = Boolean(layout?.collapseSidebar);
   const performanceConstrained = getTvRuntimePerformanceProfile().isPerformanceConstrained;
   const profileColor = sanitizeCssColor(profileState.activeProfileColorHex, getThemeAccentFallback());
@@ -151,7 +154,7 @@ export function renderLegacySidebar({ selectedRoute = "home", profile = null, la
                   data-nav-index="${showProfileSelector ? index + 1 : index}"
                   data-action="${escapeHtml(item.action)}"
                   aria-label="${escapeHtml(itemLabel(item))}">
-            <span class="home-nav-icon-wrap">${iconMarkup(item, "home-nav-icon")}</span>
+            ${item.iconType === "profile" ? `<span class="twss-menu-me">${profileMark}</span>` : `<span class="home-nav-icon-wrap">${iconMarkup(item, "home-nav-icon")}</span>`}
             <span class="home-nav-label">${escapeHtml(itemLabel(item))}</span>
           </button>
         `

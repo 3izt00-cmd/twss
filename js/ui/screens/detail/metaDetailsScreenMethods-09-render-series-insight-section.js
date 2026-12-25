@@ -1,3 +1,4 @@
+import { sectionName } from "../../../twss/filmWords.js";
 import * as internals from "./metaDetailsScreenContext.js";
 import { seasonDisplayName } from "./seasonNavigation.js";
 
@@ -17,41 +18,32 @@ export function createMetaDetailsScreenMethods09() {
     escapeHtml,
     escapeAttribute,
     resolveTrailerItems,
-    filterEpisodeImdbRatings,
-    showEpisodeRatings
+    filterEpisodeImdbRatings
   } = internals;
 
   return {
     renderSeriesInsightSection() {
-      const trailerItems = resolveTrailerItems(this.meta);
-      const ratingsVisibility = LayoutPreferences.get().detailImdbRatingsVisibility;
-      const tabItems = [
-        ["cast", t("detail.creatorCast", {}, "Creator and Cast")],
-        ...(showEpisodeRatings(ratingsVisibility) ? [["ratings", t("detail.ratings", {}, "Ratings")]] : []),
-        ...(this.moreLikeThisItems.length ? [["morelike", t("detail.moreLikeThis", {}, "More Like This")]] : []),
-        ...(trailerItems.length ? [["trailer", t("detail_tab_trailer", {}, "Trailer")]] : []),
-        ...(this.collectionItems.length ? [["collection", this.collectionName || "Collection"]] : [])
-      ];
-      if (!tabItems.some(([tab]) => tab === this.seriesInsightTab)) {
-        this.seriesInsightTab = tabItems[0]?.[0] || "cast";
-      }
-      const tabs = tabItems.length > 1 ? this.renderPeopleTabs("series", this.seriesInsightTab, tabItems) : "";
-      return `
-          <section class="series-insight-section is-switching">
-            ${tabs}
-            ${
-              this.seriesInsightTab === "ratings"
-                ? this.renderSeriesRatingsPanel()
-                : this.seriesInsightTab === "collection"
-                  ? this.renderPreviewRail(this.collectionItems, "series", "collection:series")
-                  : this.seriesInsightTab === "morelike"
-                    ? `${this.renderPreviewRail(this.moreLikeThisItems, "series", "morelike:series")}${this.renderMoreLikeThisAttribution()}`
-                    : this.seriesInsightTab === "trailer"
-                      ? this.renderTrailerRail(trailerItems, "series")
-                      : this.renderSeriesCastTrack("series")
-            }
-          </section>
-        `;
+      return this.renderPeopleAndTrailers("series");
+    },
+    /** The cast and the trailers, each under its own name, as on the Android TVs. */
+    renderPeopleAndTrailers(kind) {
+      const trailers = resolveTrailerItems(this.meta);
+      const part = (name, body) => `<section class="twss-section"><h3 class="twss-section-title">${escapeHtml(name)}</h3>${body}</section>`;
+      return (
+        (this.castItems?.length ? part(sectionName("cast"), this.renderSeriesCastTrack(kind)) : "") +
+        (trailers.length ? part(sectionName("trailers"), this.renderTrailerRail(trailers, kind)) : "")
+      );
+    },
+    renderMoreSections(kind) {
+      const part = (name, body) => `<section class="twss-section"><h3 class="twss-section-title">${escapeHtml(name)}</h3>${body}</section>`;
+      return (
+        (this.collectionItems.length
+          ? part(this.collectionName || sectionName("collection"), this.renderPreviewRail(this.collectionItems, kind, `collection:${kind}`))
+          : "") +
+        (this.moreLikeThisItems.length
+          ? part(t("detail.moreLikeThis", {}, "More Like This"), this.renderPreviewRail(this.moreLikeThisItems, kind, `morelike:${kind}`))
+          : "")
+      );
     },
     renderMoreLikeThisAttribution() {
       if (!this.moreLikeThisSource) return "";

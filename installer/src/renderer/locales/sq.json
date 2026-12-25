@@ -8,7 +8,7 @@
   "os.vega": "Vega OS",
   "os.vegaDesc": "Fire TV Stick · Vega OS",
   "platform.vega": "Vega OS",
-  "notice.vega": "Shtyp Instalo: nëse modaliteti i zhvilluesit është joaktiv, instaluesi të udhëzon për ta aktivizuar. Adresa IP është opsionale. Për Fire OS, përdor Nuvio për Android TV.",
+  "notice.vega": "Shtyp Instalo: nëse modaliteti i zhvilluesit është joaktiv, instaluesi të udhëzon për ta aktivizuar. Adresa IP është opsionale. Për Fire OS, përdor TWSS për Android TV.",
   "os.lg": "LG WebOS",
   "os.lgDesc": "Për televizorë LG Smart TV me WebOS.",
   "os.multi": "Dua të përdor më shumë se një sistem operativ",
@@ -49,7 +49,7 @@
   "btn.install": "Instalo",
   "btn.launch": "Nis",
   "btn.logs": "Regjistrat",
-  "btn.logsTitle": "Nis Nuvio në modalitetin e korrigjimit dhe regjistron konsolën në një skedar .txt",
+  "btn.logsTitle": "Nis TWSS në modalitetin e korrigjimit dhe regjistron konsolën në një skedar .txt",
   "btn.uninstall": "Çinstalo",
   "btn.copyLog": "Kopjo regjistrin e instalimit",
   "btn.copyLogShort": "Kopjo regjistrin",
@@ -73,7 +73,7 @@
   "logs.deleteDeviceError": "Nuk mund të fshihet pajisja LG: {{error}}",
   "logs.copyError": "Nuk mund të kopjohet regjistri: {{error}}",
   "logs.mock": "[MOCK] Po ekzekutohet {{action}} në {{platform}} me {{target}}",
-  "logs.debugStart": "Po nis Nuvio në modalitetin e korrigjimit për të regjistruar regjistrat e aplikacionit...",
+  "logs.debugStart": "Po nis TWSS në modalitetin e korrigjimit për të regjistruar regjistrat e aplikacionit...",
   "logs.debugSaved": "Regjistri i aplikacionit u ruajt në {{path}}",
   "logs.debugNotSaved": "Regjistri i aplikacionit nuk u ruajt.",
   "logs.recordingStarted": "[installer] Regjistrimi filloi. Përdorni aplikacionin në televizor, më pas shtypni „Ndalo dhe ruaj”.",
@@ -184,5 +184,5 @@
   "vega.err.enable": "Amazon nuk mundi ta aktivizonte modalitetin e zhvilluesit ({{detail}}). Çdo llogari zhvilluesi është e kufizuar në 20 pajisje.",
   "vega.err.ip": "Fut një adresë IP të vlefshme, si 192.168.1.50.",
   "vega.err.closed": "Asnjë Fire TV nuk u përgjigj te {{ip}}. Kontrollo adresën dhe që Connection Mode të jetë caktuar në TCP/IP me portën 5555.",
-  "vega.err.notVega": "Pajisja te {{ip}} nuk përdor Vega OS ose e refuzon lidhjen. Për Fire OS, përdor Nuvio për Android TV."
+  "vega.err.notVega": "Pajisja te {{ip}} nuk përdor Vega OS ose e refuzon lidhjen. Për Fire OS, përdor TWSS për Android TV."
 }

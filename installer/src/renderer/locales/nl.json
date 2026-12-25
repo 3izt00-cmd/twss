@@ -8,7 +8,7 @@
   "os.vega": "Vega OS",
   "os.vegaDesc": "Fire TV Stick · Vega OS",
   "platform.vega": "Vega OS",
-  "notice.vega": "Druk op Installeren: als de ontwikkelaarsmodus uit staat, helpt het installatieprogramma je die in te schakelen. Het IP-adres is optioneel. Gebruik voor Fire OS Nuvio voor Android TV.",
+  "notice.vega": "Druk op Installeren: als de ontwikkelaarsmodus uit staat, helpt het installatieprogramma je die in te schakelen. Het IP-adres is optioneel. Gebruik voor Fire OS TWSS voor Android TV.",
   "os.lg": "LG WebOS",
   "os.lgDesc": "Voor LG Smart TV's met WebOS.",
   "os.multi": "Ik wil meer dan één besturingssysteem gebruiken",
@@ -49,7 +49,7 @@
   "btn.install": "Installeren",
   "btn.launch": "Starten",
   "btn.logs": "Logs",
-  "btn.logsTitle": "Start Nuvio in de foutopsporingsmodus en neem de console op in een .txt-bestand",
+  "btn.logsTitle": "Start TWSS in de foutopsporingsmodus en neem de console op in een .txt-bestand",
   "btn.uninstall": "Verwijderen",
   "btn.copyLog": "Installatielog kopiëren",
   "btn.copyLogShort": "Log kopiëren",
@@ -73,7 +73,7 @@
   "logs.deleteDeviceError": "Kan LG-apparaat niet verwijderen: {{error}}",
   "logs.copyError": "Kan log niet kopiëren: {{error}}",
   "logs.mock": "[MOCK] Bezig met {{action}} op {{platform}} met {{target}}",
-  "logs.debugStart": "Nuvio wordt in de foutopsporingsmodus gestart om app-logs op te nemen...",
+  "logs.debugStart": "TWSS wordt in de foutopsporingsmodus gestart om app-logs op te nemen...",
   "logs.debugSaved": "App-log opgeslagen in {{path}}",
   "logs.debugNotSaved": "App-log niet opgeslagen.",
   "logs.recordingStarted": "[installer] Opname gestart. Gebruik de app op de tv en druk daarna op \"Stoppen en opslaan\".",
@@ -184,5 +184,5 @@
   "vega.err.enable": "Amazon kon de ontwikkelaarsmodus niet inschakelen ({{detail}}). Elk ontwikkelaarsaccount is beperkt tot 20 apparaten.",
   "vega.err.ip": "Voer een geldig IP-adres in, zoals 192.168.1.50.",
   "vega.err.closed": "Er reageerde geen Fire TV op {{ip}}. Controleer het adres en of Connection Mode op TCP/IP met poort 5555 staat.",
-  "vega.err.notVega": "Het apparaat op {{ip}} gebruikt geen Vega OS of weigert de verbinding. Gebruik voor Fire OS Nuvio voor Android TV."
+  "vega.err.notVega": "Het apparaat op {{ip}} gebruikt geen Vega OS of weigert de verbinding. Gebruik voor Fire OS TWSS voor Android TV."
 }

@@ -247,6 +247,18 @@ async function settleIn(more) {
 }
 
 export const TwssAccount = {
+  /** Whether somebody already goes by this name; null when it cannot be asked or cannot be a name. */
+  async isTaken(name) {
+    const folded = parcel.foldAccountName(name);
+    if (!folded) return null;
+    try {
+      const { status, answer } = await ask("GET", "/vault/names/" + encodeURIComponent(folded), null);
+      return status === 200 && answer ? Boolean(answer.taken) : null;
+    } catch (_) {
+      return null;
+    }
+  },
+
   record() {
     return LocalStore.get(RECORD_KEY, null);
   },

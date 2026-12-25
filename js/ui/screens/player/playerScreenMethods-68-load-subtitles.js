@@ -1,3 +1,4 @@
+import { pressPlayer } from "../../../twss/playerBar.js";
 import * as internals from "./playerScreenContext.js";
 import { computeOpenSubtitlesHash } from "../../../core/player/openSubtitlesHash.js";
 
@@ -153,6 +154,7 @@ export function createPlayerScreenMethods68() {
       this.resetControlsAutoHide();
     },
     performControlAction(action) {
+      if (pressPlayer(this, action)) return;
       if (action === "playPause") {
         this.togglePause();
         this.renderControlButtons();
@@ -231,7 +233,7 @@ export function createPlayerScreenMethods68() {
         this.controlFocusZone = "buttons";
         this.controlFocusIndex = Math.max(
           0,
-          this.getControlDefinitions().findIndex((entry) => ["speed", "aspect", "streamInfo"].includes(entry.action))
+          this.getControlDefinitions().findIndex((entry) => entry.action === "backFromMore")
         );
         this.renderControlButtons();
         return;
@@ -241,7 +243,10 @@ export function createPlayerScreenMethods68() {
         this.stickyProgressFocus = false;
         this.moreActionsVisible = false;
         this.controlFocusZone = "buttons";
-        this.controlFocusIndex = 0;
+        this.controlFocusIndex = Math.max(
+          0,
+          this.getControlDefinitions().findIndex((entry) => entry.action === "more")
+        );
         this.renderControlButtons();
         return;
       }

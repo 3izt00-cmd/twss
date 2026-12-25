@@ -8,7 +8,7 @@
   "os.vega": "Vega OS",
   "os.vegaDesc": "Fire TV Stick · Vega OS",
   "platform.vega": "Vega OS",
-  "notice.vega": "Tekan Pasang: jika mode pengembang mati, penginstal akan memandu Anda mengaktifkannya. Alamat IP bersifat opsional. Untuk Fire OS, gunakan Nuvio untuk Android TV.",
+  "notice.vega": "Tekan Pasang: jika mode pengembang mati, penginstal akan memandu Anda mengaktifkannya. Alamat IP bersifat opsional. Untuk Fire OS, gunakan TWSS untuk Android TV.",
   "os.lg": "LG WebOS",
   "os.lgDesc": "Untuk LG Smart TV yang menjalankan WebOS.",
   "os.multi": "Saya ingin memakai lebih dari satu OS",
@@ -49,7 +49,7 @@
   "btn.install": "Pasang",
   "btn.launch": "Jalankan",
   "btn.logs": "Log",
-  "btn.logsTitle": "Jalankan Nuvio dalam mode debug dan rekam konsolnya ke berkas .txt",
+  "btn.logsTitle": "Jalankan TWSS dalam mode debug dan rekam konsolnya ke berkas .txt",
   "btn.uninstall": "Copot",
   "btn.copyLog": "Salin log pemasangan",
   "btn.copyLogShort": "Salin log",
@@ -73,7 +73,7 @@
   "logs.deleteDeviceError": "Tidak dapat menghapus perangkat LG: {{error}}",
   "logs.copyError": "Tidak dapat menyalin log: {{error}}",
   "logs.mock": "[MOCK] Menjalankan {{action}} di {{platform}} dengan {{target}}",
-  "logs.debugStart": "Menjalankan Nuvio dalam mode debug untuk merekam log aplikasi...",
+  "logs.debugStart": "Menjalankan TWSS dalam mode debug untuk merekam log aplikasi...",
   "logs.debugSaved": "Log aplikasi disimpan ke {{path}}",
   "logs.debugNotSaved": "Log aplikasi tidak disimpan.",
   "logs.recordingStarted": "[installer] Perekaman dimulai. Gunakan aplikasi di TV, lalu tekan \"Hentikan & simpan\".",
@@ -184,5 +184,5 @@
   "vega.err.enable": "Amazon tidak dapat mengaktifkan mode pengembang ({{detail}}). Setiap akun pengembang dibatasi 20 perangkat.",
   "vega.err.ip": "Masukkan alamat IP yang valid, seperti 192.168.1.50.",
   "vega.err.closed": "Tidak ada Fire TV yang merespons di {{ip}}. Periksa alamatnya dan pastikan Connection Mode diatur ke TCP/IP pada port 5555.",
-  "vega.err.notVega": "Perangkat di {{ip}} tidak menggunakan Vega OS atau menolak koneksi. Untuk Fire OS, gunakan Nuvio untuk Android TV."
+  "vega.err.notVega": "Perangkat di {{ip}} tidak menggunakan Vega OS atau menolak koneksi. Untuk Fire OS, gunakan TWSS untuk Android TV."
 }

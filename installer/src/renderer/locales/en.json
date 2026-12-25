@@ -8,7 +8,7 @@
   "os.vega": "Vega OS",
   "os.vegaDesc": "Fire TV Stick · Vega OS",
   "platform.vega": "Vega OS",
-  "notice.vega": "Press Install: if Developer Mode is off, the installer guides you through it. The IP address is optional. For Fire OS, use Nuvio for Android TV.",
+  "notice.vega": "Press Install: if Developer Mode is off, the installer guides you through it. The IP address is optional. For Fire OS, use TWSS for Android TV.",
   "os.lg": "LG WebOS",
   "os.lgDesc": "For LG Smart TVs running WebOS.",
   "os.multi": "I want to use more than one OS",
@@ -49,7 +49,7 @@
   "btn.install": "Install",
   "btn.launch": "Launch",
   "btn.logs": "Logs",
-  "btn.logsTitle": "Launch Nuvio in debug mode and record its console to a .txt file",
+  "btn.logsTitle": "Launch TWSS in debug mode and record its console to a .txt file",
   "btn.uninstall": "Uninstall",
   "btn.copyLog": "Copy installation log",
   "btn.copyLogShort": "Copy log",
@@ -73,7 +73,7 @@
   "logs.deleteDeviceError": "Unable to delete LG device: {{error}}",
   "logs.copyError": "Unable to copy log: {{error}}",
   "logs.mock": "[MOCK] Running {{action}} on {{platform}} with {{target}}",
-  "logs.debugStart": "Starting Nuvio in debug mode to record app logs...",
+  "logs.debugStart": "Starting TWSS in debug mode to record app logs...",
   "logs.debugSaved": "App log saved to {{path}}",
   "logs.debugNotSaved": "App log not saved.",
   "logs.recordingStarted": "[installer] Recording started. Use the app on the TV, then press \"Stop & save\".",
@@ -184,5 +184,5 @@
   "vega.err.enable": "Amazon couldn't turn on Developer Mode ({{detail}}). Each developer account is limited to 20 devices.",
   "vega.err.ip": "Enter a valid IP address, such as 192.168.1.50.",
   "vega.err.closed": "No Fire TV answered at {{ip}}. Check the address and that Connection Mode is set to TCP/IP on port 5555.",
-  "vega.err.notVega": "The device at {{ip}} doesn't run Vega OS or refuses the connection. For Fire OS, use Nuvio for Android TV."
+  "vega.err.notVega": "The device at {{ip}} doesn't run Vega OS or refuses the connection. For Fire OS, use TWSS for Android TV."
 }

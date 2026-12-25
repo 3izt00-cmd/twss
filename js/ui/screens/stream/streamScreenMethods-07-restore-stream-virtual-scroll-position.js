@@ -1,3 +1,4 @@
+import { focusBar } from "../../../twss/arrange.js";
 import { MediaServerRepository, canResolveMediaServerStream } from "../../../data/mediaserver/mediaServerRepository.js";
 import { formatHeroRuntime, formatPlaybackTime } from "../detail/episodeCardMetadata.js";
 import { isWatchProgressInProgress } from "../../../domain/model/watchProgress.js";
@@ -126,6 +127,7 @@ export function createStreamScreenMethods07() {
       return value;
     },
     applyFocus() {
+      if (focusBar(this)) return;
       const { chips, rows, rowCount, virtualized } = this.getFocusLists();
       if (!chips.length && !rowCount) {
         return;

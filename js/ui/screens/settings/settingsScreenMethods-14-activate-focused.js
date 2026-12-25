@@ -1,3 +1,4 @@
+import { isGroup } from "../../../twss/settingsGroups.js";
 import { requestAppExit } from "../../navigation/appExit.js";
 import * as internals from "./settingsScreenContext.js";
 import { allowDpadRepeat } from "../../navigation/dpadRepeatThrottle.js";
@@ -123,6 +124,8 @@ export function createSettingsScreenMethods14() {
       const isSectionToggle = role === "section-toggle";
       this.suppressNextContentFocusScroll = this.focusZone === "content" && (role === "toggle" || isSectionToggle);
       await action();
+      // Opening a page or leaving it has drawn everything already.
+      if (role === "page") return;
 
       if (Router.getCurrent() === "settings") {
         await this.render({ refreshModel: !isSectionToggle, cacheOnly: role === "toggle" });
@@ -183,6 +186,10 @@ export function createSettingsScreenMethods14() {
         if (this.activeSection === "integration" && this.integrationView && this.integrationView !== "hub") {
           this.actionMap.get("integration:back")?.();
           await this.render({ refreshModel: false });
+          return;
+        }
+        if (this.focusZone !== "sidebar" && !isGroup(this.activeSection)) {
+          await this.closeSettingsPage();
           return;
         }
         if (this.focusZone === "sidebar") {
@@ -416,6 +423,10 @@ export function createSettingsScreenMethods14() {
       if (this.activeSection === "integration" && this.integrationView && this.integrationView !== "hub") {
         this.actionMap.get("integration:back")?.();
         void this.render({ refreshModel: false });
+        return true;
+      }
+      if (this.focusZone !== "sidebar" && !isGroup(this.activeSection)) {
+        void this.closeSettingsPage();
         return true;
       }
       if (this.focusZone === "sidebar") {

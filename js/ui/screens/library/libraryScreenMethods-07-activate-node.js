@@ -1,3 +1,4 @@
+import { pressLibraryButton } from "../../../twss/libraryShape.js";
 import { requestAppExit } from "../../navigation/appExit.js";
 import { MediaServerRepository } from "../../../data/mediaserver/mediaServerRepository.js";
 import * as internals from "./libraryScreen.js";
@@ -24,7 +25,7 @@ export function createLibraryScreenMethods07() {
       }
 
       const action = String(node.dataset.action || "");
-      if (!action) {
+      if (!action || pressLibraryButton(this, action)) {
         return;
       }
 

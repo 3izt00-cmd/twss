@@ -23,10 +23,10 @@ const requireConfiguredRuntimeEnv = /^(1|true|yes|on)$/i.test(
 );
 const requireFromRoot = createRequire(import.meta.url);
 
-const appName = "Nuvio";
+const appName = "TWSS";
 const defaultTizenPackageId = "TwssTv0001";
 const defaultTizenAppId = "TwssTv0001.TWSS";
-const defaultWidgetUri = "https://nuvio.tv";
+const defaultWidgetUri = "https://github.com/3izt00-cmd/twss";
 const tizenEngineFsServiceRelativePath = "services/tizen/enginefs-service.js";
 const tizenEngineFsRuntimeDirRelativePath = "services/tizen/runtime";
 const tizenPluginServiceRelativePath = "services/tizen/plugin-service.js";
@@ -122,9 +122,9 @@ function buildConfigXml({
   const engineFsService = includeEngineFsService
     ? `  <tizen:service id="${engineFsServiceId}" type="ui" auto-restart="false" on-boot="false">
     <tizen:content src="${tizenEngineFsServiceRelativePath}"/>${serviceMetadata}
-    <tizen:name>Nuvio EngineFS Service</tizen:name>
+    <tizen:name>TWSS EngineFS Service</tizen:name>
     <tizen:icon src="icon.png"/>
-    <tizen:description>Local torrent streaming service for Nuvio Tizen playback</tizen:description>
+    <tizen:description>Local torrent streaming service for TWSS</tizen:description>
     <tizen:category name="http://tizen.org/category/service"/>
   </tizen:service>
 `
@@ -132,9 +132,9 @@ function buildConfigXml({
   const pluginService = includePluginService
     ? `  <tizen:service id="${pluginServiceId}" type="ui" auto-restart="false" on-boot="false">
     <tizen:content src="${tizenPluginServiceRelativePath}"/>
-    <tizen:name>Nuvio Plugin Network Service</tizen:name>
+    <tizen:name>TWSS Plugin Network Service</tizen:name>
     <tizen:icon src="icon.png"/>
-    <tizen:description>Bounded network service for Nuvio JavaScript plugins</tizen:description>
+    <tizen:description>Bounded network service for TWSS plugins</tizen:description>
     <tizen:category name="http://tizen.org/category/service"/>
   </tizen:service>
 `
@@ -143,7 +143,7 @@ function buildConfigXml({
 <widget xmlns:tizen="http://tizen.org/ns/widgets" xmlns="http://www.w3.org/ns/widgets" id="${defaultWidgetUri}" version="${version}" viewmodes="maximized">
   <access origin="*" subdomains="true"/>
   <tizen:application id="${appId}" package="${packageId}" required_version="${compatibilityPolicy.tizenInstallMinimumVersion}"/>
-  <author href="${defaultWidgetUri}">Nuvio</author>
+  <author href="${defaultWidgetUri}">TWSS</author>
   <content src="index.html"/>
   <feature name="http://tizen.org/feature/screen.size.all"/>
 ${serviceFeature}  <icon src="icon.png"/>

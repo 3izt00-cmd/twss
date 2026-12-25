@@ -103,7 +103,7 @@ export function renderUsenetIntegrationDetail() {
       message: t(
         "usenet_builtin_notice_message",
         {},
-        "Nuvio can search your Usenet indexers and stream NZBs directly using your own providers. You are responsible for the sources you connect."
+        "TWSS can search your Usenet indexers and stream NZBs directly using your own providers. You are responsible for the sources you connect."
       ),
       options: [
         { id: "enable", label: t("usenet_builtin_notice_enable", {}, "Enable") },

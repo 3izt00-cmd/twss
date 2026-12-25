@@ -192,7 +192,7 @@ export function createProfileSelectionScreenMethods05() {
       return (
         !this.isManagementMode &&
         Boolean(node?.matches?.(".profile-card.focused, .profile-card")) &&
-        String(node?.dataset?.profileId || "") !== "add"
+        ["add", "manage"].indexOf(String(node?.dataset?.profileId || "")) < 0
       );
     },
     cancelPendingProfileHold() {
@@ -211,7 +211,7 @@ export function createProfileSelectionScreenMethods05() {
     },
     startPendingProfileHold(node) {
       const profileId = String(node?.dataset?.profileId || "");
-      if (!profileId || profileId === "add") {
+      if (!profileId || profileId === "add" || profileId === "manage") {
         return false;
       }
       this.cancelPendingProfileHold();

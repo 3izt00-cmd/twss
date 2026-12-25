@@ -43,7 +43,7 @@ const DEFAULTS = {
   focusedPosterTrailerContinueInDetails: false,
   focusedPosterBackdropTrailerPlaybackTarget: "hero_media",
   posterCardWidthDp: 126,
-  posterCardCornerRadiusDp: 12,
+  posterCardCornerRadiusDp: 16,
   fastHorizontalNavigationEnabled: false,
   cardDepthEnabled: false,
   cardDepthEdgeStrength: 28,
@@ -54,14 +54,14 @@ const DEFAULTS = {
   cardDepthEpisodeCardsEnabled: true,
   cardDepthCastEnabled: true,
   cardDepthTrailersEnabled: true,
-  detailPageTrailerButtonEnabled: true,
+  detailPageTrailerButtonEnabled: false,
   trailerPlayInBackground: false,
   trailerPauseOnScroll: true,
   episodeOptionsOverlayStyle: "BLUR",
   lastNonOffDiscoverLocation: "in_search",
   preferExternalMetaAddonDetail: true,
   blurUnwatchedEpisodes: false,
-  detailSeasonPostersEnabled: false,
+  detailSeasonPostersEnabled: true,
   randomEpisodeEnabled: false,
   collapseSidebar: false,
   modernSidebar: false,
@@ -124,6 +124,9 @@ function normalizeLayoutPreferences(value = {}) {
 
   return {
     ...merged,
+    // One look on every TV: the Android one. A setting saved by another look does not bring it back.
+    homeLayout: "classic",
+    hideCalendar: false,
     hasChosenLayout:
       typeof value?.hasChosenLayout === "boolean"
         ? value.hasChosenLayout
@@ -147,12 +150,11 @@ function normalizeLayoutPreferences(value = {}) {
     continueWatchingClickAction: normalizeContinueWatchingClickAction(
       merged.continueWatchingClickAction
     ),
-    hideCalendar: Boolean(merged.hideCalendar),
     calendarViewMode:
       String(merged.calendarViewMode || "month").toLowerCase() === "agenda" ? "agenda" : "month",
     alwaysShowLandscapeClearlogo: Boolean(merged.alwaysShowLandscapeClearlogo),
     modernHeroFullScreenBackdropEnabled: Boolean(merged.modernHeroFullScreenBackdropEnabled),
-    focusedPosterBackdropExpandEnabled: Boolean(merged.focusedPosterBackdropExpandEnabled),
+    focusedPosterBackdropExpandEnabled: false,
     focusedPosterBackdropExpandDelaySeconds: Math.max(
       0,
       Number(merged.focusedPosterBackdropExpandDelaySeconds ?? 3) || 0
@@ -205,7 +207,7 @@ function normalizeLayoutPreferences(value = {}) {
     lastNonOffDiscoverLocation:
       merged.lastNonOffDiscoverLocation === "in_sidebar" ? "in_sidebar" : "in_search",
     blurUnwatchedEpisodes: Boolean(merged.blurUnwatchedEpisodes),
-    detailSeasonPostersEnabled: merged.detailSeasonPostersEnabled === true,
+    detailSeasonPostersEnabled: merged.detailSeasonPostersEnabled !== false,
     randomEpisodeEnabled: Boolean(merged.randomEpisodeEnabled),
     useEpisodeThumbnailsInCw: merged.useEpisodeThumbnailsInCw !== false,
     blurContinueWatchingNextUp: Boolean(merged.blurContinueWatchingNextUp),

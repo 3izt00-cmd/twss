@@ -1,10 +1,10 @@
+import { playerControls, renderPlayerControl } from "../../../twss/playerBar.js";
 import * as internals from "./playerScreenContext.js";
 
-import { PartyRepository } from "../../../core/party/partyRepository.js";
 import { isTvPlaybackIntentActive, resolvePlaybackControlPaused } from "./playerPlaybackState.js";
 
 export function createPlayerScreenMethods28() {
-  const { PlayerController, Environment, t, clamp, escapeHtml } = internals;
+  const { PlayerController, Environment, clamp } = internals;
 
   return {
     unbindVideoEvents() {
@@ -32,127 +32,20 @@ export function createPlayerScreenMethods28() {
       });
     },
     getControlDefinitions() {
-      const paused = this.getPlaybackControlPaused();
+      const next = this.resolveNextEpisodeInfo();
       const uiState = this.getPlayerUiState();
-      const nextEpisode = this.resolveNextEpisodeInfo();
-      const base = [
-        {
-          action: "playPause",
-          label: paused ? ">" : "II",
-          icon: paused ? "assets/icons/ic_player_play.svg" : "assets/icons/ic_player_pause.svg",
-          title: paused ? t("cd_play", {}, "Play") : t("cd_pause", {}, "Pause"),
-          primary: true
-        }
-      ];
-
-      if (nextEpisode?.hasAired && !this.nextEpisodeLaunching) {
-        base.push({
-          action: "playNextEpisode",
-          icon: "assets/icons/ic_player_skip_next.svg",
-          useMask: true,
-          title: t("next_episode_label", {}, "Next episode")
-        });
-      }
-
-      if (this.hasSubtitleTracksAvailable())
-        base.push({
-          action: "subtitleDialog",
-          icon: "assets/icons/ic_player_subtitles.svg",
-          title: t("subtitle_dialog_title", {}, "Subtitles")
-        });
-
-      if (this.hasAudioTracksAvailable())
-        base.push({
-          action: "audioTrack",
-          icon:
-            this.selectedAudioTrackIndex >= 0 || this.selectedManifestAudioTrackId
-              ? "assets/icons/ic_player_audio_filled.svg"
-              : "assets/icons/ic_player_audio_outline.svg",
-          useMask: true,
-          title: t("audio_dialog_title", {}, "Audio")
-        });
-
-      if (Array.isArray(this.playerChapters) && this.playerChapters.length > 1 && this.isLivePlayback?.() !== true) {
-        base.push({
-          action: "chapters",
-          icon: "assets/icons/ic_player_chapters.svg",
-          title: t("player_chapters", {}, "Chapters")
-        });
-      }
-
-      base.push({
-        action: "source",
-        icon: "assets/icons/ic_player_source.svg",
-        title: t("sources_title", {}, "Sources")
+      if (this.moreActionsVisible) this.syncAspectModesForEngine?.();
+      return playerControls(this, {
+        isPaused: this.getPlaybackControlPaused(),
+        next: Boolean(next?.hasAired && !this.nextEpisodeLaunching),
+        chapters: Array.isArray(this.playerChapters) && this.playerChapters.length > 1 && this.isLivePlayback?.() !== true,
+        episodes: Boolean(Array.isArray(uiState.episodesAll) && uiState.episodesAll.length),
+        hasParty: Boolean(this.isPartyButtonAvailable?.()),
+        speeds: this.moreActionsVisible ? this.getPlaybackSpeedOptions().length : 0,
+        speed: this.moreActionsVisible ? this.getPlaybackSpeed() : 1,
+        aspects: this.aspectModes,
+        canSwitch: true
       });
-
-      if (Array.isArray(uiState.episodesAll) && uiState.episodesAll.length) {
-        base.push({
-          action: "episodes",
-          icon: "assets/icons/ic_player_episodes.svg",
-          title: t("episodes_panel_title", {}, "Episodes")
-        });
-      }
-
-      if (this.isPartyButtonAvailable?.()) {
-        base.push({
-          action: "party",
-          icon: "assets/icons/ic_player_party.svg",
-          useMask: true,
-          title: t("party_title", {}, "Watch party"),
-          className: PartyRepository.getState().party ? "is-party-active" : ""
-        });
-      }
-
-      base.push({
-        action: "more",
-        icon: "assets/icons/ic_player_chevron_right.svg",
-        useMask: true,
-        title: t("player_more_actions_title", {}, "More Actions")
-      });
-
-      if (!this.moreActionsVisible) {
-        return base;
-      }
-
-      const playbackSpeed = this.getPlaybackSpeed();
-      const playbackSpeedOptions = this.getPlaybackSpeedOptions();
-      this.syncAspectModesForEngine?.();
-      const aspectModes = this.aspectModes;
-      return [
-        ...base.slice(0, Math.max(0, base.length - 1)),
-        ...(playbackSpeedOptions.length > 1
-          ? [
-              {
-                action: "speed",
-                label: `${playbackSpeed.toFixed(playbackSpeed % 1 ? 2 : 0)}x`,
-                title: t("player_playback_speed", {}, "Playback speed")
-              }
-            ]
-          : []),
-        // Hidden where the platform offers a single mode.
-        ...((aspectModes?.length ?? 2) < 2
-          ? []
-          : [
-              {
-                action: "aspect",
-                icon: "assets/icons/ic_player_aspect_ratio.svg",
-                title: t("player_more_aspect_ratio", {}, "Aspect Ratio")
-              }
-            ]),
-        {
-          action: "streamInfo",
-          icon: "assets/icons/ic_player_info.svg",
-          useMask: true,
-          title: t("cd_stream_info", {}, "Stream info")
-        },
-        {
-          action: "backFromMore",
-          icon: "assets/icons/ic_player_chevron_left.svg",
-          useMask: true,
-          title: t("player_go_back", {}, "Back")
-        }
-      ];
     },
     getControlRenderSignature(controls = this.getControlDefinitions()) {
       return JSON.stringify(
@@ -161,9 +54,8 @@ export function createPlayerScreenMethods28() {
           control.label || "",
           control.icon || "",
           control.title || "",
-          Boolean(control.primary),
-          Boolean(control.useMask),
-          control.className || ""
+          control.html || "",
+          Boolean(control.isAccent)
         ])
       );
     },
@@ -196,21 +88,7 @@ export function createPlayerScreenMethods28() {
         mountedButtons.every((button, index) => button.dataset.action === String(controls[index]?.action || ""));
       if (!controlsMatchDom || this.renderedControlSignature !== controlRenderSignature) {
         wrap.innerHTML = controls
-          .map(
-            (control) => `
-            <button class="player-control-btn focusable${control.primary ? " is-primary" : ""}${control.className ? ` ${escapeHtml(control.className)}` : ""}"
-                    data-action="${control.action}"
-                    title="${escapeHtml(control.title || "")}">
-              ${
-                control.icon
-                  ? control.primary || control.useMask
-                    ? `<span class="player-control-icon player-control-icon-mask" style="-webkit-mask-image:url('${escapeHtml(control.icon)}');mask-image:url('${escapeHtml(control.icon)}');" aria-hidden="true"></span>`
-                    : `<img class="player-control-icon" src="${control.icon}" alt="" aria-hidden="true" />`
-                  : `<span class="player-control-label">${escapeHtml(control.label || "")}</span>`
-              }
-            </button>
-          `
-          )
+          .map(renderPlayerControl)
           .join("");
       }
       this.renderedControlSignature = controlRenderSignature;

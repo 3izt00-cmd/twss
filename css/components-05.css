@@ -578,7 +578,7 @@
      — no fixed width here so maxWidth controls size */
   width: 100%;
   box-sizing: border-box;
-  background: #1a1a1a;
+  background: #2b3340;
   /* 1dp border: barely visible at TV distance — keep but very subtle */
   border: 2px solid rgba(255, 255, 255, 0.06);
   border-radius: 32px;

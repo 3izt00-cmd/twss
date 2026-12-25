@@ -336,7 +336,7 @@ async function fetchJson(url) {
   const response = await fetch(url, {
     headers: {
       "Accept": "application/vnd.github+json",
-      "User-Agent": "Nuvio-TV-Installer"
+      "User-Agent": "TWSS-TV-Installer"
     }
   });
 
@@ -350,7 +350,7 @@ async function fetchJson(url) {
 async function downloadFile(event, url, targetPath, options = {}) {
   emit(event, { type: "info", text: `Download ${url}` });
   const response = await fetch(url, {
-    headers: { "User-Agent": "Nuvio-TV-Installer" }
+    headers: { "User-Agent": "TWSS-TV-Installer" }
   });
 
   if (!response.ok) {
@@ -735,7 +735,7 @@ async function startLgLogCapture(event, ip, requestedDeviceName) {
       if (!aresLaunch) {
         throw new Error("ares-launch was not found in the app package.");
       }
-      emit(event, { type: "info", text: "Starting Nuvio to attach the log recorder." });
+      emit(event, { type: "info", text: "Starting TWSS to attach the log recorder." });
       await runCommand(event, aresLaunch, ["--device", device, appId]);
       for (let attempt = 0; attempt < 10 && !target; attempt += 1) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -745,7 +745,7 @@ async function startLgLogCapture(event, ip, requestedDeviceName) {
   }
 
   if (!target) {
-    throw new Error(`Unable to find Nuvio's console on ${host}:${lgInspectorPort}. Make sure the app is running and Developer Mode is active.`);
+    throw new Error(`Unable to find TWSS's console on ${host}:${lgInspectorPort}. Make sure the app is running and Developer Mode is active.`);
   }
   const wsUrl = lgInspectorWsUrl(target, host);
   if (!wsUrl) {
@@ -1443,7 +1443,7 @@ function samsungPlatformIncompatibilityError(requiredVersion = "", actualVersion
     : "This package requires a newer Samsung Tizen version. ";
   const detected = actualVersion ? ` The TV reported Tizen ${actualVersion}.` : "";
   const error = new Error(
-    "This Samsung TV is not compatible with this Nuvio package. " +
+    "This Samsung TV is not compatible with this TWSS package. " +
     requirement +
     `The standalone WGT was not installed.${detected}`
   );
@@ -1615,7 +1615,7 @@ async function readSamsungCertificateAuthorityMarker() {
 
 async function getSamsungCertificateExtensionRepository() {
   const response = await fetch(samsungCertificateExtensionInfoUrl, {
-    headers: { "User-Agent": "Nuvio-TV-Installer" },
+    headers: { "User-Agent": "TWSS-TV-Installer" },
     signal: AbortSignal.timeout(30000)
   });
   if (!response.ok) {
@@ -1808,7 +1808,7 @@ function samsungAccessInfoHtml(status = "waiting") {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nuvio Samsung Login</title>
+  <title>TWSS Samsung Login</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
@@ -1831,10 +1831,10 @@ function samsungAccessInfoHtml(status = "waiting") {
 </head>
 <body>
   <main>
-    <div class="brand"><span class="mark"></span>Nuvio Installer</div>
+    <div class="brand"><span class="mark"></span>TWSS Installer</div>
     <div class="status"><span class="pulse"></span>${isDone ? "Authorized" : "Waiting for Samsung"}</div>
     <h1>${isDone ? "Samsung authorization complete" : "Samsung authorization in progress"}</h1>
-    <p>${isDone ? "You can close this window and return to the Nuvio installer. The process will continue automatically." : "Complete the Samsung login in the opened window. The Nuvio installer will receive authorization automatically."}</p>
+    <p>${isDone ? "You can close this window and return to the TWSS installer. The process will continue automatically." : "Complete the Samsung login in the opened window. The TWSS installer will receive authorization automatically."}</p>
     <div class="rail"></div>
     <div class="hint">${isDone ? "Certificate generation is continuing in the desktop app." : "Keep this page open until authorization finishes."}</div>
   </main>
@@ -1995,7 +1995,7 @@ async function createSamsungCertificateForTarget(event, transport, knownDuid = "
   }
   const password = crypto.randomBytes(18).toString("base64url");
   const authorInfo = {
-    name: "Nuvio",
+    name: "TWSS",
     email: accessInfo.inputEmailID || accessInfo.email || userId,
     password,
     privilegeLevel: "Partner"
@@ -2111,7 +2111,7 @@ async function getSamsungCertificateCandidates(event, transport, options = {}) {
   if (migratedLegacySamsungCertificateCount > 0) {
     emit(event, {
       type: "info",
-      text: `Recovered ${migratedLegacySamsungCertificateCount} Samsung signing identity file${migratedLegacySamsungCertificateCount === 1 ? "" : "s"} from the previous Nuvio WebTV Installer data folder.`
+      text: `Recovered ${migratedLegacySamsungCertificateCount} Samsung signing identity file${migratedLegacySamsungCertificateCount === 1 ? "" : "s"} from the previous TWSS WebTV Installer data folder.`
     });
   }
   const invalidCertificatePaths = [];
@@ -2742,7 +2742,7 @@ async function uninstallSamsungApp(event, transport, identifiers) {
   );
 
   if (transport.type === "adb") {
-    throw new Error("Samsung direct uninstall is not reliable on this TV. Install Tizen Studio/sdb for one-click uninstall, or remove Nuvio from the TV apps menu.");
+    throw new Error("Samsung direct uninstall is not reliable on this TV. Install Tizen Studio/sdb for one-click uninstall, or remove TWSS from the TV apps menu.");
   }
 
   let lastError = null;
@@ -2779,7 +2779,7 @@ async function launchSamsungApp(event, transport, identifiers) {
   const installedApp = await findSamsungInstalledApp(event, transport, identifiers);
   const launchId = installedApp?.app_id || installedApp?.app_tizen_id || tizenIdentifierCandidates(identifiers)[0];
   if (!launchId) {
-    throw new Error("Samsung app was not found. Install Nuvio or check appId in installer.config.json.");
+    throw new Error("Samsung app was not found. Install TWSS or check appId in installer.config.json.");
   }
   const output = await runSamsungShell(event, transport, ["0", "was_execute", launchId]);
   throwIfSamsungOutputFailed(output, "Samsung app launch failed");
@@ -2821,7 +2821,7 @@ async function startSamsungLogCapture(event, ip) {
     const appId = tizenIdentifierCandidates(installedApp?.app_tizen_id, installedApp?.app_id, configuredIds)
       .find((id) => id.includes("."));
     if (!appId) {
-      throw new Error("Samsung app was not found. Install Nuvio first.");
+      throw new Error("Samsung app was not found. Install TWSS first.");
     }
     // Tizen 3.x expects an extra argument after the app id.
     const isTizen3 = compareTizenVersions(await readSamsungPlatformVersion(event, transport), "4.0") === -1;
@@ -2831,7 +2831,7 @@ async function startSamsungLogCapture(event, ip) {
     if (!port) {
       throw new Error(`Samsung TV did not open a debug port. Check that Host PC IP on the TV matches this computer. Output: ${output.trim() || "(empty)"}`);
     }
-    emit(event, { type: "info", text: `Nuvio started in debug mode on port ${port}.` });
+    emit(event, { type: "info", text: `TWSS started in debug mode on port ${port}.` });
 
     let lastError = null;
     for (let attempt = 0; attempt < 10; attempt += 1) {

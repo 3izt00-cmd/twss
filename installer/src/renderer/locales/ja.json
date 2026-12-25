@@ -8,7 +8,7 @@
   "os.vega": "Vega OS",
   "os.vegaDesc": "Fire TV Stick · Vega OS",
   "platform.vega": "Vega OS",
-  "notice.vega": "「インストール」を押してください。開発者モードがオフの場合は、インストーラーが有効化の手順を案内します。IPアドレスは任意です。Fire OSではAndroid TV版のNuvioを使用してください。",
+  "notice.vega": "「インストール」を押してください。開発者モードがオフの場合は、インストーラーが有効化の手順を案内します。IPアドレスは任意です。Fire OSではAndroid TV版のTWSSを使用してください。",
   "os.lg": "LG WebOS",
   "os.lgDesc": "WebOSを搭載したLG Smart TV向けです。",
   "os.multi": "複数のOSを使いたい",
@@ -49,7 +49,7 @@
   "btn.install": "インストール",
   "btn.launch": "起動",
   "btn.logs": "ログ",
-  "btn.logsTitle": "Nuvioをデバッグモードで起動し、コンソールを.txtファイルに記録します",
+  "btn.logsTitle": "TWSSをデバッグモードで起動し、コンソールを.txtファイルに記録します",
   "btn.uninstall": "アンインストール",
   "btn.copyLog": "インストールログをコピー",
   "btn.copyLogShort": "ログをコピー",
@@ -73,7 +73,7 @@
   "logs.deleteDeviceError": "LGデバイスを削除できません: {{error}}",
   "logs.copyError": "ログをコピーできません: {{error}}",
   "logs.mock": "[MOCK] {{target}}で{{platform}}の{{action}}を実行中",
-  "logs.debugStart": "アプリログを記録するためNuvioをデバッグモードで起動しています...",
+  "logs.debugStart": "アプリログを記録するためTWSSをデバッグモードで起動しています...",
   "logs.debugSaved": "アプリログを{{path}}に保存しました",
   "logs.debugNotSaved": "アプリログは保存されませんでした。",
   "logs.recordingStarted": "[installer] 記録を開始しました。テレビでアプリを使用してから「停止して保存」を押してください。",
@@ -184,5 +184,5 @@
   "vega.err.enable": "Amazonで開発者モードをオンにできませんでした（{{detail}}）。開発者アカウントごとに20台までに制限されています。",
   "vega.err.ip": "192.168.1.50のような有効なIPアドレスを入力してください。",
   "vega.err.closed": "{{ip}} で応答するFire TVがありません。アドレスと、Connection ModeがTCP/IP（ポート5555）に設定されていることを確認してください。",
-  "vega.err.notVega": "{{ip}} のデバイスはVega OSではないか、接続を拒否しています。Fire OSではAndroid TV版のNuvioを使用してください。"
+  "vega.err.notVega": "{{ip}} のデバイスはVega OSではないか、接続を拒否しています。Fire OSではAndroid TV版のTWSSを使用してください。"
 }

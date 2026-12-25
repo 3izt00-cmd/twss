@@ -98,7 +98,7 @@
 .legacy-webos .stream-route-card,
 .legacy-tizen .stream-route-card.focused,
 .legacy-webos .stream-route-card.focused {
-  background: #222222 !important;
+  background: #323b49 !important;
   border-color: rgba(255, 255, 255, 0.12);
 }
 

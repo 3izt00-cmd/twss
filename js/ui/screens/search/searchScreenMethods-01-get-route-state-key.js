@@ -1,3 +1,4 @@
+import { searchTitle } from "../../../twss/searchStart.js";
 import * as internals from "./searchScreen.js";
 
 export function createSearchScreenMethods01() {
@@ -294,6 +295,7 @@ export function createSearchScreenMethods01() {
               pillIconOnly: Boolean(this.pillIconOnly)
             })}
             <main class="home-main search-content search-loading-shell">
+              <h1 class="twss-search-title">${escapeHtml(searchTitle())}</h1>
               <div class="search-loading">
                 ${renderLoadingIndicator()}
                 <span>${escapeHtml(t("discover_loading", {}, "Loading..."))}</span>

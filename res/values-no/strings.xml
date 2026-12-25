@@ -1307,7 +1307,7 @@
     <string name="plugin_tv_model_unsupported">Programtillegg er ikke tilgjengelige på denne TV-modellen. Tillegg, avspilling, bibliotek og synkronisering er fortsatt tilgjengelig.</string>
     <string name="plugin_dex_unsupported">CloudStream/DEX-programtillegg støttes ikke på Web TV.</string>
     <string name="plugin_unknown_preserved">Typen til depotet er ukjent; det beholdes og deaktiveres til det kan identifiseres på en trygg måte.</string>
-    <string name="plugin_type_nuvio_js">Nuvio JS · kjørbar</string>
+    <string name="plugin_type_nuvio_js">JS · kjørbar</string>
     <string name="plugin_type_external_dex">CloudStream DEX · bare metadata</string>
     <string name="plugin_type_legacy">Gammel URL-mal · bare bevart</string>
     <string name="plugin_type_unknown">Ukjent type · deaktivert</string>
@@ -1316,10 +1316,10 @@
     <string name="plugin_runtime_checking">Sjekker TV-plugin-kjøretid…</string>
     <string name="plugin_runtime_unsupported">Kjøring er ikke tilgjengelig på denne TV-kjøretiden</string>
     <string name="plugin_runtime_limited">Pluginstøtten er begrenset på denne TV-en. Noen leverandører kan være tregere eller utilgjengelige.</string>
-    <string name="plugin_runtime_tv_only">Bare Nuvio JS-repositorier kan kjøres; eksterne DEX- og eldre kilder beholdes kun som metadata.</string>
+    <string name="plugin_runtime_tv_only">Bare JS-repositorier kan kjøres; eksterne DEX- og eldre kilder beholdes kun som metadata.</string>
     <string name="plugin_runtime_heading">TV-plugin-kjøretid</string>
     <string name="plugin_settings_heading">Plugin-innstillinger</string>
-    <string name="plugin_settings_subtitle">Globale kontroller gjelder bare kjørbare Nuvio JS-leverandører.</string>
+    <string name="plugin_settings_subtitle">Globale kontroller gjelder bare kjørbare JS-leverandører.</string>
     <string name="plugin_repository_add_subtitle">Legg til en offentlig manifest-URL eller en .cs3-URL. DEX-filer lastes aldri ned eller kjøres her.</string>
     <string name="plugin_external_lists_count">%1$d eksterne pluginlister er synkronisert; binærfiler kjøres ikke.</string>
     <string name="plugin_no_provider_code">Ingen kjørbare leverandører er tilgjengelige fra dette repositoriet.</string>
@@ -1355,7 +1355,7 @@
     <string name="plugin_test_found_streams">Fant %1$d strømmer</string>
     <string name="plugin_default_supported_types">film/tv</string>
     <string name="settings.plugins.addRepositoryPrompt">Legg til repository-URL</string>
-    <string name="settings.plugins.openSubtitle">Administrer kjørbare Nuvio JS-leverandører og bevarte eksterne metadata</string>
+    <string name="settings.plugins.openSubtitle">Administrer kjørbare JS-leverandører og bevarte eksterne metadata</string>
     <string name="settings.plugins.refreshRepository">Oppdater repository</string>
     <string name="settings.plugins.removeRepository">Fjern repository</string>
     <string name="home.continueStatusWatchedPercent">{{percent}} % sett</string>
@@ -1708,22 +1708,22 @@
     <string name="about_licenses_attributions">Lisenser og kreditering</string>
     <string name="about_licenses_attributions_subtitle">Datakilder, anerkjennelser og plattformlisenser</string>
     <string name="licenses_attributions_title">Lisenser og kreditering</string>
-    <string name="licenses_attributions_subtitle">Dataleverandører, tjenestekreditter og Android-avspillingslisenser som brukes av Nuvio-TV.</string>
+    <string name="licenses_attributions_subtitle">Dataleverandører, tjenestekreditter og Android-avspillingslisenser som brukes av TWSS-TV.</string>
     <string name="licenses_attributions_section_app">APP-LISENS</string>
     <string name="licenses_attributions_section_data">DATA OG TJENESTER</string>
     <string name="licenses_attributions_section_playback">ANDROID-AVSPILLINGSLISENSER</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio-TV</string>
+    <string name="licenses_attributions_nuvio_title">Nuvio (GPL-3.0)</string>
     <string name="licenses_attributions_nuvio_body">Kildekoden og lisensvilkårene er tilgjengelige i prosjektets arkiv. Lisensiert under GNU General Public License v3.0.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
-    <string name="licenses_attributions_tmdb_body">Nuvio bruker TMDB-API-et for metadata om filmer og TV-serier, illustrasjoner, trailere, rollebesetning, produksjonsdetaljer, samlinger og anbefalinger. Dette produktet bruker TMDB-API-et, men er ikke godkjent eller sertifisert av TMDB.</string>
+    <string name="licenses_attributions_tmdb_body">TWSS bruker TMDB-API-et for metadata om filmer og TV-serier, illustrasjoner, trailere, rollebesetning, produksjonsdetaljer, samlinger og anbefalinger. Dette produktet bruker TMDB-API-et, men er ikke godkjent eller sertifisert av TMDB.</string>
     <string name="licenses_attributions_trakt_title">Trakt</string>
-    <string name="licenses_attributions_trakt_body">Nuvio kobler seg til Trakt for kontoautentisering, visningshistorikk, synkronisering av fremdrift, biblioteksdata, rangeringer, lister og kommentarer. Nuvio er ikke tilknyttet eller godkjent av Trakt.</string>
+    <string name="licenses_attributions_trakt_body">TWSS kobler seg til Trakt for kontoautentisering, visningshistorikk, synkronisering av fremdrift, biblioteksdata, rangeringer, lister og kommentarer. TWSS er ikke tilknyttet eller godkjent av Trakt.</string>
     <string name="licenses_attributions_mdblist_title">MDBList</string>
-    <string name="licenses_attributions_mdblist_body">Nuvio bruker MDBList for rangeringer og data fra eksterne vurderingsleverandører. Nuvio er ikke tilknyttet eller godkjent av MDBList.</string>
+    <string name="licenses_attributions_mdblist_body">TWSS bruker MDBList for rangeringer og data fra eksterne vurderingsleverandører. TWSS er ikke tilknyttet eller godkjent av MDBList.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
-    <string name="licenses_attributions_introdb_body">Nuvio bruker IntroDB-API-et for tidsstempler for intro, sammendrag, rulletekst og forhåndsvisning som er levert av brukerfellesskapet og brukes av hoppekontrollene. Nuvio er ikke tilknyttet eller godkjent av IntroDB.</string>
+    <string name="licenses_attributions_introdb_body">TWSS bruker IntroDB-API-et for tidsstempler for intro, sammendrag, rulletekst og forhåndsvisning som er levert av brukerfellesskapet og brukes av hoppekontrollene. TWSS er ikke tilknyttet eller godkjent av IntroDB.</string>
     <string name="licenses_attributions_imdb_title">Ikke-kommersielle datasett fra IMDb</string>
-    <string name="licenses_attributions_imdb_body">Nuvio bruker IMDbs ikke-kommersielle datasett, inkludert title.ratings.tsv.gz, for IMDb-vurderinger og antall stemmer. Informasjonen er hentet fra IMDb https://www.imdb.com). Brukt med tillatelse. IMDb-data er kun til personlig og ikke-kommersiell bruk i henhold til IMDbs vilkår.</string>
+    <string name="licenses_attributions_imdb_body">TWSS bruker IMDbs ikke-kommersielle datasett, inkludert title.ratings.tsv.gz, for IMDb-vurderinger og antall stemmer. Informasjonen er hentet fra IMDb https://www.imdb.com). Brukt med tillatelse. IMDb-data er kun til personlig og ikke-kommersiell bruk i henhold til IMDbs vilkår.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Brukes som avspillingsmotor for Android. Lisensiert under Apache-lisensen, versjon 2.0.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -2067,8 +2067,8 @@
 • IP-adressen din vil være synlig for andre peers i nettverket
 • Du er alene ansvarlig for innholdet du åpner
 • Du bekrefter at du har lovlig rett til å strømme dette innholdet i din jurisdiksjon
-• Nuvio hoster, distribuerer eller kontrollerer ikke noe P2P-innhold
-• Nuvio har intet ansvar for juridiske konsekvenser som følger av din bruk av P2P-strømming
+• TWSS hoster, distribuerer eller kontrollerer ikke noe P2P-innhold
+• TWSS har intet ansvar for juridiske konsekvenser som følger av din bruk av P2P-strømming
 
 Du bruker denne funksjonen helt på eget ansvar. P2P kan deaktiveres når som helst i Innstillinger.</string>
     <string name="p2p_consent_enable">Aktiver P2P</string>
@@ -3109,12 +3109,12 @@ Du bruker denne funksjonen helt på eget ansvar. P2P kan deaktiveres når som he
     <string name="audio_trailer_delay_sub">Forsinkelse før avspilling av traileren starter</string>
     <string name="sub_secondary_lang_sub">Reservespråk når det foretrukne språket ikke er tilgjengelig</string>
     <string name="trakt_manual_code_description">En manuell aktiveringskode vil vises her. Det kreves ingen QR-kode.</string>
-    <string name="licenses_attributions_simkl_body">Nuvio kobler seg til Simkl for kontoautentisering, overvåkningslister, visningshistorikk, avspillingsfremdrift og scrobbling. Data for sporing av filmer, TV-serier og anime leveres av Simkl. Nuvio er ikke tilknyttet eller godkjent av Simkl.</string>
+    <string name="licenses_attributions_simkl_body">TWSS kobler seg til Simkl for kontoautentisering, overvåkningslister, visningshistorikk, avspillingsfremdrift og scrobbling. Data for sporing av filmer, TV-serier og anime leveres av Simkl. TWSS er ikke tilknyttet eller godkjent av Simkl.</string>
     <string name="licenses_attributions_simkl_title">Simkl</string>
     <string name="licenses_attributions_premiumize_title">Premiumize</string>
-    <string name="licenses_attributions_premiumize_body">Nuvio kobler seg til Premiumize for kontoautentisering, tilgang til skybiblioteket, cache-sjekker og avspillingsfunksjoner i skyen. Nuvio er ikke tilknyttet eller godkjent av Premiumize.</string>
+    <string name="licenses_attributions_premiumize_body">TWSS kobler seg til Premiumize for kontoautentisering, tilgang til skybiblioteket, cache-sjekker og avspillingsfunksjoner i skyen. TWSS er ikke tilknyttet eller godkjent av Premiumize.</string>
     <string name="licenses_attributions_torbox_title">TorBox</string>
-    <string name="licenses_attributions_torbox_body">Nuvio kobler seg til TorBox for kontoautentisering, tilgang til skybiblioteket, cache-sjekker og avspillingsfunksjoner i skyen. Nuvio er ikke tilknyttet eller godkjent av TorBox.</string>
+    <string name="licenses_attributions_torbox_body">TWSS kobler seg til TorBox for kontoautentisering, tilgang til skybiblioteket, cache-sjekker og avspillingsfunksjoner i skyen. TWSS er ikke tilknyttet eller godkjent av TorBox.</string>
     <string name="layout_episode_ratings">Episodevurderinger</string>
     <string name="layout_episode_ratings_sub">Velg hvilke episodevurderinger som er synlige.</string>
     <string name="layout_ratings_show">Vis</string>

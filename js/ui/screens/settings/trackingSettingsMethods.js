@@ -1,3 +1,4 @@
+import { renderPageHead } from "../../../twss/settingsGroups.js";
 import { registerMdbListAccountActions } from "./settingsMdbListAccount.js";
 import { MdbListAccount } from "../../../data/repository/mdbListAccount.js";
 import { MdbListLibrary } from "../../../data/repository/mdbListLibrary.js";
@@ -248,7 +249,7 @@ export function createTrackingSettingsMethods() {
         ...(MdbListAccount.connected()
           ? [{ id: WatchProgressSource.MDBLIST, label: "MDBList" }]
           : []),
-        { id: WatchProgressSource.NUVIO_SYNC, label: "Nuvio Sync" },
+        { id: WatchProgressSource.NUVIO_SYNC, label: "TWSS Sync" },
         ...(traktConnected ? [{ id: WatchProgressSource.TRAKT, label: "Trakt" }] : []),
         ...(simklConnected ? [{ id: WatchProgressSource.SIMKL, label: "Simkl" }] : [])
       ];
@@ -256,7 +257,7 @@ export function createTrackingSettingsMethods() {
         ...(MdbListAccount.connected()
           ? [{ id: TraktLibrarySourceMode.MDBLIST, label: "MDBList" }]
           : []),
-        { id: TraktLibrarySourceMode.LOCAL, label: "Nuvio" },
+        { id: TraktLibrarySourceMode.LOCAL, label: "TWSS" },
         ...(traktConnected ? [{ id: TraktLibrarySourceMode.TRAKT, label: "Trakt" }] : []),
         ...(simklConnected ? [{ id: TraktLibrarySourceMode.SIMKL, label: "Simkl" }] : [])
       ];
@@ -697,12 +698,7 @@ export function createTrackingSettingsMethods() {
 
       return `
       <section class="settings-slide-panel settings-trakt-panel settings-tracking-panel">
-        <div class="settings-trakt-hero settings-tracking-hero">
-          <div>
-            <div class="settings-trakt-title">${escapeHtml(t("settings_tracking_title", {}, "Tracking"))}</div>
-            <p class="settings-trakt-description">${escapeHtml(t("settings_tracking_description", {}, "Connect tracking providers and choose which one powers your Library and Continue Watching."))}</p>
-          </div>
-        </div>
+        ${renderPageHead("trakt")}
         <div class="settings-trakt-scroll-area">
           <div class="settings-trakt-card">
             <h3 class="settings-trakt-card-title">${escapeHtml(t("tracking_accounts_title", {}, "Accounts"))}</h3>
@@ -718,10 +714,10 @@ export function createTrackingSettingsMethods() {
           ${this.expandedProvider === "simkl" ? this.renderTrackingSimklAccount(simkl, simklConnected, simklWaiting) : ""}
           <div class="settings-trakt-card">
             <h3 class="settings-trakt-card-title">${escapeHtml(t("tracking_sources_title", {}, "Sources"))}</h3>
-            <p class="settings-tracking-card-subtitle">${escapeHtml(t("tracking_sources_subtitle", {}, "Choose where Nuvio reads your library and watch progress. Playback scrobbles to every connected service."))}</p>
+            <p class="settings-tracking-card-subtitle">${escapeHtml(t("tracking_sources_subtitle", {}, "Choose where TWSS reads your library and watch progress. Playback scrobbles to every connected service."))}</p>
             <div class="settings-trakt-options-stack">
-              ${this.renderActionRow({ focusKey: "tracking:librarySource", title: t("trakt_library_source_title", {}, "Library source"), subtitle: t("tracking_library_source_dialog_subtitle", {}, "Choose the service Nuvio reads for your Library."), value: connectedLibrarySources.find((item) => item.id === settings.librarySourceMode)?.label || "Nuvio" })}
-              ${this.renderActionRow({ focusKey: "tracking:progressSource", title: t("trakt_watch_progress_title", {}, "Watch progress source"), subtitle: t("tracking_watch_progress_dialog_subtitle", {}, "Choose the service Nuvio reads for resume and Continue Watching."), value: connectedWatchSources.find((item) => item.id === settings.watchProgressSource)?.label || "Nuvio Sync" })}
+              ${this.renderActionRow({ focusKey: "tracking:librarySource", title: t("trakt_library_source_title", {}, "Library source"), subtitle: t("tracking_library_source_dialog_subtitle", {}, "Choose the service TWSS reads for your Library."), value: connectedLibrarySources.find((item) => item.id === settings.librarySourceMode)?.label || "TWSS" })}
+              ${this.renderActionRow({ focusKey: "tracking:progressSource", title: t("trakt_watch_progress_title", {}, "Watch progress source"), subtitle: t("tracking_watch_progress_dialog_subtitle", {}, "Choose the service TWSS reads for resume and Continue Watching."), value: connectedWatchSources.find((item) => item.id === settings.watchProgressSource)?.label || "TWSS Sync" })}
               ${traktConnected || simklConnected ? this.renderActionRow({ focusKey: "tracking:moreLikeThis", title: t("trakt_more_like_this_source_title", {}, "More Like This source"), subtitle: t("trakt_more_like_this_source_subtitle", {}, "Choose related titles from Trakt or TMDB"), value: settings.moreLikeThisSource === MoreLikeThisSourcePreference.TMDB ? "TMDB" : "Trakt" }) : ""}
               ${TrackingRatings.availableSources().length ? this.renderActionRow({ focusKey: "tracking:ratings", title: t("tracking_ratings_title", {}, "Ratings"), subtitle: t("tracking_ratings_subtitle", {}, "Where your ratings are saved and shown from"), value: TrackingRatings.source() === "simkl" ? t("simkl_name", {}, "Simkl") : TrackingRatings.source() === "mdblist" ? t("mdblist_name", {}, "MDBList") : t("trakt_setting_off", {}, "Off") }) : ""}
             </div>
@@ -836,7 +832,7 @@ export function createTrackingSettingsMethods() {
 
     renderTrackingSimklAccount(auth, connected, waiting) {
       if (connected) {
-        return `<div class="settings-trakt-card settings-tracking-account-card"><h3 class="settings-trakt-card-title">${escapeHtml(t("simkl_account_title", {}, "Simkl account"))}</h3><p class="settings-trakt-body-copy">${escapeHtml(t("simkl_connected_as", [auth.username || "Simkl user"], `Connected as ${auth.username || "Simkl user"}`))}</p>${this.renderActionRow({ focusKey: "tracking:simklSync", title: t("simkl_sync_now", {}, "Sync now"), subtitle: t("simkl_status_syncing", {}, "Check Simkl immediately for remote changes") })}${this.renderActionRow({ focusKey: "tracking:simklVisit", title: t("simkl_visit", {}, "Visit Simkl") })}${this.renderActionRow({ focusKey: "tracking:simklInfo", title: t("simkl_sync_info_action", {}, "How syncing works"), subtitle: t("simkl_sync_info_title", {}, "Automatic refresh and Continue Watching rules") })}${this.showSimklInfo ? `<div class="settings-tracking-sync-info"><p>${escapeHtml(t("simkl_sync_info_description", [15], "Nuvio checks Simkl automatically at most once every 15 minutes."))}</p><p>${escapeHtml(t("simkl_sync_info_activity", {}, "Each refresh downloads only changes."))}</p><p>${escapeHtml(t("simkl_sync_info_manual", {}, "Changes made in Nuvio are sent immediately."))}</p><p>${escapeHtml(t("simkl_sync_info_library_statuses", {}, "On Hold and Dropped shows stay hidden from Continue Watching."))}</p>${this.renderActionRow({ focusKey: "tracking:simklDocs", title: t("simkl_sync_info_docs", {}, "Read the Simkl sync guide") })}</div>` : ""}${this.renderActionRow({ focusKey: "tracking:simklDisconnect", title: t("simkl_disconnect", {}, "Disconnect Simkl"), subtitle: t("simkl_disconnect_subtitle", {}, "Remove this profile's Simkl connection") })}${this.simklStatusMessage ? `<p class="settings-trakt-message">${escapeHtml(this.simklStatusMessage)}</p>` : ""}${this.simklErrorMessage ? `<p class="settings-trakt-error">${escapeHtml(this.simklErrorMessage)}</p>` : ""}</div>`;
+        return `<div class="settings-trakt-card settings-tracking-account-card"><h3 class="settings-trakt-card-title">${escapeHtml(t("simkl_account_title", {}, "Simkl account"))}</h3><p class="settings-trakt-body-copy">${escapeHtml(t("simkl_connected_as", [auth.username || "Simkl user"], `Connected as ${auth.username || "Simkl user"}`))}</p>${this.renderActionRow({ focusKey: "tracking:simklSync", title: t("simkl_sync_now", {}, "Sync now"), subtitle: t("simkl_status_syncing", {}, "Check Simkl immediately for remote changes") })}${this.renderActionRow({ focusKey: "tracking:simklVisit", title: t("simkl_visit", {}, "Visit Simkl") })}${this.renderActionRow({ focusKey: "tracking:simklInfo", title: t("simkl_sync_info_action", {}, "How syncing works"), subtitle: t("simkl_sync_info_title", {}, "Automatic refresh and Continue Watching rules") })}${this.showSimklInfo ? `<div class="settings-tracking-sync-info"><p>${escapeHtml(t("simkl_sync_info_description", [15], "TWSS checks Simkl automatically at most once every 15 minutes."))}</p><p>${escapeHtml(t("simkl_sync_info_activity", {}, "Each refresh downloads only changes."))}</p><p>${escapeHtml(t("simkl_sync_info_manual", {}, "Changes made in TWSS are sent immediately."))}</p><p>${escapeHtml(t("simkl_sync_info_library_statuses", {}, "On Hold and Dropped shows stay hidden from Continue Watching."))}</p>${this.renderActionRow({ focusKey: "tracking:simklDocs", title: t("simkl_sync_info_docs", {}, "Read the Simkl sync guide") })}</div>` : ""}${this.renderActionRow({ focusKey: "tracking:simklDisconnect", title: t("simkl_disconnect", {}, "Disconnect Simkl"), subtitle: t("simkl_disconnect_subtitle", {}, "Remove this profile's Simkl connection") })}${this.simklStatusMessage ? `<p class="settings-trakt-message">${escapeHtml(this.simklStatusMessage)}</p>` : ""}${this.simklErrorMessage ? `<p class="settings-trakt-error">${escapeHtml(this.simklErrorMessage)}</p>` : ""}</div>`;
       }
       return `<div class="settings-trakt-card settings-tracking-account-card"><h3 class="settings-trakt-card-title">${escapeHtml(t("simkl_connect", {}, "Connect Simkl"))}</h3>${waiting ? `<p class="settings-trakt-body-copy">${escapeHtml(t("simkl_awaiting_instruction", {}, "Open the Simkl verification page and enter this code."))}</p>${this.renderActionRow({ focusKey: "tracking:simklCancel", title: t("action_cancel", {}, "Cancel"), icon: "" })}<strong>${escapeHtml(auth.verificationUrl || "https://simkl.com/pin")}</strong><div class="settings-trakt-code">${escapeHtml(auth.userCode || "-")}</div><p class="settings-trakt-meta-copy">${renderCountdownCopy("simkl_code_expires", Number(auth.expiresAt) - Date.now(), "Code expires in", "data-simkl-device-countdown")}</p>` : `<p class="settings-trakt-body-copy">${escapeHtml(t("simkl_description", {}, "A manual PIN will be shown here. Enter it on Simkl from a phone or computer."))}</p>${this.renderActionRow({ focusKey: "tracking:simklConnect", title: t("simkl_connect", {}, "Connect Simkl"), subtitle: SimklAuthService.hasRequiredCredentials() ? t("simkl_status_enter_code", {}, "Generate manual PIN") : t("simkl_missing_credentials", {}, "Missing SIMKL_CLIENT_ID") })}`}${this.simklStatusMessage ? `<p class="settings-trakt-message">${escapeHtml(this.simklStatusMessage)}</p>` : ""}${this.simklErrorMessage ? `<p class="settings-trakt-error">${escapeHtml(this.simklErrorMessage)}</p>` : ""}</div>`;
     },

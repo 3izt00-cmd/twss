@@ -221,7 +221,7 @@
 
 .legacy-webos .stream-route-card,
 .legacy-webos .stream-route-card.focused {
-  background: #222222 !important;
+  background: #323b49 !important;
   background: var(--card-bg) !important;
 }
 

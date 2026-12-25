@@ -1,3 +1,4 @@
+import { I18n } from "../../../i18n/index.js";
 import { renderCustomPosterSettings } from "./settingsCustomPosterSection.js";
 import * as internals from "./settingsScreenContext.js";
 
@@ -32,27 +33,36 @@ export const CARD_DEPTH_COVERAGE_PRESETS = [
   ["settings_card_depth_coverage_half", 50],
   ["settings_card_depth_coverage_full", 100]
 ];
-const CARD_DEPTH_SURFACES = [
-  ["PostersEnabled", "settings_card_depth_surface_posters"],
-  ["ContinueWatchingEnabled", "settings_card_depth_surface_continue_watching"],
-  ["EpisodeCardsEnabled", "settings_card_depth_surface_episodes"],
-  ["CastEnabled", "settings_card_depth_surface_cast"],
-  ["TrailersEnabled", "settings_card_depth_surface_trailers"]
-];
 
 /** Android focusedPosterHasOptions: Grid has no focused poster options. */
 export function layoutFocusedPosterHasOptions(layout = {}) {
   return String(layout.homeLayout || "").toLowerCase() !== "grid";
 }
 
+const sayLayout = (words) => words[I18n.isRtl() ? 1 : 0];
+
+/** The rows as our Android TVs name them. */
+const LAYOUT_CARDS = [
+  {
+    name: ["HOME", "الرئيسية"],
+    rows: [
+      ["homeContent", ["Home Layout", "ترتيب الرئيسية"], ["Home page, what shows on it, and how cards behave.", "ضبط تنسيق الصفحة الرئيسية، وظهور المحتوى، وسلوك البطاقات"]],
+      ["continueWatching", ["Continue Watching", "كمّل مشاهدتك"], ["Settings of the row for going on.", "إعدادات قسم متابعة المشاهدة."]],
+      ["posterCard", ["Poster Card Style", "شكل البوسترات"], ["Card width and corners.", "ضبط عرض البطاقة وزوايا الانحناء."]],
+      ["customPosters", ["Custom posters", "بوسترات خاصة"], ["Posters from a service of yours.", "بوسترات من خدمة عندك"]]
+    ]
+  },
+  { name: ["STREAMS", "مصادر البث"], rows: [["streams", ["Source list", "قائمة المصادر"], ["How streams are shown, and badge rules.", "طريقة عرض نتائج البث وقواعد روابط الشارات."]]] },
+  { name: ["DETAIL PAGE", "صفحة التفاصيل"], rows: [["detailPage", ["Detail Page", "صفحة التفاصيل"], ["What a film's page shows.", "وش يطلع في صفحة الفيلم"]]] }
+];
+
 export function renderLayoutMarkup(model) {
-  const { isModernSidebarBlurAvailable, HOME_LAYOUT_OPTIONS, SECTION_META, t } = internals;
+  const { HOME_LAYOUT_OPTIONS, SECTION_META, t } = internals;
   const expanded = this.expandedSections.layout;
   const layout = model.layout;
   const selectedLayout = String(layout.homeLayout || "").toLowerCase();
   const isModern = selectedLayout === "modern";
   const isClassic = selectedLayout === "classic";
-  const isModernLandscape = isModern && Boolean(layout.modernLandscapePostersEnabled);
   const presets = (list) => list.map(([key, value]) => ({ label: t(key), value }));
   const setLayout = (partial) => internals.LayoutPreferences.set(partial);
   const label = (text) => this.renderSectionLabel(text);
@@ -171,66 +181,6 @@ export function renderLayoutMarkup(model) {
           </div>
         `;
 
-  const discoverEnabled = layout.discoverLocation !== "off";
-  const sidebarBody = `
-          <div class="settings-stack">
-            ${this.renderToggleRow({
-              focusKey: "layout:modernSidebar",
-              title: t("layout_modern_sidebar"),
-              subtitle: t("layout_modern_sidebar_sub"),
-              checked: Boolean(layout.modernSidebar)
-            })}
-            ${
-              layout.modernSidebar
-                ? `${
-                    isModernSidebarBlurAvailable()
-                      ? this.renderToggleRow({
-                          focusKey: "layout:modernSidebarBlur",
-                          title: t("layout_modern_sidebar_blur"),
-                          subtitle: t("layout_modern_sidebar_blur_sub"),
-                          checked: Boolean(layout.modernSidebarBlur)
-                        })
-                      : ""
-                  }${this.renderToggleRow({
-                    focusKey: "layout:collapseSidebar",
-                    title: t("layout_hide_floating_pill"),
-                    subtitle: t("layout_hide_floating_pill_sub"),
-                    checked: Boolean(layout.collapseSidebar)
-                  })}`
-                : this.renderToggleRow({
-                    focusKey: "layout:collapseSidebar",
-                    title: t("layout_collapse_sidebar"),
-                    subtitle: t("layout_collapse_sidebar_sub"),
-                    checked: Boolean(layout.collapseSidebar)
-                  })
-            }
-            ${this.renderToggleRow({
-              focusKey: "layout:showDiscover",
-              title: t("layout_show_discover"),
-              subtitle: t("layout_show_discover_sub"),
-              checked: discoverEnabled
-            })}
-            ${
-              discoverEnabled
-                ? this.renderActionRow({
-                    focusKey: "layout:searchDiscover",
-                    title: t("layout_discover_location_action"),
-                    value:
-                      layout.discoverLocation === "in_sidebar"
-                        ? t("layout_discover_location_in_sidebar")
-                        : t("layout_discover_location_in_search")
-                  })
-                : ""
-            }
-            ${this.renderToggleRow({
-              focusKey: "layout:hideCalendar",
-              title: t("layout_hide_calendar"),
-              subtitle: t("layout_hide_calendar_sub"),
-              checked: Boolean(layout.hideCalendar)
-            })}
-          </div>
-        `;
-
   const continueWatchingEnabled = layout.continueWatchingEnabled !== false;
   const cwStyle = String(layout.continueWatchingCardStyle || "card");
   const episodeThumbnailsApply = cwStyle !== "poster";
@@ -323,70 +273,6 @@ export function renderLayoutMarkup(model) {
           </div>
         `;
 
-  const showFocusedAutoplay = Boolean(layout.focusedPosterBackdropExpandEnabled) || isModernLandscape;
-  const focusedPosterBody = `
-          <div class="settings-stack">
-            ${
-              !isModernLandscape
-                ? `${this.renderToggleRow({
-                    focusKey: "layout:focusedPosterExpand",
-                    title: t("layout_expand_poster"),
-                    subtitle: t("layout_expand_poster_sub"),
-                    checked: Boolean(layout.focusedPosterBackdropExpandEnabled)
-                  })}${
-                    layout.focusedPosterBackdropExpandEnabled
-                      ? this.renderActionRow({
-                          focusKey: "layout:focusedPosterExpandDelay",
-                          title: t("layout_expand_delay"),
-                          subtitle: t("layout_expand_delay_sub"),
-                          value: `${Number(layout.focusedPosterBackdropExpandDelaySeconds ?? 3)}s`
-                        })
-                      : ""
-                  }`
-                : ""
-            }
-            ${
-              showFocusedAutoplay
-                ? this.renderToggleRow({
-                    focusKey: "layout:focusedPosterTrailer",
-                    title: t(isModern ? "layout_autoplay_trailer" : "layout_autoplay_trailer_expanded"),
-                    subtitle: t(isModern ? "layout_autoplay_trailer_sub" : "layout_autoplay_trailer_expanded_sub"),
-                    checked: Boolean(layout.focusedPosterBackdropTrailerEnabled)
-                  })
-                : ""
-            }
-            ${
-              showFocusedAutoplay && layout.focusedPosterBackdropTrailerEnabled
-                ? `${this.renderToggleRow({
-                    focusKey: "layout:focusedPosterTrailerMuted",
-                    title: t("layout_trailer_muted"),
-                    subtitle: t(isModern ? "layout_trailer_muted_sub_preview" : "layout_trailer_muted_sub_expanded"),
-                    checked: Boolean(layout.focusedPosterBackdropTrailerMuted)
-                  })}${this.renderToggleRow({
-                    focusKey: "layout:focusedPosterTrailerContinueInDetails",
-                    title: t("layout_trailer_continue_in_details"),
-                    subtitle: t("layout_trailer_continue_in_details_sub"),
-                    checked: layout.focusedPosterTrailerContinueInDetails === true
-                  })}${
-                    isModern
-                      ? this.renderActionRow({
-                          focusKey: "layout:focusedPosterTrailerTarget",
-                          title: t("settings.layout.trailerTarget.title"),
-                          subtitle: t("settings.layout.trailerTarget.subtitle"),
-                          value:
-                            String(layout.focusedPosterBackdropTrailerPlaybackTarget || "hero_media") === "expanded_card"
-                              ? t("settings.layout.trailerTargets.expandedCard")
-                              : String(layout.focusedPosterBackdropTrailerPlaybackTarget || "hero_media") === "hero_media_no_expand"
-                                ? t("settings.layout.trailerTargets.heroMediaNoExpand")
-                                : t("settings.layout.trailerTargets.heroMedia")
-                        })
-                      : ""
-                  }`
-                : ""
-            }
-          </div>
-        `;
-
   const posterCardBody = `
           <div class="settings-stack">
             ${this.renderOptionChipRow({
@@ -424,56 +310,6 @@ export function renderLayoutMarkup(model) {
             ${this.renderActionRow({ focusKey: "layout:posterCardReset", title: t("layout_reset_default"), icon: "" })}
           </div>
         `;
-
-  const cardDepthBody = `
-          <div class="settings-stack">
-            ${this.renderToggleRow({
-              focusKey: "layout:cardDepthEnabled",
-              title: t("settings_card_depth_enabled"),
-              subtitle: t("settings_card_depth_description"),
-              checked: Boolean(layout.cardDepthEnabled)
-            })}
-            ${
-              layout.cardDepthEnabled
-                ? `
-            ${this.renderOptionChipRow({
-              focusPrefix: "layout:cardDepthEdge",
-              title: t("settings_card_depth_edge"),
-              options: presets(CARD_DEPTH_EDGE_PRESETS),
-              selectedValue: Number(layout.cardDepthEdgeStrength),
-              onSelect: (value) => setLayout({ cardDepthEdgeStrength: value })
-            })}
-            ${this.renderOptionChipRow({
-              focusPrefix: "layout:cardDepthSheen",
-              title: t("settings_card_depth_sheen"),
-              options: presets(CARD_DEPTH_SHEEN_PRESETS),
-              selectedValue: Number(layout.cardDepthSheenStrength),
-              onSelect: (value) => setLayout({ cardDepthSheenStrength: value })
-            })}
-            ${this.renderOptionChipRow({
-              focusPrefix: "layout:cardDepthCoverage",
-              title: t("settings_card_depth_edge_coverage"),
-              options: presets(CARD_DEPTH_COVERAGE_PRESETS),
-              selectedValue: Number(layout.cardDepthEdgeCoverage),
-              onSelect: (value) => setLayout({ cardDepthEdgeCoverage: value })
-            })}
-            ${this.renderActionRow({
-              focusKey: "layout:cardDepthFineTune",
-              title: t("settings_card_depth_fine_tune"),
-              subtitle: t("settings_card_depth_fine_tune_hint_tv")
-            })}
-            ${label(t("settings_card_depth_apply_to"))}
-            ${CARD_DEPTH_SURFACES.map(([suffix, key]) =>
-              this.renderToggleRow({
-                focusKey: `layout:cardDepth${suffix}`,
-                title: t(key),
-                checked: layout[`cardDepth${suffix}`] !== false
-              })
-            ).join("")}`
-                : ""
-            }
-            ${this.renderActionRow({ focusKey: "layout:cardDepthReset", title: t("layout_reset_default"), icon: "" })}
-          </div>`;
 
   const trailerAutoplayEnabled = Boolean(model.player?.trailerAutoplay);
   const detailRatings = String(layout.detailImdbRatingsVisibility || "SHOW_ALL");
@@ -582,15 +418,9 @@ export function renderLayoutMarkup(model) {
         `;
 
   const groups = [
-    ["homeLayout", "dashboard", "layout_section_home", "layout_section_home_desc", homeLayoutBody],
-    ["homeContent", "view_agenda", "layout_section_content", "layout_section_content_desc", homeContentBody],
-    ["sidebar", "view_sidebar", "layout_section_sidebar", "layout_section_sidebar_desc", sidebarBody],
-    ["continueWatching", "history", "layout_section_continue_watching", "layout_section_continue_watching_desc", continueWatchingBody],
-    layoutFocusedPosterHasOptions(layout)
-      ? ["focusedPoster", "center_focus_strong", "layout_section_focused", "layout_section_focused_desc", focusedPosterBody]
-      : null,
-    ["posterCard", "rounded_corner", "layout_section_card_style", "layout_section_card_style_desc", posterCardBody],
-    ["cardDepth", "view_in_ar", "settings_card_depth_title", "layout_section_card_depth_desc", cardDepthBody],
+    ["homeContent", "", "", "", homeContentBody],
+    ["continueWatching", "", "", "", continueWatchingBody],
+    ["posterCard", "", "", "", posterCardBody],
     [
       "customPosters",
       "photo_library",
@@ -610,21 +440,21 @@ export function renderLayoutMarkup(model) {
 
   return `
           ${this.renderSectionHeader(SECTION_META.find((item) => item.id === "layout"))}
-          <div class="settings-group-card settings-group-card-fill">
-            <div class="settings-stack">
-              ${groups
-                .map(([id, leadingIcon, titleKey, subtitleKey, bodyHtml]) =>
-                  this.renderCollapsibleRow({
-                    focusKey: `layout:toggle:${id}`,
-                    leadingIcon,
-                    title: t(titleKey),
-                    subtitle: t(subtitleKey),
-                    expanded: Boolean(expanded[id]),
-                    bodyHtml
-                  })
-                )
-                .join("")}
-            </div>
-          </div>
+          ${LAYOUT_CARDS.map(
+            (card) => `<div class="settings-group-card">
+            <div class="settings-group-heading"><div class="settings-group-title">${sayLayout(card.name)}</div></div>
+            <div class="settings-stack">${card.rows
+              .map(([id, title, subtitle]) =>
+                this.renderCollapsibleRow({
+                  focusKey: `layout:toggle:${id}`,
+                  title: sayLayout(title),
+                  subtitle: sayLayout(subtitle),
+                  expanded: Boolean(expanded[id]),
+                  bodyHtml: groups.find((group) => group[0] === id)[4]
+                })
+              )
+              .join("")}</div>
+          </div>`
+          ).join("")}
         `;
 }

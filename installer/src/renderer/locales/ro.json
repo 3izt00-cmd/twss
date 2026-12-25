@@ -8,7 +8,7 @@
   "os.vega": "Vega OS",
   "os.vegaDesc": "Fire TV Stick · Vega OS",
   "platform.vega": "Vega OS",
-  "notice.vega": "Apasă Instalează: dacă modul dezvoltator este dezactivat, programul de instalare te ghidează să îl activezi. Adresa IP este opțională. Pentru Fire OS, folosește Nuvio pentru Android TV.",
+  "notice.vega": "Apasă Instalează: dacă modul dezvoltator este dezactivat, programul de instalare te ghidează să îl activezi. Adresa IP este opțională. Pentru Fire OS, folosește TWSS pentru Android TV.",
   "os.lg": "LG WebOS",
   "os.lgDesc": "Pentru televizoarele LG Smart TV cu WebOS.",
   "os.multi": "Vreau să folosesc mai multe sisteme de operare",
@@ -49,7 +49,7 @@
   "btn.install": "Instalează",
   "btn.launch": "Lansează",
   "btn.logs": "Jurnale",
-  "btn.logsTitle": "Lansează Nuvio în modul debug și înregistrează consola într-un fișier .txt",
+  "btn.logsTitle": "Lansează TWSS în modul debug și înregistrează consola într-un fișier .txt",
   "btn.uninstall": "Dezinstalează",
   "btn.copyLog": "Copiază jurnalul de instalare",
   "btn.copyLogShort": "Copiază jurnalul",
@@ -73,7 +73,7 @@
   "logs.deleteDeviceError": "Nu se poate șterge dispozitivul LG: {{error}}",
   "logs.copyError": "Nu se poate copia jurnalul: {{error}}",
   "logs.mock": "[MOCK] Se rulează {{action}} pe {{platform}} cu {{target}}",
-  "logs.debugStart": "Se lansează Nuvio în modul debug pentru a înregistra jurnalele aplicației...",
+  "logs.debugStart": "Se lansează TWSS în modul debug pentru a înregistra jurnalele aplicației...",
   "logs.debugSaved": "Jurnalul aplicației a fost salvat în {{path}}",
   "logs.debugNotSaved": "Jurnalul aplicației nu a fost salvat.",
   "logs.recordingStarted": "[installer] Înregistrarea a început. Folosiți aplicația pe televizor, apoi apăsați „Oprește și salvează”.",
@@ -184,5 +184,5 @@
   "vega.err.enable": "Amazon nu a putut activa modul dezvoltator ({{detail}}). Fiecare cont de dezvoltator este limitat la 20 de dispozitive.",
   "vega.err.ip": "Introdu o adresă IP validă, de exemplu 192.168.1.50.",
   "vega.err.closed": "Niciun Fire TV nu a răspuns la {{ip}}. Verifică adresa și dacă modul Connection Mode este setat la TCP/IP pe portul 5555.",
-  "vega.err.notVega": "Dispozitivul de la {{ip}} nu folosește Vega OS sau refuză conexiunea. Pentru Fire OS, folosește Nuvio pentru Android TV."
+  "vega.err.notVega": "Dispozitivul de la {{ip}} nu folosește Vega OS sau refuză conexiunea. Pentru Fire OS, folosește TWSS pentru Android TV."
 }

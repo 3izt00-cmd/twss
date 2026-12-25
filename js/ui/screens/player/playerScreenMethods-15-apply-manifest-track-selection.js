@@ -1,8 +1,9 @@
+import { askForScenes } from "../../../twss/playerBar.js";
 import { contentTextDirection } from "../../../core/util/contentTextDirection.js";
 import * as internals from "./playerScreenContext.js";
 
 export function createPlayerScreenMethods15() {
-  const { PlayerController, PlayerSettingsStore, renderLoadingIndicator, t, escapeHtml, escapeAttribute } = internals;
+  const { PlayerController, renderLoadingIndicator, t, escapeHtml, escapeAttribute } = internals;
 
   return {
     applyManifestTrackSelection({ audioTrackId, subtitleTrackId } = {}) {
@@ -97,7 +98,6 @@ export function createPlayerScreenMethods15() {
         const isLivePlayback = this.isLivePlayback();
         const header = this.getPlayerHeaderData();
         const loadingMeta = this.getLoadingOverlayMeta();
-        const osdClockEnabled = Boolean(PlayerSettingsStore.get().osdClockEnabled);
         const safeBackdropUrl = loadingMeta.backdropUrl ? escapeAttribute(loadingMeta.backdropUrl.replace(/'/g, "%27")) : "";
         root.innerHTML = `
             <div id="playerLoadingOverlay" class="player-loading-overlay">
@@ -117,7 +117,7 @@ export function createPlayerScreenMethods15() {
                   `
                       : ""
                   }
-                  <div class="player-loading-title">${escapeHtml(loadingMeta.title || this.params.playerTitle || this.params.itemId || "Nuvio")}</div>
+                  <div class="player-loading-title">${escapeHtml(loadingMeta.title || this.params.playerTitle || this.params.itemId || "TWSS")}</div>
                 </div>
                 <div class="player-loading-subtitle${loadingMeta.subtitle ? "" : " hidden"}">${escapeHtml(loadingMeta.subtitle || "")}</div>
                 <div class="player-loading-status hidden"></div>
@@ -150,7 +150,7 @@ export function createPlayerScreenMethods15() {
 
             <div id="playerSeekOverlay" class="player-seek-overlay hidden" dir="ltr">
               <div id="playerSeekChapterTitle" class="player-chapter-current-title hidden"></div>
-              <div class="player-seek-overlay-track"><div id="playerSeekFill" class="player-seek-fill"></div><div id="playerSeekChapterMarks" class="player-chapter-marks"></div></div>
+              <div class="player-seek-overlay-track"><div id="playerSeekFill" class="player-seek-fill"><i style="right:-4px"></i></div><div id="playerSeekChapterMarks" class="player-chapter-marks"></div></div>
               <div class="player-seek-overlay-bottom">
                 <span id="playerSeekDirection" class="player-seek-direction"></span>
                 <span id="playerSeekPreview" class="player-seek-preview">0:00 / 0:00</span>
@@ -177,11 +177,7 @@ export function createPlayerScreenMethods15() {
               <div class="player-controls-gradient player-controls-gradient-top"></div>
               <div class="player-controls-gradient player-controls-gradient-bottom"></div>
 
-              <div class="player-controls-top${osdClockEnabled ? "" : " hidden"}">
-                <div id="playerClock" class="player-clock">--:--</div>
-                <div id="playerEndsAt" class="player-ends-at${isLivePlayback ? " hidden" : ""}">${escapeHtml(t("player_ends_at", ["--:--"], "Ends at %1$s"))}</div>
-              </div>
-
+              <div id="playerControlButtons" class="player-control-buttons"></div>
               <div class="player-controls-bottom">
                 <div class="player-meta">
                   <div class="player-title">${escapeHtml(header.title)}</div>
@@ -195,14 +191,13 @@ export function createPlayerScreenMethods15() {
                   <div id="playerProgressShell" class="player-progress-shell focusable${isLivePlayback ? " hidden" : ""}" role="slider" aria-label="${escapeAttribute(t("cd_seek_bar", {}, "Seek bar"))}" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" tabindex="-1" data-player-pointer-action="progress">
                     <div class="player-progress-track">
                       <div id="playerProgressBuffered" class="player-progress-buffered"></div>
-                      <div id="playerProgressFill" class="player-progress-fill"></div>
+                      <div id="playerProgressFill" class="player-progress-fill"><i style="right:-4px"></i></div>
                       <div id="playerProgressChapterMarks" class="player-chapter-marks"></div>
                     </div>
                   </div>
 
                   <div class="player-controls-row">
-                    <div id="playerControlButtons" class="player-control-buttons"></div>
-                    <div id="playerTimeLabel" class="player-time-label">${isLivePlayback ? escapeHtml(t("player_live_watched", ["0:00"], "LIVE  %1$s")) : "0:00 / 0:00"}</div>
+                    <div id="playerTimeLabel" class="player-time-label">${isLivePlayback ? escapeHtml(t("player_live_watched", ["0:00"], "LIVE  %1$s")) : ""}</div>
                   </div>
                 </div>
               </div>
@@ -211,6 +206,7 @@ export function createPlayerScreenMethods15() {
       }
 
       this.container.appendChild(root);
+      askForScenes(this);
       this.cachePlayerUiRefs(root);
       if (!this.isExternalFrameMode()) {
         this.syncHdrPresentation?.();
@@ -311,7 +307,7 @@ export function createPlayerScreenMethods15() {
     getLoadingOverlayMeta() {
       const transition = this.nextEpisodeTransitionMeta || null;
       return {
-        title: String(transition?.title || this.params?.playerTitle || this.params?.itemTitle || this.params?.itemId || "Nuvio").trim(),
+        title: String(transition?.title || this.params?.playerTitle || this.params?.itemTitle || this.params?.itemId || "TWSS").trim(),
         subtitle: String(transition?.subtitle || this.params?.playerSubtitle || "").trim(),
         logoUrl: String(transition?.logoUrl || this.params?.playerLogoUrl || "").trim(),
         backdropUrl: String(transition?.backdropUrl || this.params?.playerBackdropUrl || "").trim()

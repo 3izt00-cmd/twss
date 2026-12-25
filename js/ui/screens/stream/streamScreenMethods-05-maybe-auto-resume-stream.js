@@ -1,3 +1,4 @@
+import { arranged, arrangement } from "../../../twss/arrange.js";
 import { expectedEpisodeFilename } from "../../../core/streams/filenameEpisodeMatcher.js";
 import { StreamLinkCacheStore, activeStreamLinkProfile } from "../../../data/local/streamLinkCacheStore.js";
 import { BuiltInUsenetService } from "../../../core/usenet/builtInUsenetService.js";
@@ -375,17 +376,19 @@ export function createStreamScreenMethods05() {
         cache.streams === this.streams &&
         cache.chips === this.sourceChips &&
         cache.filter === filter &&
+        cache.arrangement === arrangement() &&
         cache.shared === shared
       ) {
         return cache.result;
       }
-      const orderedStreams = sortStreamsByAddonOrder(this.streams, this.sourceChips);
+      const orderedStreams = arranged(sortStreamsByAddonOrder(this.streams, this.sourceChips));
       const filtered = filter === "all" ? orderedStreams : orderedStreams.filter((stream) => stream.addonName === filter);
       const result = shared ? [shared, ...filtered] : filtered;
       this._filteredStreamsCache = {
         streams: this.streams,
         chips: this.sourceChips,
         filter,
+        arrangement: arrangement(),
         shared,
         result
       };

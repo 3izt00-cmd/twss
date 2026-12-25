@@ -8,7 +8,7 @@
   "os.vega": "Vega OS",
   "os.vegaDesc": "Fire TV Stick · Vega OS",
   "platform.vega": "Vega OS",
-  "notice.vega": "ইনস্টল চাপুন: ডেভেলপার মোড বন্ধ থাকলে ইনস্টলার সেটি চালু করতে সাহায্য করবে। IP ঠিকানা ঐচ্ছিক। Fire OS-এর জন্য Android TV-র Nuvio ব্যবহার করুন।",
+  "notice.vega": "ইনস্টল চাপুন: ডেভেলপার মোড বন্ধ থাকলে ইনস্টলার সেটি চালু করতে সাহায্য করবে। IP ঠিকানা ঐচ্ছিক। Fire OS-এর জন্য Android TV-র TWSS ব্যবহার করুন।",
   "os.lg": "LG WebOS",
   "os.lgDesc": "WebOS চালানো LG Smart TV-এর জন্য।",
   "os.multi": "আমি একাধিক OS ব্যবহার করতে চাই",
@@ -49,7 +49,7 @@
   "btn.install": "ইনস্টল",
   "btn.launch": "চালু",
   "btn.logs": "লগ",
-  "btn.logsTitle": "Nuvio ডিবাগ মোডে চালু করে এর কনসোল একটি .txt ফাইলে রেকর্ড করুন",
+  "btn.logsTitle": "TWSS ডিবাগ মোডে চালু করে এর কনসোল একটি .txt ফাইলে রেকর্ড করুন",
   "btn.uninstall": "আনইনস্টল",
   "btn.copyLog": "ইনস্টলেশন লগ কপি করুন",
   "btn.copyLogShort": "লগ কপি",
@@ -73,7 +73,7 @@
   "logs.deleteDeviceError": "LG ডিভাইস মুছা যায়নি: {{error}}",
   "logs.copyError": "লগ কপি করা যায়নি: {{error}}",
   "logs.mock": "[MOCK] {{target}} দিয়ে {{platform}}-এ {{action}} চলছে",
-  "logs.debugStart": "অ্যাপ লগ রেকর্ড করতে Nuvio ডিবাগ মোডে চালু হচ্ছে...",
+  "logs.debugStart": "অ্যাপ লগ রেকর্ড করতে TWSS ডিবাগ মোডে চালু হচ্ছে...",
   "logs.debugSaved": "অ্যাপ লগ {{path}}-এ সংরক্ষিত হয়েছে",
   "logs.debugNotSaved": "অ্যাপ লগ সংরক্ষিত হয়নি।",
   "logs.recordingStarted": "[installer] রেকর্ডিং শুরু হয়েছে। TV-তে অ্যাপ ব্যবহার করুন, তারপর \"থামান ও সংরক্ষণ\" চাপুন।",
@@ -184,5 +184,5 @@
   "vega.err.enable": "Amazon ডেভেলপার মোড চালু করতে পারেনি ({{detail}})। প্রতিটি ডেভেলপার অ্যাকাউন্টে সর্বোচ্চ ২০টি ডিভাইস অনুমোদিত।",
   "vega.err.ip": "একটি সঠিক IP ঠিকানা লিখুন, যেমন 192.168.1.50।",
   "vega.err.closed": "{{ip}}-এ কোনো Fire TV সাড়া দেয়নি। ঠিকানা এবং Connection Mode পোর্ট 5555-সহ TCP/IP-তে সেট আছে কি না দেখুন।",
-  "vega.err.notVega": "{{ip}}-এর ডিভাইসটি Vega OS-এ চলে না বা সংযোগ প্রত্যাখ্যান করছে। Fire OS-এর জন্য Android TV-র Nuvio ব্যবহার করুন।"
+  "vega.err.notVega": "{{ip}}-এর ডিভাইসটি Vega OS-এ চলে না বা সংযোগ প্রত্যাখ্যান করছে। Fire OS-এর জন্য Android TV-র TWSS ব্যবহার করুন।"
 }

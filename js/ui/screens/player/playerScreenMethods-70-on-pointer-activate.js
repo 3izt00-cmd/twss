@@ -197,6 +197,9 @@ export function createPlayerScreenMethods70() {
 
       return false;
     },
+    leaveByButton() {
+      if (!this.consumeBackRequest()) Router.back();
+    },
     switchPlaybackEngine() {
       const targetEngine =
         typeof PlayerController.getAlternativePlaybackEngine === "function"

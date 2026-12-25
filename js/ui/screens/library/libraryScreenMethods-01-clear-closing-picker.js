@@ -1,3 +1,4 @@
+import { keepInShelf } from "../../../twss/libraryShape.js";
 import * as internals from "./libraryScreen.js";
 
 export function createLibraryScreenMethods01() {
@@ -234,9 +235,10 @@ export function createLibraryScreenMethods01() {
       }
       if (!sidebarFocused) {
         this.lastMainFocus = target;
+        keepInShelf(target);
         const main = this.container?.querySelector(".library-main");
         if (main && main.contains(target) && !target.closest?.(".library-picker-menu")) {
-          const topRow = main.querySelector(".library-view-mode-row");
+          const topRow = main.querySelector(target.closest(".twss-round-row") ? ".twss-round-row" : ".library-view-mode-row");
           const isTopRow = topRow ? topRow.contains(target) : target === main.querySelector(".focusable");
           scrollFocusedIntoContainer(main, target, { pad: 56, isTopRow });
         } else {

@@ -21,7 +21,7 @@ export function createSettingsScreenMethods07() {
               ${this.renderActionRow({
                 focusKey: "plugins:open",
                 title: t("plugin_title", {}, "Plugins"),
-                subtitle: t("settings.plugins.openSubtitle", {}, "Manage executable Nuvio JS providers and preserved external metadata"),
+                subtitle: t("settings.plugins.openSubtitle", {}, "Manage executable JS providers and preserved external metadata"),
                 value: `${Number(summary.repositories?.length || 0)} · ${Number(summary.scrapers?.length || 0)}`,
                 icon: "chevron"
               })}
@@ -34,7 +34,7 @@ export function createSettingsScreenMethods07() {
                   <span class="settings-row-value">${escapeHtml(t("plugin_providers_count", { count: Number(summary.scrapers?.length || 0) }, `${Number(summary.scrapers?.length || 0)} providers`))}</span>
                 </div>
               </div>
-              <p class="settings-row-subtitle">${escapeHtml(t("plugin_runtime_tv_only", {}, "Only Nuvio JS repositories execute. CloudStream DEX and legacy URL-template sources are retained for display but never executed or converted."))}</p>
+              <p class="settings-row-subtitle">${escapeHtml(t("plugin_runtime_tv_only", {}, "Only JS repositories execute. CloudStream DEX and legacy URL-template sources are retained for display but never executed or converted."))}</p>
             </div>
           </div>
         `;

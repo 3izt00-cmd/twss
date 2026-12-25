@@ -137,6 +137,13 @@ export function createProfileSelectionScreenMethods07() {
       await this.initialProfileSync;
       if (!this.isMounted || this.mountToken !== mountToken) return;
 
+      if (profileId === "manage") {
+        this.isManagementMode = !this.isManagementMode;
+        this.pendingFocusKey = "profile:manage";
+        this.render();
+        return;
+      }
+
       if (profileId === "add") {
         this.openCreateEditor();
         return;
@@ -260,6 +267,22 @@ export function createProfileSelectionScreenMethods07() {
         event?.preventDefault?.();
         this.rememberKeyboardActivation(focused);
         await this.activateFocusedNode(focused);
+        return;
+      }
+
+      const manage = this.container.querySelector(".twss-manage");
+      if (manage && (manage.classList.contains("focused") || (code === 40 && currentProfileCard))) {
+        const isOn = manage.classList.contains("focused");
+        event?.preventDefault?.();
+        const go = (node) => {
+          if (!node) return;
+          this.container.querySelectorAll(".profile-focusable.focused").forEach((it) => it.classList.remove("focused"));
+          node.classList.add("focused");
+          node.focus?.();
+        };
+        if (!isOn) go(manage);
+        else if (code === 38) go(this.container.querySelector(".profile-card"));
+        else if (code === 13 && !event?.repeat) await this.activateFocusedNode(manage);
         return;
       }
 

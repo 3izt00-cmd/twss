@@ -1,3 +1,4 @@
+import { answeredByLock, moveOnPlayer } from "../../../twss/playerBar.js";
 import { isStreamInfoKey } from "./streamInfoOverlay.js";
 import { shouldExitPostPlayOnLongBack } from "../../../core/player/postPlayBackPolicy.js";
 import * as internals from "./playerScreenContext.js";
@@ -7,6 +8,7 @@ export function createPlayerScreenMethods71() {
 
   return {
     async onKeyDown(event) {
+      if (answeredByLock(this, event)) return;
       if (this.episodeOptionsDialogVisible) {
         return;
       }
@@ -385,6 +387,15 @@ export function createPlayerScreenMethods71() {
           this.resetControlsAutoHide();
           return;
         }
+      }
+
+      if ((this.controlFocusZone === "progress" || this.controlFocusZone === "buttons") && keyCode >= 37 && keyCode <= 40) {
+        const leavesLine = this.controlFocusZone === "progress" && (keyCode === 38 || keyCode === 40);
+        if (leavesLine && this.seekPreviewSeconds != null && this.seekCommitTimer == null && this.seekPreviewCommitOnRelease) {
+          this.cancelSeekPreview({ commit: false });
+        }
+        if (keyCode === 38 && leavesLine && this.focusSkipIntroButton()) return;
+        if (moveOnPlayer(this, keyCode)) return;
       }
 
       if (this.controlFocusZone === "progress") {

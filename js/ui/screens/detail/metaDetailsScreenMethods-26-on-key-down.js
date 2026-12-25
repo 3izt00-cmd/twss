@@ -220,6 +220,17 @@ export function createMetaDetailsScreenMethods26() {
         return;
       }
 
+      if (action === "moreActions") {
+        // The other buttons slide out beside it, and back in.
+        this.areActionsOpen = !this.areActionsOpen;
+        current.classList.toggle("is-selected", this.areActionsOpen);
+        const row = current.closest(".series-detail-actions");
+        row.classList.toggle("is-open", this.areActionsOpen);
+        row.querySelectorAll(".twss-more-action").forEach((node) => node.classList.toggle("focusable", this.areActionsOpen));
+        ScreenUtils.indexFocusables(this.container);
+        this._detailFocusListCache = null;
+        return;
+      }
       if (action === "toggleTrailer") {
         this.playTrailer({ muted: false, restart: true, initiatedByUser: true });
         return;

@@ -264,7 +264,7 @@ export function buildDebridFormatterPage({ t, dirAttrs, extra = {} }) {
 <body>
 <div class="page">
   <div class="header">
-    <img src="/logo.png" alt="NuvioTV" class="header-logo">
+    <img src="/logo.png" alt="TWSS" class="header-logo">
     <p>${h(t("web_debrid_title"))}</p>
   </div>
 

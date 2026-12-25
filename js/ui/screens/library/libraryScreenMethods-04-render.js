@@ -1,3 +1,4 @@
+import { libraryButtons } from "../../../twss/libraryShape.js";
 import * as internals from "./libraryScreen.js";
 
 export function createLibraryScreenMethods04() {
@@ -51,7 +52,7 @@ export function createLibraryScreenMethods04() {
               <section class="library-page">
                 <header class="library-page-header${this.layoutPrefs?.modernSidebar && !this.layoutPrefs?.collapseSidebar ? " is-covered-by-pill" : ""}">
                   <h1 class="library-page-title">${escapeHtml(t("library_title", {}, "Library"))}</h1>
-                  <div class="library-page-source" id="libraryPageSource">${escapeHtml(this.controller.getSourceLabel())}</div>
+                  ${libraryButtons(state.viewMode === "saved")}
                 </header>
 
                 ${this.renderViewModeTabs(state)}

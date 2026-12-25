@@ -1,3 +1,4 @@
+import { searchHint, searchStartRows, searchTitle, watchSearchScroll } from "../../../twss/searchStart.js";
 import * as internals from "./searchScreen.js";
 
 export function createSearchScreenMethods03() {
@@ -77,15 +78,7 @@ export function createSearchScreenMethods03() {
             })}
             <main class="home-main search-content">
               <section class="search-header${this.layoutPrefs?.discoverLocation === "in_search" ? "" : " no-discover"}${this.voiceSearchSupported ? "" : " no-voice"}">
-                ${
-                  this.layoutPrefs?.discoverLocation === "in_search"
-                    ? `
-                  <button class="search-discover-btn focusable" data-action="openDiscover">
-                    <span class="search-action-icon material-icons" aria-hidden="true">explore</span>
-                  </button>
-                `
-                    : ""
-                }
+                <h1 class="twss-search-title">${escapeHtml(searchTitle())}</h1>
                 ${
                   this.voiceSearchSupported
                     ? `<button
@@ -106,7 +99,7 @@ export function createSearchScreenMethods03() {
                     autocomplete="off"
                     autocapitalize="off"
                     spellcheck="false"
-                    placeholder="${escapeHtml(t("search_placeholder", {}, "Search movies & series"))}"
+                    placeholder="${escapeHtml(searchHint())}"
                     value="${escapeHtml(queryText)}"
                   />
                   <button
@@ -125,6 +118,7 @@ export function createSearchScreenMethods03() {
             </main>
           </div>
         `;
+      watchSearchScroll(this.container);
       this.searchRouteEnterPending = false;
       this.watchedBadgesDirty = false;
 
@@ -272,7 +266,7 @@ export function createSearchScreenMethods03() {
       const recentRows = Array.from(this.container?.querySelectorAll(".search-recent-item") || [])
         .map((row) => Array.from(row.querySelectorAll(".focusable")))
         .filter((row) => row.length > 0);
-      const rows = [...resultRows, ...recentRows];
+      const rows = [...resultRows, ...recentRows, ...searchStartRows(this.container)];
       const recentClear = this.container?.querySelector(".search-recent-clear.focusable") || null;
 
       header.forEach((node, index) => {

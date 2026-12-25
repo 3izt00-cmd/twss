@@ -1,3 +1,4 @@
+import { showsAddons } from "../../../twss/arrange.js";
 import { saveReusableStreamLink } from "../../../core/streams/streamLinkReuse.js";
 import { hasClearKeys } from "../../../core/streams/clearKeys.js";
 import { streamProviderHeader } from "../../../core/streams/streamOrdering.js";
@@ -202,7 +203,7 @@ export function createStreamScreenMethods08() {
       { streamKey = index, virtualized = false, virtualRowGap = null, virtualLast = false, previousStream = null } = {}
     ) {
       const headline = getStreamHeadline(stream);
-      const providerHeader = streamProviderHeader(stream, previousStream);
+      const providerHeader = showsAddons() ? streamProviderHeader(stream, previousStream) : "";
       const partyShared = Boolean(stream.partyShared);
       const partySource = !partyShared && Boolean(this.isPartySourceStream?.(stream));
       const lazyBadges = isPerformanceConstrainedRuntime() && hasStreamBadges(stream, streamBadgesEnabled, badgeSettings);

@@ -163,6 +163,9 @@ function normalizeFolder(folder = {}) {
     coverEmoji: stringOrNull(folder.coverEmoji),
     tileShape: normalizePosterShape(folder.tileShape),
     hideTitle: Boolean(folder.hideTitle),
+    // The line of a scene and its colour, or the ground under a sign.
+    note: typeof folder.note === "string" ? folder.note : null,
+    tint: /^#[0-9a-f]{6}$/i.test(String(folder.tint || "")) ? folder.tint : null,
     // `catalogSources` is the legacy projection of the addon sources. It is
     // derived when the collections leave the device, never stored: on a TV this
     // copy doubled the size of the value that has to fit in Web Storage.

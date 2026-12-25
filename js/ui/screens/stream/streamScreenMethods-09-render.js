@@ -1,3 +1,4 @@
+import { nothingMatches, renderArrange } from "../../../twss/arrange.js";
 import * as internals from "./streamScreen.js";
 import { bindCachedBadgeImages } from "../../../core/media/cachedBadgeImages.js";
 
@@ -149,12 +150,13 @@ export function createStreamScreenMethods09() {
       } else if (this.error) {
         body = `<div class="stream-route-empty stream-route-error"><span aria-hidden="true">⚠</span><p>${escapeHtml(this.error)}</p><div class="stream-route-card-row" data-stream-row="0"><button class="stream-route-retry focusable" data-card-action="play" data-action="refreshStreams" data-stream-row="0">${escapeHtml(t("stream_retry"))}</button></div></div>`;
       } else if (!filtered.length) {
-        body = `<div class="stream-route-empty"><p>${escapeHtml(t("sources_no_streams", {}, "No streams found"))}</p><p>${escapeHtml(t("stream_no_streams_hint"))}</p></div>`;
+        body = `<div class="stream-route-empty"><p>${escapeHtml((this.streams?.length && nothingMatches()) || t("sources_no_streams", {}, "No streams found"))}</p><p>${escapeHtml(this.streams?.length ? "" : t("stream_no_streams_hint"))}</p></div>`;
       }
 
       const routeContent = this.autoResumeUiActive
         ? ""
         : `
+            <button type="button" class="twss-sources-back twss-back focusable" data-action="twssBack"><span class="material-icons icon-directional">arrow_back</span></button>
             <div class="stream-route-content">
               <section class="stream-route-left">
                 <div class="stream-route-left-inner">
@@ -166,12 +168,14 @@ export function createStreamScreenMethods09() {
               </section>
               <section class="stream-route-right">
                 <div class="stream-route-panel-shell">
+                  <div class="twss-sources-glass"><div${safeBackdrop ? ` style="background-image:url('${safeBackdrop}')"` : ""}></div></div>
                   <div class="stream-route-panel-header">
                     ${resumeLabel ? `<div class="stream-route-resume-label">${escapeHtml(resumeLabel)}</div>` : ""}
                     <div class="stream-route-chip-wrap">
                       <div class="stream-route-chip-track">${chips}</div>
                     </div>
                   </div>
+                  <div class="twss-arrange">${renderArrange(this)}</div>
                   <div class="stream-route-panel">
                     <div class="stream-route-list">${body}</div>
                   </div>

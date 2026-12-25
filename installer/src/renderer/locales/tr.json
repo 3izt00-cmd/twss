@@ -8,7 +8,7 @@
   "os.vega": "Vega OS",
   "os.vegaDesc": "Fire TV Stick · Vega OS",
   "platform.vega": "Vega OS",
-  "notice.vega": "Kur'a basın: geliştirici modu kapalıysa yükleyici açmanız için size yol gösterir. IP adresi isteğe bağlıdır. Fire OS için Android TV sürümü Nuvio'yu kullanın.",
+  "notice.vega": "Kur'a basın: geliştirici modu kapalıysa yükleyici açmanız için size yol gösterir. IP adresi isteğe bağlıdır. Fire OS için Android TV sürümü TWSS'yu kullanın.",
   "os.lg": "LG WebOS",
   "os.lgDesc": "WebOS çalıştıran LG Smart TV'ler için.",
   "os.multi": "Birden fazla işletim sistemi kullanmak istiyorum",
@@ -49,7 +49,7 @@
   "btn.install": "Kur",
   "btn.launch": "Başlat",
   "btn.logs": "Günlükler",
-  "btn.logsTitle": "Nuvio'yu hata ayıklama modunda başlat ve konsolunu .txt dosyasına kaydet",
+  "btn.logsTitle": "TWSS'yu hata ayıklama modunda başlat ve konsolunu .txt dosyasına kaydet",
   "btn.uninstall": "Kaldır",
   "btn.copyLog": "Kurulum günlüğünü kopyala",
   "btn.copyLogShort": "Günlüğü kopyala",
@@ -73,7 +73,7 @@
   "logs.deleteDeviceError": "LG cihazı silinemedi: {{error}}",
   "logs.copyError": "Günlük kopyalanamadı: {{error}}",
   "logs.mock": "[MOCK] {{platform}} üzerinde {{target}} ile {{action}} çalıştırılıyor",
-  "logs.debugStart": "Uygulama günlüklerini kaydetmek için Nuvio hata ayıklama modunda başlatılıyor...",
+  "logs.debugStart": "Uygulama günlüklerini kaydetmek için TWSS hata ayıklama modunda başlatılıyor...",
   "logs.debugSaved": "Uygulama günlüğü {{path}} konumuna kaydedildi",
   "logs.debugNotSaved": "Uygulama günlüğü kaydedilmedi.",
   "logs.recordingStarted": "[installer] Kayıt başladı. TV'de uygulamayı kullanın, ardından \"Durdur ve kaydet\" düğmesine basın.",
@@ -184,5 +184,5 @@
   "vega.err.enable": "Amazon geliştirici modunu açamadı ({{detail}}). Her geliştirici hesabı 20 cihazla sınırlıdır.",
   "vega.err.ip": "192.168.1.50 gibi geçerli bir IP adresi girin.",
   "vega.err.closed": "{{ip}} adresinde hiçbir Fire TV yanıt vermedi. Adresi ve Connection Mode ayarının 5555 bağlantı noktasıyla TCP/IP olduğunu kontrol edin.",
-  "vega.err.notVega": "{{ip}} adresindeki cihaz Vega OS kullanmıyor veya bağlantıyı reddediyor. Fire OS için Android TV sürümü Nuvio'yu kullanın."
+  "vega.err.notVega": "{{ip}} adresindeki cihaz Vega OS kullanmıyor veya bağlantıyı reddediyor. Fire OS için Android TV sürümü TWSS'yu kullanın."
 }

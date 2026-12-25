@@ -255,7 +255,7 @@
   --player-atv-text-secondary: #b3b3b3;
   --player-atv-text-tertiary: #808080;
   --player-atv-border: #333333;
-  --player-background-elevated: #1a1a1a; /* ATV default BackgroundElevated */
+  --player-background-elevated: #2b3340; /* ATV default BackgroundElevated */
   --player-background-card: #242424; /* ATV default BackgroundCard */
   --player-surface-variant: #2d2d2d; /* ATV SurfaceVariant */
   --player-overlay-title-font: min(2.92vw, 56px); /* ATV headlineSmall/Medium */

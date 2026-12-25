@@ -1,3 +1,4 @@
+import { moveOnBar, pressBar } from "../../../twss/arrange.js";
 import { USENET_UNAVAILABLE_BADGE } from "../../../core/usenet/usenetRelease.js";
 import { StreamLinkCacheStore, activeStreamLinkProfile } from "../../../data/local/streamLinkCacheStore.js";
 import { SimklAuthService } from "../../../data/repository/simklAuthService.js";
@@ -403,6 +404,7 @@ export function createStreamScreenMethods10() {
       const actionTarget = target.closest?.("[data-action]") || target;
       this.onPointerFocus(actionTarget);
       const action = String(actionTarget.dataset.action || "");
+      if (pressBar(this, action)) return true;
       if (action === "refreshStreams") {
         this.refreshStreams();
         return true;
@@ -424,6 +426,7 @@ export function createStreamScreenMethods10() {
       return false;
     },
     onKeyDown(event) {
+      if (this.arrangeDialog) return;
       if (isBackEvent(event)) {
         event?.preventDefault?.();
         if (!this.navigateBackFromStream()) {
@@ -450,6 +453,10 @@ export function createStreamScreenMethods10() {
       if (direction) {
         this.streamUserMovedFocus = true;
         let { chips, rows, rowCount, virtualized } = this.getFocusLists();
+        if (moveOnBar(this, direction, rowCount > 0)) {
+          event?.preventDefault?.();
+          return;
+        }
         const zone = this.focusState?.zone || (rowCount ? "card" : "filter");
         let index = Number(this.focusState?.index || 0);
         event?.preventDefault?.();
@@ -560,6 +567,7 @@ export function createStreamScreenMethods10() {
         return;
       }
       const action = String(current.dataset.action || "");
+      if (pressBar(this, action)) return;
       if (action === "refreshStreams") {
         this.refreshStreams();
         return;

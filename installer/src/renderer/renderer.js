@@ -719,7 +719,7 @@ btnLogs.addEventListener('click', async () => {
   if (currentPlatform() === "vega") {
     try {
       const logs = await window.installer.vegaLogs(ip);
-      if (!logs?.trim()) throw new Error("No Nuvio logs available");
+      if (!logs?.trim()) throw new Error("No TWSS logs available");
       capturedLines = logs.replace(/https?:\/\/\S+/gi, "[URL]")
         .replace(/(authorization|cookie|token|password)\s*[:=]\s*.+/gi, "$1=[redacted]")
         .split("\n");

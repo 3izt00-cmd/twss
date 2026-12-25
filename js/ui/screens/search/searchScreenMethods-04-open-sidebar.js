@@ -1,3 +1,4 @@
+import { searchStartFocused } from "../../../twss/searchStart.js";
 import { isMenuBlocked } from "../../../twss/topMenu.js";
 import * as internals from "./searchScreen.js";
 
@@ -113,8 +114,9 @@ export function createSearchScreenMethods04() {
       if (zone === "results") {
         const currentRow = current?.closest?.(".search-results-row");
         const targetRow = target.closest?.(".search-results-row");
-        if (!currentRow || currentRow !== targetRow) {
+        if (!currentRow || currentRow !== targetRow || !targetRow) {
           this.ensureResultsRowVisible(target);
+          searchStartFocused(this, target);
         }
         this.ensureResultCardVisible(current, target);
       }
@@ -296,14 +298,14 @@ export function createSearchScreenMethods04() {
     },
     ensureResultsRowVisible(target) {
       const content = this.container?.querySelector(".search-content");
-      const row = target?.closest?.(".search-results-row, .search-recent-item");
+      const row = target?.closest?.(".search-results-row, .search-recent-item, .twss-start-row");
       if (!content || !row) {
         return;
       }
 
       const contentRect = content.getBoundingClientRect();
       const rowRect = row.getBoundingClientRect();
-      const topInset = 18;
+      const topInset = 330;
       const bottomInset = 28;
       const rowTop = rowRect.top - contentRect.top + content.scrollTop;
       const rowBottom = rowRect.bottom - contentRect.top + content.scrollTop;

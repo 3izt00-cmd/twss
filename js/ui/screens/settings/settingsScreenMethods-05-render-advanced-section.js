@@ -4,7 +4,6 @@ import { NO_NEXT_UP_SEEDS_STORAGE_KEY, OLDER_NEXT_UP_CHECKS_STORAGE_KEY } from "
 import { continueWatchingEnrichmentCacheKey } from "../home/homeScreenHelpers-09-normalize-continue-watching-item.js";
 import { APP_ICON_OPTIONS, getAppIconOption, setAppIconOption } from "../../../data/local/appIconSettings.js";
 import { queueProfileSettingsCloudSync } from "../../../data/local/profileScopedStore.js";
-import { renderAmbientSection } from "./settingsAmbientSection.js";
 import { DeviceLocalPlayerPreferences } from "../../../data/local/deviceLocalPlayerPreferences.js";
 
 function scaleUiPx(value) {
@@ -624,36 +623,6 @@ export function createSettingsScreenMethods05() {
                   })
                 : ""
             }
-          </div>
-          <div class="settings-group-card settings-appearance-group-card">
-            <div class="settings-group-heading">
-              <div class="settings-group-title">${escapeHtml(t("appearance_settings_style"))}</div>
-              <div class="settings-group-subtitle">${escapeHtml(t("appearance_settings_style_subtitle"))}</div>
-            </div>
-            <div class="settings-choice-card-row" role="radiogroup">
-              ${["CLASSIC", "ZEN", "HORIZON"]
-                .map((style) => {
-                  const focusKey = `appearance:settingsUiStyle:${style}`;
-                  this.actionMap.set(focusKey, () => ThemeStore.set({ settingsUiStyle: style }));
-                  const selected = String(model.theme.settingsUiStyle || "CLASSIC") === style;
-                  const id = style.toLowerCase();
-                  return `
-                <button class="settings-choice-card settings-content-focusable focusable${selected ? " is-selected" : ""}"
-                        role="radio" aria-checked="${selected ? "true" : "false"}" data-zone="content"
-                        ${this.registerAction(focusKey, this.actionMap.get(focusKey))}>
-                  <span class="settings-choice-card-title">${escapeHtml(t(`settings_style_${id}`))}</span>
-                  <span class="settings-choice-card-description">${escapeHtml(t(`settings_style_${id}_desc`))}</span>
-                </button>`;
-                })
-                .join("")}
-            </div>
-          </div>
-          <div class="settings-group-card settings-appearance-group-card">
-            <div class="settings-group-heading">
-              <div class="settings-group-title">${escapeHtml(t("ambient_mode_title"))}</div>
-              <div class="settings-group-subtitle">${escapeHtml(t("ambient_mode_subtitle"))}</div>
-            </div>
-            ${renderAmbientSection.call(this)}
           </div>
           <div class="settings-group-card settings-appearance-group-card">
             <div class="settings-group-heading">

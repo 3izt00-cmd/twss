@@ -8,7 +8,7 @@
   "os.vega": "Vega OS",
   "os.vegaDesc": "Fire TV Stick · Vega OS",
   "platform.vega": "Vega OS",
-  "notice.vega": "Nyomd meg a Telepítés gombot: ha a fejlesztői mód ki van kapcsolva, a telepítő végigvezet a bekapcsolásán. Az IP-cím nem kötelező. Fire OS esetén használd a Nuvio Android TV-s változatát.",
+  "notice.vega": "Nyomd meg a Telepítés gombot: ha a fejlesztői mód ki van kapcsolva, a telepítő végigvezet a bekapcsolásán. Az IP-cím nem kötelező. Fire OS esetén használd a TWSS Android TV-s változatát.",
   "os.lg": "LG WebOS",
   "os.lgDesc": "WebOS-t futtató LG Smart TV-khez.",
   "os.multi": "Egynél több operációs rendszert szeretnék használni",
@@ -49,7 +49,7 @@
   "btn.install": "Telepítés",
   "btn.launch": "Indítás",
   "btn.logs": "Naplók",
-  "btn.logsTitle": "Hibakereső módban indítja a Nuvio-t, és .txt fájlba menti a konzolt",
+  "btn.logsTitle": "Hibakereső módban indítja a TWSS-t, és .txt fájlba menti a konzolt",
   "btn.uninstall": "Eltávolítás",
   "btn.copyLog": "Telepítési napló másolása",
   "btn.copyLogShort": "Napló másolása",
@@ -73,7 +73,7 @@
   "logs.deleteDeviceError": "Az LG-eszköz nem törölhető: {{error}}",
   "logs.copyError": "A napló nem másolható: {{error}}",
   "logs.mock": "[MOCK] {{action}} futtatása a(z) {{platform}} eszközön, ezzel: {{target}}",
-  "logs.debugStart": "A Nuvio indítása hibakereső módban az alkalmazásnaplók rögzítéséhez...",
+  "logs.debugStart": "A TWSS indítása hibakereső módban az alkalmazásnaplók rögzítéséhez...",
   "logs.debugSaved": "Az alkalmazásnapló ide mentve: {{path}}",
   "logs.debugNotSaved": "Az alkalmazásnapló nem lett mentve.",
   "logs.recordingStarted": "[installer] A rögzítés elindult. Használja az alkalmazást a TV-n, majd nyomja meg a(z) „Leállítás és mentés” gombot.",
@@ -184,5 +184,5 @@
   "vega.err.enable": "Az Amazon nem tudta bekapcsolni a fejlesztői módot ({{detail}}). Fejlesztői fiókonként legfeljebb 20 eszköz engedélyezett.",
   "vega.err.ip": "Adj meg érvényes IP-címet, például: 192.168.1.50.",
   "vega.err.closed": "Egyetlen Fire TV sem válaszolt a(z) {{ip}} címen. Ellenőrizd a címet, és hogy a Connection Mode értéke TCP/IP, 5555-ös porttal.",
-  "vega.err.notVega": "A(z) {{ip}} címen lévő eszköz nem Vega OS-t használ, vagy elutasítja a kapcsolatot. Fire OS esetén használd a Nuvio Android TV-s változatát."
+  "vega.err.notVega": "A(z) {{ip}} címen lévő eszköz nem Vega OS-t használ, vagy elutasítja a kapcsolatot. Fire OS esetén használd a TWSS Android TV-s változatát."
 }

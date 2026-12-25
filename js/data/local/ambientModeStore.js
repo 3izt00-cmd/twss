@@ -2,7 +2,7 @@ import { createProfileScopedStore } from "./profileScopedStore.js";
 export const AMBIENT_TIMEOUT_OPTIONS = [1, 2, 5, 10, 15, 30];
 export function normalizeAmbientSettings(value = {}) {
   return {
-    enabled: value.enabled !== false,
+    enabled: value.enabled === true,
     timeoutMinutes: AMBIENT_TIMEOUT_OPTIONS.includes(Number(value.timeoutMinutes))
       ? Number(value.timeoutMinutes)
       : 5,

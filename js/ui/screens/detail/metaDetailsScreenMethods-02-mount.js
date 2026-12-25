@@ -50,6 +50,7 @@ export function createMetaDetailsScreenMethods02() {
       this.cancelTraktCommentsRequest();
       this.libraryMembershipMutationToken = 0;
       this.libraryTogglePending = false;
+      this.areActionsOpen = false;
       this.seriesInsightTab = "cast";
       this.movieInsightTab = "cast";
       this.selectedRatingSeason = 0;

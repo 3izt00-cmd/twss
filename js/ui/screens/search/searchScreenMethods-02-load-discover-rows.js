@@ -1,3 +1,4 @@
+import { renderSearchStart } from "../../../twss/searchStart.js";
 import { customPosterForItem, posterFallbackAttributes } from "../../../core/poster/customPoster.js";
 import * as internals from "./searchScreen.js";
 
@@ -262,8 +263,9 @@ export function createSearchScreenMethods02() {
             `;
         }
         if (!String(this.query || "").trim() && this.recentSearches?.length) {
-          return this.renderRecentSearches();
+          return this.renderRecentSearches() + renderSearchStart(this);
         }
+        if (!String(this.query || "").trim()) return renderSearchStart(this);
         return `
             <div class="search-empty-state">
               <span class="search-empty-icon material-icons" aria-hidden="true">search</span>

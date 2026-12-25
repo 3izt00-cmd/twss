@@ -8,7 +8,7 @@
   "os.vega": "Vega OS",
   "os.vegaDesc": "Fire TV Stick · Vega OS",
   "platform.vega": "Vega OS",
-  "notice.vega": "Stiskněte Nainstalovat: pokud je vývojářský režim vypnutý, instalátor vás provede jeho zapnutím. IP adresa je volitelná. Pro Fire OS použijte Nuvio pro Android TV.",
+  "notice.vega": "Stiskněte Nainstalovat: pokud je vývojářský režim vypnutý, instalátor vás provede jeho zapnutím. IP adresa je volitelná. Pro Fire OS použijte TWSS pro Android TV.",
   "os.lg": "LG WebOS",
   "os.lgDesc": "Pro televizory LG Smart TV s WebOS.",
   "os.multi": "Chci používat více operačních systémů",
@@ -49,7 +49,7 @@
   "btn.install": "Nainstalovat",
   "btn.launch": "Spustit",
   "btn.logs": "Logy",
-  "btn.logsTitle": "Spustí Nuvio v režimu ladění a zaznamená konzolu do souboru .txt",
+  "btn.logsTitle": "Spustí TWSS v režimu ladění a zaznamená konzolu do souboru .txt",
   "btn.uninstall": "Odinstalovat",
   "btn.copyLog": "Kopírovat protokol instalace",
   "btn.copyLogShort": "Kopírovat protokol",
@@ -73,7 +73,7 @@
   "logs.deleteDeviceError": "Zařízení LG nelze smazat: {{error}}",
   "logs.copyError": "Protokol nelze zkopírovat: {{error}}",
   "logs.mock": "[MOCK] Spouští se {{action}} na {{platform}} s {{target}}",
-  "logs.debugStart": "Spouští se Nuvio v režimu ladění pro záznam protokolů aplikace...",
+  "logs.debugStart": "Spouští se TWSS v režimu ladění pro záznam protokolů aplikace...",
   "logs.debugSaved": "Protokol aplikace uložen do {{path}}",
   "logs.debugNotSaved": "Protokol aplikace nebyl uložen.",
   "logs.recordingStarted": "[installer] Záznam spuštěn. Použijte aplikaci v televizoru a poté stiskněte „Zastavit a uložit“.",
@@ -184,5 +184,5 @@
   "vega.err.enable": "Amazon nemohl zapnout vývojářský režim ({{detail}}). Každý vývojářský účet je omezen na 20 zařízení.",
   "vega.err.ip": "Zadejte platnou IP adresu, například 192.168.1.50.",
   "vega.err.closed": "Na adrese {{ip}} neodpověděla žádná Fire TV. Zkontrolujte adresu a zda je Connection Mode nastaven na TCP/IP s portem 5555.",
-  "vega.err.notVega": "Zařízení na adrese {{ip}} nepoužívá Vega OS nebo odmítá připojení. Pro Fire OS použijte Nuvio pro Android TV."
+  "vega.err.notVega": "Zařízení na adrese {{ip}} nepoužívá Vega OS nebo odmítá připojení. Pro Fire OS použijte TWSS pro Android TV."
 }

@@ -1,3 +1,4 @@
+import { renderTimes } from "../../../twss/playerBar.js";
 import { syncPlayerPlaybackBadges } from "./playerPlaybackBadges.js";
 import { syncHtmlSubtitleClearance } from "./subtitleOverlayClearance.js";
 import { buildPlayerSlowTickStateKey, shouldRunPlayerSlowTick } from "./playerUiTickCadence.js";
@@ -241,7 +242,7 @@ export function createPlayerScreenMethods32() {
       if (timeLabel) {
         const nextTimeLabel = `${formatTime(position)} / ${formatTime(duration)}`;
         if (uiState.timeLabelText !== nextTimeLabel) {
-          timeLabel.textContent = nextTimeLabel;
+          renderTimes(timeLabel, formatTime(position), formatTime(duration));
           if (uiRefs.progressShell) {
             uiRefs.progressShell.setAttribute("aria-valuemax", String(Math.max(0, duration)));
             uiRefs.progressShell.setAttribute("aria-valuenow", String(clamp(position, 0, Math.max(0, duration))));

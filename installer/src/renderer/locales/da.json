@@ -8,7 +8,7 @@
   "os.vega": "Vega OS",
   "os.vegaDesc": "Fire TV Stick · Vega OS",
   "platform.vega": "Vega OS",
-  "notice.vega": "Tryk på Installer: Hvis udviklertilstand er slået fra, guider installationsprogrammet dig. IP-adressen er valgfri. Til Fire OS skal du bruge Nuvio til Android TV.",
+  "notice.vega": "Tryk på Installer: Hvis udviklertilstand er slået fra, guider installationsprogrammet dig. IP-adressen er valgfri. Til Fire OS skal du bruge TWSS til Android TV.",
   "os.lg": "LG WebOS",
   "os.lgDesc": "Til LG Smart TV med WebOS.",
   "os.multi": "Jeg vil bruge mere end ét styresystem",
@@ -49,7 +49,7 @@
   "btn.install": "Installer",
   "btn.launch": "Start",
   "btn.logs": "Logfiler",
-  "btn.logsTitle": "Start Nuvio i fejlfindingstilstand og optag konsollen i en .txt-fil",
+  "btn.logsTitle": "Start TWSS i fejlfindingstilstand og optag konsollen i en .txt-fil",
   "btn.uninstall": "Afinstaller",
   "btn.copyLog": "Kopiér installationslog",
   "btn.copyLogShort": "Kopiér log",
@@ -73,7 +73,7 @@
   "logs.deleteDeviceError": "LG-enheden kunne ikke slettes: {{error}}",
   "logs.copyError": "Loggen kunne ikke kopieres: {{error}}",
   "logs.mock": "[MOCK] Udfører {{action}} på {{platform}} med {{target}}",
-  "logs.debugStart": "Starter Nuvio i fejlfindingstilstand for at optage applogs...",
+  "logs.debugStart": "Starter TWSS i fejlfindingstilstand for at optage applogs...",
   "logs.debugSaved": "Applog gemt i {{path}}",
   "logs.debugNotSaved": "Applog blev ikke gemt.",
   "logs.recordingStarted": "[installer] Optagelsen er startet. Brug appen på tv'et, og tryk derefter på \"Stop og gem\".",
@@ -184,5 +184,5 @@
   "vega.err.enable": "Amazon kunne ikke slå udviklertilstand til ({{detail}}). Hver udviklerkonto er begrænset til 20 enheder.",
   "vega.err.ip": "Indtast en gyldig IP-adresse, f.eks. 192.168.1.50.",
   "vega.err.closed": "Intet Fire TV svarede på {{ip}}. Kontrollér adressen, og at Connection Mode er sat til TCP/IP på port 5555.",
-  "vega.err.notVega": "Enheden på {{ip}} kører ikke Vega OS eller afviser forbindelsen. Til Fire OS skal du bruge Nuvio til Android TV."
+  "vega.err.notVega": "Enheden på {{ip}} kører ikke Vega OS eller afviser forbindelsen. Til Fire OS skal du bruge TWSS til Android TV."
 }

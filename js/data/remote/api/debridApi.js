@@ -70,8 +70,8 @@ function formBody(values = {}) {
 }
 
 export const DebridApi = {
-  async startTorboxDeviceAuthorization(appName = "Nuvio") {
-    const query = new URLSearchParams({ app: String(appName || "Nuvio") });
+  async startTorboxDeviceAuthorization(appName = "TWSS") {
+    const query = new URLSearchParams({ app: String(appName || "TWSS") });
     return requestJson(TORBOX_BASE_URL, `v1/api/user/auth/device/start?${query.toString()}`);
   },
 

@@ -158,7 +158,7 @@ export function createSupportersContributorsScreenMethods01() {
         ? t("supporter_membership_refreshing", {}, "Refreshing")
         : t("supporter_membership_refresh", {}, "Refresh");
       return `
-          <section class="supporters-brand-card supporters-membership-card${this.showMembershipQr ? " is-flipped" : ""}" aria-label="${escapeHtml(t("supporter_membership_title", {}, "Nuvio Supporter Membership"))}">
+          <section class="supporters-brand-card supporters-membership-card${this.showMembershipQr ? " is-flipped" : ""}" aria-label="${escapeHtml(t("supporter_membership_title", {}, "TWSS Supporter Membership"))}">
             <div class="supporters-brand-face supporters-brand-front supporters-membership-front">
               <div class="supporters-membership-copy" aria-live="polite">
                 ${this.renderMembershipContent(membership)}
@@ -208,7 +208,7 @@ export function createSupportersContributorsScreenMethods01() {
       }
       if (!overview) {
         return `
-            <h1 class="supporters-title">${escapeHtml(t("supporter_membership_title", {}, "Nuvio Supporter Membership"))}</h1>
+            <h1 class="supporters-title">${escapeHtml(t("supporter_membership_title", {}, "TWSS Supporter Membership"))}</h1>
             <p class="supporters-secondary-copy">${escapeHtml(t("supporter_membership_unable_load", {}, "Unable to load membership status. Please try again."))}</p>
           `;
       }
@@ -218,7 +218,7 @@ export function createSupportersContributorsScreenMethods01() {
       if (overview.providerConnected && !overview.hasActiveGrant) {
         return `
             <h1 class="supporters-title">${escapeHtml(t("supporter_membership_connected_title", {}, "Patreon is connected"))}</h1>
-            <p class="supporters-secondary-copy">${escapeHtml(t("supporter_membership_connected_description", {}, "No active Nuvio tier was found on this Patreon account. View the available options or refresh after changing your Patreon membership."))}</p>
+            <p class="supporters-secondary-copy">${escapeHtml(t("supporter_membership_connected_description", {}, "No active TWSS tier was found on this Patreon account. View the available options or refresh after changing your Patreon membership."))}</p>
             ${membership.hasError ? `<p class="supporters-membership-error">${escapeHtml(t("supporter_membership_unable_load", {}, "Unable to load membership status. Please try again."))}</p>` : ""}
           `;
       }
@@ -226,8 +226,8 @@ export function createSupportersContributorsScreenMethods01() {
         return this.renderMembershipTierContent(overview);
       }
       return `
-          <h1 class="supporters-title">${escapeHtml(t("supporter_membership_title", {}, "Nuvio Supporter Membership"))}</h1>
-          <p class="supporters-secondary-copy">${escapeHtml(t("supporter_membership_description", {}, "Supporting Nuvio helps cover infrastructure and ongoing development while keeping the core experience free for everyone."))}</p>
+          <h1 class="supporters-title">${escapeHtml(t("supporter_membership_title", {}, "TWSS Supporter Membership"))}</h1>
+          <p class="supporters-secondary-copy">${escapeHtml(t("supporter_membership_description", {}, "Supporting TWSS helps cover infrastructure and ongoing development while keeping the core experience free for everyone."))}</p>
           ${membership.hasError ? `<p class="supporters-membership-error">${escapeHtml(t("supporter_membership_unable_load", {}, "Unable to load membership status. Please try again."))}</p>` : ""}
         `;
     },
@@ -355,7 +355,7 @@ export function createSupportersContributorsScreenMethods01() {
             <div class="supporters-card-copy">
               <h3>${escapeHtml(supporter.name)}</h3>
               <p>${escapeHtml(supporterTierLabel(supporter.membershipLevel))}</p>
-              ${since ? `<p>${escapeHtml(t("supporters_since", { date: since }, `Supporting Nuvio since ${since}`))}</p>` : ""}
+              ${since ? `<p>${escapeHtml(t("supporters_since", { date: since }, `Supporting TWSS since ${since}`))}</p>` : ""}
             </div>
             ${this.renderExternalIcon()}
           </article>

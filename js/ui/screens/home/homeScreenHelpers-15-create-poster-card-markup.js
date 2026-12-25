@@ -20,6 +20,13 @@ import { buildLazyImageAttributes } from "./homeScreenHelpers-14-get-home-grid-c
 import { normalizeCatalogItem } from "./homeScreenHelpers-08-partition-continue-watching-rows.js";
 import { normalizeTmdbBackdropUrl, normalizeTmdbPosterUrl } from "../../../core/tmdb/tmdbImageUrl.js";
 
+/** A tile's colour a third of the way to white, so that small letters read on a dark scene. */
+function lighter(tint) {
+  const hex = /^#[0-9a-f]{6}$/i.test(String(tint || "")) ? tint : "#e8dcc4";
+  const part = (at) => Math.round(parseInt(hex.slice(at, at + 2), 16) * 0.65 + 255 * 0.35);
+  return `rgb(${part(1)},${part(3)},${part(5)})`;
+}
+
 export function createPosterCardMarkup(
   item,
   rowIndex,
@@ -71,6 +78,20 @@ export function createPosterCardMarkup(
       layoutMode === "grid" && !collectionItem.hideTitle
         ? `<div class="home-collection-title-overlay" dir="auto">${escapeHtml(collectionDisplayTitle)}</div>`
         : "";
+    // As on the Android TVs: a scene carries its name and its colour, a sign stands small on its own ground.
+    const isScene = typeof collectionItem.note === "string";
+    const isSign = !isScene && collectionItem.tint && /\/cover\/(wide|logo)\//.test(visualSrc);
+    const tileLook = isScene
+      ? ` style="border-color:${collectionItem.tint || "#e8dcc4"}"`
+      : isSign
+        ? ` style="background:${collectionItem.tint}"`
+        : "";
+    const tileClass = isScene ? " is-scene" : isSign ? " is-sign" : "";
+    const sceneMarkup = !isScene
+      ? ""
+      : collectionItem.titleLogoUrl
+        ? `<span class="twss-scene-sign"><img ${buildLazyImageAttributes(collectionItem.titleLogoUrl, { defer: deferPosterImages })} alt=""></span>`
+        : `<span class="twss-scene"><i style="background:${collectionItem.tint || "#e8dcc4"}"></i><span><b dir="auto">${escapeHtml(collectionDisplayTitle)}</b>${collectionItem.note ? `<em dir="auto" style="color:${lighter(collectionItem.tint)}">${escapeHtml(collectionItem.note)}</em>` : ""}</span></span>`;
     const contentMarkup = visualSrc
       ? `<img class="content-poster" ${buildLazyImageAttributes(visualSrc, { defer: deferPosterImages })} alt="" />`
       : collectionItem.coverEmoji
@@ -97,13 +118,14 @@ export function createPosterCardMarkup(
                data-hero-video-url="${escapeAttribute(collectionItem.heroVideoUrl || "")}"
                data-logo-src="${escapeAttribute(collectionItem.titleLogoUrl || "")}"
                data-backdrop-src="${escapeAttribute(collectionItem.heroBackdropUrl || collectionItem.backdrop || "")}">
-        <div class="home-poster-frame">
+        <div class="home-poster-frame${tileClass}"${tileLook}>
           ${contentMarkup}
+          ${sceneMarkup}
           ${focusGifOverlay}
           ${gridCollectionTitle}
         </div>
         ${
-          layoutMode === "classic" && !collectionItem.hideTitle
+          layoutMode === "classic" && !collectionItem.hideTitle && !isScene
             ? `
           <div class="home-poster-copy">
             <div class="home-poster-title" dir="auto">${escapeHtml(collectionDisplayTitle)}</div>
