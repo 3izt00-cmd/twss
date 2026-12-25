@@ -1,7 +1,8 @@
 name: Publish TV APK
 
 # Puts a finished TV build where the Downloader app can fetch it.
-# .github/tv-release names the "Build APK" run to take it from.
+# .github/tv-release names the "Build APK" run to take it from, then on lines of their own, if there
+# is one to publish, the "Build Windows app" run and the "Build IPA" run.
 on:
   push:
     branches: [android]
@@ -77,3 +78,22 @@ jobs:
           gh release view "$version" >/dev/null 2>&1 || gh release create "$version" --prerelease --target "$GITHUB_SHA" --title "$version" --notes-file notes.txt
           gh release upload "$version" out/twss.apk --clobber
           echo "::notice::installed apps are told about $version"
+
+      # These two are fetched by hand from an address that stays the same.
+      - name: Publish the Windows and iPhone versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          put() { # run, artifact's name, file kind, tag, file, title
+            [ -n "$1" ] || return 0
+            rm -rf got && mkdir got
+            gh run download "$1" -p "$2" -D got
+            file="$(find got -name "*.$3" -print -quit)"; [ -n "$file" ] || { echo "::error::no $3 in run $1"; exit 1; }
+            mv "$file" "$5"
+            gh release view "$4" >/dev/null 2>&1 || gh release create "$4" --prerelease --title "$6" --notes "$6"
+            gh release edit "$4" --notes "$6. Based on Nuvio (GPL-3.0); source: https://github.com/3izt00-cmd/twss"
+            gh release upload "$4" "$5" --clobber
+            echo "::notice::published $5"
+          }
+          put "$(sed -n 2p .github/tv-release)" 'TWSS-windows' msi windows twss.msi "That's What She Said for Windows"
+          put "$(sed -n 3p .github/tv-release)" '*' ipa iphone twss.ipa "That's What She Said for iPhone"

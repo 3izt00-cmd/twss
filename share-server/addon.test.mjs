@@ -131,8 +131,9 @@ try {
     if (from.genre) assert.ok(offered.get(from.type + ":" + from.catalogId).includes(from.genre), from.genre);
   }
   const looks = (await read("/addon/ar/pictures/platforms/0.json")).pictures;
-  assert.equal(looks.length, 10);
-  for (const one of looks.slice(2)) assert.equal((await get(new URL(one).pathname)).headers.get("Content-Type"), "image/svg+xml");
+  assert.equal(looks.length, 8);
+  for (const one of looks.slice(1)) assert.equal((await get(new URL(one).pathname)).headers.get("Content-Type"), "image/jpeg");
+  assert.equal((await get("/addon/ar/cover/sign/5.svg")).status, 200); // no sign of its own: the icon
   assert.ok((await read("/addon/ar/pictures/directors/0.json")).pictures[0].startsWith("https://image.tmdb.org/t/p/w500/"));
   assert.equal((await get("/addon/ar/pictures/years/1999.json")).status, 200);
   assert.equal((await get("/addon/ar/pictures/platforms/99.json")).status, 404);

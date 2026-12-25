@@ -2,10 +2,9 @@
 <resources>
     <string name="platform_look_title">Platform tiles</string>
     <string name="platform_look_own">Their own</string>
-    <string name="platform_look_colour">Colorful</string>
-    <string name="platform_look_dark">Dark</string>
-    <string name="platform_look_light">Light</string>
-    <string name="platform_look_line">Outline</string>
+    <string name="platform_look_icon">App icon</string>
+    <string name="platform_look_wall">Posters</string>
+    <string name="platform_look_show">Their series</string>
     <string name="tile_picture_title">Collection pictures</string>
     <string name="tile_picture_description">Change how Netflix, the top 250 and any other tile look</string>
     <string name="tile_picture_all">All collections</string>

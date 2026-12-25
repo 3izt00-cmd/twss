@@ -53,9 +53,17 @@ class HouseRowsTest {
     @Test
     fun theOwnPictureStandsFirstAndOnlyOnce() {
         val own = "https://s.example/addon/ar/cover/wide/0.svg"
-        val ready = listOf("https://s.example/addon/en/cover/wide/0.svg", "https://s.example/addon/en/cover/dark/0.svg")
+        val ready = listOf("https://s.example/addon/en/cover/wide/0.svg", "https://s.example/addon/en/cover/wall/0.svg")
         assertEquals(listOf(own, ready[1]), tilePictures(own, null, ready))
         assertEquals(listOf(own, "https://a.example/mine.png", ready[1]), tilePictures(own, "https://a.example/mine.png", ready))
+    }
+
+    @Test
+    fun plainNamesOnAColourAreGone() {
+        fun row(look: String) = Collection(
+            id = HouseAddon.PLATFORMS_ROW, title = "", folders = listOf(CollectionFolder(id = "0", title = "Netflix", coverImageUrl = "https://s.example/addon/ar/cover/$look/0.svg")),
+        )
+        assertEquals(listOf(true, true, false, false), listOf("colour", "line", "wide", "wall").map { HouseAddon.hasOldLook(row(it)) })
     }
 
     @Test

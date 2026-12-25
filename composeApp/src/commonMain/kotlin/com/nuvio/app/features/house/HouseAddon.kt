@@ -20,14 +20,16 @@ import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 
-/** How the platforms' tiles are drawn; the server draws them (share-server/worker.js). */
+/** How the platforms' tiles are drawn; the server has the pictures (share-server/covers.js). */
 internal enum class PlatformLook(val key: String, val shape: String = "landscape") {
     /** Every platform's own name, as it writes it, on its own colour. */
     Own("wide"),
-    Colour("colour"),
-    Dark("dark"),
-    Light("light"),
-    Line("line"),
+    /** The icon of its app. */
+    Icon("icon"),
+    /** The icon over the posters of what it shows. */
+    Wall("wall"),
+    /** Its name under a picture of its best known series. */
+    Show("show"),
 }
 
 @Serializable
@@ -85,6 +87,7 @@ internal object HouseAddon {
         AddonRepository.moveTo(otherAddress, address)
         // Without the addon its rows would open on nothing.
         if (AddonRepository.uiState.value.addons.none { it.manifestUrl == address }) return
+        moveOffOldLooks()
         val ready = fetchRows("$base/collections.json?v=3") ?: return
         // The person may have been changed while the server was answering.
         if (key != ProfileScopedKey.of(KEY)) return
@@ -114,6 +117,19 @@ internal object HouseAddon {
         }
         HouseStorage.save(key, json.encodeToString(record))
     }
+
+    /** Up to 1.1.0-beta.48 the platforms could also stand as plain names on a colour. */
+    private fun moveOffOldLooks() {
+        val row = CollectionRepository.getCollection(PLATFORMS_ROW) ?: return
+        if (hasOldLook(row)) CollectionRepository.updateCollection(row.drawnAs(PlatformLook.Own))
+    }
+
+    internal fun hasOldLook(row: Collection): Boolean = row.folders.any { folder ->
+        folder.coverImageUrl?.let(lookInAddress::find)?.groupValues?.get(1) in setOf("colour", "dark", "light", "line")
+    }
+
+    /** What the first platform looks like that way, to choose by. */
+    fun sampleOf(look: PlatformLook): String? = base?.let { "$it/en/cover/${look.key}/0.svg" }
 
     fun address(isArabic: Boolean): String? = base?.let { "$it/${if (isArabic) "ar" else "en"}/manifest.json" }
 

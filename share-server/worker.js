@@ -1,6 +1,7 @@
 // Lets a friend watch through someone's addons without ever receiving the addons' addresses, which
 // often carry that person's account keys. The friend's app only knows this server and a short code.
 
+import { COVERS } from "./covers.js";
 import { EVENTS, byEvents } from "./events.js";
 import { FLAGS } from "./flags.js";
 import { SCENES } from "./scenes.js";
@@ -634,7 +635,8 @@ const PLATFORMS = {
   "Hulu": { region: "US", called: /^hulu$/i, network: "453", colour: "#1E6B3C", word: "/pqUTCleNUiTLAVlelGxUgWn1ELh.png", ground: "#07140D" },
   "Paramount+": { region: "US", called: /^paramount/i, network: "4330", colour: "#1D4F8F", word: "/fi83B1oztoS47xxcemFdPMhIzK.png", ground: "#0B4FD8", isWhitened: true },
 };
-const STYLES = ["colour", "dark", "light", "line", "gold", "night", "ink", "glow"];
+// Drawn names on a colour, for the apps up to 1.1.0-beta.48.
+const STYLES = ["colour", "dark", "light", "line"];
 const GENRES = {
   movie: { 28: ["أكشن", "Action"], 12: ["مغامرة", "Adventure"], 16: ["أنيميشن", "Animation"], 35: ["كوميدي", "Comedy"], 80: ["جريمة", "Crime"], 99: ["وثائقي", "Documentary"], 18: ["دراما", "Drama"], 10751: ["عائلي", "Family"], 14: ["فانتازيا", "Fantasy"], 36: ["تاريخي", "History"], 27: ["رعب", "Horror"], 9648: ["غموض", "Mystery"], 10749: ["رومانسي", "Romance"], 878: ["خيال علمي", "Science fiction"], 53: ["إثارة", "Thriller"], 10752: ["حربي", "War"] },
   series: { 10759: ["أكشن ومغامرة", "Action & adventure"], 16: ["أنيميشن", "Animation"], 35: ["كوميدي", "Comedy"], 80: ["جريمة", "Crime"], 99: ["وثائقي", "Documentary"], 18: ["دراما", "Drama"], 10751: ["عائلي", "Family"], 10762: ["أطفال", "Kids"], 9648: ["غموض", "Mystery"], 10765: ["خيال علمي وفانتازيا", "Sci-fi & fantasy"], 10768: ["حرب وسياسة", "War & politics"] },
@@ -642,7 +644,7 @@ const GENRES = {
 
 async function ownAddon(env, url, [language, resource, type, ...rest]) {
   if (language !== "ar" && language !== "en") throw new Refusal(404);
-  if (resource === "cover") return type === "logo" ? logo(env, rest[0]) : type === "wide" ? wideLogo(env, rest[0]) : cover(type, rest[0]);
+  if (resource === "cover") return type === "logo" ? logo(env, rest[0]) : type === "wide" ? wideLogo(env, rest[0]) : COVERS[type] ? drawn(type, rest[0]) : cover(type, rest[0]);
   if (resource === "scenes") return json({ scenes: SCENES[decodeURIComponent(type || "").replace(/\.json$/, "")] || [] }, 200, "public, max-age=86400");
   if (resource === "awards") {
     const id = (type || "").replace(/\.json$/, "");
@@ -670,7 +672,7 @@ async function ownAddon(env, url, [language, resource, type, ...rest]) {
     const key = decodeURIComponent((rest[0] || "").replace(/\.json$/, ""));
     if (type === "platforms") {
       if (!Object.keys(PLATFORMS)[Number(key)]) throw new Refusal(404);
-      return json({ pictures: ["wide", "logo", ...STYLES].map((style) => `${url.origin}/addon/${language}/cover/${style}/${Number(key)}.svg`) }, 200, "public, max-age=86400");
+      return json({ pictures: ["wide", ...Object.keys(COVERS).filter((it) => COVERS[it][Number(key)])].map((style) => `${url.origin}/addon/${language}/cover/${style}/${Number(key)}.svg`) }, 200, "public, max-age=86400");
     }
     if (!(PEOPLE[type] ? PEOPLE[type][Number(key)] : key && SHELVES[type] && shelfRow(type, key))) throw new Refusal(404);
     return shelved(env, ["pictures", type, key], 24 * 14);
@@ -886,17 +888,23 @@ async function readWordmark(env, name) {
   return { pictures: found.flatMap((it) => (it.logos || []).map((one) => one.file_path)).slice(0, 8) };
 }
 
+/** A platform's tile made beforehand; where one has none of a kind, its app's icon. */
+function drawn(kind, file) {
+  const index = Number((file || "").replace(/\.svg$/, ""));
+  const made = COVERS[kind][index] || COVERS.icon[index];
+  if (!made) throw new Refusal(404);
+  return new Response(Uint8Array.from(atob(made), (it) => it.charCodeAt(0)), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=604800" } });
+}
+
 /** A platform's tile with its name drawn as shapes, so it looks the same on every device. */
 function cover(style, file) {
   const index = Number((file || "").replace(/\.svg$/, ""));
   const name = Object.keys(PLATFORMS)[index];
   if (!name || !STYLES.includes(style)) throw new Refusal(404);
   const { colour } = PLATFORMS[name];
-  const [page, ink] = { colour: [colour, "#F4EBD8"], dark: ["#1B1B1D", "#F2F2F2"], light: ["#E8DDC4", "#232A35"], line: ["#0B0B0C", "#F4EBD8"], gold: ["#0B0B0C", "#D4AF37"], night: ["url(#n)", "#FFFFFF"], ink: ["#F4EBD8", colour], glow: ["#050506", "#FFFFFF"] }[style];
+  const [page, ink] = { colour: [colour, "#F4EBD8"], dark: ["#1B1B1D", "#F2F2F2"], light: ["#E8DDC4", "#232A35"], line: ["#0B0B0C", "#F4EBD8"]}[style];
   const frame = style === "line" ? `<rect x="8" y="8" width="624" height="344" rx="34" fill="none" stroke="${colour}" stroke-width="12"/>` : "";
-  const shade = style === "night" ? `<defs><linearGradient id="n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${colour}"/><stop offset="1" stop-color="#08080A"/></linearGradient></defs>`
-    : style === "glow" ? `<defs><radialGradient id="g" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="${colour}"/><stop offset="1" stop-color="${colour}" stop-opacity="0"/></radialGradient></defs>` : "";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">${shade}<rect width="640" height="360" fill="${page}"/>${style === "glow" ? '<rect width="640" height="360" fill="url(#g)"/>' : frame}<path fill="${ink}" d="${NAMES[index]}"/></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"><rect width="640" height="360" fill="${page}"/>${frame}<path fill="${ink}" d="${NAMES[index]}"/></svg>`;
   return new Response(svg, { headers: { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=604800" } });
 }
 
