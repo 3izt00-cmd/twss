@@ -42,15 +42,16 @@ open('a.xml','w').write(n)
 P
 adb push a.xml /data/local/tmp/a.xml >/dev/null; adb shell "cat /data/local/tmp/a.xml > $f"; [ -n "$o" ] && adb shell chown "$o" "$f"
 fi
-open_app; sleep 18; tap "Me"; sleep 12
+open_app; sleep 18; if [ "$KIND" = tv ]; then key $OK; else tap "Me"; fi; sleep 12
 node .github/rooms-friend.mjs > friend.txt 2>&1 & friend=$!
 for i in $(seq 20); do [ -s code.txt ] && break; sleep 0.5; done; code="$(cat code.txt)"; echo "CODE $code"
-adb shell am start -a android.intent.action.VIEW -d "nuvio://party/$code" "$pkg" >/dev/null; sleep 9; shot join
-tap "Join"; sleep 2; pic joined; sleep 7; shot sources
-grep -q 'GET /clip' addon.txt || tap "Test 720p"; for i in $(seq 60); do grep -q 'GET /clip' addon.txt && break; sleep 0.5; done
+adb shell am start -a android.intent.action.VIEW -d "nuvio://party/$code" "$pkg" >/dev/null; sleep 9; shot join; [ "$KIND" = tv ] && on join
+if [ "$KIND" = tv ]; then for k in 1 2 3; do grep -q member_joined friend.txt && break; key $OK; sleep 2; grep -q member_joined friend.txt && break; key $D; done; else tap "Join"; fi
+sleep 2; pic joined; sleep 7; shot sources; [ "$KIND" = tv ] && on sources
+if ! grep -q 'GET /clip' addon.txt; then if [ "$KIND" = tv ]; then key $OK; else tap "Test 720p"; fi; fi; for i in $(seq 60); do grep -q 'GET /clip' addon.txt && break; sleep 0.5; done
 sleep 9; pic play-1; sleep 5; pic play-2
 kill -USR1 $friend; sleep 3; pic friend-paused; kill -USR2 $friend; sleep 4; pic friend-played
-adb shell input tap 1200 300; sleep 0.8; pic controls; adb shell input keyevent 127; sleep 3; pic i-paused; adb shell input keyevent 126; sleep 3; pic i-played
-adb shell input tap 1200 300; sleep 0.8; shot controls-2
+if [ "$KIND" = tv ]; then key $OK; pic controls; else adb shell input tap 1200 300; sleep 0.8; pic controls; fi
+adb shell input keyevent 127; sleep 3; pic i-paused; adb shell input keyevent 126; sleep 3; pic i-played
 echo "=== FRIEND"; cat friend.txt; echo "=== ADDON"; tail -4 addon.txt; grep -E "FATAL|AndroidRuntime|ANR in|Party" log.txt | head -30
 kill $(jobs -p) 2>/dev/null || true; pkill -f "adb logcat" || true; pkill -f player-addon || true

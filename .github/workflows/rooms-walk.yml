@@ -20,6 +20,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { kind: tv, api: 34, target: android-tv, profile: tv_1080p }
           - { kind: phone, api: 30, target: google_apis, profile: pixel_5 }
     runs-on: ubuntu-latest
     timeout-minutes: 35
