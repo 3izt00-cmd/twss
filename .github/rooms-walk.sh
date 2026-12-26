@@ -33,8 +33,12 @@ shot entered
 on() { timeout 15 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; echo "ON $1 $(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep 'focused="true"' | grep -oE '(text|content-desc|bounds)="[^"]*"' | tr '\n' ' ')"; }
 if [ "$KIND" = tv ]; then
 # This emulator gives no root, so the addon comes from a link; its film still comes from here.
-adb shell am start -a android.intent.action.VIEW -d "stremio://raw.githubusercontent.com/3izt00-cmd/twss/$GITHUB_SHA/.github/test-addon/manifest.json" "$pkg" >/dev/null; sleep 10; shot addon; on addon
+for n in 1 2 3; do
+adb shell am start -a android.intent.action.VIEW -d "stremio://raw.githubusercontent.com/3izt00-cmd/twss/$GITHUB_SHA/.github/test-addon/manifest.json" "$pkg" >/dev/null; sleep 14; shot addon; on addon
 key $OK; sleep 8; shot addon-2
+adb shell am force-stop "$pkg"; open_app; sleep 18; key $OK; sleep 12
+adb shell am start -a android.intent.action.VIEW -d "nuvio://detail/movie/tt0458352" "$pkg" >/dev/null; sleep 12
+words | tee w.txt; grep -q "unavailable" w.txt || break; done
 adb shell am force-stop "$pkg"
 else
 # The clip's addon, put in as if it had been added by hand.
