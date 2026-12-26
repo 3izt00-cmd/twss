@@ -42,6 +42,18 @@ class SmartPlayTest {
     }
 
     @Test
+    fun aStrongPhoneOnAFastLineGets4KOfAFittingSize() {
+        val strong = phone.copy(maxHeight = 2160)
+        assertEquals(all[0], pick(100.0, strong))
+        assertEquals(all[1], pick(20.0, strong))
+        assertEquals(all[1], pick(null, strong))
+        val light = source("Film 2160p HEVC WEB-DL 11 GB")
+        val heavy = source("Film 2160p HEVC REMUX 70 GB")
+        assertEquals(light, smartOrder(listOf(heavy, all[0], light, all[1]), false, 60.0, strong, StreamArrangement()).first())
+        assertEquals(all[0], smartOrder(listOf(heavy, light, all[0], all[1]), false, 60.0, television, StreamArrangement()).first())
+    }
+
+    @Test
     fun whatThePersonFilteredOutComesLast() =
         assertEquals(all[2], pick(100.0, television, StreamArrangement(clarity = setOf(StreamClarity.HD))))
 

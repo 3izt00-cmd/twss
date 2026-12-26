@@ -96,6 +96,31 @@ internal fun StreamAutoPlayModeDialog(
     }
 }
 
+/** Asked once, the first time something is played. */
+@Composable
+internal fun PlayModeQuestion(onChosen: (StreamAutoPlayMode) -> Unit, onDismiss: () -> Unit) {
+    DialogSurface(
+        onDismissRequest = onDismiss,
+        title = stringResource(Res.string.play_mode_question),
+        message = stringResource(Res.string.play_mode_question_later),
+    ) {
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            DialogOption(
+                text = stringResource(Res.string.settings_playback_stream_selection_mode_smart),
+                description = stringResource(Res.string.settings_playback_stream_selection_mode_smart_description),
+                selected = true,
+                onClick = { onChosen(StreamAutoPlayMode.SMART) },
+            )
+            DialogOption(
+                text = stringResource(Res.string.settings_playback_stream_selection_mode_manual),
+                description = stringResource(Res.string.settings_playback_stream_selection_mode_manual_description),
+                selected = false,
+                onClick = { onChosen(StreamAutoPlayMode.MANUAL) },
+            )
+        }
+    }
+}
+
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 internal fun StreamAutoPlaySourceDialog(

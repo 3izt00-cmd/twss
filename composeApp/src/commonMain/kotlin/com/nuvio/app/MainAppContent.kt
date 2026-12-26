@@ -167,6 +167,7 @@ import com.nuvio.app.features.player.LockPlayerToLandscape
 import com.nuvio.app.features.player.HidePlayerSystemBars
 import com.nuvio.app.features.player.rememberExternalPlayerLauncher
 import com.nuvio.app.features.profiles.ProfileRepository
+import com.nuvio.app.features.settings.PlayModeQuestion
 import com.nuvio.app.features.settings.AccountSettingsScreen
 import com.nuvio.app.features.settings.AddonsSettingsScreen
 import com.nuvio.app.features.settings.ContinueWatchingSettingsScreen
@@ -1050,6 +1051,18 @@ internal fun MainAppContent(
             }
         }
 
+        var playModeQuestion by remember { mutableStateOf<(() -> Unit)?>(null) }
+        playModeQuestion?.let { playOn ->
+            PlayModeQuestion(
+                onChosen = { mode ->
+                    PlayerSettingsRepository.setStreamAutoPlayMode(mode)
+                    playModeQuestion = null
+                    playOn()
+                },
+                onDismiss = { playModeQuestion = null },
+            )
+        }
+
         fun launchPlaybackWithDownloadPreference(
             type: String,
             videoId: String,
@@ -1120,6 +1133,32 @@ internal fun MainAppContent(
 
             if (!PlaybackAvailability.current().canStream(type, videoId)) {
                 NuvioToastController.show(playbackUnavailableMessage)
+                return
+            }
+
+            if (!manualSelection && !PlayerSettingsRepository.hasChosenPlayMode) {
+                playModeQuestion = {
+                    launchPlaybackWithDownloadPreference(
+                        type = type,
+                        videoId = videoId,
+                        parentMetaId = parentMetaId,
+                        parentMetaType = parentMetaType,
+                        title = title,
+                        logo = logo,
+                        poster = poster,
+                        background = background,
+                        seasonNumber = seasonNumber,
+                        episodeNumber = episodeNumber,
+                        episodeTitle = episodeTitle,
+                        episodeThumbnail = episodeThumbnail,
+                        pauseDescription = pauseDescription,
+                        resumePositionMs = resumePositionMs,
+                        resumeProgressFraction = resumeProgressFraction,
+                        manualSelection = manualSelection,
+                        startFromBeginning = startFromBeginning,
+                        downloadOnly = downloadOnly,
+                    )
+                }
                 return
             }
 

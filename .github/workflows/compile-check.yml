@@ -30,3 +30,6 @@ jobs:
           grep -vE "^w: " out.txt | sort -u | head -900
           echo "ERRORS $(grep -c '^e: ' out.txt)"
           [ "$ok" = 1 ]
+      - name: How the source is picked
+        run: |
+          ./gradlew :composeApp:desktopTest --tests '*SmartPlayTest*' --no-configuration-cache --no-daemon -q > test.txt 2>&1 && echo "::notice::the rules hold" || { grep -vE "^w: " test.txt | head -60; exit 1; }

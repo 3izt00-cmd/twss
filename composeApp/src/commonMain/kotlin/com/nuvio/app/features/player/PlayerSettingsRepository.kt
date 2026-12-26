@@ -1129,11 +1129,16 @@ object PlayerSettingsRepository {
         PlayerSettingsStorage.saveVodCacheSizeMb(coerced)
     }
 
+    /** Whether the person has said how films should start: by themselves or picked by hand. */
+    val hasChosenPlayMode: Boolean get() = PlayerSettingsStorage.loadStreamAutoPlayMode() != null
+
     fun setStreamAutoPlayMode(mode: StreamAutoPlayMode) {
         ensureLoaded()
-        if (streamAutoPlayMode == mode) return
-        streamAutoPlayMode = mode
-        publish()
+        if (streamAutoPlayMode != mode) {
+            streamAutoPlayMode = mode
+            publish()
+        }
+        // Kept even when it is what it already was: somebody has now asked for it.
         PlayerSettingsStorage.saveStreamAutoPlayMode(mode.name)
     }
 
