@@ -33,5 +33,5 @@ jobs:
       - name: How the source is picked
         run: |
           # Some of the older tests are for screens this version draws its own way.
-          find composeApp/src/commonTest composeApp/src/desktopTest composeApp/src/jvmSharedTest -name '*.kt' ! -name 'SmartPlayTest.kt' -delete 2>/dev/null || true
-          ./gradlew :composeApp:desktopTest -x buildLinuxPlayerBridge --tests '*SmartPlayTest*' --no-configuration-cache --no-daemon -q > test.txt 2>&1 && echo "::notice::the rules hold" || { grep -E "^e: |FAILED|rror|wrong" test.txt | head -40; python3 -c "import glob,re; [print(m[:700]) for f in glob.glob('composeApp/build/test-results/**/*.xml',recursive=True) for m in re.findall(r'<testcase[^>]*>\s*<failure[^>]*>[\s\S]{0,500}',open(f).read())]"; exit 1; }
+          find composeApp/src/commonTest composeApp/src/desktopTest composeApp/src/jvmSharedTest -name '*.kt' ! -name 'SmartPlayTest.kt' ! -name 'ImportedAppFontTest.kt' -delete 2>/dev/null || true
+          ./gradlew :composeApp:desktopTest -x buildLinuxPlayerBridge --tests '*SmartPlayTest*' --tests '*ImportedAppFontTest*' --no-configuration-cache --no-daemon -q > test.txt 2>&1 && echo "::notice::the rules hold" || { grep -E "^e: |FAILED|rror|wrong" test.txt | head -40; python3 -c "import glob,re; [print(m[:700]) for f in glob.glob('composeApp/build/test-results/**/*.xml',recursive=True) for m in re.findall(r'<testcase[^>]*>\s*<failure[^>]*>[\s\S]{0,500}',open(f).read())]"; exit 1; }
