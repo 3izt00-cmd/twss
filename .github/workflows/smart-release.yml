@@ -14,7 +14,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       DOWNLOADS: 3izt00-cmd/twss
-      DL_TOKEN: ${{ secrets.DOWNLOADS_TOKEN || github.token }}
+      DL_TOKEN: ${{ github.repository == '3izt00-cmd/twss' && github.token || secrets.DOWNLOADS_TOKEN }}
     steps:
       - uses: actions/checkout@v6
       - run: |
