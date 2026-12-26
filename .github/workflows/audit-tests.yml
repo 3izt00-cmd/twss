@@ -1,7 +1,9 @@
 name: Audit tests
 on: { push: { branches: ['audit/**'] } }
 permissions: { contents: read }
-concurrency: { group: audit-${{ github.ref }}, cancel-in-progress: true }
+concurrency:
+  group: audit-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   kotlin:
     runs-on: ubuntu-latest
