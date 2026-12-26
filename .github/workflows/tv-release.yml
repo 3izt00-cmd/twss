@@ -18,7 +18,7 @@ jobs:
     # The code is private; people download from the public repository named here.
     env:
       DOWNLOADS: 3izt00-cmd/twss
-      DL_TOKEN: ${{ secrets.DOWNLOADS_TOKEN || github.token }}
+      DL_TOKEN: ${{ github.repository == '3izt00-cmd/twss' && github.token || secrets.DOWNLOADS_TOKEN }}
     steps:
       - uses: actions/checkout@v6
       - name: Read which build to publish
