@@ -4,7 +4,8 @@ Click 960 362; Keys "Me"; Start-Sleep 1; Click 960 753; Start-Sleep 25; Shot "ho
 $f = Start-Process node -ArgumentList "$PSScriptRoot\rooms-friend.mjs" -PassThru -NoNewWindow -RedirectStandardOutput "$PWD\friend.txt" -RedirectStandardError "$PWD\friend-err.txt"
 Start-Sleep 6; $code = Get-Content code.txt; "CODE $code"
 Click 1071 78; Start-Sleep 5; Shot "me"
-Click 1190 900; Start-Sleep 5; Shot "room"
+Click 250 283; Start-Sleep 4; [Mouse]::SetCursorPos(1100, 800) | Out-Null
+1..6 | ForEach-Object { Wheel -720 }; Start-Sleep 2; Shot "you-end"
 Keys $code; Start-Sleep 5; Shot "typed"
 Keys "{ENTER}"; Start-Sleep 5; Shot "joined"; Start-Sleep 6; Shot "after"
 "=== FRIEND"; Get-Content friend.txt; Get-Content friend-err.txt

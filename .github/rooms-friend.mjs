@@ -20,5 +20,5 @@ line.onmessage = ({ data }) => {
   if (payload.event === 'state_request') { say('state', now); say('status', { member_id, status: 'ready', media_key: key }) }
 }
 setInterval(() => send('heartbeat', {}, 'phoenix'), 15000)
-process.on('SIGUSR1', () => play(true)); process.on('SIGUSR2', () => play(false))
+for (const [name, paused] of [['SIGUSR1', true], ['SIGUSR2', false]]) try { process.on(name, () => play(paused)) } catch {}
 setTimeout(async () => { await rpc('end', { p_party_id: party.id }); process.exit(0) }, 9 * 60000)
