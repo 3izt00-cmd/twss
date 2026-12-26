@@ -594,7 +594,9 @@ val generateRuntimeConfigs = tasks.register<GenerateRuntimeConfigsTask>("generat
     sentryDesktopDsn.set(runtimeConfigValue("SENTRY_DESKTOP_DSN"))
     tmdbApiKey.set(runtimeConfigValue("TMDB_API_KEY"))
     mdbListApiKey.set(runtimeConfigValue("MDBLIST_API_KEY"))
-    shareServerUrl.set(runtimeConfigValue("SHARE_SERVER_URL"))
+    // If the server step of a build fails, the app still gets the address the server already lives at,
+    // so rooms, share codes and the speed check keep working in that build.
+    shareServerUrl.set(runtimeConfigValue("SHARE_SERVER_URL", "https://twss-share.f6j2b4msvy.workers.dev"))
     sentryEnvironment.set(
         when {
             requestedGradleTasks.any { "benchmark" in it } -> "benchmark"
