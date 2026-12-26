@@ -57,7 +57,7 @@ jobs:
         run: |
           mv out/TWSS-every-device.apk out/twss.apk
           gh release view tv >/dev/null 2>&1 || gh release create tv --target "$GITHUB_SHA" --title "TWSS TV" --notes "TWSS"
-          gh release edit tv --notes "TWSS for Android TV and Google TV. Comes with lists and subtitles; it includes no streaming addons. Based on Nuvio (GPL-3.0); source: https://github.com/3izt00-cmd/twss/tree/$GITHUB_SHA"
+          gh release edit tv --notes "TWSS for Android TV and Google TV. Comes with lists and subtitles; it includes no streaming addons. GPL-3.0; source and authors: https://github.com/3izt00-cmd/twss/tree/$GITHUB_SHA"
           gh release upload tv out/twss.apk --clobber
           echo "::notice::published"
 
@@ -93,7 +93,7 @@ jobs:
             file="$(find got -name "*.$3" -print -quit)"; [ -n "$file" ] || { echo "::error::no $3 in run $1"; exit 1; }
             mv "$file" "$5"
             gh release view "$4" >/dev/null 2>&1 || gh release create "$4" --prerelease --title "$6" --notes "$6"
-            gh release edit "$4" --title "$6" --notes "$6. Based on Nuvio (GPL-3.0); source: https://github.com/3izt00-cmd/twss"
+            gh release edit "$4" --title "$6" --notes "$6. GPL-3.0; source and authors: https://github.com/3izt00-cmd/twss"
             gh release upload "$4" "$5" --clobber
             echo "::notice::published $5"
           }
