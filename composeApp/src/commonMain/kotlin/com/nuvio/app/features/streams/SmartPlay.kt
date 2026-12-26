@@ -7,6 +7,10 @@ import kotlin.concurrent.Volatile
 import kotlin.math.abs
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
@@ -32,6 +36,8 @@ internal object SmartPlay {
     private const val LIMIT_MS = 5_000L
     private const val SMALL = 256 * 1024
     private const val LARGE = 4 * 1024 * 1024
+    private const val AIM_MS = 1_000L
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val lock = Mutex()
     private var measuredAt: TimeSource.Monotonic.ValueTimeMark? = null
 
@@ -62,15 +68,23 @@ internal object SmartPlay {
         // The first one also opens the line, so only a slow one is judged by it.
         val first = fetch(SMALL, LIMIT_MS) ?: return SLOWEST_MBPS
         if (first < 0) return null
-        val size = if (first > 1_500) LARGE / 4 else LARGE
-        val took = fetch(size, LIMIT_MS - 1_000) ?: return mbps(size, LIMIT_MS) * 0.6
+        // As much as should take about a second, so a slow line is not kept busy by this.
+        val size = (SMALL.toLong() * AIM_MS / first).coerceAtMost(LARGE.toLong()).toInt()
+        if (size < 2 * SMALL) return mbps(SMALL, first)
+        val took = fetch(size, LIMIT_MS - 1_000) ?: return mbps(size, LIMIT_MS - 1_000) * 0.6
         return if (took < 0) null else mbps(size, took)
     }
 
     /** Milliseconds; null when it took too long, below zero when it failed. */
-    private suspend fun fetch(bytes: Int, limitMs: Long): Long? = withTimeoutOrNull(limitMs) {
+    private suspend fun fetch(bytes: Int, limitMs: Long): Long? {
+        // On its own, because a request already on its way does not stop at once when it is told to.
+        val request = scope.async { timed(bytes) }
+        return withTimeoutOrNull(limitMs) { request.await() }.also { if (it == null) request.cancel() }
+    }
+
+    private suspend fun timed(bytes: Int): Long {
         val start = TimeSource.Monotonic.markNow()
-        try {
+        return try {
             val answer = httpRequestRaw("GET", "$SERVER/speed/$bytes", emptyMap(), "", maxResponseBodyBytes = bytes + 1)
             if (answer.status == 200 && answer.bodyBytes.size >= bytes) start.elapsedNow().inWholeMilliseconds.coerceAtLeast(1) else -1L
         } catch (cancelled: CancellationException) {
