@@ -199,9 +199,13 @@ internal fun Modifier.remoteStartsOn(ready: Boolean = true): Modifier {
     LaunchedEffect(requester, ready) {
         if (!ready) return@LaunchedEffect
         if (hasStarted) {
-            // Back from the film.
+            // Back from the film, or the button could not be pressed for a moment and lost the remote.
             delay(600)
-            runCatching { requester.requestFocus() }
+            repeat(15) {
+                if (isFocused) return@LaunchedEffect
+                runCatching { requester.requestFocus() }
+                delay(80)
+            }
             return@LaunchedEffect
         }
         var held = 0
