@@ -1,0 +1,59 @@
+name: Rooms walk
+
+# Presses the skip button on a TV and a phone emulator; .github/rooms-walk names the Build APK run.
+on:
+  push:
+    branches: [rooms-walk]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: rooms-walk-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  skip:
+    name: rooms ${{ matrix.kind }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { kind: phone, api: 30, target: google_apis, profile: pixel_5 }
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+      # The clip and its little addon live with the Windows walk.
+      - uses: actions/checkout@v6
+        with:
+          ref: windows
+          path: win
+          sparse-checkout: .github
+      - run: echo "RUN=$(head -1 .github/rooms-walk)" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v7
+        with:
+          name: emulator-check
+          path: apk
+          run-id: ${{ env.RUN }}
+          github-token: ${{ github.token }}
+      - name: Let the emulator use the processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          command -v convert || sudo apt-get install -y imagemagick
+      - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          APP: twss|nuvio
+          KIND: ${{ matrix.kind }}
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86
+          ram-size: 3072M
+          cores: 3
+          profile: ${{ matrix.profile }}
+          disable-animations: false
+          emulator-options: -no-snapshot-save -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none
+          script: ./.github/rooms-walk.sh
