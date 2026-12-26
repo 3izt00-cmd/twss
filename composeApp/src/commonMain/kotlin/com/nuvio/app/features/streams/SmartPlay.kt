@@ -124,7 +124,7 @@ internal fun smartOrder(
     isEpisode: Boolean,
     speedMbps: Double? = SmartPlay.speedMbps,
     device: DeviceStrength = SmartPlay.device,
-    arrangement: StreamArrangement = StreamArrangementRepository.run { ensureLoaded(); arrangement.value },
+    arrangement: StreamArrangement = StreamArrangementRepository.apply { ensureLoaded() }.arrangement.value,
     factsOf: (StreamItem) -> StreamFacts = StreamItem::readFacts,
 ): List<StreamItem> {
     val budget = (speedMbps ?: ORDINARY_MBPS) / HEADROOM
