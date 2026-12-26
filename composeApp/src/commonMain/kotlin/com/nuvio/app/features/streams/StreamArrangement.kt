@@ -97,6 +97,8 @@ internal data class StreamFacts(
 
 private const val GIB = 1024.0 * 1024.0 * 1024.0
 private val statedSize = Regex("(\\d+(?:[.,]\\d+)?)\\s*(TB|GB|MB|GiB|MiB)\\b", RegexOption.IGNORE_CASE)
+// "HDCAM", "CAMRip", "HDTS", "HD-TC", "TeleSync": written in more ways than the plain words.
+private val cinemaCopy = Regex("(?:^|[^a-z0-9])(?:(?:hd[ ._-]?)?cam(?:[ ._-]?rip)?|hd[ ._-]?t[sc]|tele(?:sync|cine))(?:[^a-z0-9]|\$)", RegexOption.IGNORE_CASE)
 private val surroundChannels = setOf(
     DebridStreamAudioChannel.CH_5_1,
     DebridStreamAudioChannel.CH_6_1,
@@ -131,7 +133,7 @@ internal fun StreamItem.readFacts(): StreamFacts {
             else -> null
         },
         codec = facts.encode.takeIf { it != DebridStreamEncode.UNKNOWN }?.label,
-        quality = facts.quality,
+        quality = if (cinemaCopy.containsMatchIn(listOfNotNull(name, title, description, behaviorHints.filename).joinToString(" "))) DebridStreamQuality.CAM else facts.quality,
         sizeBytes = facts.size ?: statedSizeBytes(listOfNotNull(name, title, description).joinToString(" ")),
         isInstant = playableDirectUrl != null || serverTarget != null || isCachedDebridTorrentStream ||
             clientResolve?.isCached == true,
