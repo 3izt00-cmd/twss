@@ -1444,7 +1444,7 @@
     <string name="custom_theme_preview">معاينة</string>
     <string name="custom_theme_preview_accent">لونك المميز</string>
     <string name="player_next_episode">الحلقة التالية</string>
-    <string name="player_next_episode_finding_source">جارٍ البحث عن مصدر…</string>
+    <string name="player_next_episode_finding_source">ندوّر لك الأنسب…</string>
     <string name="player_next_episode_playing_via_countdown">سيبدأ التشغيل عبر %1$s خلال %2$d ث…</string>
     <string name="player_next_episode_thumbnail">الصورة المصغرة للحلقة التالية</string>
     <string name="player_next_episode_unaired">لم يعرض بعد</string>

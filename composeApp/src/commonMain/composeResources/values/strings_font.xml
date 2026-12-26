@@ -2,4 +2,6 @@
 <resources>
     <string name="font_title">Font</string>
     <string name="font_sample">Every night a house goes missing. كل ليلة يختفي بيت.</string>
+    <string name="font_bring">Add your own font</string>
+    <string name="font_bring_hint">An .otf or .ttf file, up to 10 MB. Add its Bold file too and the headings use it.</string>
 </resources>
