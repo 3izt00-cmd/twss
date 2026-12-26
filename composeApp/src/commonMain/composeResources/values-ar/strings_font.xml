@@ -4,4 +4,13 @@
     <string name="font_sample">كل ليلة يختفي بيت من المدينة. Continue watching</string>
     <string name="font_bring">أضف خط من عندك</string>
     <string name="font_bring_hint">ملف otf أو ttf لين 10 ميقا. وإذا ضفت ملف الـBold معه تطلع العناوين فيه.</string>
+    <string name="font_from_phone">أضف خط من جوالك</string>
+    <string name="font_from_phone_hint">يطلع لك باركود، تصوّره بجوالك وتختار ملف الخط منه.</string>
+    <string name="font_from_phone_scan">صوّره بكاميرا جوالك، واختر ملف otf أو ttf. لازم الجوال على نفس الواي فاي.</string>
+    <string name="font_from_phone_got">وصل الخط: %1$s</string>
+    <string name="font_from_phone_bad">%1$s مو خط otf أو ttf، أو أكبر من 10 ميقا.</string>
+    <string name="font_from_phone_page_title">أرسل خط للشاشة</string>
+    <string name="font_from_phone_page_help">اختر ملف الخط. وإذا أرسلت ملف الـBold معه تطلع العناوين فيه.</string>
+    <string name="font_from_phone_page_pick">اختر ملف الخط</string>
+    <string name="font_from_phone_page_sending">قاعد يرسل</string>
 </resources>

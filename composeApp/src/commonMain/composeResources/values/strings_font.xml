@@ -4,4 +4,13 @@
     <string name="font_sample">Every night a house goes missing. كل ليلة يختفي بيت.</string>
     <string name="font_bring">Add your own font</string>
     <string name="font_bring_hint">An .otf or .ttf file, up to 10 MB. Add its Bold file too and the headings use it.</string>
+    <string name="font_from_phone">Add a font from your phone</string>
+    <string name="font_from_phone_hint">A barcode shows; scan it with your phone and pick the font file there.</string>
+    <string name="font_from_phone_scan">Scan it with the camera of your phone, then pick an .otf or .ttf file. The phone must be on the same Wi-Fi.</string>
+    <string name="font_from_phone_got">Font added: %1$s</string>
+    <string name="font_from_phone_bad">%1$s is not an .otf or .ttf font of 10 MB or less.</string>
+    <string name="font_from_phone_page_title">Send a font to the TV</string>
+    <string name="font_from_phone_page_help">Pick the font file. Send its Bold file too and the headings use it.</string>
+    <string name="font_from_phone_page_pick">Choose font files</string>
+    <string name="font_from_phone_page_sending">Sending</string>
 </resources>

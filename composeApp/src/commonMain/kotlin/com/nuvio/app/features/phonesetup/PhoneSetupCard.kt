@@ -120,7 +120,7 @@ private fun PhoneSetupDialog(onDismiss: () -> Unit) {
 
 /** Dark on white whatever the theme is, because cameras expect that. */
 @Composable
-private fun Barcode(text: String, modifier: Modifier) {
+internal fun Barcode(text: String, modifier: Modifier) {
     val rows = remember(text) { PhoneSetupServer.barcode(text) }
     Canvas(modifier.clip(RoundedCornerShape(18.dp)).background(Color.White)) {
         if (rows.isEmpty()) return@Canvas

@@ -43,6 +43,8 @@ import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.font_bring
 import nuvio.composeapp.generated.resources.font_bring_hint
+import nuvio.composeapp.generated.resources.font_from_phone
+import nuvio.composeapp.generated.resources.font_from_phone_hint
 import nuvio.composeapp.generated.resources.font_sample
 import nuvio.composeapp.generated.resources.font_title
 import nuvio.composeapp.generated.resources.subtitle_font_import_error
@@ -57,6 +59,7 @@ internal fun FontPickerSheet(onDismiss: () -> Unit) {
     val chosenImport by AppFontRepository.imported.collectAsStateWithLifecycle()
     var imported by remember { mutableStateOf(importedFamilies(SubtitleFonts.installed())) }
     var hasFailed by remember { mutableStateOf(false) }
+    var isPhoneOpen by remember { mutableStateOf(false) }
     val bringFont = rememberSubtitleFontImporter { result ->
         val id = result.getOrNull()?.id
         hasFailed = id == null || !AppFontRepository.chooseImported(id)
@@ -84,7 +87,20 @@ internal fun FontPickerSheet(onDismiss: () -> Unit) {
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
-            // A television has no files to pick from.
+            // A television has no files to pick from: the phone sends them, through a barcode.
+            if (isTelevision && FontFromPhoneServer.isSupported) {
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 6.dp)) {
+                        DialogButton(text = stringResource(Res.string.font_from_phone), onClick = { isPhoneOpen = true }, modifier = Modifier.fillMaxWidth())
+                        Text(
+                            text = stringResource(if (hasFailed) Res.string.subtitle_font_import_error else Res.string.font_from_phone_hint),
+                            modifier = Modifier.padding(horizontal = 6.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (hasFailed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
             if (!isTelevision) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 6.dp)) {
@@ -127,6 +143,18 @@ internal fun FontPickerSheet(onDismiss: () -> Unit) {
                 )
             }
         }
+    }
+    if (isPhoneOpen) {
+        FontFromPhoneDialog(
+            onAdded = { font ->
+                // The family is read again with every file, so a Bold sent after it joins the font in use.
+                val family = importedFamilies(SubtitleFonts.installed())[fontFamilyName(font.name)].orEmpty()
+                val regular = family.firstOrNull { fontWeightOf(it.name) == 400 } ?: font
+                hasFailed = !AppFontRepository.chooseImported(regular.id)
+                imported = importedFamilies(SubtitleFonts.installed())
+            },
+            onDismiss = { isPhoneOpen = false },
+        )
     }
 }
 
