@@ -1,0 +1,13 @@
+name: Windows installer, not zipped
+on: { push: { branches: [unzipped] } }
+permissions: { contents: read, actions: read }
+jobs:
+  msi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v7
+        with: { name: TWSS-windows, run-id: 51867880923, github-token: "${{ github.token }}", path: got }
+      - run: ls -la got && mv got/*.msi TWSS-1.1.51.msi && sha256sum TWSS-1.1.51.msi
+      - uses: actions/upload-artifact@v7
+        with: { path: TWSS-1.1.51.msi, archive: false, if-no-files-found: error, retention-days: 14 }
