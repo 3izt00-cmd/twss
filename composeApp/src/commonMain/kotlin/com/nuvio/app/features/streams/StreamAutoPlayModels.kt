@@ -2,6 +2,8 @@ package com.nuvio.app.features.streams
 
 enum class StreamAutoPlayMode {
     MANUAL,
+    /** The best source for this connection and this device. */
+    SMART,
     FIRST_STREAM,
     REGEX_MATCH,
 }

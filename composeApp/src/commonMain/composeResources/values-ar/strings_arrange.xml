@@ -46,4 +46,6 @@
     <string name="arrange_subtitles_built_in">فيها ترجمة مدمجة</string>
     <string name="arrange_has_arabic">ترجمة عربية</string>
     <string name="arrange_has_built_in">ترجمة مدمجة</string>
+    <string name="settings_playback_stream_selection_mode_smart">تلقائي</string>
+    <string name="settings_playback_stream_selection_mode_smart_description">يشغّل لك أنسب مصدر على حسب سرعة نتك وقوة جهازك. وإذا ما اشتغل ينتقل للي بعده.</string>
 </resources>

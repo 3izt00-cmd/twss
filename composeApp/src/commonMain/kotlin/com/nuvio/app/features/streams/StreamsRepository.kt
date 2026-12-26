@@ -28,6 +28,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+
+private const val SMART_WAIT_SECONDS = 5
+private const val SMART_MEASURE_LIMIT_MS = 7_000L
 
 object StreamsRepository {
     private val log = Logger.withTag("StreamsRepo")
@@ -299,6 +303,12 @@ object StreamsRepository {
             val autoPlayAddonIds = installedAddonIds + listOfNotNull(usenetSource?.addonId)
             var autoSelectTriggered = false
             var timeoutElapsed = false
+            // Measured while the sources are looked for, so it costs little or no waiting.
+            val speedJob = if (isAutoPlayEnabled && autoPlayMode == StreamAutoPlayMode.SMART) {
+                launch { withTimeoutOrNull(SMART_MEASURE_LIMIT_MS) { SmartPlay.measure() } }
+            } else {
+                null
+            }
             fun evaluateAutoPlay(bingeGroupOnly: Boolean = false): StreamAutoPlayEvaluation =
                 StreamAutoPlaySelector.evaluateAutoPlayStream(
                     streams = _uiState.value.groups.flatMap { it.streams },
@@ -313,6 +323,7 @@ object StreamsRepository {
                     bingeGroupOnly = bingeGroupOnly,
                     debridEnabled = debridSettings.canResolvePlayableLinks,
                     activeResolverProviderId = debridSettings.activeResolverProviderId,
+                    isEpisode = episode != null,
                 )
 
             fun settleAutoPlay(evaluation: StreamAutoPlayEvaluation) {
@@ -373,6 +384,8 @@ object StreamsRepository {
                     }
                 }
 
+                if (speedJob?.isActive == true) return
+
                 val earlyEvaluation = when {
                     timeoutElapsed -> evaluateAutoPlay()
                     persistedBingeGroup != null -> evaluateAutoPlay(bingeGroupOnly = true)
@@ -425,9 +438,17 @@ object StreamsRepository {
             }
 
             updateAutoPlayAfterStreamsChanged()
+            speedJob?.let { job ->
+                launch {
+                    job.join()
+                    updateAutoPlayAfterStreamsChanged()
+                }
+            }
 
             val timeoutJob = if (isDirectAutoPlayFlow) {
+                // A good choice needs more than the first addon's answer.
                 val timeoutSeconds = playerSettings.streamAutoPlayTimeoutSeconds
+                    .let { if (speedJob != null) maxOf(it, SMART_WAIT_SECONDS) else it }
                 val isUnlimitedTimeout = timeoutSeconds == Int.MAX_VALUE
                 // Timeout semantics:
                 // - 0 (instant): timeoutElapsed immediately, full select on each response
@@ -451,6 +472,7 @@ object StreamsRepository {
                     // Bounded timeout (1-30s)
                     launch {
                         delay(timeoutSeconds * 1_000L)
+                        speedJob?.join()
                         timeoutElapsed = true
                         if (!autoSelectTriggered) {
                             val allStreams = _uiState.value.groups.flatMap { it.streams }
@@ -552,6 +574,7 @@ object StreamsRepository {
                 }
             }
 
+            speedJob?.join()
             if (isDirectAutoPlayFlow && !autoSelectTriggered) {
                 settleAutoPlay(evaluateAutoPlay())
             }

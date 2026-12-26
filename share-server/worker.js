@@ -74,7 +74,7 @@ const OPEN = {
   "Access-Control-Expose-Headers": "Accept-Ranges, Content-Length, Content-Range",
   "Access-Control-Max-Age": "86400",
 };
-const OPEN_TO_PAGES = new Set(["addon", "vault", "g", "a", "p", "party"]);
+const OPEN_TO_PAGES = new Set(["addon", "vault", "g", "a", "p", "party", "speed"]);
 
 function opened(answer) {
   const open = new Response(answer.body, answer);
@@ -93,10 +93,29 @@ async function route(request, env) {
   if (head === "party") return party(request, env, parts.slice(1));
   if (head === "addon" && request.method === "GET") return ownAddon(env, url, parts.slice(1));
   if (request.method !== "GET" && request.method !== "HEAD") throw new Refusal(405);
+  if (head === "speed" && parts.length === 2) return speed(code);
   if (head === "g" && parts.length === 2) return guest(env, url.origin, code);
   if (head === "a" && addonId && rest.length) return addon(env, url, code, addonId, rest);
   if (head === "p" && parts.length === 2) return play(env, parts[1]);
   throw new Refusal(404);
+}
+
+// ---- how fast the line is ----
+
+const SPEED_MOST = 4 * 1024 * 1024;
+let filler = null;
+
+/** So many bytes of nothing, for the apps to time. They do not compress, or the time would say little. */
+function speed(wanted) {
+  const size = /^\d{1,7}$/.test(wanted) ? Number(wanted) : 0;
+  if (size < 1 || size > SPEED_MOST) throw new Refusal(400);
+  if (!filler) {
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    filler = crypto.getRandomValues(new Uint8Array(65536)).map((it) => letters.charCodeAt(it & 63));
+  }
+  const body = new Uint8Array(size);
+  for (let at = 0; at < size; at += filler.length) body.set(filler.subarray(0, Math.min(filler.length, size - at)), at);
+  return new Response(body, { headers: { "Content-Type": "application/octet-stream", "Cache-Control": "no-store, no-transform", "Content-Length": String(size) } });
 }
 
 // ---- the owner ----

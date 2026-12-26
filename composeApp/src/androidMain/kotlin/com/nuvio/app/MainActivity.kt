@@ -139,6 +139,7 @@ open class MainActivity : AppCompatActivity() {
         com.nuvio.app.features.stremio.StremioAccountStorage.initialize(applicationContext)
         com.nuvio.app.features.addons.AddonsLockStorage.initialize(applicationContext)
         com.nuvio.app.features.streams.StreamArrangementStorage.initialize(applicationContext)
+        com.nuvio.app.features.streams.SmartDevice.initialize(applicationContext)
         com.nuvio.app.features.reviews.LetterboxdStorage.initialize(applicationContext)
         com.nuvio.app.features.share.ShareStorage.initialize(applicationContext)
         com.nuvio.app.features.social.SocialStorage.initialize(applicationContext)

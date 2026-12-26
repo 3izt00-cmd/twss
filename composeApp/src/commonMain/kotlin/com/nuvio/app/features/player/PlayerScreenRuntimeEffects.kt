@@ -46,6 +46,7 @@ import com.nuvio.app.features.debrid.DirectDebridPlayableResult
 import com.nuvio.app.features.debrid.DirectDebridPlaybackResolver
 import com.nuvio.app.features.streams.StreamItem
 import com.nuvio.app.features.streams.hasLikelyExpiringPlaybackCredentials
+import com.nuvio.app.features.streams.SmartPlay
 import com.nuvio.app.features.tracking.TrackingScrobbleAction
 import com.nuvio.app.features.usenet.UsenetPlayback
 import com.nuvio.app.features.watchprogress.WatchProgressRepository
@@ -544,6 +545,13 @@ private fun PlayerScreenRuntime.BindPlayerUiVisibilityEffects() {
         }
         delay(if (folded) 5000 else 3500)
         controlsVisible = false
+    }
+
+    // A film that stops to wait says more about the connection than any measurement.
+    LaunchedEffect(snapshotSignals.isLoading) {
+        if (!snapshotSignals.isLoading || !initialLoadCompleted || isScrubbingTimeline) return@LaunchedEffect
+        delay(3_000L)
+        SmartPlay.filmHadToWait()
     }
 
     LaunchedEffect(playerControlsLocked, lockedOverlayVisible) {

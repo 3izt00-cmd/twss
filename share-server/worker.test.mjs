@@ -117,4 +117,9 @@ assert.deepEqual((await all(ali)).talk.map((it) => it.id), [reply.id]);
 await to(sara, "علي", "DELETE");
 assert.deepEqual((await all(ali)).talk, []);
 assert.deepEqual((await all(ali)).friends, []);
+// The speed the apps go by.
+const timed = await call("/speed/262144");
+assert.equal((await timed.arrayBuffer()).byteLength, 262144);
+assert.equal(timed.headers.get("Access-Control-Allow-Origin"), "*");
+for (const wrong of ["0", "9999999", "x"]) assert.equal((await call("/speed/" + wrong)).status, 400);
 console.log("all good");
