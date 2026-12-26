@@ -128,7 +128,7 @@ internal fun PlaybackPlayerSettings(
                     SettingsGroupDivider(isTablet = isTablet)
                     // Excludes falling back to the next source: both react to the same failure. Only the
                     // switch that is off is locked, so both stay reachable if both ended up on.
-                    val blockedBySourceFallback = settings.streamAutoPlayFallbackActive &&
+                    val blockedBySourceFallback = settings.streamAutoPlayFallbackOnFailure && settings.streamAutoPlayFallbackActive &&
                         !settings.autoSwitchPlaybackEngineOnError
                     SettingsSwitchRow(
                         title = stringResource(Res.string.settings_playback_auto_switch_engine_on_error),

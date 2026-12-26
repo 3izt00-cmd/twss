@@ -46,4 +46,6 @@
     <string name="arrange_subtitles_built_in">Any inside</string>
     <string name="arrange_has_arabic">Arabic subtitles</string>
     <string name="arrange_has_built_in">Subtitles inside</string>
+    <string name="settings_playback_stream_selection_mode_smart">Automatic</string>
+    <string name="settings_playback_stream_selection_mode_smart_description">Plays the best source for your internet speed and this device by itself. If it does not start, it goes on to the next one.</string>
 </resources>

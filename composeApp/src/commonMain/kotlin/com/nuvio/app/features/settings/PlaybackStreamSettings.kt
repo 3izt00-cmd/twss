@@ -115,7 +115,8 @@ internal fun PlaybackStreamSettings(
                         onClick = { showAutoPlayRegexDialog = true },
                     )
                 }
-                if (settings.streamAutoPlayMode != StreamAutoPlayMode.MANUAL) {
+                // The smart choice always moves on to the next source by itself.
+                if (settings.streamAutoPlayMode != StreamAutoPlayMode.MANUAL && settings.streamAutoPlayMode != StreamAutoPlayMode.SMART) {
                     // Excludes the engine switch on error (Android only): both react to the same failure.
                     // Only the switch that is off is locked, so both stay reachable if both ended up on.
                     val blockedByEngineSwitch = !isIos && !isDesktop && settings.autoSwitchPlaybackEngineOnError &&
@@ -416,6 +417,7 @@ internal fun StreamAutoPlaySource.labelRes(pluginsEnabled: Boolean): StringResou
 internal val StreamAutoPlayMode.labelRes: StringResource
     get() = when (this) {
         StreamAutoPlayMode.MANUAL -> Res.string.settings_playback_stream_selection_mode_manual
+        StreamAutoPlayMode.SMART -> Res.string.settings_playback_stream_selection_mode_smart
         StreamAutoPlayMode.FIRST_STREAM -> Res.string.settings_playback_stream_selection_mode_first_stream
         StreamAutoPlayMode.REGEX_MATCH -> Res.string.settings_playback_stream_selection_mode_regex
     }
