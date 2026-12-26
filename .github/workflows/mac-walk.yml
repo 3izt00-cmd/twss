@@ -11,8 +11,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-26-intel, line: 2, kind: x86_64 }
-          - { os: macos-15, line: 1, kind: arm64 }
+          - { os: macos-14, line: 1, kind: arm64 }
+          - { os: macos-26, line: 1, kind: arm64 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
