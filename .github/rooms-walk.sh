@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Joins a pretend friend's room (rooms-friend.mjs) by its code, plays, and sees that both stay together.
 set -u
-words() { timeout 15 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -oE '(text|content-desc)="[^"]+"' | head -40 | tr '\n' ' '; echo; }
+words() { timeout 15 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -oE '(text|content-desc)="[^"]+"' | head -120 | tr '\n' ' '; echo; }
 pic() { adb exec-out screencap -p > s.png; convert s.png -resize 640x -quality 60 s.jpg; echo "PIC $1 $(base64 -w0 s.jpg)"; }
 shot() { pic "$1"; echo "WORDS $1 $(words)"; }
 key() { for k in "$@"; do adb shell input keyevent "$k"; sleep 0.8; done; }
@@ -55,7 +55,7 @@ P
 adb push a.xml /data/local/tmp/a.xml >/dev/null; adb shell "cat /data/local/tmp/a.xml > $f"; [ -n "$o" ] && adb shell chown "$o" "$f"
 fi
 cp font-src/lalezar_regular.ttf "Test Font-Regular.ttf"; adb push "Test Font-Regular.ttf" /sdcard/Download/ ; adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Download/Test%20Font-Regular.ttf" >/dev/null
-adb shell am force-stop "$pkg"; open_app; sleep 18; tap "Me"; sleep 8; tap "Profile"; sleep 4; shot me
+adb shell am force-stop "$pkg"; open_app; sleep 18; tap "Me"; sleep 8; read W H < <(adb shell wm size | tail -1 | grep -oE "[0-9]+x[0-9]+" | tr x " "); adb shell input tap $((W*245/300)) $((H*572/650)); sleep 5; shot me
 for n in 1 2 3 4 5; do words | grep -q 'Appearance' && break; adb shell input swipe 500 1500 500 700 300; sleep 2; done
 tap "Appearance"; sleep 4; shot look
 for n in 1 2 3 4 5 6 7 8; do words | grep -q 'text="Font"' && break; adb shell input swipe 500 1500 500 900 300; sleep 2; done
@@ -63,6 +63,6 @@ tap "Font"; sleep 3; shot sheet; tap "Add your own font"; sleep 5; shot picker
 words | grep -q "Test Font" || { adb shell input tap 60 150; sleep 3; tap "Downloads"; sleep 3; shot picker-2; }
 tap "Test Font-Regular.ttf"; sleep 5; shot brought
 adb shell input keyevent 4; sleep 2; shot after
-adb shell am force-stop "$pkg"; open_app; sleep 18; tap "Me"; sleep 8; shot reopened
+adb shell am force-stop "$pkg"; open_app; sleep 18; tap "Me"; sleep 8; shot reopened; read W H < <(adb shell wm size | tail -1 | grep -oE "[0-9]+x[0-9]+" | tr x " "); adb shell input tap $((W*245/300)) $((H*572/650)); sleep 5; shot reopened-2
 grep -E "FATAL|AndroidRuntime" log.txt | head
 kill $(jobs -p) 2>/dev/null || true; pkill -f "adb logcat" || true; pkill -f player-addon || true
