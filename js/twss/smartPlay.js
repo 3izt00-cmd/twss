@@ -109,7 +109,8 @@ function neededMbps(facts, isEpisode) {
 /** The first is the one to play, the rest are what to try after it. */
 export function smartOrder(streams, { isEpisode = false, speed = measured * trust, tv = tvStrength() } = {}) {
   const budget = (speed || ORDINARY_MBPS) / HEADROOM;
-  const clarities = tv.isUhd ? ["uhd", "fhd", "hd", "sd"] : ["fhd", "hd", "sd", "uhd"];
+  // 4K once the line is known to carry it.
+  const clarities = tv.isUhd && speed ? ["uhd", "fhd", "hd", "sd"] : ["fhd", tv.isUhd ? "uhd" : "hd", tv.isUhd ? "hd" : "sd", tv.isUhd ? "sd" : "uhd"];
   const place = (list, value) => (list.indexOf(value) < 0 ? list.length : list.indexOf(value));
   return streams
     .map((stream, index) => {
@@ -119,7 +120,7 @@ export function smartOrder(streams, { isEpisode = false, speed = measured * trus
       const plays = (tv.isUhd || facts.height < 2160) && (tv.playsAv1 || !facts.isAv1);
       const rank = [
         !allowedByPerson(stream), facts.isPoor, !facts.isInstant, !plays, !fits, fits ? 0 : needs,
-        place(["arabic", "inside"], facts.subtitles), place(clarities, facts.clarity), facts.quality,
+        place(clarities, facts.clarity), place(["arabic", "inside"], facts.subtitles), facts.quality,
         Math.abs(needs - Math.min(budget, facts.clarity === "uhd" ? 25 : 6)), index
       ].map(Number);
       return { stream, rank };

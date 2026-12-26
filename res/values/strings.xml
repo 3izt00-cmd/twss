@@ -785,12 +785,16 @@
     <string name="cache_duration_day_one">%1$d day</string>
     <string name="cache_duration_day_other">%1$d days</string>
     <string name="cache_duration_days_hours">%1$dd %2$dh</string>
+    <string name="play_mode_question">How should films start?</string>
+    <string name="play_mode_question_later">You can change this later in Settings, under Playback.</string>
+    <string name="play_mode_smart">Automatic: the best for your internet and this TV</string>
+    <string name="play_mode_manual">Manual: I pick the source</string>
     <string name="autoplay_mode_smart">Automatic</string>
     <string name="autoplay_mode_smart_desc">Plays the best source for your internet speed and this TV by itself.</string>
     <string name="autoplay_mode_manual">Manual (choose stream)</string>
     <string name="autoplay_mode_first">Auto-play first source</string>
     <string name="autoplay_mode_regex">Auto-play regex match</string>
-    <string name="autoplay_stream_selection">Auto Stream Selection</string>
+    <string name="autoplay_stream_selection">How to play</string>
     <string name="autoplay_next_episode">Auto-play Next Episode</string>
     <string name="autoplay_next_episode_sub">Start next episode automatically when prompt appears.</string>
     <string name="next_episode_countdown_title">Next Episode Countdown</string>

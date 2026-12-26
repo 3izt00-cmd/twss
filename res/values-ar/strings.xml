@@ -434,12 +434,16 @@
     <string name="autoplay_reuse_last_link">إعادة استخدام الرابط الأخير</string>
     <string name="autoplay_reuse_last_link_sub">تشغيل آخر مصدر يعمل لنفس الفيلم أو الحلقة تلقائيًا ما دامت الذاكرة المؤقتة صالحة.</string>
     <string name="autoplay_last_link_cache">مدة حفظ الرابط الأخير</string>
+    <string name="play_mode_question">كيف تبي التشغيل؟</string>
+    <string name="play_mode_question_later">تقدر تغيّرها أي وقت من الإعدادات، من قسم التشغيل.</string>
+    <string name="play_mode_smart">تلقائي: الأنسب لنتك وشاشتك</string>
+    <string name="play_mode_manual">يدوي: أنا أختار المصدر</string>
     <string name="autoplay_mode_smart">تلقائي</string>
     <string name="autoplay_mode_smart_desc">يشغّل لك أنسب مصدر على حسب سرعة نتك وقوة شاشتك.</string>
     <string name="autoplay_mode_manual">يدوي (اختيار المصدر)</string>
     <string name="autoplay_mode_first">تشغيل أول مصدر تلقائيًا</string>
     <string name="autoplay_mode_regex">تشغيل تلقائي عند مطابقة Regex</string>
-    <string name="autoplay_stream_selection">اختيار المصدر التلقائي</string>
+    <string name="autoplay_stream_selection">طريقة التشغيل</string>
     <string name="autoplay_next_episode">تشغيل الحلقة التالية تلقائيًا</string>
     <string name="autoplay_next_episode_sub">بدء الحلقة التالية تلقائيًا عند ظهور النافذة المنبثقة.</string>
     <string name="autoplay_prefer_binge_group">تفضيل مجموعة المشاهدة المتتالية (الحلقة التالية)</string>

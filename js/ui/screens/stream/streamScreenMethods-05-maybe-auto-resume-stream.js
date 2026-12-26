@@ -1,3 +1,4 @@
+import { askPlayMode } from "../../../twss/playModeQuestion.js";
 import { measureSpeed } from "../../../twss/smartPlay.js";
 import { arranged, arrangement } from "../../../twss/arrange.js";
 import { expectedEpisodeFilename } from "../../../core/streams/filenameEpisodeMatcher.js";
@@ -63,13 +64,27 @@ export function createStreamScreenMethods05() {
       const token = {};
       this.smartMeasuring = token;
       this.smartAllLoaded = false;
+      let isMeasured = false;
+      let isAnswered = settings.streamAutoPlayModeChosen === true;
       const go = () => {
-        if (this.smartMeasuring !== token) return;
+        if (this.smartMeasuring !== token || !isMeasured || !isAnswered) return;
         this.smartMeasuring = null;
         this.maybeAutoPlayStream({ allLoaded: this.smartAllLoaded });
       };
-      setTimeout(go, 7000);
-      void measureSpeed().then(go);
+      const measuredNow = () => {
+        isMeasured = true;
+        go();
+      };
+      setTimeout(measuredNow, 7000);
+      void measureSpeed().then(measuredNow);
+      if (isAnswered) return;
+      askPlayMode(this, (mode) => {
+        if (this.smartMeasuring !== token) return;
+        isAnswered = true;
+        if (mode === "SMART") return go();
+        this.smartMeasuring = null;
+        this.revealStreamPickerFromAutoPlay();
+      });
     },
     scheduleDirectAutoPlayHardTimeout() {
       this.cancelAutoPlayHardTimeout();
