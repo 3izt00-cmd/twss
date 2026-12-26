@@ -6,6 +6,7 @@ Start-Sleep 6; $code = Get-Content code.txt; "CODE $code"
 Click 1071 78; Start-Sleep 5; Shot "me"
 Click 250 283; Start-Sleep 4; [Mouse]::SetCursorPos(1100, 800) | Out-Null
 1..6 | ForEach-Object { Wheel -720 }; Start-Sleep 2; Shot "you-end"
+Click 1000 957; Start-Sleep 4; Shot "room"; "CODE [$code]"
 Keys $code; Start-Sleep 5; Shot "typed"
 Keys "{ENTER}"; Start-Sleep 5; Shot "joined"; Start-Sleep 6; Shot "after"
 "=== FRIEND"; Get-Content friend.txt; Get-Content friend-err.txt
