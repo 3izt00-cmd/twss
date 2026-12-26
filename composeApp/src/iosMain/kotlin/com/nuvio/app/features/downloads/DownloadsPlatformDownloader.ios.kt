@@ -19,6 +19,7 @@ import nuvio.composeapp.generated.resources.downloads_error_partial_file_not_ope
 import nuvio.composeapp.generated.resources.downloads_error_write_partial_file_failed
 import nuvio.composeapp.generated.resources.network_request_failed_http
 import org.jetbrains.compose.resources.getString
+import platform.Foundation.NSBundle
 import platform.Foundation.NSError
 import platform.Foundation.NSDate
 import platform.Foundation.NSData
@@ -41,6 +42,7 @@ import platform.Foundation.setValue
 import platform.UIKit.UIApplication
 import platform.UIKit.UIBackgroundTaskIdentifier
 import platform.UIKit.UIBackgroundTaskInvalid
+import platform.Foundation.NSUserDefaults
 import platform.Foundation.timeIntervalSince1970
 import platform.darwin.NSObject
 import platform.posix.FILE
@@ -127,10 +129,22 @@ internal actual object DownloadsPlatformDownloader {
                 DownloadSubtitles.prepare(request.item, NSURL.fileURLWithPath(destinationPath).absoluteString!!)
                 val torrentSource = request.item.torrentSource
                 val totalBytes = if (torrentSource == null && !request.sourceUrl.isOnThisPhone()) {
-                    // What an older version of the app had begun cannot be handed over to iOS.
-                    removePathIfExists(tempPath)
-                    IosBackgroundDownloads.transfer(request.sourceUrl, request.sourceHeaders, request.destinationFileName, onProgress)
-                    null
+                    val inApp: suspend () -> Long? = {
+                        downloadInsideTheApp(request, tempPath, destinationPath, handle, onProgress)
+                    }
+                    // The rest of what the app itself had begun cannot be handed over to iOS.
+                    if (InAppDownloads.isNeeded || fileSizeOrNull(tempPath) != null) {
+                        inApp()
+                    } else {
+                        try {
+                            IosBackgroundDownloads.transfer(request.sourceUrl, request.sourceHeaders, request.destinationFileName, onProgress)
+                            null
+                        } catch (notGiven: IosDownloadNotHandedOverException) {
+                            // On some phones iOS fetches the file but cannot give it to the app, every time.
+                            if (!notGiven.dropped) InAppDownloads.isNeeded = true
+                            inApp()
+                        }
+                    }
                 } else if (torrentSource == null) {
                     downloadToDestination(request, tempPath, destinationPath, handle, onProgress)
                 } else {
@@ -215,6 +229,34 @@ internal actual object DownloadsPlatformDownloader {
             completionHandler = null,
         )
         return true
+    }
+}
+
+/** Remembered, so that only one file is ever fetched twice to find this out. A new version of the app asks iOS again. */
+private object InAppDownloads {
+    private const val KEY = "twss.downloads.in_app"
+    private val version get() = NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleVersion") as? String ?: "?"
+
+    var isNeeded: Boolean
+        get() = NSUserDefaults.standardUserDefaults.stringForKey(KEY) == version
+        set(needed) {
+            if (needed) NSUserDefaults.standardUserDefaults.setObject(version, forKey = KEY)
+            else NSUserDefaults.standardUserDefaults.removeObjectForKey(KEY)
+        }
+}
+
+/** Written straight to the app's own folder. It stands still while the phone sleeps, then goes on from there. */
+private suspend fun downloadInsideTheApp(
+    request: DownloadPlatformRequest,
+    tempPath: String,
+    destinationPath: String,
+    handle: IosDownloadsTaskHandle,
+    onProgress: (downloadedBytes: Long, totalBytes: Long?) -> Unit,
+): Long? = IosBackgroundDownloads.tryingAgain(request.destinationFileName) { onMoved ->
+    val before = fileSizeOrNull(tempPath) ?: 0L
+    downloadToDestination(request, tempPath, destinationPath, handle) { downloadedBytes, totalBytes ->
+        if (downloadedBytes > before) onMoved()
+        onProgress(downloadedBytes, totalBytes)
     }
 }
 
@@ -494,7 +536,9 @@ private suspend fun downloadToDestination(
     }
 
     if (result.statusCode !in 200..299) {
-        error(runBlocking { getString(Res.string.network_request_failed_http, result.statusCode) })
+        throw IosDownloadHttpException(
+            result.statusCode, runBlocking { getString(Res.string.network_request_failed_http, result.statusCode) },
+        )
     }
 
     val isPartialResume = attemptedRangeRequest && result.statusCode == 206 && resumeFromBytes > 0L
@@ -513,7 +557,9 @@ private suspend fun downloadToDestination(
         error = null,
     )
     if (!moved) {
-        error(runBlocking { getString(Res.string.downloads_error_finalize_file_failed) })
+        throw IosDownloadNotHandedOverException(
+            runBlocking { getString(Res.string.downloads_error_finalize_file_failed) }, dropped = false,
+        )
     }
     return totalBytes
 }

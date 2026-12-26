@@ -38,6 +38,9 @@ import platform.darwin.dispatch_get_main_queue
 
 internal class IosDownloadHttpException(val statusCode: Int, message: String) : IllegalStateException(message)
 
+/** iOS had the whole file and still did not give it to the app. Asking iOS again would only fetch it all once more. */
+internal class IosDownloadNotHandedOverException(message: String, val dropped: Boolean) : IllegalStateException(message)
+
 /** Worth another try by itself: the server was busy or the connection dropped, not a file that is gone. */
 internal fun isWorthAnotherDownloadTry(error: Throwable): Boolean =
     error !is IosDownloadHttpException || error.statusCode == 408 || error.statusCode == 429 || error.statusCode >= 500
@@ -53,12 +56,15 @@ internal object IosBackgroundDownloads {
     private const val RESOURCE_TIMEOUT_SECONDS = 7.0 * 24.0 * 60.0 * 60.0
     private const val MAX_FAILURES = 5
     private const val RETRY_AFTER_MS = 3_000L
+    /** Timed out, connection lost, offline. */
+    private val CONNECTION_ERRORS = setOf(-1001L, -1005L, -1009L)
 
     class Waiting(val onProgress: (downloadedBytes: Long, totalBytes: Long?) -> Unit) {
         val done = CompletableDeferred<Unit>()
         var task: ULong? = null
         var problem: Throwable? = null
         var hasMoved = false
+        var cameWhole = false
         var shownAt = 0.0
     }
 
@@ -103,14 +109,21 @@ internal object IosBackgroundDownloads {
         onProgress: (downloadedBytes: Long, totalBytes: Long?) -> Unit,
     ) {
         synchronized(lock) { discarded.remove(fileName) }
+        tryingAgain(fileName) { onMoved -> attempt(url, headers, fileName, onProgress, onMoved) }
+    }
+
+    /** Goes on after a dropped connection, as long as it gets further. */
+    suspend fun <T> tryingAgain(fileName: String, attempt: suspend (onMoved: () -> Unit) -> T): T {
         var failures = 0
         while (true) {
             var hasMoved = false
             try {
-                attempt(url, headers, fileName, onProgress) { hasMoved = true }
-                return
+                return attempt { hasMoved = true }
             } catch (cancelled: CancellationException) {
                 throw cancelled
+            } catch (notGiven: IosDownloadNotHandedOverException) {
+                NSFileManager.defaultManager.removeItemAtPath(resumePath(fileName), null)
+                throw notGiven
             } catch (error: Throwable) {
                 failures = if (hasMoved) 1 else failures + 1
                 if (failures > MAX_FAILURES || !isWorthAnotherDownloadTry(error)) throw error
@@ -206,6 +219,7 @@ internal object IosBackgroundDownloads {
     fun moved(task: NSURLSessionDownloadTask, written: Long, expected: Long) {
         val one = waitingFor(task) ?: return
         one.hasMoved = true
+        if (expected > 0L && written >= expected) one.cameWhole = true
         val now = NSDate().timeIntervalSince1970
         if (now - one.shownAt < 0.5 && written != expected) return
         one.shownAt = now
@@ -223,10 +237,12 @@ internal object IosBackgroundDownloads {
             return
         }
         if (synchronized(lock) { name in discarded }) return
+        waitingFor(task)?.cameWhole = true
         val to = NSURL.fileURLWithPath("${downloadsDirectoryPath()}/$name")
         val files = NSFileManager.defaultManager
         files.removeItemAtURL(to, null)
-        if (!files.moveItemAtURL(from, toURL = to, error = null)) {
+        if (!files.moveItemAtURL(from, toURL = to, error = null) && !files.copyItemAtURL(from, toURL = to, error = null)) {
+            files.removeItemAtURL(to, null)
             waitingFor(task)?.problem = IllegalStateException(
                 kotlinx.coroutines.runBlocking { getString(Res.string.downloads_error_finalize_file_failed) },
             )
@@ -237,7 +253,10 @@ internal object IosBackgroundDownloads {
         val name = task.taskDescription ?: return
         (error?.userInfo?.get(NSURLSessionDownloadTaskResumeData) as? NSData)?.let { keep(it, name) }
         val one = waitingFor(task) ?: return
-        val problem = one.problem ?: error?.let { IllegalStateException(it.localizedDescription) }
+        val told = one.problem ?: error?.let { IllegalStateException(it.localizedDescription) }
+        val problem = if (told == null || told is IosDownloadHttpException || !one.cameWhole) told else {
+            IosDownloadNotHandedOverException(told.message.orEmpty(), dropped = one.problem == null && error?.code in CONNECTION_ERRORS)
+        }
         if (problem == null) one.done.complete(Unit) else one.done.completeExceptionally(problem)
     }
 }
