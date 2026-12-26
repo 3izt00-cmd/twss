@@ -20,7 +20,7 @@ internal actual object SmartDevice {
         fun plays(type: String) = decoders.any { info -> info.supportedTypes.any { it.equals(type, ignoreCase = true) } }
         fun playsUhd(type: String) = decoders.any { info ->
             info.supportedTypes.any { it.equals(type, ignoreCase = true) } &&
-                runCatching { info.getCapabilitiesForType(type).videoCapabilities.isSizeSupported(3840, 2160) }.getOrDefault(false)
+                runCatching { info.getCapabilitiesForType(type).videoCapabilities?.isSizeSupported(3840, 2160) == true }.getOrDefault(false)
         }
         val isWeak = context?.getSystemService(ActivityManager::class.java)?.isLowRamDevice == true
         val screen = context?.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
