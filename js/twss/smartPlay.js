@@ -40,10 +40,12 @@ async function measureNow() {
   const first = await time(SMALL, LIMIT_MS);
   if (first < 0) return 0;
   if (!first) return 1;
-  const size = first > 1500 ? LARGE / 4 : LARGE;
+  // As much as should take about a second, so a slow line is not kept busy by this.
+  const size = Math.min(LARGE, Math.floor((SMALL * 1000) / first));
+  if (size < 2 * SMALL) return mbps(SMALL, first);
   const took = await time(size, LIMIT_MS - 1000);
   if (took < 0) return 0;
-  return took ? mbps(size, took) : mbps(size, LIMIT_MS) * 0.6;
+  return took ? mbps(size, took) : mbps(size, LIMIT_MS - 1000) * 0.6;
 }
 
 /** Takes a few seconds at most, and nothing when it was done a moment ago. */
