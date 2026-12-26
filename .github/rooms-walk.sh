@@ -15,7 +15,7 @@ i=t.index('{ streams: ['); j=t.index('});',i)
 t=t[:i]+open('.github/test-addon/stream/movie/tt0458352.json').read()+t[j+1:]
 open(p,'w').write(t)
 P
-node win/.github/player-addon.js > addon.txt 2>&1 &
+node win/.github/player-addon.js >> addon.txt 2>&1 &
 (until grep -q 'GET /clip' addon.txt; do sleep 0.3; done; date +%s > t0) &
 adb install -r apk/*.apk
 pkg="$(adb shell pm list packages | tr -d '\r' | sed 's/package://' | grep -m1 -E "$APP")"; echo "APP $pkg $KIND"
@@ -51,12 +51,12 @@ P
 adb push a.xml /data/local/tmp/a.xml >/dev/null; adb shell "cat /data/local/tmp/a.xml > $f"; [ -n "$o" ] && adb shell chown "$o" "$f"
 fi
 round() {
-  adb shell am force-stop "$pkg"; adb emu network speed "$2" ; : > addon.txt
+  adb shell am force-stop "$pkg"; adb emu network speed "$2" ; echo > addon.txt
   open_app; sleep 18; if [ "$KIND" = tv ]; then key $OK; else tap "Me"; fi; sleep 12
   adb shell am start -a android.intent.action.VIEW -d "nuvio://detail/movie/tt0458352" "$pkg" >/dev/null; sleep 12; shot "$1-page"; on "$1-page"
   if [ "$KIND" = tv ]; then key $OK; else tap "Resume" || tap "Play"; fi
-  sleep 2; pic "$1-2s"; sleep 4; pic "$1-6s"; sleep 6; pic "$1-12s"; sleep 8; shot "$1-20s"
-  echo "PICKED $1 $(grep -oE 'pick=[a-z0-9]+' addon.txt | sort | uniq -c | tr '\n' ' ')"
+  sleep 2; pic "$1-2s"; sleep 4; pic "$1-6s"; sleep 6; pic "$1-12s"; sleep 8; shot "$1-20s"; sleep 12; pic "$1-32s"
+  echo "PICKED $1 $(grep -aoE 'pick=[a-z0-9]+' addon.txt | sort | uniq -c | tr '\n' ' ')"
 }
 round fast 100000:100000
 round slow 4000:4000
