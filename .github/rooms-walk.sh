@@ -54,18 +54,15 @@ open('a.xml','w').write(n)
 P
 adb push a.xml /data/local/tmp/a.xml >/dev/null; adb shell "cat /data/local/tmp/a.xml > $f"; [ -n "$o" ] && adb shell chown "$o" "$f"
 fi
-round() {
-  adb shell am force-stop "$pkg"; adb emu network speed "$2" ; echo > addon.txt
-  open_app; sleep 18; if [ "$KIND" = tv ]; then key $OK; else tap "Me"; fi; sleep 12
-  adb shell am start -a android.intent.action.VIEW -d "nuvio://detail/movie/tt0458352" "$pkg" >/dev/null; sleep 12; shot "$1-page"; on "$1-page"
-  if [ "$KIND" = tv ]; then key $OK; else tap "Resume" || tap "Play"; fi
-  if [ "$1" = fast ]; then sleep 3; shot question; if [ "$KIND" = tv ]; then on question; key $OK; else tap "Automatic"; fi; fi
-  sleep 0.6; pic "$1-1s"; sleep 1; pic "$1-2s"; sleep 4; pic "$1-6s"; sleep 6; pic "$1-12s"; sleep 8; shot "$1-20s"; sleep 12; pic "$1-32s"
-  echo "PICKED $1 $(grep -aoE 'pick=[a-z0-9]+' addon.txt | sort | uniq -c | tr '\n' ' ')"
-}
-round fast 100000:100000
-round slow 4000:4000
-round crawl 1200:1200
-adb emu network speed full
-grep -E "FATAL|AndroidRuntime|ANR in" log.txt | head
+cp font-src/lalezar_regular.ttf "Test Font-Regular.ttf"; adb push "Test Font-Regular.ttf" /sdcard/Download/ ; adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Download/Test%20Font-Regular.ttf" >/dev/null
+adb shell am force-stop "$pkg"; open_app; sleep 18; tap "Me"; sleep 8; tap "Profile"; sleep 4; shot me
+for n in 1 2 3 4 5; do words | grep -q 'Appearance' && break; adb shell input swipe 500 1500 500 700 300; sleep 2; done
+tap "Appearance"; sleep 4; shot look
+for n in 1 2 3 4 5 6 7 8; do words | grep -q 'text="Font"' && break; adb shell input swipe 500 1500 500 900 300; sleep 2; done
+tap "Font"; sleep 3; shot sheet; tap "Add your own font"; sleep 5; shot picker
+words | grep -q "Test Font" || { adb shell input tap 60 150; sleep 3; tap "Downloads"; sleep 3; shot picker-2; }
+tap "Test Font-Regular.ttf"; sleep 5; shot brought
+adb shell input keyevent 4; sleep 2; shot after
+adb shell am force-stop "$pkg"; open_app; sleep 18; tap "Me"; sleep 8; shot reopened
+grep -E "FATAL|AndroidRuntime" log.txt | head
 kill $(jobs -p) 2>/dev/null || true; pkill -f "adb logcat" || true; pkill -f player-addon || true
