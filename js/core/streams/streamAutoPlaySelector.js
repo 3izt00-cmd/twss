@@ -1,4 +1,5 @@
 import { filenameMatches } from "./filenameEpisodeMatcher.js";
+import { smartOrder } from "../../twss/smartPlay.js";
 import { indexOfPluginBingeMatch } from "./pluginBingeGroup.js";
 import { canResolveMediaServerStream } from "../../data/mediaserver/mediaServerRepository.js";
 // Auto stream selection, ported from the Android TV app's StreamAutoPlaySelector
@@ -8,6 +9,7 @@ import { canResolveMediaServerStream } from "../../data/mediaserver/mediaServerR
 
 export const STREAM_AUTO_PLAY_MODE = {
   MANUAL: "MANUAL",
+  SMART: "SMART",
   FIRST_STREAM: "FIRST_STREAM",
   REGEX_MATCH: "REGEX_MATCH"
 };
@@ -81,7 +83,7 @@ export function isAutoPlayEffectivelyEnabled(settings = {}) {
     return true;
   }
   const mode = normalizeMode(settings.streamAutoPlayMode);
-  if (mode === STREAM_AUTO_PLAY_MODE.FIRST_STREAM) {
+  if (mode === STREAM_AUTO_PLAY_MODE.SMART || mode === STREAM_AUTO_PLAY_MODE.FIRST_STREAM) {
     return true;
   }
   if (mode === STREAM_AUTO_PLAY_MODE.REGEX_MATCH) {
@@ -309,6 +311,10 @@ export function selectAutoPlayStream(streams, options = {}) {
 
   if (mode === STREAM_AUTO_PLAY_MODE.MANUAL) {
     return null;
+  }
+
+  if (mode === STREAM_AUTO_PLAY_MODE.SMART) {
+    return smartOrder(candidates.filter(isPlayableStream), { isEpisode: Boolean(options.isEpisode) })[0] || null;
   }
 
   if (mode === STREAM_AUTO_PLAY_MODE.FIRST_STREAM) {

@@ -97,7 +97,7 @@ const DEFAULTS = {
   persistAudioAmplification: false,
   // Auto stream selection (matches the Android TV app). When the mode is not
   // MANUAL, pressing play auto-selects a stream and plays it after a countdown.
-  streamAutoPlayMode: "MANUAL",
+  streamAutoPlayMode: "SMART",
   streamAutoPlaySource: "ALL_SOURCES",
   streamAutoPlaySelectedAddons: [],
   streamAutoPlaySelectedPlugins: [],
@@ -140,7 +140,7 @@ function normalizeIntInRange(value, min, max, fallback, step = 1) {
 /** The stored subtitle style defaults, for "Reset Appearance". */
 export const DEFAULT_SUBTITLE_STYLE = Object.freeze({ ...DEFAULTS.subtitleStyle });
 
-const STREAM_AUTO_PLAY_MODES = ["MANUAL", "FIRST_STREAM", "REGEX_MATCH"];
+const STREAM_AUTO_PLAY_MODES = ["MANUAL", "SMART", "FIRST_STREAM", "REGEX_MATCH"];
 const STREAM_AUTO_PLAY_SOURCES = ["ALL_SOURCES", "INSTALLED_ADDONS_ONLY", "ENABLED_PLUGINS_ONLY"];
 const STREAM_AUTO_PLAY_TIMEOUT_UNLIMITED = 2147483647;
 const STREAM_AUTO_PLAY_TIMEOUT_VALUES = [
@@ -379,9 +379,11 @@ export function normalizePlayerSettings(settings = {}) {
           .filter((entry) => ["intro", "recap", "outro", "movie-credits"].includes(entry))
       )
     ],
-    streamAutoPlayMode: normalizeStreamAutoPlayMode(
-      persistentSettings.streamAutoPlayMode ?? DEFAULTS.streamAutoPlayMode
-    ),
+    // Manual was what everyone had before, so it only counts once somebody has asked for it.
+    streamAutoPlayMode:
+      persistentSettings.streamAutoPlayMode === "MANUAL" && !persistentSettings.streamAutoPlayModeChosen
+        ? DEFAULTS.streamAutoPlayMode
+        : normalizeStreamAutoPlayMode(persistentSettings.streamAutoPlayMode ?? DEFAULTS.streamAutoPlayMode),
     streamAutoPlaySource: normalizeStreamAutoPlaySource(
       persistentSettings.streamAutoPlaySource ?? DEFAULTS.streamAutoPlaySource
     ),

@@ -112,6 +112,12 @@ export const SECONDARY_PLAYBACK_LANGUAGE_OPTIONS = [
 
 export const STREAM_AUTOPLAY_MODE_OPTIONS = [
   {
+    id: "SMART",
+    labelKey: "autoplay_mode_smart",
+    captionKey: "autoplay_mode_smart_desc",
+    label: "Automatic"
+  },
+  {
     id: "MANUAL",
     labelKey: "autoplay_mode_manual",
     captionKey: "autoplay_mode_manual_desc",

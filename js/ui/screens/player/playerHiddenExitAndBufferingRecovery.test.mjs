@@ -61,6 +61,7 @@ const [
 function loadFactory(source, factoryName, internals, globals = {}) {
   const sandbox = {
     internals,
+    filmHadToWait: () => {},
     requestAppExit: () => {},
     startSidebarExitTransition: () => {},
     console,

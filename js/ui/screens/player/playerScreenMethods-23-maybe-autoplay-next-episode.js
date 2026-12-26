@@ -251,6 +251,7 @@ export function createPlayerScreenMethods23() {
         preferredFilename: expectedFilename,
         filenameOnlyFallback: !options.bingeGroupOnly,
         mode: shouldAutoSelectInManualMode && (!bingeGroupOnlyManualMode || preferredBingeGroup) ? "FIRST_STREAM" : mode,
+        isEpisode: true,
         source: shouldAutoSelectInManualMode ? "ALL_SOURCES" : String(settings.streamAutoPlaySource || "ALL_SOURCES"),
         regexPattern: shouldAutoSelectInManualMode ? "" : String(settings.streamAutoPlayRegex || ""),
         installedAddonNames,

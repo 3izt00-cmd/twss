@@ -1,3 +1,4 @@
+import { filmHadToWait } from "../../../twss/smartPlay.js";
 import * as internals from "./playerScreenContext.js";
 import { UsenetResolver } from "../../../core/usenet/usenetResolver.js";
 
@@ -31,6 +32,10 @@ export function createPlayerVideoLifecycleHandlers(video, isTizenAvPlayPlayback)
     // overlay closed and preserve the user's current controls visibility.
     if (this.hasPresentedPlaybackFrame && !this.seekLoading && !this.sourcesPanelVisible && !this.isSeekOverlaySuppressingControls()) {
       this.bufferingActive = true;
+      clearTimeout(this.smartWaitTimer);
+      this.smartWaitTimer = setTimeout(() => {
+        if (this.bufferingActive && !this.seekLoading) filmHadToWait();
+      }, 3000);
       this.bufferingSpinnerBaselineSeconds = currentSeconds;
       this.lastPlaybackProgressAt = Date.now();
       this.loadingVisible = false;

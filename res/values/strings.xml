@@ -785,6 +785,8 @@
     <string name="cache_duration_day_one">%1$d day</string>
     <string name="cache_duration_day_other">%1$d days</string>
     <string name="cache_duration_days_hours">%1$dd %2$dh</string>
+    <string name="autoplay_mode_smart">Automatic</string>
+    <string name="autoplay_mode_smart_desc">Plays the best source for your internet speed and this TV by itself.</string>
     <string name="autoplay_mode_manual">Manual (choose stream)</string>
     <string name="autoplay_mode_first">Auto-play first source</string>
     <string name="autoplay_mode_regex">Auto-play regex match</string>

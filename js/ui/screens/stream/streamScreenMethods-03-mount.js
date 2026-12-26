@@ -1,3 +1,4 @@
+import { SMART_WAIT_SECONDS } from "../../../twss/smartPlay.js";
 import { activeStreamLinkProfile } from "../../../data/local/streamLinkCacheStore.js";
 import * as internals from "./streamScreen.js";
 
@@ -74,7 +75,10 @@ export function createStreamScreenMethods03() {
       this.autoPlayAttempted = returningFromPlayer;
       this.cancelAutoPlaySelectionWait();
       this.cancelAutoPlayHardTimeout();
-      const autoPlayWaitSeconds = Math.max(0, Math.trunc(Number(playerSettings.streamAutoPlayTimeoutSeconds || 0)));
+      const autoPlayWaitSeconds = Math.max(
+        playerSettings.streamAutoPlayMode === "SMART" ? SMART_WAIT_SECONDS : 0,
+        Math.trunc(Number(playerSettings.streamAutoPlayTimeoutSeconds || 0))
+      );
       this.autoPlayTimeoutUnlimited = autoPlayWaitSeconds === 2147483647;
       this.autoPlaySelectionReady = autoPlayWaitSeconds === 0;
       this.initializeDirectAutoPlayFlow({ returningFromPlayer });

@@ -1,3 +1,4 @@
+import { measureSpeed } from "../../../twss/smartPlay.js";
 import { arranged, arrangement } from "../../../twss/arrange.js";
 import { expectedEpisodeFilename } from "../../../core/streams/filenameEpisodeMatcher.js";
 import { StreamLinkCacheStore, activeStreamLinkProfile } from "../../../data/local/streamLinkCacheStore.js";
@@ -39,7 +40,7 @@ export function createStreamScreenMethods05() {
       const mode = String(settings.streamAutoPlayMode || "MANUAL")
         .trim()
         .toUpperCase();
-      let directAutoPlay = mode === "FIRST_STREAM" || mode === "REGEX_MATCH";
+      let directAutoPlay = mode === "SMART" || mode === "FIRST_STREAM" || mode === "REGEX_MATCH";
       if (mode === "REGEX_MATCH" && !isRegexSelectionConfigured(settings.streamAutoPlayRegex)) {
         directAutoPlay = false;
       }
@@ -57,6 +58,18 @@ export function createStreamScreenMethods05() {
       this.directAutoPlayMessage =
         settings.showPlayerLoadingStatus !== false ? t("stream_finding_source", {}, "Finding stream source") : "";
       this.scheduleDirectAutoPlayHardTimeout();
+      if (mode !== "SMART") return;
+      // Measured while the sources are looked for, so it costs little or no waiting.
+      const token = {};
+      this.smartMeasuring = token;
+      this.smartAllLoaded = false;
+      const go = () => {
+        if (this.smartMeasuring !== token) return;
+        this.smartMeasuring = null;
+        this.maybeAutoPlayStream({ allLoaded: this.smartAllLoaded });
+      };
+      setTimeout(go, 7000);
+      void measureSpeed().then(go);
     },
     scheduleDirectAutoPlayHardTimeout() {
       this.cancelAutoPlayHardTimeout();
@@ -206,6 +219,10 @@ export function createStreamScreenMethods05() {
       if (this.autoResumeUiActive || this.autoPlayAttempted) {
         return;
       }
+      if (this.smartMeasuring) {
+        this.smartAllLoaded = this.smartAllLoaded || allLoaded;
+        return;
+      }
       // Resume already navigated away.
       if (Router.getCurrent() !== "stream") {
         return;
@@ -249,6 +266,7 @@ export function createStreamScreenMethods05() {
         this.getFilteredStreams().filter((stream) => !stream.partyShared),
         {
           mode: settings.streamAutoPlayMode,
+          isEpisode: this.params?.episode != null,
           source: settings.streamAutoPlaySource,
           regexPattern: settings.streamAutoPlayRegex,
           installedAddonNames,

@@ -594,7 +594,8 @@ export function createPlayerScreenMethods35() {
               installedAddonNames,
               triedKeys,
               failedAddonName,
-              failedInfoHash
+              failedInfoHash,
+              isEpisode: this.params?.episode != null
             });
             if (!next) {
               break;

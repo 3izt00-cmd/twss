@@ -12,8 +12,9 @@ export const SOURCE_STARTUP_TIMEOUT_SECONDS_STEP = 5;
 /** Falling back applies only while auto source selection picks the stream. */
 export function isSourceFallbackActive(settings = {}) {
   return (
-    settings.streamAutoPlayFallbackOnFailure === true &&
-    String(settings.streamAutoPlayMode || "MANUAL").toUpperCase() !== "MANUAL"
+    String(settings.streamAutoPlayMode || "").toUpperCase() === "SMART" ||
+    (settings.streamAutoPlayFallbackOnFailure === true &&
+      String(settings.streamAutoPlayMode || "MANUAL").toUpperCase() !== "MANUAL")
   );
 }
 
@@ -60,7 +61,8 @@ export function nextSourceFallbackCandidate({
   installedAddonNames = new Set(),
   triedKeys = new Set(),
   failedAddonName = "",
-  failedInfoHash = ""
+  failedInfoHash = "",
+  isEpisode = false
 } = {}) {
   const failedHash = String(failedInfoHash || "").toLowerCase();
   const untried = (Array.isArray(streams) ? streams : []).filter(
@@ -73,6 +75,7 @@ export function nextSourceFallbackCandidate({
   return (
     selectAutoPlayStream(untried, {
       mode: settings.streamAutoPlayMode,
+      isEpisode,
       source: settings.streamAutoPlaySource,
       regexPattern: settings.streamAutoPlayRegex,
       installedAddonNames,

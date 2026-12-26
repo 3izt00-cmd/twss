@@ -137,6 +137,8 @@ function allows(it, stream) {
   );
 }
 
+export const allowedByPerson = (stream) => allows(arrangement(), stream);
+
 export function arranged(streams) {
   const it = arrangement();
   const through = countFilters(it) ? streams.filter((stream) => allows(it, stream)) : streams;

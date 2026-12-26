@@ -203,7 +203,7 @@ export function registerPlaybackActionsPart01(model) {
       selectedId: PlayerSettingsStore.get().streamAutoPlayMode,
       returnFocusKey: "playback:autoStreamMode",
       onSelect: (option) => {
-        PlayerSettingsStore.set({ streamAutoPlayMode: option.id });
+        PlayerSettingsStore.set({ streamAutoPlayMode: option.id, streamAutoPlayModeChosen: true });
       }
     });
   });

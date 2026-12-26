@@ -675,7 +675,8 @@ export function registerPlaybackActionsPart02(model) {
     this.actionMap.set("playback:autoStreamMode", () => {
       const current = String(PlayerSettingsStore.get().streamAutoPlayMode || "MANUAL");
       PlayerSettingsStore.set({
-        streamAutoPlayMode: current === "MANUAL" ? "FIRST_STREAM" : "MANUAL"
+        streamAutoPlayMode: current === "MANUAL" ? "SMART" : "MANUAL",
+        streamAutoPlayModeChosen: true
       });
     });
     return `
@@ -690,7 +691,9 @@ export function registerPlaybackActionsPart02(model) {
                 title: t("essential_stream_selection", {}, "Stream selection"),
                 subtitle: t("essential_stream_selection_subtitle", {}, "Choose streams manually or play the first available stream."),
                 value:
-                  String(model.player.streamAutoPlayMode || "MANUAL") === "FIRST_STREAM"
+                  String(model.player.streamAutoPlayMode) === "SMART"
+                    ? t("autoplay_mode_smart", {}, "Automatic")
+                    : String(model.player.streamAutoPlayMode || "MANUAL") === "FIRST_STREAM"
                     ? t("stream_auto_play_first_stream", {}, "First stream")
                     : String(model.player.streamAutoPlayMode) === "REGEX_MATCH"
                       ? t("stream_auto_play_smart_match", {}, "Smart match")
