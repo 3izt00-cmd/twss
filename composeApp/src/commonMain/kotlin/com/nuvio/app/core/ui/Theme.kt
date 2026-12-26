@@ -273,7 +273,8 @@ fun NuvioTheme(
         AppFontRepository.ensureLoaded()
         AppFontRepository.font
     }.collectAsStateWithLifecycle()
-    val family = chosenFont.family()
+    val importedFont by AppFontRepository.imported.collectAsStateWithLifecycle()
+    val family = importedFont?.family ?: chosenFont.family()
     CompositionLocalProvider(LocalChosenFont provides family) {
     CompositionLocalProvider(
         LocalDensity provides Density(

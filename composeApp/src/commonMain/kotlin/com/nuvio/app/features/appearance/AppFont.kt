@@ -86,6 +86,10 @@ enum class AppFont(
 internal object AppFontRepository {
     private val _font = MutableStateFlow(AppFont.ORIGINAL)
     val font: StateFlow<AppFont> = _font.asStateFlow()
+    private val _imported = MutableStateFlow<ImportedAppFont?>(null)
+
+    /** The person's own font, which goes before [font]. */
+    val imported: StateFlow<ImportedAppFont?> = _imported.asStateFlow()
     private var hasLoaded = false
 
     fun ensureLoaded() {
@@ -93,11 +97,22 @@ internal object AppFontRepository {
         hasLoaded = true
         val saved = AppFontStorage.load()
         _font.value = AppFont.entries.firstOrNull { it.name == saved } ?: AppFont.ORIGINAL
+        _imported.value = saved?.takeIf { it.startsWith("custom-") }?.let(::loadImportedFont)
     }
 
     fun choose(font: AppFont) {
         ensureLoaded()
         _font.value = font
+        _imported.value = null
         AppFontStorage.save(font.name)
+    }
+
+    /** False when its file is gone or cannot be read. */
+    fun chooseImported(id: String): Boolean {
+        ensureLoaded()
+        val found = loadImportedFont(id) ?: return false
+        _imported.value = found
+        AppFontStorage.save(id)
+        return true
     }
 }

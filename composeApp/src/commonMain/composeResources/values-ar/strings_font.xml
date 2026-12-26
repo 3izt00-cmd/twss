@@ -2,4 +2,6 @@
 <resources>
     <string name="font_title">الخط</string>
     <string name="font_sample">كل ليلة يختفي بيت من المدينة. Continue watching</string>
+    <string name="font_bring">أضف خط من عندك</string>
+    <string name="font_bring_hint">ملف otf أو ttf لين 10 ميقا. وإذا ضفت ملف الـBold معه تطلع العناوين فيه.</string>
 </resources>

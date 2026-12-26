@@ -130,9 +130,10 @@ internal fun LazyListScope.appearanceSettingsContent(
                 )
                 SettingsGroupDivider(isTablet = isTablet)
                 val chosenFont by AppFontRepository.font.collectAsStateWithLifecycle()
+                val importedFont by AppFontRepository.imported.collectAsStateWithLifecycle()
                 SettingsNavigationRow(
                     title = stringResource(Res.string.font_title),
-                    description = "${chosenFont.arabicName}, ${chosenFont.latinName}",
+                    description = importedFont?.name ?: "${chosenFont.arabicName}, ${chosenFont.latinName}",
                     isTablet = isTablet,
                     onClick = { showFontSheet = true },
                 )
