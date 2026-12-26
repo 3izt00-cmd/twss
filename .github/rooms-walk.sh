@@ -7,6 +7,14 @@ shot() { pic "$1"; echo "WORDS $1 $(words)"; }
 key() { for k in "$@"; do adb shell input keyevent "$k"; sleep 0.8; done; }
 tap() { local b; for i in 1 2 3; do timeout 15 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; b=$(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep -E "(text|content-desc)=\"$1" | tail -1 | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr -c '0-9\n' ' '); set -- "$1" $b; [ $# -ge 5 ] && { adb shell input tap $((($2+$4)/2)) $((($3+$5)/2)); return 0; }; sleep 1; done; echo "NOTAP $1"; return 1; }
 D=20 R=22 OK=23
+python3 - <<'P'
+import json
+p='win/.github/player-addon.js'; t=open(p).read()
+t=t.replace('q.url !== "/clip.mp4"','!q.url.startsWith("/clip.mp4")')
+i=t.index('{ streams: ['); j=t.index('});',i)
+t=t[:i]+open('.github/test-addon/stream/movie/tt0458352.json').read()+t[j+1:]
+open(p,'w').write(t)
+P
 node win/.github/player-addon.js > addon.txt 2>&1 &
 (until grep -q 'GET /clip' addon.txt; do sleep 0.3; done; date +%s > t0) &
 adb install -r apk/*.apk
@@ -42,16 +50,17 @@ open('a.xml','w').write(n)
 P
 adb push a.xml /data/local/tmp/a.xml >/dev/null; adb shell "cat /data/local/tmp/a.xml > $f"; [ -n "$o" ] && adb shell chown "$o" "$f"
 fi
-open_app; sleep 18; if [ "$KIND" = tv ]; then key $OK; else tap "Me"; fi; sleep 12
-node .github/rooms-friend.mjs > friend.txt 2>&1 & friend=$!
-for i in $(seq 20); do [ -s code.txt ] && break; sleep 0.5; done; code="$(cat code.txt)"; echo "CODE $code"
-adb shell am start -a android.intent.action.VIEW -d "nuvio://party/$code" "$pkg" >/dev/null; sleep 9; shot join; [ "$KIND" = tv ] && on join
-if [ "$KIND" = tv ]; then key $OK; sleep 3; grep -q member_joined friend.txt || { pic ok-1; on after; key $D; key $OK; sleep 3; }; else tap "Join"; fi
-sleep 2; pic joined; sleep 7; shot sources; [ "$KIND" = tv ] && on sources
-if ! grep -q 'GET /clip' addon.txt; then if [ "$KIND" = tv ]; then key $OK; else tap "Test 720p"; fi; fi; for i in $(seq 60); do grep -q 'GET /clip' addon.txt && break; sleep 0.5; done
-sleep 9; pic play-1; sleep 5; pic play-2
-kill -USR1 $friend; sleep 3; pic friend-paused; kill -USR2 $friend; sleep 4; pic friend-played
-if [ "$KIND" = tv ]; then key $OK; pic controls; else adb shell input tap 1200 300; sleep 0.8; pic controls; fi
-adb shell input keyevent 127; sleep 3; pic i-paused; adb shell input keyevent 126; sleep 3; pic i-played
-echo "=== FRIEND"; cat friend.txt; echo "=== ADDON"; tail -4 addon.txt; grep -E "FATAL|AndroidRuntime|ANR in|Party" log.txt | head -30
+round() {
+  adb shell am force-stop "$pkg"; adb emu network speed "$2" ; : > addon.txt
+  open_app; sleep 18; if [ "$KIND" = tv ]; then key $OK; else tap "Me"; fi; sleep 12
+  adb shell am start -a android.intent.action.VIEW -d "stremio:///detail/movie/tt0458352" "$pkg" >/dev/null; sleep 12; shot "$1-page"; on "$1-page"
+  if [ "$KIND" = tv ]; then key $OK; else tap "Play" || tap "Resume"; fi
+  sleep 2; pic "$1-2s"; sleep 4; pic "$1-6s"; sleep 6; pic "$1-12s"; sleep 8; shot "$1-20s"
+  echo "PICKED $1 $(grep -oE 'pick=[a-z0-9]+' addon.txt | sort | uniq -c | tr '\n' ' ')"
+}
+round fast 100000:100000
+round slow 4000:4000
+round crawl 1200:1200
+adb emu network speed full
+grep -E "FATAL|AndroidRuntime|ANR in" log.txt | head
 kill $(jobs -p) 2>/dev/null || true; pkill -f "adb logcat" || true; pkill -f player-addon || true
