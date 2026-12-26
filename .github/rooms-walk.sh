@@ -46,7 +46,7 @@ open_app; sleep 18; if [ "$KIND" = tv ]; then key $OK; else tap "Me"; fi; sleep 
 node .github/rooms-friend.mjs > friend.txt 2>&1 & friend=$!
 for i in $(seq 20); do [ -s code.txt ] && break; sleep 0.5; done; code="$(cat code.txt)"; echo "CODE $code"
 adb shell am start -a android.intent.action.VIEW -d "nuvio://party/$code" "$pkg" >/dev/null; sleep 9; shot join; [ "$KIND" = tv ] && on join
-if [ "$KIND" = tv ]; then for k in 1 2 3; do grep -q member_joined friend.txt && break; key $OK; sleep 2; grep -q member_joined friend.txt && break; key $D; done; else tap "Join"; fi
+if [ "$KIND" = tv ]; then for k in 1 2 3; do key $D; on "down-$k"; [ $k = 1 ] && pic down; key $OK; sleep 3; grep -q member_joined friend.txt && break; pic "ok-$k"; done; else tap "Join"; fi
 sleep 2; pic joined; sleep 7; shot sources; [ "$KIND" = tv ] && on sources
 if ! grep -q 'GET /clip' addon.txt; then if [ "$KIND" = tv ]; then key $OK; else tap "Test 720p"; fi; fi; for i in $(seq 60); do grep -q 'GET /clip' addon.txt && break; sleep 0.5; done
 sleep 9; pic play-1; sleep 5; pic play-2
