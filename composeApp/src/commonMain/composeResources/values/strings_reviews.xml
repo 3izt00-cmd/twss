@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="my_review_title">My review</string>
-    <string name="my_review_empty">Rate it and write what you thought.</string>
-    <string name="my_review_placeholder">What did you think of it?</string>
-    <string name="my_review_like">Like</string>
-    <string name="my_reviews_title">My reviews</string>
-    <string name="my_reviews_none">You have not written any reviews yet.</string>
-</resources>
