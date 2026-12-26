@@ -823,7 +823,7 @@
     <string name="stream_retry">إعادة المحاولة</string>
     <string name="stream_no_streams">لا توجد مصادر</string>
     <string name="stream_no_streams_hint">حاول تثبيت المزيد من الإضافات للعثور على مصادر</string>
-    <string name="stream_finding_source">جارٍ البحث عن مصدر</string>
+    <string name="stream_finding_source">ندوّر لك الأنسب…</string>
     <string name="stream_type_torrent">تورنت</string>
     <string name="stream_type_youtube">YouTube</string>
     <string name="p2p_consent_title">البث عبر P2P</string>
@@ -841,14 +841,14 @@
     <string name="stream_player_internal">داخلي</string>
     <string name="stream_player_external">خارجي</string>
     <string name="player_no_external_player">لا يوجد مشغل خارجي</string>
-    <string name="player_loading_preparing">جارٍ تجهيز المصدر…</string>
+    <string name="player_loading_preparing">ثواني ويشتغل…</string>
     <string name="player_loading_detecting_format">جارٍ تحديد صيغة المصدر…</string>
     <string name="player_loading_subtitles">جارٍ جلب الترجمات…</string>
     <string name="player_loading_subtitles_from">جارٍ جلب الترجمات من %1$d إضافات…</string>
     <string name="player_loading_subtitles_progress">جارٍ جلب الترجمات… (%1$d / %2$d)</string>
     <string name="player_loading_subtitles_addon">الترجمات: %1$s (%2$d / %3$d)</string>
-    <string name="player_loading_building">جارٍ بناء المشغل…</string>
-    <string name="player_loading_starting">جارٍ بدء المصدر…</string>
+    <string name="player_loading_building">ثواني ويشتغل…</string>
+    <string name="player_loading_starting">جهّز الفشار…</string>
     <string name="player_loading_buffering">جارٍ التخزين المؤقت…</string>
     <string name="player_loading_fallback_pcm_audio">تعذّرت تهيئة مسار الصوت - جارٍ التبديل إلى صوت PCM…</string>
     <string name="player_loading_fallback_hevc_decoder">تعذّرت تهيئة وحدة فك الترميز - جارٍ التبديل إلى وحدة فك ترميز HEVC…</string>
@@ -1651,7 +1651,7 @@
     <string name="trakt_more_like_this_source_dialog_subtitle">حدد مصدر التوصيات المعروضة في صفحة التفاصيل وشاشات ما بعد التشغيل.</string>
     <string name="trakt_more_like_this_source_trakt">Trakt</string>
     <string name="trakt_more_like_this_source_tmdb">TMDB</string>
-    <string name="debrid_resolving_stream">جارٍ حلّ رابط ديبريد</string>
+    <string name="debrid_resolving_stream">ثواني ويشتغل…</string>
     <string name="debrid_stale_stream">انتهت صلاحية هذه النتيجة من ديبريد. جارٍ تحديث المصادر.</string>
     <string name="debrid_missing_api_key">أضف مفتاح API ديبريد في الإعدادات.</string>
     <string name="debrid_not_cached">ليس جاهزًا عند مزود الخدمة.</string>
