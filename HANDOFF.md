@@ -1,6 +1,6 @@
 # TWSS handoff
 
-Written 26 Dec 2026, 18:30 Riyadh time. Everything that was live or in progress at 17:20 that day is kept on the branch [`snapshot/2026-12-26`](https://github.com/3izt00-cmd/twss/tree/snapshot/2026-12-26). The full audit, with diagrams, is in the owner's Claude doc ["TWSS — Snapshot, Architecture & Audit"](https://claude.ai/artifact/BTQesZyukQ6fCc5ZJwENZW), which only people he shares it with can open.
+Written 26 Dec 2026, 18:30 Riyadh time; the live versions were updated at 20:45 the same day. Everything that was live or in progress at 17:20 that day is kept on the branch [`snapshot/2026-12-26`](https://github.com/3izt00-cmd/twss/tree/snapshot/2026-12-26). The full audit, with diagrams, is in the owner's Claude doc ["TWSS — Snapshot, Architecture & Audit"](https://claude.ai/artifact/BTQesZyukQ6fCc5ZJwENZW), which only people he shares it with can open.
 
 ## الخلاصة بالعربي
 
@@ -40,20 +40,17 @@ A tag is also named `windows`, so always push with the full branch name: `git pu
 
 | Platform | Version | Download (never changes) | Published (Riyadh) |
 | --- | --- | --- | --- |
-| Android phones and TV | 1.1.0-beta.54 | [tv/twss.apk](https://github.com/3izt00-cmd/twss/releases/download/tv/twss.apk) | 26 Dec 13:06 |
-| iPhone and iPad | 1.1.0-beta.54 | [iphone/twss.ipa](https://github.com/3izt00-cmd/twss/releases/download/iphone/twss.ipa) | 26 Dec 13:07 |
-| Windows | 1.1.51 | [windows/twss.msi](https://github.com/3izt00-cmd/twss/releases/download/windows/twss.msi) | 26 Dec 04:03 |
-| Mac, Intel | 1.1.51 | [mac/twss.dmg](https://github.com/3izt00-cmd/twss/releases/download/mac/twss.dmg) | 26 Dec 04:33 |
-| Mac, Apple chips | 1.1.50 | [mac/twss-m.dmg](https://github.com/3izt00-cmd/twss/releases/download/mac/twss-m.dmg) | 25 Dec 20:03 |
+| Android phones and TV | 1.1.0-beta.55 | [tv/twss.apk](https://github.com/3izt00-cmd/twss/releases/download/tv/twss.apk) | 26 Dec 20:21 |
+| iPhone and iPad | 1.1.0-beta.55 | [iphone/twss.ipa](https://github.com/3izt00-cmd/twss/releases/download/iphone/twss.ipa) | 26 Dec 20:21 |
+| Windows | 1.1.52 | [windows/twss.msi](https://github.com/3izt00-cmd/twss/releases/download/windows/twss.msi) | 26 Dec 20:44 |
+| Mac, Intel | 1.1.52 | [mac/twss.dmg](https://github.com/3izt00-cmd/twss/releases/download/mac/twss.dmg) | 26 Dec 20:44 |
+| Mac, Apple chips | 1.1.52 | [mac/twss-m.dmg](https://github.com/3izt00-cmd/twss/releases/download/mac/twss-m.dmg) | 26 Dec 20:44 |
 | LG and Samsung | 2.0.4 | [release 2.0.4](https://github.com/3izt00-cmd/twss/releases/tag/2.0.4) (`.ipk`, `.wgt`) | 26 Dec 12:22 |
 | TV installer | — | [tv-installer release](https://github.com/3izt00-cmd/twss/releases/tag/tv-installer): helpers for Android, iPhone, Mac and Windows that put the TV app on an LG or Samsung TV | 26 Dec 01:11 |
 
 iPhone and iPad customers install the IPA through the "تطبيقات بلس" signing service, which they pay for separately.
 
-Built but not published:
-
-- **`android`:** beta.55, which lets a person bring their own font for the whole app (Android and iPhone builds pass; never seen working on a device). Since then, builds fall back to the share server's address when the Cloudflare step fails.
-- **`windows`:** 1.1.52 with Automatic play, 4K and the own-font option. The Windows, Mac Intel and Mac Apple-chip builds passed before the font change; only the compile check has run since.
+Nothing built is waiting to be published. Windows 1.1.52 passed a Windows walk before it went out: it installed, opened, and made and joined a watch room. The own-font option and the Apple-chip Mac app have not been tried on a real device.
 
 ## 4. How the parts fit
 
@@ -190,9 +187,8 @@ Scored Impact × Urgency, 1 to 25.
 | P1 | 12 | Run every test on every push | Regressions reach people unseen |
 | P1 | 12 | Merge `android` and `windows` into one branch | 261 shared files already differ, and each branch has 75 to 85 commits the other lacks, so every fix is made twice |
 | P1 | 12 | Turn on crash reports | Sentry is built in but switched off (`io.sentry.auto-init` is false), so crashes are invisible |
-| P1 | 9 | Bring the Apple-chip Mac app up to date and try it on a real M Mac | It serves 1.1.50, and a friend reported stutter on a Mac |
-| P1 | 9 | Check and publish Windows and Mac 1.1.52 | Computers lack Automatic play |
-| P1 | 9 | See the own font working, then publish beta.55 | Builds pass, but nobody has seen it work |
+| P1 | 9 | Try the Apple-chip Mac app on a real M Mac | 1.1.52 is published but was never opened on one, and a friend reported stutter on a Mac |
+| P1 | 9 | See the own font working on a real phone | beta.55 is published, but nobody has seen the font sheet work |
 | P1 | 9 | Fix LG and Samsung subtitles and room chat | Subtitles are cut at the bottom edge, and TV rooms have no chat |
 | P1 | 9 | Decide whether Plus is charged on renewals | Needs to know how long a Plus subscription lasts |
 | P2 | 6 | Release to a few people first | Every release reaches everyone at once |
@@ -206,7 +202,7 @@ Fixed on 26 Dec: a build whose Cloudflare step failed used to ship with no share
 
 | Date | Version | What changed |
 | --- | --- | --- |
-| 26 Dec | beta.55 (not published) | A font the person brings, for the whole app |
+| 26 Dec | beta.55, Windows and Mac 1.1.52 | A font the person brings, for the whole app; computers get Automatic play and 4K |
 | 26 Dec | beta.54 | Automatic play picks the source by line speed and device strength, with 4K when both allow; warmer words while a film starts; cinema-camera copies recognised by every name |
 | 26 Dec | beta.53 | iPhone downloads that iOS cannot hand over are saved by the app itself |
 | 26 Dec | beta.51–52, Windows 1.1.51 | Watch together on TWSS's own server with a room code and no account; the TV remote reaches Join |
