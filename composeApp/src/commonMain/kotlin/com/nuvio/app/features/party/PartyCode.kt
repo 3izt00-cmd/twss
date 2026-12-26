@@ -52,6 +52,8 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.core.ui.rememberRemoteTyping
+import com.nuvio.app.core.ui.remoteLeavesUpAndDown
 
 @Composable
 internal fun CodeField(
@@ -63,6 +65,7 @@ internal fun CodeField(
     modifier: Modifier = Modifier,
 ) {
     var focused by remember { mutableStateOf(false) }
+    val remote = rememberRemoteTyping()
     BasicTextField(
         value = TextFieldValue(code, selection = TextRange(code.length)),
         onValueChange = { value ->
@@ -70,6 +73,7 @@ internal fun CodeField(
             if (next != code) onCodeChange(next)
         },
         enabled = enabled,
+        readOnly = remote.readOnly,
         singleLine = true,
         textStyle = TextStyle(color = Color.Transparent),
         cursorBrush = SolidColor(Color.Transparent),
@@ -82,6 +86,8 @@ internal fun CodeField(
         keyboardActions = KeyboardActions(onDone = { onDone() }),
         modifier = modifier
             .fillMaxWidth()
+            .then(remote.modifier())
+            .remoteLeavesUpAndDown()
             .focusRequester(focusRequester)
             .onFocusChanged { focused = it.isFocused },
         decorationBox = {

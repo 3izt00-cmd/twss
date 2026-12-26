@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
@@ -56,6 +57,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.nuvio.app.core.ui.DialogButton
 import com.nuvio.app.core.ui.DialogButtonStyle
+import com.nuvio.app.core.ui.LocalIsTelevision
 import com.nuvio.app.core.ui.NuvioScreen
 import com.nuvio.app.core.ui.NuvioScreenHeader
 import com.nuvio.app.core.ui.nuvio
@@ -282,6 +284,14 @@ private fun JoinContent(
         else -> null
     }
     val shownError = blockedError ?: error
+    val isTelevision = LocalIsTelevision.current
+    val joinFocus = remember { FocusRequester() }
+    // With the room found there is one thing left to press, so the remote goes to it.
+    LaunchedEffect(preview) {
+        if (!isTelevision || preview == null) return@LaunchedEffect
+        delay(350)
+        runCatching { joinFocus.requestFocus() }
+    }
 
     suspend fun reject(result: PartyError) {
         haptic.performHapticFeedback(HapticFeedbackType.Reject)
@@ -434,6 +444,7 @@ private fun JoinContent(
                 error !in setOf(PartyError.NotFound, PartyError.Removed, PartyError.RateLimited),
             loading = state.busy || previewing,
             modifier = Modifier
+                .focusRequester(joinFocus)
                 .fillMaxWidth()
                 .height(52.dp),
         )
