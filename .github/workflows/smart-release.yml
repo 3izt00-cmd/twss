@@ -10,11 +10,15 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    # The code is private; people download from the public repository named here.
     env:
       GH_TOKEN: ${{ github.token }}
+      DOWNLOADS: 3izt00-cmd/twss
+      DL_TOKEN: ${{ secrets.DOWNLOADS_TOKEN || github.token }}
     steps:
       - uses: actions/checkout@v6
       - run: |
+          rel() { GH_TOKEN="$DL_TOKEN" gh release "$@" -R "$DOWNLOADS"; }
           v="$(node -p 'require("./package.json").version')"
           gh run download "$(sed -n 1p .github/smart-release)" -n tv -D tv
           # Named by a bare number: the TVs look for that. Never "latest", which the phones look at.
@@ -27,17 +31,17 @@ jobs:
             *) continue ;; esac
             if grep -rlai nuvio "$d" || find "$d" -iname '*nuvio*' | grep .; then echo "::error::old name inside $f"; exit 1; fi; echo "clean: $f, $(find "$d" -type f | wc -l) files"; done; }
           clean tv/*
-          gh release view "$v" >/dev/null 2>&1 || gh release create "$v" --latest=false --target "$GITHUB_SHA" --title "TWSS for LG and Samsung TVs $v" \
-            --notes "TWSS for LG webOS and Samsung Tizen TVs. It includes no streaming addons. GPL-3.0; source and authors: https://github.com/3izt00-cmd/twss/tree/$GITHUB_SHA"
-          missing() { have="$(gh release view "$1" --json assets --jq '.assets[].name')"; for f in "${@:2}"; do grep -qxF "$(basename "$f")" <<< "$have" || gh release upload "$1" "$f"; done; }
+          rel view "$v" >/dev/null 2>&1 || rel create "$v" --latest=false --title "TWSS for LG and Samsung TVs $v" \
+            --notes "TWSS for LG webOS and Samsung Tizen TVs. It includes no streaming addons. GPL-3.0."
+          missing() { have="$(rel view "$1" --json assets --jq '.assets[].name')"; for f in "${@:2}"; do grep -qxF "$(basename "$f")" <<< "$have" || rel upload "$1" "$f"; done; }
           missing "$v" tv/*
           run="$(sed -n 2p .github/smart-release)"
           if [ -n "$run" ]; then
             gh run download "$run" -p 'installer-*' -D inst
             clean inst/*/TWSS-*
-            gh release view tv-installer >/dev/null 2>&1 || gh release create tv-installer --latest=false --prerelease --target "$GITHUB_SHA" --title "TWSS TV Installer" \
-              --notes "Puts TWSS on an LG or Samsung TV from a computer or phone on the same network. GPL-3.0; source and authors: https://github.com/3izt00-cmd/twss/tree/$GITHUB_SHA"
-            gh release upload tv-installer inst/*/TWSS-* --clobber
+            rel view tv-installer >/dev/null 2>&1 || rel create tv-installer --latest=false --prerelease --title "TWSS TV Installer" \
+              --notes "Puts TWSS on an LG or Samsung TV from a computer or phone on the same network. GPL-3.0."
+            rel upload tv-installer inst/*/TWSS-* --clobber
           fi
 
       # The same bot and channel as the other apps. announced-smart.json is what the channel has been told so far.
@@ -47,6 +51,7 @@ jobs:
           TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
         run: |
           if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHANNEL" ]; then echo "::warning::telegram: no bot or channel yet"; exit 0; fi
-          if gh release view tv-installer --json assets --jq '.assets[].name' | grep -qx announced-smart.json; then gh release download tv-installer -p announced-smart.json; fi
+          rel() { GH_TOKEN="$DL_TOKEN" gh release "$@" -R "$DOWNLOADS"; }
+          if rel view tv-installer --json assets --jq '.assets[].name' | grep -qx announced-smart.json; then rel download tv-installer -p announced-smart.json; fi
           VERSION="$(node -p 'require("./package.json").version')" node .github/telegram.mjs
-          if [ -f announced-smart.json ]; then gh release upload tv-installer announced-smart.json --clobber; fi
+          if [ -f announced-smart.json ]; then rel upload tv-installer announced-smart.json --clobber; fi
