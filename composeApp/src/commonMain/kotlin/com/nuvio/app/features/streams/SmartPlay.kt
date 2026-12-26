@@ -128,8 +128,9 @@ internal fun DeviceStrength.plays(facts: StreamFacts): Boolean = when {
     else -> true
 }
 
-private fun DeviceStrength.clarities(): List<StreamClarity> = when {
-    screenHeight >= 1800 -> listOf(StreamClarity.UHD, StreamClarity.FULL_HD, StreamClarity.HD, StreamClarity.SD)
+/** 4K once the line is known to carry it, on any device whose chip plays it. */
+private fun DeviceStrength.clarities(isSpeedKnown: Boolean): List<StreamClarity> = when {
+    isSpeedKnown && maxHeight >= 2160 && playsHevc && screenHeight >= 1000 -> listOf(StreamClarity.UHD, StreamClarity.FULL_HD, StreamClarity.HD, StreamClarity.SD)
     screenHeight >= 1000 -> listOf(StreamClarity.FULL_HD, StreamClarity.UHD, StreamClarity.HD, StreamClarity.SD)
     else -> listOf(StreamClarity.HD, StreamClarity.FULL_HD, StreamClarity.SD, StreamClarity.UHD)
 }
@@ -144,7 +145,9 @@ internal fun smartOrder(
     factsOf: (StreamItem) -> StreamFacts = StreamItem::readFacts,
 ): List<StreamItem> {
     val budget = (speedMbps ?: ORDINARY_MBPS) / HEADROOM
-    val clarities = device.clarities()
+    val clarities = device.clarities(isSpeedKnown = speedMbps != null)
+    // A small screen shows no more from a heavier file.
+    val uhdMbps = if (device.screenHeight >= 1800) 25.0 else 14.0
     class Weighed(val stream: StreamItem) {
         val facts = factsOf(stream)
         val needs = facts.neededMbps(isEpisode)
@@ -159,11 +162,11 @@ internal fun smartOrder(
             { !it.fits },
             // Nothing is light enough: the lightest is the closest to it.
             { if (it.fits) 0.0 else it.needs },
-            { it.facts.subtitles?.ordinal ?: StreamSubtitles.entries.size },
             { weighed -> clarities.indexOf(weighed.facts.clarity).let { if (it < 0) clarities.size else it } },
+            { it.facts.subtitles?.ordinal ?: StreamSubtitles.entries.size },
             { it.facts.picture == StreamPicture.DOLBY_VISION && !device.showsDolbyVision },
             { it.facts.quality.ordinal },
-            { abs(it.needs - minOf(budget, if (it.facts.clarity == StreamClarity.UHD) 25.0 else 6.0)) },
+            { abs(it.needs - minOf(budget, if (it.facts.clarity == StreamClarity.UHD) uhdMbps else 6.0)) },
         ),
     ).map { it.stream }
 }

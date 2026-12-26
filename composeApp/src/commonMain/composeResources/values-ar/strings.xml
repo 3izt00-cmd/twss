@@ -1218,7 +1218,7 @@
     <string name="settings_playback_source_scope_enabled_plugins_only_description">التشغيل التلقائي يأخذ في الاعتبار روابط الملحقات فقط.</string>
     <string name="settings_playback_source_scope_installed_addons_only">الإضافات المثبتة فقط</string>
     <string name="settings_playback_source_scope_installed_addons_only_description">التشغيل التلقائي يأخذ في الاعتبار روابط الإضافات المثبتة فقط.</string>
-    <string name="settings_playback_stream_selection_mode">اختيار المصدر التلقائي</string>
+    <string name="settings_playback_stream_selection_mode">طريقة التشغيل</string>
     <string name="settings_playback_stream_selection_mode_first_stream">تشغيل أول مصدر تلقائياً</string>
     <string name="settings_playback_stream_selection_mode_first_stream_description">تشغيل أول مصدر متاح تلقائيًا.</string>
     <string name="settings_playback_stream_selection_mode_manual">يدوي (اختيار المصدر)</string>

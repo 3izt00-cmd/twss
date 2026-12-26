@@ -48,4 +48,6 @@
     <string name="arrange_has_built_in">Subtitles inside</string>
     <string name="settings_playback_stream_selection_mode_smart">Automatic</string>
     <string name="settings_playback_stream_selection_mode_smart_description">Plays the best source for your internet speed and this device by itself. If it does not start, it goes on to the next one.</string>
+    <string name="play_mode_question">How should films start?</string>
+    <string name="play_mode_question_later">You can change this later in Settings, under Playback.</string>
 </resources>

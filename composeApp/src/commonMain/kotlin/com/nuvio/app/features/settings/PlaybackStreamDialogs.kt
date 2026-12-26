@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.nuvio.app.core.ui.remoteStartsOn
 import com.nuvio.app.features.streams.StreamAutoPlayMode
 import com.nuvio.app.features.streams.StreamAutoPlaySource
 import nuvio.composeapp.generated.resources.*
@@ -91,6 +92,32 @@ internal fun StreamAutoPlayModeDialog(
             DialogButton(
                 text = stringResource(Res.string.action_done),
                 onClick = onDismiss,
+            )
+        }
+    }
+}
+
+/** Asked once, the first time something is played. */
+@Composable
+internal fun PlayModeQuestion(onChosen: (StreamAutoPlayMode) -> Unit, onDismiss: () -> Unit) {
+    DialogSurface(
+        onDismissRequest = onDismiss,
+        title = stringResource(Res.string.play_mode_question),
+        message = stringResource(Res.string.play_mode_question_later),
+    ) {
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            DialogOption(
+                text = stringResource(Res.string.settings_playback_stream_selection_mode_smart),
+                description = stringResource(Res.string.settings_playback_stream_selection_mode_smart_description),
+                selected = true,
+                onClick = { onChosen(StreamAutoPlayMode.SMART) },
+                modifier = Modifier.remoteStartsOn(),
+            )
+            DialogOption(
+                text = stringResource(Res.string.settings_playback_stream_selection_mode_manual),
+                description = stringResource(Res.string.settings_playback_stream_selection_mode_manual_description),
+                selected = false,
+                onClick = { onChosen(StreamAutoPlayMode.MANUAL) },
             )
         }
     }
