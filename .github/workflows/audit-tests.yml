@@ -1,0 +1,45 @@
+name: Audit tests
+on: { push: { branches: ['audit/**'] } }
+permissions: { contents: read }
+concurrency: { group: audit-${{ github.ref }}, cancel-in-progress: true }
+jobs:
+  kotlin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Run every Kotlin test, putting aside test files that no longer compile
+        run: |
+          mkdir -p ~/.gradle
+          printf 'org.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1g\nkotlin.daemon.jvmargs=-Xmx6g\n' >> ~/.gradle/gradle.properties
+          if [ -d composeApp/src/desktopMain ]; then TASK=":composeApp:desktopTest -x buildLinuxPlayerBridge"; else TASK=":composeApp:testAndroidHostTest"; fi
+          echo "::notice::task $TASK"
+          : > broken.txt
+          for round in 1 2 3 4 5 6; do
+            ./gradlew $TASK --continue --no-configuration-cache -Pnuvio.android.distribution=full -Pnuvio.ios.distribution=appstore > test.log 2>&1 && break || true
+            bad=$(grep -oE "^e: file://[^:]+/src/[A-Za-z]*[Tt]est[A-Za-z]*/[^:]+\.kt" test.log | sed 's#^e: file://##' | sort -u)
+            main=$(grep -cE "^e: file://[^:]+/src/[A-Za-z]*Main/" test.log || true)
+            echo "::notice::round $round: $(echo "$bad" | grep -c . || true) test files do not compile, $main errors in the app code itself"
+            if [ "$main" != "0" ]; then grep -E "^e: " test.log | head -20 | sed 's/^/::error::/'; break; fi
+            [ -z "$bad" ] && break
+            echo "$bad" >> broken.txt; echo "$bad" | xargs rm -f
+          done
+          grep -E "What went wrong" -A4 test.log | head -12 | sed 's/^/::warning::/' || true
+          python3 - <<'P'
+          import glob, os, xml.etree.ElementTree as E
+          t = f = s = 0; bad = []
+          for p in glob.glob('composeApp/build/test-results/**/*.xml', recursive=True):
+              r = E.parse(p).getroot()
+              t += int(r.get('tests')); s += int(r.get('skipped') or 0)
+              for c in r.iter('testcase'):
+                  x = c.find('failure') if c.find('failure') is not None else c.find('error')
+                  if x is not None:
+                      f += 1; bad.append(f"{r.get('name').split('.')[-1]}.{c.get('name')}: {(x.get('message') or '').splitlines()[0][:160] if x.get('message') else ''}")
+          broken = sorted({l.strip().split('/src/')[-1] for l in open('broken.txt') if l.strip()})
+          print(f"::notice::RESULT tests={t} failed={f} skipped={s} brokenFiles={len(broken)}")
+          for b in broken: print(f"::warning::does not compile: {b}")
+          for b in bad[:60]: print(f"::error::failed: {b}")
+          P
