@@ -65,14 +65,16 @@ internal object SmartPlay {
 
     private suspend fun measureNow(): Double? {
         if (!SERVER.startsWith("https://")) return null
-        // The first one also opens the line, so only a slow one is judged by it.
-        val first = fetch(SMALL, LIMIT_MS) ?: return SLOWEST_MBPS
-        if (first < 0) return null
+        // Opens the line, then sees how long an answer takes before anything comes with it.
+        fetch(1, LIMIT_MS).let { if (it == null) return SLOWEST_MBPS else if (it < 0) return null }
+        val delay = fetch(1, LIMIT_MS)?.takeIf { it > 0 } ?: 0
+        val first = fetch(SMALL, LIMIT_MS)?.let { if (it < 0) return null else (it - delay).coerceAtLeast(1) }
+            ?: return SLOWEST_MBPS
         // As much as should take about a second, so a slow line is not kept busy by this.
-        val size = (SMALL.toLong() * AIM_MS / first).coerceAtMost(LARGE.toLong()).toInt()
+        val size = (SMALL * AIM_MS / first).coerceAtMost(LARGE.toLong()).toInt()
         if (size < 2 * SMALL) return mbps(SMALL, first)
         val took = fetch(size, LIMIT_MS - 1_000) ?: return mbps(size, LIMIT_MS - 1_000) * 0.6
-        return if (took < 0) null else mbps(size, took)
+        return if (took < 0) null else mbps(size, (took - delay).coerceAtLeast(1))
     }
 
     /** Milliseconds; null when it took too long, below zero when it failed. */
