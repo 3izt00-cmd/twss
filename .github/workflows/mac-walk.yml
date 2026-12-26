@@ -9,7 +9,10 @@ jobs:
   walk:
     strategy:
       fail-fast: false
-      matrix: { os: [macos-26, macos-15, macos-14] }
+      matrix:
+        include:
+          - { os: macos-26-intel, line: 2, kind: x86_64 }
+          - { os: macos-15, line: 1, kind: arm64 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
@@ -17,7 +20,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download "$(cat .github/mac-walk-run)" -R "$GITHUB_REPOSITORY" -p 'TWSS-mac-arm64-*' -D got
+          gh run download "$(sed -n ${{ matrix.line }}p .github/mac-walk-run)" -R "$GITHUB_REPOSITORY" -p 'TWSS-mac-${{ matrix.kind }}-*' -D got
           hdiutil attach "$(find got -name '*.dmg' | head -1)" -mountpoint /tmp/dmg -nobrowse
           mkdir -p "$HOME/Applications" && cp -R /tmp/dmg/*.app "$HOME/Applications/"
           bash .github/mac-walk.sh "$HOME/Applications/"*.app
