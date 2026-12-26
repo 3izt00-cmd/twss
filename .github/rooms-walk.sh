@@ -55,7 +55,7 @@ round() {
   open_app; sleep 18; if [ "$KIND" = tv ]; then key $OK; else tap "Me"; fi; sleep 12
   adb shell am start -a android.intent.action.VIEW -d "nuvio://detail/movie/tt0458352" "$pkg" >/dev/null; sleep 12; shot "$1-page"; on "$1-page"
   if [ "$KIND" = tv ]; then key $OK; else tap "Resume" || tap "Play"; fi
-  sleep 2; pic "$1-2s"; sleep 4; pic "$1-6s"; sleep 6; pic "$1-12s"; sleep 8; shot "$1-20s"; sleep 12; pic "$1-32s"
+  sleep 0.6; pic "$1-1s"; sleep 1; pic "$1-2s"; sleep 4; pic "$1-6s"; sleep 6; pic "$1-12s"; sleep 8; shot "$1-20s"; sleep 12; pic "$1-32s"
   echo "PICKED $1 $(grep -aoE 'pick=[a-z0-9]+' addon.txt | sort | uniq -c | tr '\n' ' ')"
 }
 round fast 100000:100000
