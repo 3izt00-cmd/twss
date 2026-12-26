@@ -17,7 +17,8 @@ export function askPlayMode(screen, onAnswer) {
   screen.arrangeDialog = new TwssDialog({
     title: I18n.t("play_mode_question", {}, { fallback: "How should films start?" }),
     subtitle: I18n.t("play_mode_question_later", {}, { fallback: "You can change this later in Settings, under Playback." }),
-    suppressEnterUntilKeyUp: true,
+    // The press that opened this may still be held down; it is not an answer.
+    onKey: (key, event) => Boolean(event?.repeat && (key.isEnter || key.isSelect || Number(event?.keyCode || 0) === 13)),
     buttons: [
       { label: I18n.t("play_mode_smart", {}, { fallback: "Automatic: the best for your internet and this TV" }), key: "smart", onAction: () => over("SMART") },
       { label: I18n.t("play_mode_manual", {}, { fallback: "Manual: I pick the source" }), key: "manual", onAction: () => over("MANUAL") }
