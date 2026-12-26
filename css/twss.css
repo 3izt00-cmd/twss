@@ -833,3 +833,7 @@ body .search-screen-shell .home-main.search-content { will-change: auto !importa
 .player-party-button.is-primary.is-disabled {
   opacity: 0.6;
 }
+/* Without a colour of their own, a person's circle is cream, so the letter on it is dark. */
+.party-avatar-circle:not([style]) .party-avatar-initial {
+  color: #232a35;
+}
