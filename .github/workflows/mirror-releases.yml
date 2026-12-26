@@ -1,0 +1,79 @@
+name: Copy the downloads to the public repository
+
+# The code lives in a private repository; people download from a public one that holds only
+# releases. .github/mirror names that public repository. Pushing it copies every release there,
+# oldest first, with the same tags, titles, files and "latest" mark, so no link changes.
+on:
+  push:
+    branches: [android]
+    paths: ['.github/mirror']
+
+permissions:
+  contents: read
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      SRC: ${{ github.repository }}
+      SRC_TOKEN: ${{ github.token }}
+      DL_TOKEN: ${{ secrets.DOWNLOADS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Copy every release, oldest first
+        run: |
+          set -euo pipefail
+          DST="$(head -1 .github/mirror | tr -d '[:space:]')"
+          echo "DST=$DST" >> "$GITHUB_ENV"
+          [ -n "$DL_TOKEN" ] || { echo "::error::the DOWNLOADS_TOKEN secret is missing"; exit 1; }
+          [ "$DST" != "$SRC" ] || { echo "::error::the copy cannot go to the same repository"; exit 1; }
+          src() { GH_TOKEN="$SRC_TOKEN" gh "$@"; }
+          dst() { GH_TOKEN="$DL_TOKEN" gh "$@"; }
+          src api "repos/$SRC/releases?per_page=100" --paginate --jq '.[] | select(.draft == false) | [.created_at, .tag_name] | @tsv' | sort > list.tsv
+          latest="$(src api "repos/$SRC/releases/latest" --jq .tag_name 2>/dev/null || true)"
+          echo "::notice::$(wc -l < list.tsv) releases go to $DST; the latest is ${latest:-none}"
+          while IFS=$'\t' read -r when tag; do
+            src api "repos/$SRC/releases/tags/$tag" > rel.json
+            # Links to the code would lead nowhere once the code is private.
+            jq -r '.body // ""' rel.json | sed -E 's#;? ?source and authors: https://github\.com/3izt00-cmd/twss[^ )]*##g' > notes.md
+            if ! dst release view "$tag" -R "$DST" > /dev/null 2>&1; then
+              flags=(--latest=false --title "$(jq -r .name rel.json)" --notes-file notes.md)
+              [ "$(jq -r .prerelease rel.json)" = true ] && flags+=(--prerelease)
+              dst release create "$tag" -R "$DST" "${flags[@]}"
+            fi
+            rm -rf got && mkdir got
+            src release download "$tag" -R "$SRC" -D got
+            have="$(dst release view "$tag" -R "$DST" --json assets --jq '.assets[] | "\(.name) \(.size)"')"
+            for f in got/*; do
+              line="$(basename "$f") $(stat -c %s "$f")"
+              grep -qxF "$line" <<< "$have" || dst release upload "$tag" -R "$DST" "$f" --clobber
+            done
+            echo "::notice::copied $tag: $(ls got | wc -l) files"
+          done < list.tsv
+          if [ -n "$latest" ]; then dst release edit "$latest" -R "$DST" --latest; fi
+
+      - name: Say what the public repository is for
+        run: |
+          set -euo pipefail
+          printf '%s\n' '# TWSS' '' 'Downloads for every device are on the [Releases](../../releases) page.' '' 'ملفات التثبيت لكل الأجهزة في صفحة [Releases](../../releases).' > readme.md
+          sha="$(GH_TOKEN="$DL_TOKEN" gh api "repos/$DST/contents/README.md" --jq .sha 2>/dev/null || true)"
+          args=(-X PUT "repos/$DST/contents/README.md" -f message="Downloads only" -f content="$(base64 -w0 readme.md)")
+          [ -n "$sha" ] && args+=(-f sha="$sha")
+          GH_TOKEN="$DL_TOKEN" gh api "${args[@]}" --jq .content.path
+
+      - name: Check the copy, file by file
+        run: |
+          set -euo pipefail
+          files() { GH_TOKEN="$1" gh api "repos/$2/releases?per_page=100" --paginate --jq '.[] | select(.draft == false) | .tag_name as $t | .assets[] | "\($t) \(.name) \(.size)"' | sort; }
+          files "$SRC_TOKEN" "$SRC" > src.txt
+          files "$DL_TOKEN" "$DST" > dst.txt
+          if diff src.txt dst.txt; then
+            echo "::notice::every file is there: $(wc -l < src.txt) files"
+          else
+            echo "::error::the copy differs"; exit 1
+          fi
+          a="$(GH_TOKEN="$SRC_TOKEN" gh api "repos/$SRC/releases/latest" --jq .tag_name 2>/dev/null || true)"
+          b="$(GH_TOKEN="$DL_TOKEN" gh api "repos/$DST/releases/latest" --jq .tag_name 2>/dev/null || true)"
+          [ "$a" = "$b" ] && echo "::notice::latest matches: $b" || { echo "::error::latest is $b, should be $a"; exit 1; }
